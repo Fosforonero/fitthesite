@@ -13,6 +13,8 @@ import {
 } from "./config";
 import { casuale43 } from "./cripto";
 import type { DepositoGarmin } from "./deposito";
+import type { DepositoLetturaDati } from "./ingestione/deposito-ingestione";
+import { intervalloValido, versoApp } from "./ingestione/lettura";
 import { CODICI_ERRORE, ErroreGarmin, type CodiceErroreGarmin } from "./errori";
 import { logGarmin } from "./registro";
 import {
@@ -43,6 +45,8 @@ export type DipendenzeRoute = {
   casuale?: () => string;
   uuid?: () => string;
   limita?: (req: Request) => boolean;
+  /** GARMIN-02: lettura dei dati ingeriti (solo route GET /data). */
+  letturaDati?: () => DepositoLetturaDati;
 };
 
 const INTESTAZIONI = {
@@ -183,6 +187,31 @@ export async function gestisciScollegamento(req: Request, deps: DipendenzeRoute)
   if (motivo !== "utente" && motivo !== "cancellazione_account") return rispostaErrore("richiesta_non_valida");
   return esegui(async () => rispostaJson(200, await scollega(p.servizio, p.userId, motivo)),
     async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+}
+
+/**
+ * GET /api/v1/garmin/data?dal=AAAA-MM-GG&al=AAAA-MM-GG  (GARMIN-02, v1.1)
+ *
+ * Dati Garmin diretti del proprietario del JWT, per data di riferimento,
+ * massimo 31 giorni. Insieme ai dati arriva lo stato della connessione, cosi'
+ * l'app distingue «collegato», «primo dato» e «ultimo aggiornamento valido».
+ * Legge solo il database: nessuna chiamata a Garmin.
+ */
+export async function gestisciDati(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const p = await prepara(req, deps, false);
+  if ("risposta" in p) return p.risposta;
+  const q = new URL(req.url).searchParams;
+  if (q.getAll("dal").length > 1 || q.getAll("al").length > 1) return rispostaErrore("intervallo_non_valido");
+  const intervallo = intervalloValido(q.get("dal"), q.get("al"));
+  if (!intervallo) return rispostaErrore("intervallo_non_valido");
+  if (!deps.letturaDati) return rispostaErrore("garmin_configurazione_incompleta");
+  const lettura = deps.letturaDati;
+  return esegui(async () => {
+    const connessione = await leggiStato(p.servizio, p.userId);
+    const righe = await lettura().leggiDati(p.userId, intervallo.dal, intervallo.al);
+    const { dati, aggregatiSonno } = versoApp(righe);
+    return rispostaJson(200, { ...intervallo, connessione, dati, aggregatiSonno });
+  });
 }
 
 // ── Callback registrata (browser, senza JWT) ────────────────────────────────

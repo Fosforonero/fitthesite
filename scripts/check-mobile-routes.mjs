@@ -39,6 +39,10 @@ const ADMIN_ALLOWLIST = new Set([
   "app/api/v1/garmin/connection/complete/route.ts",
   "app/api/v1/garmin/connection/verify/route.ts",
   "app/api/v1/oauth/garmin/callback/route.ts",
+  // GARMIN-02 (27/10/2026): lettura dei dati Garmin ingeriti. Stesso schema
+  // non esposto e stessa regola: JWT verificato PRIMA, poi solo le righe di
+  // auth.uid(); a flag spento nessun client viene creato.
+  "app/api/v1/garmin/data/route.ts",
   // Le due route delle notifiche degli store (2026-08-25) erano qui. Sono
   // uscite dalla 190 il 31/08/2026 insieme a F5 e F6: un canale asincrono che
   // revoca un diritto senza che nessun percorso server prolunghi `active_until`

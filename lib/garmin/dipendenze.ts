@@ -17,6 +17,7 @@ import { checkRateLimit, extractIp } from "@/lib/oauth/shared";
 import { readGarminConfig } from "./config";
 import { DepositoSql, esecutoreSupabase } from "./deposito";
 import type { DipendenzeRoute, EsitoAutenticazione } from "./http";
+import { DepositoIngestioneSql } from "./ingestione/deposito-ingestione";
 import { trasportoReale } from "./trasporto";
 
 type ClientRpc = Parameters<typeof esecutoreSupabase>[0];
@@ -42,6 +43,7 @@ export function dipendenzeGarmin(creaAdmin: () => unknown): DipendenzeRoute {
     config: () => readGarminConfig(),
     autentica: autenticaConSupabase,
     deposito: () => new DepositoSql(esecutoreSupabase(comeClientRpc(creaAdmin()))),
+    letturaDati: () => new DepositoIngestioneSql(esecutoreSupabase(comeClientRpc(creaAdmin()))),
     trasporto: trasportoReale,
     limita: (req) => checkRateLimit(`garmin:${extractIp(req)}`),
   };
