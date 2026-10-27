@@ -1,0 +1,467 @@
+/**
+ * GARMIN-01: logica del collegamento (avvio, callback, completamento, stato,
+ * rinnovo, verifica permessi, scollegamento, cancellazione account).
+ *
+ * Nessuna funzione qui restituisce o registra token, codici, state, verifier,
+ * ID Garmin grezzo o corpi Garmin. Gli errori sono `ErroreGarmin` con un codice
+ * dell'enum chiuso.
+ */
+import {
+  GARMIN_APP_RETURN_URI,
+  GARMIN_AUTHORIZE_URL,
+  GARMIN_REDIRECT_URI,
+  POLITICA,
+  margineRinnovoS,
+  type GarminConfig,
+} from "./config";
+import {
+  ErroreUpstream,
+  leggiPermessi,
+  leggiUserId,
+  revocaRegistrazione,
+  rinnovaToken,
+  scambiaCodice,
+  type CredenzialiClient,
+  type EsitoRevocaRemota,
+  type InsiemeToken,
+} from "./client-oauth";
+import { accountRef, challengeS256, cifra, decifra, RE_HANDLE_43, sha256Hex } from "./cripto";
+import type { DepositoGarmin, NuoviToken, RigaStato } from "./deposito";
+import { ErroreGarmin, isCodiceErroreGarmin, type CodiceErroreGarmin } from "./errori";
+import { logGarmin } from "./registro";
+import type { TrasportoGarmin } from "./trasporto";
+
+export type ConfigCompleta = Extract<GarminConfig, { completa: true }>;
+
+export type DipendenzeServizio = {
+  config: ConfigCompleta;
+  deposito: DepositoGarmin;
+  trasporto: TrasportoGarmin;
+  ora: () => Date;
+  casuale: () => string;
+  uuid: () => string;
+};
+
+export type StatoConnessione =
+  | "non_disponibile" | "non_collegato" | "in_corso" | "collegato" | "permessi_parziali"
+  | "permessi_assenti" | "scollegamento_in_corso" | "scollegamento_incerto" | "revocato";
+
+export type Connessione = {
+  stato: StatoConnessione;
+  permessi: { health: boolean; activity: boolean };
+  generazione: number;
+  accountRef: string | null;
+  collegatoIl: string | null;
+  permessiVerificatiIl: string | null;
+  primoDatoRicevutoIl: string | null;
+  ultimoDatoRicevutoIl: string | null;
+  transazione: { scadeIl: string } | null;
+  riautorizzazioneNecessaria: boolean;
+  ultimoErrore: CodiceErroreGarmin | null;
+};
+
+export const CONNESSIONE_NON_DISPONIBILE: Connessione = Object.freeze({
+  stato: "non_disponibile", permessi: { health: false, activity: false }, generazione: 0,
+  accountRef: null, collegatoIl: null, permessiVerificatiIl: null, primoDatoRicevutoIl: null,
+  ultimoDatoRicevutoIl: null, transazione: null, riautorizzazioneNecessaria: false, ultimoErrore: null,
+}) as Connessione;
+
+const isoN = (d: Date | null) => (d ? d.toISOString() : null);
+const piu = (d: Date, s: number) => new Date(d.getTime() + s * 1000);
+
+function cred(c: ConfigCompleta): CredenzialiClient {
+  return { clientId: c.clientId, clientSecret: c.clientSecret, metodo: c.tokenAuthMethod };
+}
+
+/** Deriva lo stato del contratto dalla riga del deposito. */
+export function derivaConnessione(
+  riga: RigaStato | null,
+  transazioneScadeIl: Date | null,
+  ora: Date,
+): Connessione {
+  const base: Connessione = {
+    ...CONNESSIONE_NON_DISPONIBILE,
+    stato: "non_collegato",
+    permessi: { health: false, activity: false },
+    generazione: riga?.generazione ?? 0,
+    ultimoErrore: riga && isCodiceErroreGarmin(riga.ultimoErrore) ? riga.ultimoErrore : null,
+  };
+  if (!riga || riga.stato === "chiusa") {
+    if (transazioneScadeIl) {
+      return { ...base, stato: "in_corso", transazione: { scadeIl: transazioneScadeIl.toISOString() } };
+    }
+    return base;
+  }
+  if (riga.stato === "revocata") {
+    return { ...base, stato: "revocato", riautorizzazioneNecessaria: true };
+  }
+  const health = riga.permessi.includes("HEALTH_EXPORT");
+  const activity = riga.permessi.includes("ACTIVITY_EXPORT");
+  const comune: Connessione = {
+    ...base,
+    permessi: { health, activity },
+    accountRef: riga.accountRef,
+    collegatoIl: isoN(riga.collegataIl),
+    permessiVerificatiIl: isoN(riga.permessiVerificatiIl),
+    primoDatoRicevutoIl: isoN(riga.primoDatoIl),
+    ultimoDatoRicevutoIl: isoN(riga.ultimoDatoIl),
+  };
+  if (riga.stato === "scollegamento_incerto") return { ...comune, stato: "scollegamento_incerto" };
+  if (riga.stato === "scollegamento_in_corso") {
+    const vecchio = !riga.scollegamentoIniziatoIl ||
+      riga.scollegamentoIniziatoIl.getTime() <= ora.getTime() - POLITICA.stalloScollegamentoS * 1000;
+    return { ...comune, stato: vecchio ? "scollegamento_incerto" : "scollegamento_in_corso" };
+  }
+  const stato: StatoConnessione = health && activity ? "collegato"
+    : health || activity ? "permessi_parziali" : "permessi_assenti";
+  return { ...comune, stato };
+}
+
+export async function leggiStato(d: DipendenzeServizio, owner: string): Promise<Connessione> {
+  const ora = d.ora();
+  const { riga, transazioneScadeIl } = await d.deposito.connLeggi(owner, ora);
+  return derivaConnessione(riga, transazioneScadeIl, ora);
+}
+
+// ── Avvio e annullamento ────────────────────────────────────────────────────
+
+export async function avviaCollegamento(d: DipendenzeServizio, owner: string) {
+  const ora = d.ora();
+  const state = d.casuale();
+  const verifier = d.casuale();
+  const challenge = challengeS256(verifier);
+  const { chiave, chiaveId, clientId } = d.config;
+
+  const r = await d.deposito.txAvvia(
+    owner, sha256Hex(state), cifra(chiave, chiaveId, "verifier", owner, verifier),
+    ora, POLITICA.transazioneTtlS,
+  );
+  if (r.esito === "gia_collegato") throw new ErroreGarmin("garmin_gia_collegato");
+  if (r.esito === "scollegamento_in_sospeso") throw new ErroreGarmin("scollegamento_in_sospeso");
+
+  const u = new URL(GARMIN_AUTHORIZE_URL);
+  u.searchParams.set("response_type", "code");
+  u.searchParams.set("client_id", clientId);
+  u.searchParams.set("code_challenge", challenge);
+  u.searchParams.set("code_challenge_method", "S256");
+  u.searchParams.set("redirect_uri", GARMIN_REDIRECT_URI);
+  u.searchParams.set("state", state);
+
+  logGarmin("transazione_avviata");
+  return { authorizeUrl: u.toString(), scadeIl: r.scadeIl.toISOString(), connessione: await leggiStato(d, owner) };
+}
+
+export async function annullaCollegamento(d: DipendenzeServizio, owner: string) {
+  const annullate = await d.deposito.txAnnulla(owner, d.ora());
+  logGarmin("transazioni_annullate", { annullate });
+  return { annullate, connessione: await leggiStato(d, owner) };
+}
+
+// ── Callback (browser, senza JWT) ───────────────────────────────────────────
+
+export type EsitoCallback = "autorizzata" | "rifiutata" | "scaduta" | "non_valida" | "non_disponibile";
+
+/** Deep link FISSO: solo `esito` e, se autorizzata, l'handle monouso `ritorno`. */
+export function deepLinkRitorno(esito: EsitoCallback, ritorno?: string): string {
+  const u = new URL(GARMIN_APP_RETURN_URI);
+  u.searchParams.set("esito", esito);
+  if (esito === "autorizzata" && ritorno && RE_HANDLE_43.test(ritorno)) u.searchParams.set("ritorno", ritorno);
+  return u.toString();
+}
+
+const RE_CODICE_OAUTH = /^[\x21-\x7e]{1,2048}$/;
+
+export async function gestisciCallback(
+  d: DipendenzeServizio,
+  q: { state: string | null; code: string | null; error: string | null },
+): Promise<{ esito: EsitoCallback; ritorno?: string }> {
+  if (!q.state || !RE_HANDLE_43.test(q.state)) {
+    logGarmin("callback_respinta", { motivo: "state_malformato" });
+    return { esito: "non_valida" };
+  }
+  const ora = d.ora();
+  const stateHash = sha256Hex(q.state);
+  const rifiuto = q.error !== null || !q.code || !RE_CODICE_OAUTH.test(q.code);
+
+  if (rifiuto) {
+    const r = await d.deposito.txCallback(stateHash, "rifiutata", null, null, ora, POLITICA.ritornoTtlS);
+    logGarmin("callback_rifiutata", { esito: r });
+    if (r === "rifiutata") return { esito: "rifiutata" };
+    return { esito: r === "scaduta" ? "scaduta" : "non_valida" };
+  }
+
+  // Qui il proprietario non e' noto (niente JWT): il codice si cifra legato
+  // all'hash del `ritorno`, che il completamento ricalcola dall'handle.
+  const ritorno = d.casuale();
+  const ritornoHash = sha256Hex(ritorno);
+  const codiceCifrato = cifra(d.config.chiave, d.config.chiaveId, "codice", ritornoHash, q.code as string);
+  const r = await d.deposito.txCallback(
+    stateHash, "autorizzata", codiceCifrato, ritornoHash, ora, POLITICA.ritornoTtlS,
+  );
+  logGarmin("callback_ricevuta", { esito: r });
+  if (r === "autorizzata") return { esito: "autorizzata", ritorno };
+  return { esito: r === "scaduta" ? "scaduta" : "non_valida" };
+}
+
+// ── Completamento ───────────────────────────────────────────────────────────
+
+function mappaUpstream(e: unknown, http: CodiceErroreGarmin, riprovabile = false): ErroreGarmin {
+  if (e instanceof ErroreUpstream) {
+    if (e.categoria === "timeout" || e.categoria === "rete") {
+      return new ErroreGarmin("garmin_non_raggiungibile", riprovabile);
+    }
+    if (e.categoria === "risposta_non_valida") return new ErroreGarmin("risposta_garmin_non_valida", riprovabile);
+    return new ErroreGarmin(http, riprovabile);
+  }
+  return new ErroreGarmin("errore_interno");
+}
+
+function preparaToken(d: DipendenzeServizio, owner: string, t: InsiemeToken, ora: Date): NuoviToken {
+  const { chiave, chiaveId } = d.config;
+  return {
+    accessCifrato: cifra(chiave, chiaveId, "access", owner, t.accessToken),
+    refreshCifrato: cifra(chiave, chiaveId, "refresh", owner, t.refreshToken),
+    chiaveId,
+    accessScadeIl: piu(ora, t.expiresIn),
+    accessDurataS: t.expiresIn,
+    refreshScadeIl: piu(ora, t.refreshExpiresIn),
+  };
+}
+
+export async function completaCollegamento(d: DipendenzeServizio, owner: string, ritorno: unknown) {
+  if (typeof ritorno !== "string" || !RE_HANDLE_43.test(ritorno)) throw new ErroreGarmin("ritorno_non_valido");
+  const ritornoHash = sha256Hex(ritorno);
+  const rec = await d.deposito.txReclama(owner, ritornoHash, d.ora());
+  switch (rec.esito) {
+    case "sconosciuta": throw new ErroreGarmin("ritorno_non_valido");
+    case "superata": throw new ErroreGarmin("transazione_superata");
+    case "gia_usata": throw new ErroreGarmin("transazione_gia_usata");
+    case "altro_utente":
+      logGarmin("completamento_respinto", { motivo: "altro_utente" });
+      throw new ErroreGarmin("transazione_di_altro_utente");
+    case "scaduta": throw new ErroreGarmin("transazione_scaduta");
+  }
+  const { chiave, chiaveId } = d.config;
+  let verifier: string;
+  let codice: string;
+  try {
+    verifier = decifra(chiave, chiaveId, "verifier", owner, rec.verifierCifrato);
+    codice = decifra(chiave, chiaveId, "codice", ritornoHash, rec.codiceCifrato);
+  } catch {
+    logGarmin("completamento_fallito", { motivo: "segreti_illeggibili" });
+    throw new ErroreGarmin("errore_interno", false);
+  }
+
+  let token: InsiemeToken;
+  try {
+    token = await scambiaCodice(d.trasporto, cred(d.config), codice, verifier);
+  } catch (e) {
+    logGarmin("scambio_fallito", { categoria: e instanceof ErroreUpstream ? e.categoria : "locale" });
+    throw mappaUpstream(e, "scambio_token_fallito");
+  }
+  const oraToken = d.ora();
+
+  let garminUserId: string;
+  try {
+    garminUserId = await leggiUserId(d.trasporto, token.accessToken);
+  } catch (e) {
+    logGarmin("identita_non_letta", { categoria: e instanceof ErroreUpstream ? e.categoria : "locale" });
+    if (e instanceof ErroreUpstream && (e.categoria === "http" || e.categoria === "risposta_non_valida")) {
+      throw new ErroreGarmin("identita_garmin_non_disponibile");
+    }
+    throw mappaUpstream(e, "identita_garmin_non_disponibile");
+  }
+
+  let permessi: string[];
+  try {
+    permessi = await leggiPermessi(d.trasporto, token.accessToken);
+  } catch (e) {
+    logGarmin("permessi_non_letti", { categoria: e instanceof ErroreUpstream ? e.categoria : "locale" });
+    throw mappaUpstream(e, "risposta_garmin_non_valida");
+  }
+
+  const ora = d.ora();
+  const r = await d.deposito.connAttiva(
+    owner, garminUserId, accountRef(chiave, garminUserId), preparaToken(d, owner, token, oraToken),
+    permessi, ora,
+  );
+  if (r.esito === "account_garmin_gia_collegato") {
+    // I token appena ottenuti vengono scartati qui (mai salvati). Nessuna
+    // revoca remota: la registrazione dell'altro utente non va toccata.
+    logGarmin("completamento_respinto", { motivo: "account_garmin_gia_collegato" });
+    throw new ErroreGarmin("account_garmin_gia_collegato");
+  }
+  if (r.esito === "gia_collegato") throw new ErroreGarmin("garmin_gia_collegato");
+  logGarmin("collegamento_attivo", {
+    generazione: r.generazione,
+    health: permessi.includes("HEALTH_EXPORT"),
+    activity: permessi.includes("ACTIVITY_EXPORT"),
+  });
+  return { connessione: await leggiStato(d, owner) };
+}
+
+// ── Access token valido, con rinnovo serializzato ───────────────────────────
+
+const STATI_CON_TOKEN = new Set(["attiva", "scollegamento_in_corso", "scollegamento_incerto"]);
+
+function fresco(scadeIl: Date, durataS: number, ora: Date): boolean {
+  return ora.getTime() < scadeIl.getTime() - margineRinnovoS(durataS) * 1000;
+}
+
+/**
+ * Restituisce un access token utilizzabile, rinnovandolo se entra nel margine.
+ * Solo chi ottiene la lease chiama il token endpoint; chi la trova occupata
+ * riceve `rinnovo_in_corso` (riprovabile) e NON usa il refresh token.
+ */
+export async function accessTokenValido(
+  d: DipendenzeServizio,
+  owner: string,
+): Promise<{ access: string; generazione: number }> {
+  const { chiave, chiaveId } = d.config;
+  const t = await d.deposito.tokenLeggi(owner);
+  if (t?.stato === "revocata") throw new ErroreGarmin("riautorizzazione_necessaria");
+  if (!t || !STATI_CON_TOKEN.has(t.stato) || !t.accessCifrato || !t.accessScadeIl || !t.accessDurataS) {
+    throw new ErroreGarmin("non_collegato");
+  }
+  const ora = d.ora();
+  if (fresco(t.accessScadeIl, t.accessDurataS, ora)) {
+    return { access: decifra(chiave, chiaveId, "access", owner, t.accessCifrato), generazione: t.generazione };
+  }
+
+  const lease = d.uuid();
+  const acq = await d.deposito.rinnovoAcquisisci(owner, lease, ora, POLITICA.leaseRinnovoS);
+  if (acq.esito === "occupato") throw new ErroreGarmin("rinnovo_in_corso");
+  if (acq.esito === "non_attiva") throw new ErroreGarmin("non_collegato");
+
+  // Qualcun altro ha appena rinnovato: niente seconda chiamata.
+  if (fresco(acq.accessScadeIl, acq.accessDurataS, ora)) {
+    await d.deposito.rinnovoRilascia(owner, lease, false, null, ora);
+    return { access: decifra(chiave, chiaveId, "access", owner, acq.accessCifrato), generazione: t.generazione };
+  }
+  if (acq.refreshScadeIl.getTime() <= ora.getTime()) {
+    await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", ora);
+    logGarmin("rinnovo_impossibile", { motivo: "refresh_scaduto" });
+    throw new ErroreGarmin("riautorizzazione_necessaria");
+  }
+
+  let nuovo: InsiemeToken;
+  try {
+    nuovo = await rinnovaToken(d.trasporto, cred(d.config),
+      decifra(chiave, chiaveId, "refresh", owner, acq.refreshCifrato));
+  } catch (e) {
+    const rifiutato = e instanceof ErroreUpstream && e.categoria === "http" && (e.status === 400 || e.status === 401);
+    if (rifiutato) {
+      await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", d.ora());
+      logGarmin("rinnovo_rifiutato", { status: e.status });
+      throw new ErroreGarmin("riautorizzazione_necessaria");
+    }
+    const errore = mappaUpstream(e, "risposta_garmin_non_valida", true);
+    await d.deposito.rinnovoRilascia(owner, lease, false, errore.codice, d.ora());
+    logGarmin("rinnovo_fallito", { categoria: e instanceof ErroreUpstream ? e.categoria : "locale" });
+    throw errore;
+  }
+
+  const oraNuovo = d.ora();
+  const ok = await d.deposito.rinnovoConferma(owner, lease, acq.versioneToken,
+    preparaToken(d, owner, nuovo, oraNuovo), oraNuovo);
+  if (ok === "lease_persa") {
+    logGarmin("rinnovo_conferma_persa");
+    throw new ErroreGarmin("rinnovo_in_corso");
+  }
+  logGarmin("rinnovo_riuscito", { durata_s: nuovo.expiresIn });
+  return { access: nuovo.accessToken, generazione: t.generazione };
+}
+
+// ── Verifica permessi ───────────────────────────────────────────────────────
+
+export async function verificaPermessi(d: DipendenzeServizio, owner: string) {
+  const t = await d.deposito.tokenLeggi(owner);
+  if (t?.stato === "scollegamento_in_corso" || t?.stato === "scollegamento_incerto") {
+    throw new ErroreGarmin("scollegamento_in_sospeso");
+  }
+  const { access, generazione } = await accessTokenValido(d, owner);
+  let permessi: string[];
+  try {
+    permessi = await leggiPermessi(d.trasporto, access);
+  } catch (e) {
+    if (e instanceof ErroreUpstream && e.categoria === "http" && (e.status === 401 || e.status === 403)) {
+      // Token non piu' accettato (consenso ritirato su Garmin): la connessione
+      // diventa revocata, i token vengono distrutti.
+      const lease = d.uuid();
+      const acq = await d.deposito.rinnovoAcquisisci(owner, lease, d.ora(), POLITICA.leaseRinnovoS);
+      if (acq.esito === "ok") {
+        await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", d.ora());
+      }
+      logGarmin("permessi_token_rifiutato", { status: e.status });
+      throw new ErroreGarmin("riautorizzazione_necessaria");
+    }
+    throw mappaUpstream(e, "risposta_garmin_non_valida", true);
+  }
+  await d.deposito.permessiAggiorna(owner, generazione, permessi, d.ora());
+  logGarmin("permessi_verificati", {
+    health: permessi.includes("HEALTH_EXPORT"), activity: permessi.includes("ACTIVITY_EXPORT"),
+  });
+  return { connessione: await leggiStato(d, owner) };
+}
+
+// ── Scollegamento e cancellazione account ───────────────────────────────────
+
+export type EsitoScollegamento = EsitoRevocaRemota | "nessuna_connessione";
+export type MotivoScollegamento = "utente" | "cancellazione_account";
+
+/**
+ * Scollega: la connessione esce subito da `attiva` (l'ingestione futura la
+ * scarta), poi revoca remota. `incerta` lancia `revoca_remota_incerta`: il
+ * chiamante NON deve mostrare «scollegato».
+ */
+export async function scollega(
+  d: DipendenzeServizio,
+  owner: string,
+  motivo: MotivoScollegamento,
+): Promise<{ esitoRevoca: EsitoScollegamento; connessione: Connessione }> {
+  const ini = await d.deposito.scollegaInizia(owner, d.ora(), POLITICA.stalloScollegamentoS);
+  if (ini.esito === "nessuna_connessione") {
+    return { esitoRevoca: "nessuna_connessione", connessione: await leggiStato(d, owner) };
+  }
+  if (ini.esito === "chiusa_senza_token") {
+    logGarmin("scollegamento_senza_token", { motivo });
+    return { esitoRevoca: "non_confermabile", connessione: await leggiStato(d, owner) };
+  }
+  if (ini.esito === "gia_in_corso") throw new ErroreGarmin("scollegamento_gia_in_corso");
+
+  let esito: EsitoRevocaRemota;
+  try {
+    const { access } = await accessTokenValido(d, owner);
+    esito = await revocaRegistrazione(d.trasporto, access);
+  } catch (e) {
+    esito = e instanceof ErroreGarmin && e.codice === "riautorizzazione_necessaria"
+      ? "non_confermabile"
+      : "incerta";
+  }
+
+  await d.deposito.scollegaEsito(owner, ini.generazione, esito,
+    esito === "incerta" ? "revoca_remota_incerta" : null, d.ora());
+  logGarmin("scollegamento", { motivo, esito, tentativo: ini.tentativo });
+  if (esito === "incerta") throw new ErroreGarmin("revoca_remota_incerta");
+  return { esitoRevoca: esito, connessione: await leggiStato(d, owner) };
+}
+
+/**
+ * Da agganciare a un cron PRIMA della scadenza delle 24 h di
+ * gdpr_process_deletions (agganciamento = operazione esterna da approvare).
+ */
+export async function revocaGarminPerCancellazioniInSospeso(d: DipendenzeServizio, limite = 50) {
+  const conteggi = { confermata: 0, non_confermabile: 0, incerta: 0, nessuna_connessione: 0, errori: 0 };
+  const utenti = await d.deposito.cancellazioniDaRevocare(limite);
+  for (const u of utenti) {
+    try {
+      const r = await scollega(d, u, "cancellazione_account");
+      conteggi[r.esitoRevoca] += 1;
+    } catch (e) {
+      if (e instanceof ErroreGarmin && e.codice === "revoca_remota_incerta") conteggi.incerta += 1;
+      else conteggi.errori += 1;
+    }
+  }
+  logGarmin("cancellazioni_garmin", { utenti: utenti.length, ...conteggi });
+  return conteggi;
+}
