@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { versoApp } from "./lettura";
 import { dataLocale, impronta, normalizzaVoce, type RiepilogoNormalizzato } from "./normalizza";
 import { allenamento, daily, MEZZANOTTE_26_OTT_UTC1, SENTINELLE, sonno } from "./prova-ingestione";
 
@@ -152,10 +153,34 @@ describe("sleeps", () => {
     expect(ok("sleeps", sonno(U, { validation: "NUOVO_TIPO" })).dati.validazione).toBe("ALTRO");
   });
 
-  it("senza calendarDate: data di riferimento locale dell'inizio, dichiarata derivata", () => {
+  it("senza calendarDate: data di riferimento locale del RISVEGLIO (convenzione della fonte), dichiarata derivata", () => {
+    // Inizio 25/10 23:30 locali, risveglio 26/10: la fonte la mostra il 26.
     const n = ok("sleeps", sonno(U, { calendarDate: undefined }));
-    expect(n).toMatchObject({ data_fonte: null, data_riferimento: "2026-10-25" });
+    expect(n).toMatchObject({ data_fonte: null, data_riferimento: "2026-10-26" });
     expect(n.dati.dataRiferimentoDerivata).toBe(true);
+    // Con calendarDate la data e' quella della fonte, e coincide.
+    expect(ok("sleeps", sonno(U)).data_riferimento).toBe("2026-10-26");
+  });
+
+  it("due notti consecutive, una con calendarDate e una senza: mai due notti nello stesso giorno", () => {
+    const giorno = 86_400;
+    const base = sonno(U);
+    const inizio2 = base.startTimeInSeconds as number;
+    const sposta = (iv: Record<string, Array<{ startTimeInSeconds: number; endTimeInSeconds: number }>>) =>
+      Object.fromEntries(Object.entries(iv).map(([k, l]) => [k, l.map((x) => ({
+        startTimeInSeconds: x.startTimeInSeconds - giorno, endTimeInSeconds: x.endTimeInSeconds - giorno }))]));
+    const notte1 = ok("sleeps", sonno(U, { summaryId: "garmin-finto-sonno-0", calendarDate: "2026-10-25",
+      startTimeInSeconds: inizio2 - giorno, sleepLevelsMap: sposta(base.sleepLevelsMap as never) }));
+    const notte2 = ok("sleeps", sonno(U, { calendarDate: undefined }));
+    expect([notte1.data_riferimento, notte2.data_riferimento]).toEqual(["2026-10-25", "2026-10-26"]);
+    const righe = [notte1, notte2].map((n, i) => ({
+      id: `n${i}`, tipo: "sleeps" as const, generazione: 1, inizioS: n.inizio_s, fineS: n.fine_s, offsetS: n.offset_s,
+      dataFonte: n.data_fonte, dataRiferimento: n.data_riferimento, dati: n.dati, inConflitto: false, alternative: 0,
+      genitoreId: null, creatoIl: new Date(0), aggiornatoIl: new Date(0),
+    }));
+    expect(versoApp(righe).aggregatiSonno.map((a) => [a.dataRiferimento, a.sessioni])).toEqual([
+      ["2026-10-25", 1], ["2026-10-26", 1],
+    ]);
   });
 
   it("nome alternativo del campo non misurabile accettato", () => {

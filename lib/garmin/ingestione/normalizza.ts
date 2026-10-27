@@ -362,16 +362,20 @@ function normalizzaSonno(o: O): Normalizzata {
     dataRiferimentoDerivata: dataFonte === null,
   };
   dati.campiNonValidi = [...new Set(nv)].sort();
+  // Fine della finestra per ordinamento e sovrapposizioni: inizio + sonno +
+  // veglia dichiarati, o la fine dell'ultimo intervallo se maggiore.
+  const fine = Math.max(inizio + durata + (veglia ?? 0), fineIntervalli);
   return riepilogo({
     tipo: "sleeps",
     chiave: k,
     inizio_s: inizio,
-    // Fine della finestra per ordinamento e sovrapposizioni: inizio + sonno +
-    // veglia dichiarati, o la fine dell'ultimo intervallo se maggiore.
-    fine_s: Math.max(inizio + durata + (veglia ?? 0), fineIntervalli),
+    fine_s: fine,
     offset_s: off,
     data_fonte: dataFonte,
-    data_riferimento: dataFonte ?? dataLocale(inizio, off),
+    // Senza data della fonte: il giorno locale del RISVEGLIO, come la fonte
+    // (una notte iniziata alle 23:30 appartiene al giorno dopo) e come la
+    // fusione sonno dell'app. Resta dichiarata derivata.
+    data_riferimento: dataFonte ?? dataLocale(fine, off),
     rango: rangoSonno(validazione),
     dati,
   });
