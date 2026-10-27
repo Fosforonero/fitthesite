@@ -21,14 +21,18 @@
 --     transazione; il backend risponde 200 solo dopo il suo commit.
 --   * L'utente si ricava SOLO dall'identita' Garmin di una connessione gia'
 --     verificata (Incremento A). Il payload non crea connessioni. Una voce di
---     un utente non collegato (o senza il permesso del tipo) non viene salvata.
+--     un utente non collegato non viene salvata; il permesso del tipo si
+--     decide all'elaborazione (un cambio permessi in coda va applicato prima).
 --   * Ogni voce porta la `generazione` della connessione al momento della
 --     ricezione: se all'elaborazione la generazione e' cambiata, la voce si
 --     scarta con motivo. Nessuna riattribuzione alla connessione nuova.
 --   * Alla chiusura della connessione (scollegamento confermato o non
---     confermabile) e alla deregistrazione Garmin i riepiloghi dell'utente si
+--     confermabile) e alla deregistrazione Garmin (anche su una connessione
+--     gia' revocata per rinnovo rifiutato) i riepiloghi dell'utente si
 --     cancellano e `dati_revocati_fino_al` impedisce che una consegna tardiva
---     li ripristini (vedi `garmin_ing_applica`).
+--     li ripristini (vedi `garmin_ing_applica`). Al ricollegamento da
+--     `revocata` con un account Garmin diverso i riepiloghi del vecchio
+--     account si cancellano (trigger revoca_dati_alla_chiusura).
 --   * Elaborazione asincrona con lease nel database: una voce presa da un
 --     worker morto torna disponibile alla scadenza della lease.
 --
@@ -57,9 +61,18 @@ create table garmin_privato.ricevute (
   voci_totali integer not null check (voci_totali >= 0),
   voci_accodate integer not null check (voci_accodate >= 0),
   -- motivo -> conteggio (solo codici, mai valori)
-  voci_scartate jsonb not null default '{}'::jsonb,
-  unique (tipo, hash_corpo)
+  voci_scartate jsonb not null default '{}'::jsonb
 );
+
+-- Deduplica per impronta del corpo, ma NON per le deregistrazioni: il loro
+-- corpo contiene solo l'ID Garmin, quindi due revoche distinte dello stesso
+-- account (per esempio la conferma della nostra DELETE e, dopo un
+-- ricollegamento, la revoca da Garmin Connect) hanno gli stessi byte. La
+-- seconda non deve sparire come «duplicata»: una deregistrazione ripetuta
+-- e' gia' idempotente nella macchina a stati di garmin_ing_applica.
+create unique index ricevute_impronta_unica
+  on garmin_privato.ricevute (tipo, hash_corpo)
+  where tipo <> 'deregistrations';
 
 create table garmin_privato.voci (
   id bigint generated always as identity primary key,
@@ -164,6 +177,18 @@ grant select, insert, update, delete on garmin_privato.versioni_alternative to s
 -- Scatta su OGNI passaggio a `chiusa` (scollegamento confermato, non
 -- confermabile, chiusura di una revocata), qualunque funzione lo faccia: le
 -- funzioni dell'Incremento A non vanno toccate per ottenerlo.
+--
+-- Ricollegamento da `revocata` (R7, rinnovo rifiutato: i dati erano rimasti),
+-- che garmin_conn_attiva fa senza passare da `chiusa`:
+--   * con un account Garmin DIVERSO: i riepiloghi del vecchio account si
+--     cancellano e le sue voci aperte si scartano, come alla chiusura. Non
+--     si attribuiscono alla connessione nuova e non si confrontano con i suoi
+--     riepiloghi (stessa chiave = stesso giorno). `dati_revocati_fino_al` NON
+--     avanza: le consegne del vecchio account non si abbinano piu' a questo
+--     utente (R1), quindi la barriera R4 toglierebbe solo dati legittimi del
+--     nuovo account;
+--   * con lo STESSO account: i dati restano (R7), e primo/ultimo dato restano
+--     quelli dei riepiloghi presenti invece di tornare a null.
 create or replace function garmin_privato.revoca_dati_alla_chiusura()
 returns trigger
 language plpgsql
@@ -172,6 +197,8 @@ set search_path = ''
 as $$
 declare
   v_quando timestamptz := coalesce(new.chiusa_il, new.aggiornata_il);
+  v_primo timestamptz;
+  v_ultimo timestamptz;
 begin
   if new.stato = 'chiusa' and old.stato is distinct from 'chiusa' then
     delete from garmin_privato.riepiloghi r where r.user_id = new.user_id;
@@ -182,6 +209,24 @@ begin
        and v.stato in ('in_coda', 'in_elaborazione', 'errore_definitivo');
     new.dati_revocati_fino_al := greatest(
       coalesce(old.dati_revocati_fino_al, '-infinity'::timestamptz), v_quando);
+  elsif old.stato = 'revocata' and new.stato = 'attiva' then
+    if old.garmin_user_id is distinct from new.garmin_user_id then
+      delete from garmin_privato.riepiloghi r where r.user_id = new.user_id;
+      update garmin_privato.voci v
+         set stato = 'scartata', esito = 'account_garmin_cambiato', corpo = null,
+             lease_id = null, lease_scade_il = null, chiusa_il = v_quando
+       where v.user_id = new.user_id
+         and v.stato in ('in_coda', 'in_elaborazione', 'errore_definitivo');
+      new.primo_dato_il := null;
+      new.ultimo_dato_il := null;
+    else
+      select min(r.creato_il), max(r.aggiornato_il) into v_primo, v_ultimo
+        from garmin_privato.riepiloghi r where r.user_id = new.user_id;
+      if v_primo is not null then
+        new.primo_dato_il := coalesce(old.primo_dato_il, v_primo);
+        new.ultimo_dato_il := coalesce(old.ultimo_dato_il, v_ultimo);
+      end if;
+    end if;
   end if;
   return new;
 end;
@@ -190,15 +235,28 @@ $$;
 revoke all on function garmin_privato.revoca_dati_alla_chiusura() from public, anon, authenticated;
 
 create trigger connessioni_revoca_dati_alla_chiusura
-  before update of stato on garmin_privato.connessioni
+  before update of stato, garmin_user_id on garmin_privato.connessioni
   for each row execute function garmin_privato.revoca_dati_alla_chiusura();
 
 -- ── Ricezione (prima dell'ACK) ──────────────────────────────────────────────
 -- Un'unica transazione: intestazione + voci. `p_voci` arriva gia' diviso per
 -- utente dal backend: [{ "garmin_user_id": "...", "corpo": {...} }]. Una voce
--- di un utente senza connessione attiva, o senza il permesso del tipo, NON
--- viene salvata (solo il conteggio). Lo stesso corpo consegnato di nuovo
--- (stessa impronta) conta come consegna ripetuta e non genera voci.
+-- di un utente senza connessione attiva NON viene salvata (solo il
+-- conteggio). Lo stesso corpo consegnato di nuovo (stessa impronta) conta
+-- come consegna ripetuta e non genera voci, salvo le deregistrazioni (vedi
+-- ricevute_impronta_unica).
+--
+-- Il permesso del tipo NON si decide qui: un userPermissionsChange che
+-- concede il permesso puo' essere ancora in coda quando arriva il push che
+-- lo usa, e Garmin non ritenta dopo il 200. Si decide in garmin_ing_applica,
+-- dove l'ordine per id applica prima il cambio arrivato prima; senza
+-- permesso la voce si scarta li' e il frammento si cancella.
+--
+-- Deregistrazioni: valgono anche gli stati di scollegamento (una conferma
+-- puo' chiudere uno scollegamento incerto) e `revocata` (rinnovo rifiutato
+-- prima che il worker veda la revoca del consenso: i dati vanno cancellati
+-- comunque, R5). Lo stesso ID Garmin puo' avere piu' connessioni non attive
+-- (utenti diversi, in tempi diversi): ognuna riceve la sua voce.
 create or replace function public.garmin_ing_ricevi(
   p_tipo text,
   p_hash text,
@@ -216,19 +274,12 @@ declare
   v_voce jsonb;
   v_user uuid;
   v_gen integer;
-  v_permessi text[];
-  v_permesso text := case p_tipo
-                       when 'dailies' then 'HEALTH_EXPORT'
-                       when 'sleeps' then 'HEALTH_EXPORT'
-                       when 'activities' then 'ACTIVITY_EXPORT'
-                     end;
-  -- Una deregistrazione puo' confermare uno scollegamento rimasto incerto.
   v_stati text[] := case when p_tipo = 'deregistrations'
-                         then array['attiva', 'scollegamento_in_corso', 'scollegamento_incerto']
+                         then array['attiva', 'scollegamento_in_corso', 'scollegamento_incerto', 'revocata']
                          else array['attiva'] end;
   v_accodate integer := 0;
   v_scartate jsonb := coalesce(p_scartate, '{}'::jsonb);
-  v_motivo text;
+  v_n integer;
   v_totali integer;
 begin
   if p_tipo not in ('dailies', 'sleeps', 'activities', 'deregistrations', 'userPermissionsChange') then
@@ -244,7 +295,7 @@ begin
   insert into garmin_privato.ricevute
     (tipo, hash_corpo, dimensione, ricevuta_il, ultima_consegna_il, voci_totali, voci_accodate)
   values (p_tipo, p_hash, p_dimensione, p_ora, p_ora, v_totali, 0)
-  on conflict (tipo, hash_corpo) do nothing
+  on conflict (tipo, hash_corpo) where tipo <> 'deregistrations' do nothing
   returning id into v_id;
 
   if v_id is null then
@@ -258,28 +309,28 @@ begin
   end if;
 
   for v_voce in select x.value from jsonb_array_elements(p_voci) x loop
-    v_motivo := null;
-    v_user := null;
-    select c.user_id, c.generazione, c.permessi into v_user, v_gen, v_permessi
-      from garmin_privato.connessioni c
-     where c.garmin_user_id = (v_voce ->> 'garmin_user_id')
-       and c.stato = any (v_stati);
-    if v_user is null then
-      v_motivo := 'utente_non_collegato';
-    elsif v_permesso is not null and not (v_permesso = any (v_permessi)) then
-      v_motivo := 'permesso_assente';
-    end if;
+    v_n := 0;
+    -- Per i tipi di dati c'e' al massimo una connessione attiva per ID Garmin
+    -- (connessioni_garmin_user_unico); per le deregistrazioni possono essere
+    -- piu' d'una (stati non attivi), in ordine deterministico.
+    for v_user, v_gen in
+      select c.user_id, c.generazione
+        from garmin_privato.connessioni c
+       where c.garmin_user_id = (v_voce ->> 'garmin_user_id')
+         and c.stato = any (v_stati)
+       order by c.user_id
+    loop
+      insert into garmin_privato.voci
+        (ricevuta_id, user_id, generazione, tipo, corpo, stato, prossimo_tentativo_il, creata_il)
+      values (v_id, v_user, v_gen, p_tipo, v_voce -> 'corpo', 'in_coda', p_ora, p_ora);
+      v_n := v_n + 1;
+    end loop;
 
-    if v_motivo is not null then
-      v_scartate := jsonb_set(v_scartate, array[v_motivo],
-        to_jsonb(coalesce((v_scartate ->> v_motivo)::integer, 0) + 1));
-      continue;
+    if v_n = 0 then
+      v_scartate := jsonb_set(v_scartate, array['utente_non_collegato'],
+        to_jsonb(coalesce((v_scartate ->> 'utente_non_collegato')::integer, 0) + 1));
     end if;
-
-    insert into garmin_privato.voci
-      (ricevuta_id, user_id, generazione, tipo, corpo, stato, prossimo_tentativo_il, creata_il)
-    values (v_id, v_user, v_gen, p_tipo, v_voce -> 'corpo', 'in_coda', p_ora, p_ora);
-    v_accodate := v_accodate + 1;
+    v_accodate := v_accodate + v_n;
   end loop;
 
   update garmin_privato.ricevute r
@@ -449,7 +500,7 @@ begin
   end if;
 
   v_stati_ok := case when v.tipo = 'deregistrations'
-                     then array['attiva', 'scollegamento_in_corso', 'scollegamento_incerto']
+                     then array['attiva', 'scollegamento_in_corso', 'scollegamento_incerto', 'revocata']
                      else array['attiva'] end;
 
   <<decidi>>
@@ -480,6 +531,22 @@ begin
            set stato = 'revocata', access_cifrato = null, refresh_cifrato = null,
                lease_id = null, lease_scade_il = null, chiusa_il = p_ora,
                ultimo_errore = 'riautorizzazione_necessaria', aggiornata_il = p_ora,
+               dati_revocati_fino_al = greatest(
+                 coalesce(cc.dati_revocati_fino_al, '-infinity'::timestamptz), p_ora)
+         where cc.user_id = v_user;
+        v_dec := 'connessione_revocata';
+      elsif c.stato = 'revocata' then
+        -- Gia' revocata per un rinnovo rifiutato (R7, dati rimasti): la
+        -- revoca del consenso cancella i dati come su una connessione attiva,
+        -- qualunque sia l'ordine dei due eventi. Lo stato resta `revocata`.
+        delete from garmin_privato.riepiloghi rr where rr.user_id = v_user;
+        update garmin_privato.voci vv
+           set stato = 'scartata', esito = 'connessione_revocata', corpo = null,
+               lease_id = null, lease_scade_il = null, chiusa_il = p_ora
+         where vv.user_id = v_user and vv.id <> p_voce_id
+           and vv.stato in ('in_coda', 'in_elaborazione', 'errore_definitivo');
+        update garmin_privato.connessioni cc
+           set ultimo_errore = 'riautorizzazione_necessaria', aggiornata_il = p_ora,
                dati_revocati_fino_al = greatest(
                  coalesce(cc.dati_revocati_fino_al, '-infinity'::timestamptz), p_ora)
          where cc.user_id = v_user;

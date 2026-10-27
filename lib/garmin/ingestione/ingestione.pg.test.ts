@@ -169,12 +169,14 @@ describe.skipIf(!ATTIVO)("percorso concreto: ricezione, worker, lettura", () => 
     // Ricevuta persistita non e' un dato valido.
     expect((await stato(a))?.primoDatoIl).toBeNull();
 
+    // Senza ACTIVITY_EXPORT: la voce si salva (un cambio permessi potrebbe
+    // essere in coda) e si scarta all'elaborazione, frammento cancellato.
     const r2 = await consegna("activities", [allenamento(gB)]);
     expect(r2.status).toBe(200);
-    expect(await json(`select voci_scartate from garmin_privato.ricevute order by id desc limit 1`)).toEqual({ permesso_assente: 1 });
+    expect(await json(`select voci_scartate from garmin_privato.ricevute order by id desc limit 1`)).toEqual({});
 
     const t = await turno();
-    expect(t).toMatchObject({ prese: 2, applicate: 2, decisioni: { nuovo: 2 } });
+    expect(t).toMatchObject({ prese: 3, applicate: 2, scartate: 1, decisioni: { nuovo: 2, permesso_assente: 1 } });
     const sa = await stato(a);
     expect(sa?.primoDatoIl?.toISOString()).toBe("2026-10-27T10:00:00.000Z");
     expect(sa?.ultimoDatoIl?.toISOString()).toBe("2026-10-27T10:00:00.000Z");
@@ -520,6 +522,122 @@ describe.skipIf(!ATTIVO)("revoca, scollegamento, cancellazione ed eventi tardivi
     expect(await leggi(u)).toEqual([]);
   });
 
+  async function revocaPerRinnovo(u: string) {
+    const lease = crypto.randomUUID();
+    await conn.rinnovoAcquisisci(u, lease, orologio.ora(), 60);
+    expect(await conn.rinnovoRilascia(u, lease, true, "riautorizzazione_necessaria", orologio.ora())).toBe("ok");
+  }
+
+  it("R7 poi ricollegamento con un ALTRO account Garmin: i dati del vecchio account spariscono e non si confrontano con il nuovo", async () => {
+    const u = await nuovoUtente();
+    const [g1, g2] = [nuovoGarmin(), nuovoGarmin()];
+    await collega(u, g1, TUTTI, orologio);
+    await consegna("dailies", [daily(g1)]);
+    await consegna("sleeps", [sonno(g1)]);
+    expect((await turno()).decisioni).toEqual({ nuovo: 2 });
+    await revocaPerRinnovo(u);
+    expect(await leggi(u)).toHaveLength(2); // R7: finche' revocata i dati restano
+    orologio.avanza(60);
+    await collega(u, g2, TUTTI, orologio);
+    expect(await leggi(u)).toEqual([]);
+    expect((await stato(u))?.primoDatoIl).toBeNull();
+    // Stesso giorno (daily parziale contenuto nella finestra di g1) e stesso
+    // summaryId/inizio del sonno di g1: per il nuovo account sono dati nuovi.
+    await consegna("dailies", [daily(g2, { steps: 4000, durationInSeconds: 36_000 })]);
+    await consegna("sleeps", [sonno(g2)]);
+    expect((await turno()).decisioni).toEqual({ nuovo: 2 });
+    const righe = await leggi(u);
+    expect(righe.map((r) => [r.tipo, r.inConflitto, r.alternative]).sort()).toEqual([["dailies", false, 0], ["sleeps", false, 0]]);
+    expect(righe.find((r) => r.tipo === "dailies")?.dati.passi).toBe(4000);
+    expect((await stato(u))?.primoDatoIl).not.toBeNull();
+  });
+
+  it("R7 poi ricollegamento dello STESSO account: i dati restano e primo/ultimo dato restano coerenti con dati[]", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collega(u, g, TUTTI, orologio);
+    await consegna("dailies", [daily(g)]);
+    expect((await turno()).decisioni).toEqual({ nuovo: 1 });
+    const prima = await stato(u);
+    await revocaPerRinnovo(u);
+    orologio.avanza(60);
+    await collega(u, g, TUTTI, orologio);
+    expect(await leggi(u)).toHaveLength(1);
+    const dopo = await stato(u);
+    expect(dopo?.primoDatoIl?.toISOString()).toBe(prima?.primoDatoIl?.toISOString());
+    expect(dopo?.ultimoDatoIl?.toISOString()).toBe(prima?.ultimoDatoIl?.toISOString());
+  });
+
+  it("deregistrazione e revoca per rinnovo in entrambi gli ordini: i dati si cancellano sempre (R5)", async () => {
+    const datiRevocati = (u: string) =>
+      json(`select dati_revocati_fino_al is not null from garmin_privato.connessioni where user_id = '${u}'`);
+    // Ordine A: deregistrazione in coda, poi rinnovo rifiutato, poi il worker.
+    const a = await nuovoUtente();
+    const gA = nuovoGarmin();
+    await collega(a, gA, TUTTI, orologio);
+    await consegna("dailies", [daily(gA)]);
+    await turno();
+    await consegna("deregistrations", [{ userId: gA }]);
+    await revocaPerRinnovo(a);
+    expect((await turno()).decisioni).toEqual({ connessione_revocata: 1 });
+    expect(await leggi(a)).toEqual([]);
+    expect(await datiRevocati(a)).toBe(true);
+    expect(derivaConnessione(await stato(a), null, orologio.ora())).toMatchObject({ stato: "revocato", riautorizzazioneNecessaria: true });
+
+    // Ordine B: rinnovo rifiutato prima, deregistrazione dopo: accettata alla ricezione.
+    const b = await nuovoUtente();
+    const gB = nuovoGarmin();
+    await collega(b, gB, TUTTI, orologio);
+    await consegna("dailies", [daily(gB)]);
+    await turno();
+    await revocaPerRinnovo(b);
+    orologio.avanza(60);
+    await consegna("deregistrations", [{ userId: gB }]);
+    expect(await json(`select json_build_object('accodate', voci_accodate, 'scartate', voci_scartate)
+      from garmin_privato.ricevute order by id desc limit 1`)).toEqual({ accodate: 1, scartate: {} });
+    expect((await turno()).decisioni).toEqual({ connessione_revocata: 1 });
+    expect(await leggi(b)).toEqual([]);
+    expect(await datiRevocati(b)).toBe(true);
+    expect((await stato(b))?.stato).toBe("revocata");
+  });
+
+  it("due deregistrazioni identiche dello stesso account separate da un ricollegamento: la seconda revoca", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collega(u, g, TUTTI, orologio);
+    const ini = await conn.scollegaInizia(u, orologio.ora(), 60);
+    if (ini.esito !== "ok") throw new Error(ini.esito);
+    expect(await conn.scollegaEsito(u, ini.generazione, "confermata", null, orologio.ora())).toBe("ok");
+    // La deregistrazione che conferma la nostra revoca: connessione gia' chiusa.
+    orologio.avanza(60);
+    await consegna("deregistrations", [{ userId: g }]);
+    expect(await json(`select voci_scartate from garmin_privato.ricevute order by id desc limit 1`)).toEqual({ utente_non_collegato: 1 });
+    // Ricollegamento dello stesso account, dati nuovi applicati.
+    orologio.avanza(60);
+    await collega(u, g, TUTTI, orologio);
+    await consegna("dailies", [daily(g, { calendarDate: "2026-10-28", startTimeInSeconds: Date.UTC(2026, 9, 27, 23, 0, 0) / 1000 })]);
+    expect((await turno()).decisioni).toEqual({ nuovo: 1 });
+    // L'utente revoca da Garmin Connect: corpo identico byte per byte al primo.
+    orologio.avanza(3600);
+    expect(await (await consegna("deregistrations", [{ userId: g }])).json()).toMatchObject({ esito: "accodata" });
+    expect((await turno()).decisioni).toEqual({ connessione_revocata: 1 });
+    expect((await stato(u))?.stato).toBe("revocata");
+    expect(await leggi(u)).toEqual([]);
+  });
+
+  it("permesso concesso ma ancora in coda: il push che arriva subito dopo si salva e si applica", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collega(u, g, ["HEALTH_EXPORT"], orologio);
+    const t0 = orologio.ora().getTime() / 1000;
+    await consegna("userPermissionsChange", [{ userId: g, summaryId: "x-perm-concesso", permissions: TUTTI, changeTimeInSeconds: t0 + 30 }]);
+    await consegna("activities", [allenamento(g)]);
+    expect(await json(`select json_build_object('accodate', voci_accodate, 'scartate', voci_scartate)
+      from garmin_privato.ricevute order by id desc limit 1`)).toEqual({ accodate: 1, scartate: {} });
+    expect((await turno()).decisioni).toEqual({ permessi_aggiornati: 1, nuovo: 1 });
+    expect((await leggi(u)).map((r) => r.tipo)).toEqual(["activities"]);
+  });
+
   it("deregistrazione Garmin su connessione attiva: revocata, dati cancellati, voci in coda scartate", async () => {
     const u = await nuovoUtente();
     const g = nuovoGarmin();
@@ -553,7 +671,7 @@ describe.skipIf(!ATTIVO)("revoca, scollegamento, cancellazione ed eventi tardivi
     expect((await stato(u))?.stato).toBe("chiusa");
   });
 
-  it("cambio permessi: si applica solo se piu' recente; senza HEALTH_EXPORT i dailies non vengono salvati", async () => {
+  it("cambio permessi: si applica solo se piu' recente; senza HEALTH_EXPORT i dailies non diventano riepiloghi", async () => {
     const u = await nuovoUtente();
     const g = nuovoGarmin();
     await collega(u, g, TUTTI, orologio);
@@ -563,9 +681,10 @@ describe.skipIf(!ATTIVO)("revoca, scollegamento, cancellazione ed eventi tardivi
     expect((await turno()).decisioni).toEqual({ permessi_aggiornati: 1, permessi_superati: 1 });
     expect((await stato(u))?.permessi).toEqual(["ACTIVITY_EXPORT"]);
     await consegna("dailies", [daily(g)]);
-    expect(await json(`select voci_scartate from garmin_privato.ricevute order by id desc limit 1`)).toEqual({ permesso_assente: 1 });
     await consegna("activities", [allenamento(g)]);
-    expect((await turno()).decisioni).toEqual({ nuovo: 1 });
+    expect((await turno()).decisioni).toEqual({ permesso_assente: 1, nuovo: 1 });
+    expect((await leggi(u)).map((r) => r.tipo)).toEqual(["activities"]);
+    expect(await json(`select count(*) from garmin_privato.voci where user_id = '${u}' and corpo is not null`)).toBe(0);
   });
 
   it("cancellazione dell'account: a cascata spariscono riepiloghi, voci e alternative; l'altro utente resta; le ricevute non contengono dati", async () => {
