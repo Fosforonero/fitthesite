@@ -82,6 +82,13 @@ export function assertNessunDatoGarminDiretto(payload: unknown, percorso = "$"):
   if (p && typeof p === "object" && contieneGarminDiretto(p as Provenienza)) {
     throw new ErroreProvenienza(percorso);
   }
-  if (o.fonte === FONTE_GARMIN_DIRETTA) throw new ErroreProvenienza(percorso);
+  // Forme in linea: provenienza stesa nel record (`...derivaProvenienza(...)`)
+  // e letture della deduplica, dove il campo si chiama `percorso`.
+  if (o.fonte === FONTE_GARMIN_DIRETTA || o.percorso === FONTE_GARMIN_DIRETTA) {
+    throw new ErroreProvenienza(percorso);
+  }
+  if (Array.isArray(o.derivataDa) && o.derivataDa.includes(FONTE_GARMIN_DIRETTA)) {
+    throw new ErroreProvenienza(percorso);
+  }
   for (const [k, v] of Object.entries(o)) assertNessunDatoGarminDiretto(v, `${percorso}.${k}`);
 }

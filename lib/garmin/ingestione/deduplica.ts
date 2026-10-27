@@ -16,7 +16,8 @@
  *   4. Allenamenti: una copia si abbina a una sessione diretta solo con
  *      origine Garmin E inizio e durata compatibili E tipo compatibile. Una
  *      sessione di un'altra origine che si sovrappone resta distinta. Una copia
- *      compatibile con piu' sessioni dirette e' non distinguibile.
+ *      compatibile con piu' sessioni dirette, o una seconda copia di una
+ *      sessione gia' abbinata, e' non distinguibile (mai «distinta»).
  *   5. Gli allenamenti non si sommano ai totali giornalieri (gia' inclusi).
  *
  * Gli identificativi di origine qui sotto sono quelli pubblici delle app
@@ -125,14 +126,18 @@ export type EsitoAllenamenti = {
 export function abbinaAllenamenti(dirette: readonly Sessione[], altre: readonly Sessione[]): EsitoAllenamenti {
   const out: EsitoAllenamenti = { abbinate: {}, distinte: [], nonDistinguibili: [] };
   const usate = new Set<string>();
-  for (const c of [...altre].sort((a, b) => a.inizioS - b.inizioS)) {
+  const ordinate = [...altre].sort((a, b) => a.inizioS - b.inizioS || a.id.localeCompare(b.id));
+  for (const c of ordinate) {
     const cls = classificaOrigine(c);
     if (cls === "fonte_distinta") {
       out.distinte.push(c.id);
       continue;
     }
-    const candidate = dirette.filter((d) => !usate.has(d.id) && compatibili(d, c));
-    if (cls === "copia_garmin" && candidate.length === 1) {
+    // Le candidate sono TUTTE le sessioni dirette compatibili, anche quelle
+    // gia' abbinate: una copia in piu' della stessa sessione non deve
+    // diventare una lettura distinta (conteggio doppio).
+    const candidate = dirette.filter((d) => compatibili(d, c));
+    if (cls === "copia_garmin" && candidate.length === 1 && !usate.has(candidate[0].id)) {
       out.abbinate[c.id] = candidate[0].id;
       usate.add(candidate[0].id);
     } else if (candidate.length === 0) {
@@ -140,8 +145,9 @@ export function abbinaAllenamenti(dirette: readonly Sessione[], altre: readonly 
       // collegamento, o origine ignota senza sovrapposizioni): lettura vera.
       out.distinte.push(c.id);
     } else {
-      // Origine ignota compatibile con una sessione diretta, o copia Garmin
-      // compatibile con piu' sessioni: non si decide sulla sola vicinanza.
+      // Origine ignota compatibile con una sessione diretta, copia Garmin
+      // compatibile con piu' sessioni, o seconda copia di una sessione gia'
+      // abbinata: non si decide sulla sola vicinanza, mai sommata.
       out.nonDistinguibili.push(c.id);
     }
   }

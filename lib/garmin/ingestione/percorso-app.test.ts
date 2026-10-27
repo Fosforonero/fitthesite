@@ -114,6 +114,23 @@ describe("deduplica di riferimento con Health Connect / HealthKit", () => {
     expect(esito.distinte).toEqual(["ciclo", "dopo"]);
     expect(esito.nonDistinguibili).toEqual(["doppia", "ignota"]);
   });
+
+  it("due copie compatibili con la STESSA sessione diretta: mai una lettura distinta, in qualunque ordine", () => {
+    const d: Sessione = { id: "d", percorso: "garmin_direct", origine: null, inizioS: 1000, durataS: 1800, tipo: "RUNNING" };
+    const g = "com.garmin.android.apps.connectmobile";
+    const copia = (id: string, inizioS: number, origine: string | null): Sessione =>
+      ({ id, percorso: "health_connect", origine, inizioS, durataS: 1800, tipo: "RUNNING" });
+    for (const [c1, c2] of [[1010, 1020], [1020, 1010], [1005, 1005]]) {
+      // Garmin + origine assente.
+      const misto = abbinaAllenamenti([d], [copia("g1", c1, g), copia("n2", c2, null)]);
+      expect(misto).toEqual({ abbinate: { g1: "d" }, distinte: [], nonDistinguibili: ["n2"] });
+      // Garmin + Garmin: una abbinata, l'altra non distinguibile, nessuna sommata.
+      const doppia = abbinaAllenamenti([d], [copia("g1", c1, g), copia("g2", c2, g)]);
+      expect(doppia.distinte).toEqual([]);
+      expect(Object.keys(doppia.abbinate)).toHaveLength(1);
+      expect([...Object.keys(doppia.abbinate), ...doppia.nonDistinguibili].sort()).toEqual(["g1", "g2"]);
+    }
+  });
 });
 
 describe("provenienza: AI ed esportazioni", () => {
@@ -137,5 +154,17 @@ describe("provenienza: AI ed esportazioni", () => {
     expect(() => assertNessunDatoGarminDiretto({ valori: [{ provenienza: derivaProvenienza({ fonte: "garmin_direct" }) }] }))
       .toThrow(/dato_garmin_diretto_non_ammesso/);
     expect(() => assertNessunDatoGarminDiretto({ valori: [{ provenienza: { fonte: "healthkit" } }] })).not.toThrow();
+  });
+
+  it("guardia profonda: provenienza derivata in linea e letture nella forma della deduplica bloccano l'invio", () => {
+    // Valore derivato con la provenienza stesa nel record.
+    expect(() => assertNessunDatoGarminDiretto({ valori: [{ valore: 7300, ...derivaProvenienza({ fonte: "garmin_direct" }) }] }))
+      .toThrow(ErroreProvenienza);
+    // Lettura come in deduplica.ts: il percorso e' il campo della provenienza.
+    expect(() => assertNessunDatoGarminDiretto({ letture: [{ id: "x", percorso: "garmin_direct", origine: null, valore: 1 }] }))
+      .toThrow(ErroreProvenienza);
+    // Le altre fonti passano nelle stesse forme.
+    expect(() => assertNessunDatoGarminDiretto({ valori: [{ valore: 1, ...derivaProvenienza({ fonte: "healthkit" }) }],
+      letture: [{ id: "y", percorso: "health_connect", origine: "com.sec.android.app.shealth" }] })).not.toThrow();
   });
 });
