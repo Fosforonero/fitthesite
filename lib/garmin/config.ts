@@ -49,7 +49,7 @@ export const POLITICA = {
   stalloScollegamentoS: 60,
   /** Timeout di ogni chiamata a Garmin. */
   timeoutHttpMs: 15_000,
-  /** Margine di rinnovo pieno (OAuth2 PKCE 2.0 §2: «600 seconds or more»). */
+  /** Margine di rinnovo pieno (raccomandazione di OAuth2 PKCE 2.0 §2). */
   margineRinnovoS: 600,
 } as const;
 
