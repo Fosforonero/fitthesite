@@ -34,6 +34,13 @@ export const CODICI_ERRORE = {
   revoca_remota_incerta: { http: 502, riprovabile: true },
   endpoint_ritirato: { http: 410, riprovabile: false },
   ingestione_non_attiva: { http: 503, riprovabile: true },
+  // GARMIN-02 (aggiunte, stessa versione). Le prime quattro valgono solo per
+  // le notifiche push e non arrivano mai all'app.
+  mittente_non_valido: { http: 401, riprovabile: false },
+  notifica_non_valida: { http: 400, riprovabile: false },
+  corpo_troppo_grande: { http: 413, riprovabile: false },
+  ricevuta_non_persistita: { http: 503, riprovabile: true },
+  intervallo_non_valido: { http: 400, riprovabile: false },
   errore_interno: { http: 500, riprovabile: true },
 } as const;
 

@@ -1,15 +1,17 @@
 /**
  * POST /api/v1/garmin/webhook/dailies
  *
- * GARMIN-01: ricezione NON attiva. Risponde 503 senza leggere il corpo (vedi
- * lib/garmin/webhook.ts). La ricezione reale arriva con l'Incremento B, dopo
- * la prova del meccanismo di autenticita' del mittente.
+ * Ricezione NON attiva. Risponde 503 senza leggere il corpo (vedi
+ * lib/garmin/webhook.ts). Il nucleo dell'Incremento B esiste ed e' provato in
+ * locale, ma resta irraggiungibile finche' il meccanismo di autenticita' del
+ * mittente non e' confermato da Garmin e implementato.
  */
 import { verificaRicezioneGarmin } from "@/lib/garmin/webhook";
 
 export const dynamic = "force-dynamic";
 
-// Il parametro c'e' solo per la firma Next.js: la richiesta non viene letta.
-export async function POST(_req?: Request): Promise<Response> {
-  return verificaRicezioneGarmin("dailies");
+// La richiesta arriva al nucleo, ma il verificatore di produzione la rifiuta
+// prima di leggere il corpo (GARMIN-02, lib/garmin/ingestione/verificatore.ts).
+export async function POST(req?: Request): Promise<Response> {
+  return verificaRicezioneGarmin("dailies", req);
 }
