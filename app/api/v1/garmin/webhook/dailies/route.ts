@@ -9,6 +9,8 @@ import { verificaRicezioneGarmin } from "@/lib/garmin/webhook";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(): Promise<Response> {
+// Il parametro c'e' solo per la firma Next.js: la richiesta non viene letta.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function POST(_req?: Request): Promise<Response> {
   return verificaRicezioneGarmin("dailies");
 }

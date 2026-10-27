@@ -21,6 +21,10 @@ import { trasportoReale } from "./trasporto";
 
 type ClientRpc = Parameters<typeof esecutoreSupabase>[0];
 
+// `database.types.ts` non conosce le funzioni garmin_* (tipi non rigenerati:
+// rigenerarli richiede il progetto live). Si passa dal tipo minimo `rpc`.
+const comeClientRpc = (c: unknown) => c as ClientRpc;
+
 async function autenticaConSupabase(req: Request): Promise<EsitoAutenticazione> {
   const r = await requireUser(req);
   if (!(r instanceof Response)) return { userId: r.userId };
@@ -33,11 +37,11 @@ async function autenticaConSupabase(req: Request): Promise<EsitoAutenticazione> 
   return { errore: "garmin_configurazione_incompleta" };
 }
 
-export function dipendenzeGarmin(creaAdmin: () => ClientRpc): DipendenzeRoute {
+export function dipendenzeGarmin(creaAdmin: () => unknown): DipendenzeRoute {
   return {
     config: () => readGarminConfig(),
     autentica: autenticaConSupabase,
-    deposito: () => new DepositoSql(esecutoreSupabase(creaAdmin())),
+    deposito: () => new DepositoSql(esecutoreSupabase(comeClientRpc(creaAdmin()))),
     trasporto: trasportoReale,
     limita: (req) => checkRateLimit(`garmin:${extractIp(req)}`),
   };

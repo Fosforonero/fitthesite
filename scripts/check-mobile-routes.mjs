@@ -27,6 +27,18 @@ const ADMIN_ALLOWLIST = new Set([
   // service_role serve per contare/incrementare righe cross-utente.
   "app/api/v1/posts/stats/route.ts",
   "app/api/v1/posts/stats/route.ts",
+  // GARMIN-01 (27/10/2026): token Garmin custoditi in uno schema non esposto
+  // (`garmin_privato`) e raggiungibili solo con service_role, perche' nemmeno
+  // il proprietario deve poterli leggere dalla Data API. Le route verificano
+  // il JWT PRIMA (requireUser in lib/garmin/dipendenze.ts) e agiscono solo
+  // sulla riga di quell'utente; la callback non ha JWT ed e' legata alla
+  // transazione dallo state monouso. A flag spento il client non viene creato.
+  "app/api/v1/garmin/connection/route.ts",
+  "app/api/v1/garmin/connection/start/route.ts",
+  "app/api/v1/garmin/connection/cancel/route.ts",
+  "app/api/v1/garmin/connection/complete/route.ts",
+  "app/api/v1/garmin/connection/verify/route.ts",
+  "app/api/v1/oauth/garmin/callback/route.ts",
   // Le due route delle notifiche degli store (2026-08-25) erano qui. Sono
   // uscite dalla 190 il 31/08/2026 insieme a F5 e F6: un canale asincrono che
   // revoca un diritto senza che nessun percorso server prolunghi `active_until`
