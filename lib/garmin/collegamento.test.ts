@@ -542,9 +542,7 @@ describe("log e risposte: nessun segreto su un percorso con errori", () => {
     garmin.guasti.set(GARMIN_REGISTRATION_URL, ["rete"]);
     testi.push(await (await gestisciScollegamento(richiesta("DELETE", P, JWT_A), deps)).text());
     testi.push(await (await gestisciScollegamento(richiesta("DELETE", P, JWT_A), deps)).text());
-    // Anche gli state e i verifier generati non compaiono mai.
-    for (const t of deposito.tx) testi.push(t.stateHash);
-    nessunaFuga(testi.slice(0, 5));
+    nessunaFuga(testi);
     expect(uscita.length).toBeGreaterThan(0);
     for (const riga of uscita) expect(riga).toMatch(/^\{"garmin":"[a-z_]+"/);
   });

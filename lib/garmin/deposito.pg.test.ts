@@ -95,15 +95,13 @@ describe.skipIf(!ATTIVO)("deposito SQL su container isolato", () => {
   });
 });
 
-if (ATTIVO) {
-  contrattoDeposito("SQL su container isolato", async () => ({
-    deposito: new DepositoSql(esecutorePsql),
-    nuovoUtente,
-    segnaCancellazione: async (u) => {
-      await psql([`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', now())`], "postgres");
-    },
-  }));
-}
+contrattoDeposito("SQL su container isolato", async () => ({
+  deposito: new DepositoSql(esecutorePsql),
+  nuovoUtente,
+  segnaCancellazione: async (u) => {
+    await psql([`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', now())`], "postgres");
+  },
+}), !ATTIVO);
 
 describe.skipIf(!ATTIVO)("concorrenza reale (connessioni psql separate)", () => {
   it("dieci acquisizioni di lease in parallelo: una sola vince", async () => {

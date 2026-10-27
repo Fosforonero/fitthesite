@@ -40,8 +40,12 @@ describe.each([undefined, "", "false", "TRUE", "1", "yes", " true"])("flag GARMI
     const d = await radice.DELETE(req("DELETE"));
     expect(d.status).toBe(503);
 
-    for (const p of ["start", "cancel", "complete", "verify"]) {
-      const mod = await import(`./${p}/route`);
+    const moduli = {
+      start: () => import("./start/route"), cancel: () => import("./cancel/route"),
+      complete: () => import("./complete/route"), verify: () => import("./verify/route"),
+    };
+    for (const [p, carica] of Object.entries(moduli)) {
+      const mod = await carica();
       const r: Response = await mod.POST(req("POST", `/${p}`));
       expect(r.status).toBe(503);
       expect(await r.json()).toMatchObject({ contractVersion: 1, error: "garmin_non_disponibile" });
@@ -50,8 +54,12 @@ describe.each([undefined, "", "false", "TRUE", "1", "yes", " true"])("flag GARMI
     const page = await cb.GET(new Request("https://www.fitmesh.fit/api/v1/oauth/garmin/callback?code=c&state=s"));
     expect(await page.text()).toContain("fitmeshsync://garmin/callback?esito=non_disponibile");
 
-    for (const t of ["dailies", "sleeps", "activities"]) {
-      const w = await import(`../webhook/${t}/route`);
+    const webhook = {
+      dailies: () => import("../webhook/dailies/route"), sleeps: () => import("../webhook/sleeps/route"),
+      activities: () => import("../webhook/activities/route"),
+    };
+    for (const [t, carica] of Object.entries(webhook)) {
+      const w = await carica();
       const r: Response = await w.POST(new Request(`https://www.fitmesh.fit/api/v1/garmin/webhook/${t}`, { method: "POST", body: "{}" }));
       expect(r.status).toBe(503);
       expect((await r.json()).error).toBe("garmin_non_disponibile");

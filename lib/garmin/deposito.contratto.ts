@@ -35,8 +35,8 @@ async function collegato(b: Banco, garminId = unico("garmin")) {
   return { u, garminId };
 }
 
-export function contrattoDeposito(nome: string, crea: () => Promise<Banco>) {
-  describe(`contratto del deposito: ${nome}`, () => {
+export function contrattoDeposito(nome: string, crea: () => Promise<Banco>, salta = false) {
+  describe.skipIf(salta)(`contratto del deposito: ${nome}`, () => {
     it("avvio, callback monouso, superamento e scadenza", async () => {
       const b = await crea();
       const u = await b.nuovoUtente();
