@@ -2,8 +2,9 @@
  * GARMIN-01: deposito SQL su Postgres ISOLATO (container usa-e-getta).
  *
  * Gira solo se GARMIN01_PG_CONTAINER e' impostata e ha la forma
- * `pg-garmin01-<numero>`: qualunque altro nome (supabase_db_fitmesh compreso)
- * viene rifiutato. Senza la variabile la suite e' SALTATA, e saltata non vuol
+ * `pg-garmin01-<numero>` o `pg-garmin02-<numero>` (banco dell'Incremento B,
+ * con entrambe le migrazioni): qualunque altro nome (supabase_db_fitmesh
+ * compreso) viene rifiutato. Senza la variabile la suite e' SALTATA, e saltata non vuol
  * dire provata.
  *
  * Le chiamate passano da psql dentro il container con `set role service_role`:
@@ -18,7 +19,7 @@ import { contrattoDeposito } from "./deposito.contratto";
 import { DepositoSql, type EsecutoreRpc } from "./deposito";
 
 const CONTAINER = process.env.GARMIN01_PG_CONTAINER ?? "";
-const ATTIVO = /^pg-garmin01-\d+$/.test(CONTAINER);
+const ATTIVO = /^pg-garmin0[12]-\d+$/.test(CONTAINER);
 
 function psql(sql: string[], ruolo = "service_role"): Promise<string> {
   const args = ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-At", "-q", "-v", "ON_ERROR_STOP=1"];
@@ -81,7 +82,8 @@ describe.skipIf(!ATTIVO)("deposito SQL su container isolato", () => {
     const c = JSON.parse(r);
     expect(c).toEqual({
       rls: true, policy: 0, usage_anon: false, usage_auth: false, tab_anon: 0, tab_auth: 0,
-      fn_totali: 14, fn_anon: 0, fn_auth: 0, fn_service: 14, fn_definer: 0, acl_public: 0,
+      // 14 dell'Incremento A + 6 dell'Incremento B (20261027180000).
+      fn_totali: 20, fn_anon: 0, fn_auth: 0, fn_service: 20, fn_definer: 0, acl_public: 0,
     });
   });
 
