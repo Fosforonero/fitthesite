@@ -1,82 +1,16 @@
 /**
- * POST /api/v1/oauth/garmin/refresh — refresh token OAuth2 server-side.
+ * POST /api/v1/oauth/garmin/refresh: RITIRATA (GARMIN-01).
  *
- * SCAFFOLD. Body (JSON): { refresh_token: string }
- * Risposte: 200 { access_token, refresh_token, expires_at, expires_at_ms, token_type }
- *           400 invalid_body | missing_fields · 429 rate_limit_exceeded
- *           502 garmin_api_error · 500 server_error | server_misconfigured
+ * La versione precedente era pubblica (nessun JWT FitMesh), accettava un
+ * verifier PKCE opzionale e restituiva al chiamante il corpo delle risposte
+ * Garmin. Scambio e rinnovo ora avvengono solo dentro il backend
+ * (lib/garmin/servizio.ts), dietro le route autenticate /api/v1/garmin/connection/*.
+ * Questa route non legge il corpo e non chiama nessuno.
  */
+import { rispostaErrore } from "@/lib/garmin/http";
+
 export const dynamic = "force-dynamic";
 
-import { z } from "zod";
-
-import {
-  GarminApiError,
-  checkRateLimit,
-  extractIp,
-  refreshGarminToken,
-} from "@/lib/oauth/garmin-backend";
-
-const bodySchema = z.object({
-  refresh_token: z.string().min(1),
-});
-
-export async function POST(req: Request): Promise<Response> {
-  const ip = extractIp(req);
-  if (!checkRateLimit(ip)) {
-    return jsonError(429, "rate_limit_exceeded", {
-      message: "Troppi tentativi, riprova tra un minuto",
-    });
-  }
-
-  let raw: unknown;
-  try {
-    raw = await req.json();
-  } catch {
-    return jsonError(400, "invalid_body", { message: "JSON non valido" });
-  }
-
-  const parsed = bodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return jsonError(400, "missing_fields", {
-      issues: parsed.error.flatten().fieldErrors,
-    });
-  }
-
-  try {
-    const token = await refreshGarminToken(parsed.data.refresh_token);
-    return jsonOk({
-      access_token: token.access_token,
-      refresh_token: token.refresh_token,
-      expires_at: token.expires_at,
-      expires_at_ms: token.expires_at * 1000,
-      token_type: token.token_type,
-    });
-  } catch (err) {
-    if (err instanceof GarminApiError) {
-      return jsonError(502, "garmin_api_error", {
-        garminStatus: err.garminStatus,
-        garminBody: err.garminBody,
-      });
-    }
-    if (err instanceof Error && err.message.includes("env Vercel")) {
-      return jsonError(500, "server_misconfigured", { message: err.message });
-    }
-    console.error("[garmin/refresh] unexpected error:", err);
-    return jsonError(500, "server_error");
-  }
-}
-
-function jsonError(status: number, code: string, details?: unknown): Response {
-  return new Response(
-    JSON.stringify({ error: code, ...(details ? { details } : {}) }),
-    { status, headers: { "content-type": "application/json" } }
-  );
-}
-
-function jsonOk(body: object): Response {
-  return new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { "content-type": "application/json" },
-  });
+export async function POST(): Promise<Response> {
+  return rispostaErrore("endpoint_ritirato");
 }

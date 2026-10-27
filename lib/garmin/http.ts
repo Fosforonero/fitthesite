@@ -1,0 +1,244 @@
+/**
+ * GARMIN-01: gestori HTTP delle route del contratto v1.
+ *
+ * Ordine fisso in ogni gestore: (1) flag, (2) versione del contratto,
+ * (3) configurazione completa, (4) limite di frequenza, (5) JWT, (6) logica.
+ * A flag spento si esce al passo 1: nessuna verifica del JWT, nessuna
+ * chiamata a Supabase o a Garmin.
+ */
+import {
+  GARMIN_CONTRACT_HEADER,
+  GARMIN_CONTRACT_VERSION,
+  type GarminConfig,
+} from "./config";
+import { casuale43 } from "./cripto";
+import type { DepositoGarmin } from "./deposito";
+import { CODICI_ERRORE, ErroreGarmin, type CodiceErroreGarmin } from "./errori";
+import { logGarmin } from "./registro";
+import {
+  annullaCollegamento,
+  avviaCollegamento,
+  completaCollegamento,
+  CONNESSIONE_NON_DISPONIBILE,
+  deepLinkRitorno,
+  gestisciCallback,
+  leggiStato,
+  scollega,
+  verificaPermessi,
+  type DipendenzeServizio,
+  type EsitoCallback,
+} from "./servizio";
+import type { TrasportoGarmin } from "./trasporto";
+
+export type EsitoAutenticazione =
+  | { userId: string }
+  | { errore: "missing_bearer_token" | "invalid_or_expired_token" | "garmin_configurazione_incompleta" };
+
+export type DipendenzeRoute = {
+  config: () => GarminConfig;
+  autentica: (req: Request) => Promise<EsitoAutenticazione>;
+  deposito: () => DepositoGarmin;
+  trasporto: TrasportoGarmin;
+  ora?: () => Date;
+  casuale?: () => string;
+  uuid?: () => string;
+  limita?: (req: Request) => boolean;
+};
+
+const INTESTAZIONI = {
+  "content-type": "application/json",
+  "cache-control": "no-store",
+  [GARMIN_CONTRACT_HEADER]: String(GARMIN_CONTRACT_VERSION),
+};
+
+export function rispostaJson(status: number, corpo: Record<string, unknown>): Response {
+  return new Response(JSON.stringify({ contractVersion: GARMIN_CONTRACT_VERSION, ...corpo }), {
+    status,
+    headers: INTESTAZIONI,
+  });
+}
+
+export function rispostaErrore(
+  codice: CodiceErroreGarmin,
+  riprovabile: boolean = CODICI_ERRORE[codice].riprovabile,
+  extra: Record<string, unknown> = {},
+): Response {
+  return rispostaJson(CODICI_ERRORE[codice].http, { error: codice, riprovabile, ...extra });
+}
+
+type Preparato =
+  | { risposta: Response }
+  | { userId: string; servizio: DipendenzeServizio };
+
+async function prepara(req: Request, deps: DipendenzeRoute, limitare: boolean): Promise<Preparato> {
+  const cfg = deps.config();
+  if (!cfg.enabled) return { risposta: rispostaErrore("garmin_non_disponibile") };
+  const v = req.headers.get(GARMIN_CONTRACT_HEADER);
+  if (v !== null && v.trim() !== String(GARMIN_CONTRACT_VERSION)) {
+    return { risposta: rispostaErrore("versione_contratto_non_supportata") };
+  }
+  if (!cfg.completa) return { risposta: rispostaErrore("garmin_configurazione_incompleta") };
+  if (limitare && deps.limita && !deps.limita(req)) {
+    return { risposta: rispostaErrore("troppe_richieste") };
+  }
+  const a = await deps.autentica(req);
+  if ("errore" in a) return { risposta: rispostaErrore(a.errore) };
+  return {
+    userId: a.userId,
+    servizio: {
+      config: cfg,
+      deposito: deps.deposito(),
+      trasporto: deps.trasporto,
+      ora: deps.ora ?? (() => new Date()),
+      casuale: deps.casuale ?? casuale43,
+      uuid: deps.uuid ?? (() => crypto.randomUUID()),
+    },
+  };
+}
+
+async function esegui(fn: () => Promise<Response>, contesto?: () => Promise<Record<string, unknown>>) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof ErroreGarmin) {
+      const extra = contesto ? await contesto().catch(() => ({})) : {};
+      return rispostaErrore(e.codice, e.riprovabile, extra);
+    }
+    logGarmin("errore_inatteso");
+    return rispostaErrore("errore_interno");
+  }
+}
+
+/** Corpo JSON piccolo e opzionale. `null` = corpo non valido. */
+async function leggiCorpo(req: Request, obbligatorio: boolean): Promise<Record<string, unknown> | null> {
+  let testo: string;
+  try {
+    testo = await req.text();
+  } catch {
+    return null;
+  }
+  if (testo.length > 2048) return null;
+  if (testo.trim() === "") return obbligatorio ? null : {};
+  try {
+    const j = JSON.parse(testo);
+    return j && typeof j === "object" && !Array.isArray(j) ? (j as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ── Route dell'app (JWT) ────────────────────────────────────────────────────
+
+/** GET /api/v1/garmin/connection */
+export async function gestisciStato(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  if (!deps.config().enabled) {
+    return rispostaJson(200, { disponibile: false, connessione: CONNESSIONE_NON_DISPONIBILE });
+  }
+  const p = await prepara(req, deps, false);
+  if ("risposta" in p) return p.risposta;
+  return esegui(async () =>
+    rispostaJson(200, { disponibile: true, connessione: await leggiStato(p.servizio, p.userId) }));
+}
+
+/** POST /api/v1/garmin/connection/start */
+export async function gestisciAvvio(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const p = await prepara(req, deps, true);
+  if ("risposta" in p) return p.risposta;
+  return esegui(async () => rispostaJson(201, await avviaCollegamento(p.servizio, p.userId)),
+    async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+}
+
+/** POST /api/v1/garmin/connection/cancel */
+export async function gestisciAnnullamento(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const p = await prepara(req, deps, true);
+  if ("risposta" in p) return p.risposta;
+  return esegui(async () => rispostaJson(200, await annullaCollegamento(p.servizio, p.userId)));
+}
+
+/** POST /api/v1/garmin/connection/complete  corpo { ritorno } */
+export async function gestisciCompletamento(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const p = await prepara(req, deps, true);
+  if ("risposta" in p) return p.risposta;
+  const corpo = await leggiCorpo(req, true);
+  if (!corpo) return rispostaErrore("richiesta_non_valida");
+  return esegui(async () => rispostaJson(200, await completaCollegamento(p.servizio, p.userId, corpo.ritorno)),
+    async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+}
+
+/** POST /api/v1/garmin/connection/verify */
+export async function gestisciVerifica(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const p = await prepara(req, deps, true);
+  if ("risposta" in p) return p.risposta;
+  return esegui(async () => rispostaJson(200, await verificaPermessi(p.servizio, p.userId)),
+    async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+}
+
+/** DELETE /api/v1/garmin/connection  corpo opzionale { motivo } */
+export async function gestisciScollegamento(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const p = await prepara(req, deps, true);
+  if ("risposta" in p) return p.risposta;
+  const corpo = await leggiCorpo(req, false);
+  if (!corpo) return rispostaErrore("richiesta_non_valida");
+  const motivo = corpo.motivo ?? "utente";
+  if (motivo !== "utente" && motivo !== "cancellazione_account") return rispostaErrore("richiesta_non_valida");
+  return esegui(async () => rispostaJson(200, await scollega(p.servizio, p.userId, motivo)),
+    async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+}
+
+// ── Callback registrata (browser, senza JWT) ────────────────────────────────
+
+function paginaRitorno(esito: EsitoCallback, ritorno?: string): Response {
+  const link = deepLinkRitorno(esito, ritorno);
+  // Il link contiene solo caratteri sicuri (schema fisso + base64url), ma lo
+  // si codifica comunque per l'HTML.
+  const h = link.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const html = `<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=${h}">
+<title>FitMesh Sync</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem">
+<p>Torna a FitMesh Sync per vedere l'esito del collegamento.</p>
+<p>Return to FitMesh Sync to see the result.</p>
+<p><a href="${h}">Apri FitMesh Sync / Open FitMesh Sync</a></p>
+</body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    },
+  });
+}
+
+/** GET /api/v1/oauth/garmin/callback */
+export async function gestisciCallbackGarmin(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const cfg = deps.config();
+  if (!cfg.enabled || !cfg.completa) return paginaRitorno("non_disponibile");
+  const q = new URL(req.url).searchParams;
+  // Parametri ripetuti = richiesta non valida (niente scelta arbitraria).
+  for (const k of ["state", "code", "error"]) {
+    if (q.getAll(k).length > 1) return paginaRitorno("non_valida");
+  }
+  try {
+    const r = await gestisciCallback(
+      {
+        config: cfg,
+        deposito: deps.deposito(),
+        trasporto: deps.trasporto,
+        ora: deps.ora ?? (() => new Date()),
+        casuale: deps.casuale ?? casuale43,
+        uuid: deps.uuid ?? (() => crypto.randomUUID()),
+      },
+      { state: q.get("state"), code: q.get("code"), error: q.get("error") },
+    );
+    return paginaRitorno(r.esito, r.ritorno);
+  } catch {
+    logGarmin("callback_errore_interno");
+    return paginaRitorno("non_valida");
+  }
+}
