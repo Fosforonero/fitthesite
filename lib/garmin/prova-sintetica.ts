@@ -15,6 +15,7 @@ import {
   type GarminConfig,
 } from "./config";
 import { DepositoMemoria } from "./deposito-memoria";
+import type { DepositoGarmin } from "./deposito";
 import type { DipendenzeRoute } from "./http";
 import { ErroreTrasporto, type RichiestaGarmin, type RispostaGarmin } from "./trasporto";
 
@@ -173,10 +174,10 @@ export const JWT_A = "jwt-finto-utente-a";
 export const JWT_B = "jwt-finto-utente-b";
 
 /** Dipendenze di route con JWT finti: A e B validi, tutto il resto respinto. */
-export function dipendenzeFinte(o: {
-  garmin: GarminFinto; deposito?: DepositoMemoria; orologio?: Orologio; config?: GarminConfig;
+export function dipendenzeFinte<D extends DepositoGarmin = DepositoMemoria>(o: {
+  garmin: GarminFinto; deposito?: D; orologio?: Orologio; config?: GarminConfig;
 }) {
-  const deposito = o.deposito ?? new DepositoMemoria();
+  const deposito = (o.deposito ?? new DepositoMemoria()) as D;
   const orologio = o.orologio ?? new Orologio();
   const chiamate = { autentica: 0, deposito: 0 };
   const deps: DipendenzeRoute = {
