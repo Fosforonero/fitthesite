@@ -89,6 +89,13 @@ const nonDisponibile = (): Response => errore(503, "non_disponibile", false);
 const troppeRichieste = (): Response => errore(429, "troppe_richieste", true);
 const configIncompleta = (): Response => errore(503, "polar_configurazione_incompleta", true);
 
+/**
+ * Risposta della guardia delle route (cablaggio.ts) quando un gestore lancia:
+ * archivio irraggiungibile, migration non applicata, errore imprevisto. Codice
+ * stabile, nessun testo dell'eccezione.
+ */
+export const erroreInterno = (): Response => errore(500, "errore_interno", true);
+
 /* ─────────────────────── vista della connessione ─────────────────────── */
 
 const CATEGORIE_NON_LETTE = {
@@ -168,7 +175,10 @@ async function ingresso(
 ): Promise<{ userId: string; cfg: ConfigPolar; store: PolarStore } | Response> {
   if (!d.abilitato()) return nonDisponibile();
   const a = await d.autentica(req);
-  if (a instanceof Response) return a;
+  // Un 5xx dell'autenticazione e' configurazione mancante (requireUser senza
+  // le variabili Supabase pubbliche): si risponde chiuso e pulito, non con il
+  // suo codice interno. 401 e gli altri 4xx passano invariati.
+  if (a instanceof Response) return a.status >= 500 ? configIncompleta() : a;
   if (!d.limite(`polar:${nome}:${a.userId}`)) return troppeRichieste();
   const cfg = d.config();
   const store = d.store();
@@ -288,6 +298,9 @@ function paginaRitorno(esito: EsitoRitorno, ritorno?: string): Response {
     },
   });
 }
+
+/** Pagina della guardia per la callback (nessun JSON: e' il browser). */
+export const paginaNonDisponibile = (): Response => paginaRitorno("non_disponibile");
 
 export async function gestisciCallback(req: Request, d: DipendenzePolar): Promise<Response> {
   if (!d.abilitato()) return paginaRitorno("non_disponibile");

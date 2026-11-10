@@ -1,11 +1,13 @@
 /**
  * Archivio su Supabase (service role): tabelle `polar_connessioni` e
- * `polar_transazioni` della migration PROPOSTA in
- * supabase/proposte-non-applicate/. Le tabelle hanno RLS attiva senza policy:
- * nessun client dell'app le legge; solo il backend, con la service role.
+ * `polar_transazioni` di supabase/migrations/20261110130000_polar_connessioni.sql.
+ * Le tabelle hanno RLS attiva senza policy e privilegi revocati ad anon e
+ * authenticated: nessun client dell'app le legge; solo il backend, con la
+ * service role.
  *
- * STATO: scritto e verificato dal compilatore, MAI eseguito contro un database
- * (la migration non e' applicata). Le operazioni ATOMICHE del contratto sono
+ * STATO (10/11/2026): provato contro PG17 di Supabase usa-e-getta attraverso
+ * PostgREST (supabase/tests/polar/prova-migration-polar.sh); MAI eseguito su
+ * Production (migration non applicata). Le operazioni ATOMICHE del contratto sono
  * UPDATE condizionali con RETURNING: se nessuna riga torna, una lettura
  * successiva serve solo a SPIEGARE perche' (non a decidere).
  */

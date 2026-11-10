@@ -14,8 +14,44 @@ import { checkRateLimit, extractIp } from "@/lib/oauth/shared";
 
 import { ClientAccessLink } from "./accesslink";
 import { chiaveDaBase64 } from "./custodia";
-import type { ConfigPolar, DipendenzePolar } from "./gestori";
+import {
+  erroreInterno,
+  paginaNonDisponibile,
+  type ConfigPolar,
+  type DipendenzePolar,
+} from "./gestori";
 import { StoreSupabase } from "./store-supabase";
+
+type Gestore = (req: Request, d: DipendenzePolar) => Promise<Response>;
+
+/**
+ * Guardia di OGNI route: un gestore che lancia (archivio irraggiungibile,
+ * tabella assente perche' la migration non e' applicata, errore imprevisto)
+ * diventa una risposta chiusa con codice stabile. Il log porta solo il nome
+ * della route e il codice: mai il messaggio dell'eccezione, che puo' contenere
+ * testo del database o di Polar.
+ */
+async function protetta(
+  nome: string,
+  gestore: Gestore,
+  req: Request,
+  ripiego: () => Response,
+): Promise<Response> {
+  try {
+    return await gestore(req, dipendenzeReali(req));
+  } catch {
+    console.error(`[polar] ${nome}: errore_interno`);
+    return ripiego();
+  }
+}
+
+/** Route JSON con JWT: ripiego 500 `errore_interno`. */
+export const rispondiJson = (nome: string, gestore: Gestore, req: Request): Promise<Response> =>
+  protetta(nome, gestore, req, erroreInterno);
+
+/** Callback nel browser: ripiego la pagina `non_disponibile`. */
+export const rispondiPagina = (nome: string, gestore: Gestore, req: Request): Promise<Response> =>
+  protetta(nome, gestore, req, paginaNonDisponibile);
 
 export function polarAbilitato(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.POLAR_DIRECT_ENABLED === "true";

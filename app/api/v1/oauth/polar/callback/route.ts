@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { dipendenzeReali } from "@/lib/polar/cablaggio";
+import { rispondiPagina } from "@/lib/polar/cablaggio";
 import { gestisciCallback } from "@/lib/polar/gestori";
 
 /**
@@ -8,5 +8,5 @@ import { gestisciCallback } from "@/lib/polar/gestori";
  * browser, SENZA JWT. Mai `code` o `state` nel deep link verso l'app.
  */
 export async function GET(req: Request): Promise<Response> {
-  return gestisciCallback(req, dipendenzeReali(req));
+  return rispondiPagina("callback", gestisciCallback, req);
 }

@@ -5,8 +5,8 @@
  * (6.4, 6.5): ognuna deve essere un'unica istruzione condizionale nel
  * database (UPDATE ... WHERE stato = ... AND scade_il > ... RETURNING), mai
  * una lettura seguita da una scrittura. L'implementazione di prova e' in
- * memoria (store-memoria.ts); quella su Supabase richiede la migration
- * proposta in supabase/proposte-non-applicate/ e non e' stata eseguita.
+ * memoria (store-memoria.ts); quella su Supabase (store-supabase.ts) richiede
+ * supabase/migrations/20261110130000_polar_connessioni.sql.
  */
 import type { StatoConnessione } from "./costanti";
 
