@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+
+import { ClientAccessLink } from "./accesslink";
+
+const cred = { clientId: "cid", clientSecret: "SEGRETO" };
+
+function fetchCon(risposta: () => Response | Promise<Response>) {
+  const chiamate: { url: string; init: RequestInit }[] = [];
+  const f = (async (url: string, init: RequestInit) => {
+    chiamate.push({ url, init });
+    return risposta();
+  }) as unknown as typeof fetch;
+  return { f, chiamate };
+}
+const json = (corpo: unknown, status = 200, h: Record<string, string> = {}) =>
+  new Response(JSON.stringify(corpo), { status, headers: { "content-type": "application/json", ...h } });
+
+describe("scambio del codice", () => {
+  it("Basic con client id e segreto, form urlencoded, redirect e codice nel corpo", async () => {
+    const { f, chiamate } = fetchCon(() => json({ access_token: "T", token_type: "bearer", x_user_id: 55, expires_in: 100 }));
+    const r = await new ClientAccessLink(f).scambiaCodice("COD", "https://r/cb", cred);
+    expect(r).toEqual({ ok: true, dati: { accessToken: "T", polarUserId: "55", scadeTraSec: 100 } });
+    expect(chiamate[0].url).toBe("https://polarremote.com/v2/oauth2/token");
+    const h = chiamate[0].init.headers as Record<string, string>;
+    expect(h.Authorization).toBe("Basic " + Buffer.from("cid:SEGRETO").toString("base64"));
+    expect(h["Content-Type"]).toBe("application/x-www-form-urlencoded");
+    const corpo = new URLSearchParams(chiamate[0].init.body as string);
+    expect(corpo.get("grant_type")).toBe("authorization_code");
+    expect(corpo.get("code")).toBe("COD");
+    expect(corpo.get("redirect_uri")).toBe("https://r/cb");
+  });
+
+  it("senza expires_in: scadeTraSec null, mai un default inventato", async () => {
+    const { f } = fetchCon(() => json({ access_token: "T", token_type: "Bearer", x_user_id: "9" }));
+    const r = await new ClientAccessLink(f).scambiaCodice("c", "r", cred);
+    expect(r).toEqual({ ok: true, dati: { accessToken: "T", polarUserId: "9", scadeTraSec: null } });
+  });
+
+  it("risposta con forma inattesa: non_valida (token vuoto, tipo diverso, id mancante, scadenza strana)", async () => {
+    const casi: unknown[] = [
+      { access_token: "", token_type: "bearer", x_user_id: 1 },
+      { access_token: "T", token_type: "mac", x_user_id: 1 },
+      { access_token: "T", token_type: "bearer" },
+      { access_token: "T", token_type: "bearer", x_user_id: 1, expires_in: -3 },
+      { access_token: "T", token_type: "bearer", x_user_id: 1, expires_in: "100" },
+      [],
+      "testo",
+    ];
+    for (const c of casi) {
+      const { f } = fetchCon(() => json(c));
+      expect(await new ClientAccessLink(f).scambiaCodice("c", "r", cred), JSON.stringify(c)).toEqual({ ok: false, tipo: "non_valida" });
+    }
+    const { f } = fetchCon(() => new Response("<html>502</html>", { status: 200 }));
+    expect(await new ClientAccessLink(f).scambiaCodice("c", "r", cred)).toEqual({ ok: false, tipo: "non_valida" });
+  });
+
+  it("stati HTTP classificati, mai il corpo di Polar; 429 con attesa limitata", async () => {
+    const mappa: [number, string][] = [[400, "rifiutato"], [401, "non_autorizzato"], [403, "non_consentito"], [404, "non_trovato"], [409, "conflitto"], [429, "limite"], [500, "server"], [503, "server"]];
+    for (const [status, tipo] of mappa) {
+      const { f } = fetchCon(() => new Response("TESTO-DI-POLAR-SEGRETO", { status }));
+      const r = await new ClientAccessLink(f).scambiaCodice("c", "r", cred);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.tipo).toBe(tipo);
+      expect(JSON.stringify(r)).not.toContain("TESTO-DI-POLAR");
+    }
+    const { f } = fetchCon(() => new Response("", { status: 429, headers: { "retry-after": "999999" } }));
+    const r = await new ClientAccessLink(f).scambiaCodice("c", "r", cred);
+    expect(r).toEqual({ ok: false, tipo: "limite", attesaSec: 900 });
+  });
+
+  it("errore di rete: rete", async () => {
+    const f = (async () => {
+      throw new Error("ECONNRESET dettaglio interno");
+    }) as unknown as typeof fetch;
+    const r = await new ClientAccessLink(f).scambiaCodice("c", "r", cred);
+    expect(r).toEqual({ ok: false, tipo: "rete" });
+  });
+});
+
+describe("registrazione, deregistrazione, esercizi", () => {
+  it("registrazione: Bearer, member-id nel corpo; 200 registrato, 409 gia_registrato, 403 non_consentito", async () => {
+    const a = fetchCon(() => new Response(null, { status: 200 }));
+    expect(await new ClientAccessLink(a.f).registraUtente("T", "mem")).toEqual({ ok: true, dati: "registrato" });
+    expect(a.chiamate[0].url).toBe("https://www.polaraccesslink.com/v3/users");
+    expect((a.chiamate[0].init.headers as Record<string, string>).Authorization).toBe("Bearer T");
+    expect(JSON.parse(a.chiamate[0].init.body as string)).toEqual({ "member-id": "mem" });
+    const b = fetchCon(() => new Response("x", { status: 409 }));
+    expect(await new ClientAccessLink(b.f).registraUtente("T", "m")).toEqual({ ok: true, dati: "gia_registrato" });
+    const c = fetchCon(() => new Response("x", { status: 403 }));
+    expect(await new ClientAccessLink(c.f).registraUtente("T", "m")).toEqual({ ok: false, tipo: "non_consentito" });
+  });
+
+  it("deregistrazione: DELETE su /users/{id} codificato; 204 ok", async () => {
+    const a = fetchCon(() => new Response(null, { status: 204 }));
+    expect(await new ClientAccessLink(a.f).deregistraUtente("12/3", "T")).toEqual({ ok: true, dati: true });
+    expect(a.chiamate[0].url).toBe("https://www.polaraccesslink.com/v3/users/12%2F3");
+    expect(a.chiamate[0].init.method).toBe("DELETE");
+  });
+
+  it("esercizi: elenco di oggetti; 204 vuoto; un elemento non-oggetto rende non valida TUTTA la risposta", async () => {
+    const a = fetchCon(() => json([{ id: 1 }, { id: 2 }]));
+    const r = await new ClientAccessLink(a.f).elencaEsercizi("T");
+    expect(r).toEqual({ ok: true, dati: [{ id: 1 }, { id: 2 }] });
+    expect(a.chiamate[0].url).toBe("https://www.polaraccesslink.com/v3/exercises");
+    const b = fetchCon(() => new Response(null, { status: 204 }));
+    expect(await new ClientAccessLink(b.f).elencaEsercizi("T")).toEqual({ ok: true, dati: [] });
+    const c = fetchCon(() => json([{ id: 1 }, "stringa"]));
+    expect(await new ClientAccessLink(c.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "non_valida" });
+    const d = fetchCon(() => json({ non: "un elenco" }));
+    expect(await new ClientAccessLink(d.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "non_valida" });
+  });
+});

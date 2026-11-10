@@ -1,0 +1,684 @@
+/**
+ * Polar AccessLink: gestori delle route (contratto APP/backend v1).
+ *
+ * Ogni gestore e' una funzione pura delle sue dipendenze (`DipendenzePolar`):
+ * flag, configurazione, archivio, client Polar, autenticazione, limite, orologio.
+ * Le route in `app/api/v1/...` sono soltanto il cablaggio reale; le prove
+ * iniettano archivio in memoria e Polar finto.
+ *
+ * Regole che qui sono verificate dai test:
+ *  - flag spento: nessuna chiamata a database, Polar o autenticazione;
+ *  - mai un token, un codice, un `x_user_id`, un `member-id`, un testo o uno
+ *    stato di Polar in una risposta, in un deep link o in un log;
+ *  - il proprietario e' SEMPRE `auth.uid()` del JWT: un id nel corpo e' ignorato;
+ *  - "collegato" non vuol dire "dati ricevuti".
+ *
+ * NON implementati in questa fetta (restano nel contratto, vedi LEGGIMI di
+ * lib/polar): `verify`, `dati/aggiorna`, le categorie diverse da `esercizi`,
+ * lo stato `permessi_parziali`, `scaduto` per durata, l'acquisizione per
+ * notifica o webhook, il ritiro dell'exchange vecchio.
+ */
+import {
+  CONTRACT_VERSION,
+  FINESTRA_MASSIMA_GIORNI,
+  FORMA_TOKEN_OPACO,
+  HEADER_CONTRATTO,
+  LIMITE_SCOLLEGAMENTO_MS,
+  POLAR_AUTHORIZATION_URL,
+  POLAR_REDIRECT_URI,
+  POLAR_SCOPE,
+  SCADENZA_TRANSAZIONE_MS,
+  SCHEMA_RITORNO_APP,
+  type StatoConnessione,
+} from "./costanti";
+import type { ClientAccessLink } from "./accesslink";
+import {
+  accountRef,
+  cifra,
+  decifra,
+  hashOpaco,
+  nuovoMemberId,
+  nuovoTokenOpaco,
+} from "./custodia";
+import type { PolarStore, RigaConnessione } from "./store";
+
+export interface ConfigPolar {
+  clientId: string;
+  clientSecret: string;
+  /** Chiave di cifratura (32 byte). */
+  chiave: Buffer;
+}
+
+export interface DipendenzePolar {
+  abilitato(): boolean;
+  config(): ConfigPolar | null;
+  store(): PolarStore | null;
+  polar: ClientAccessLink;
+  /** Verifica il JWT: l'utente, oppure la Response di errore da restituire. */
+  autentica(req: Request): Promise<{ userId: string } | Response>;
+  /** true = la richiesta puo' procedere. */
+  limite(chiave: string): boolean;
+  adesso(): Date;
+}
+
+/* ─────────────────────────── risposte ─────────────────────────── */
+
+const INTESTAZIONI_JSON = {
+  "content-type": "application/json",
+  "cache-control": "no-store",
+  [HEADER_CONTRATTO]: String(CONTRACT_VERSION),
+};
+
+function json(status: number, corpo: Record<string, unknown>): Response {
+  return new Response(JSON.stringify({ contractVersion: CONTRACT_VERSION, ...corpo }), {
+    status,
+    headers: INTESTAZIONI_JSON,
+  });
+}
+
+function errore(
+  status: number,
+  codice: string,
+  riprovabile: boolean,
+  extra: Record<string, unknown> = {},
+): Response {
+  return json(status, { error: codice, riprovabile, ...extra });
+}
+
+const nonDisponibile = (): Response => errore(503, "non_disponibile", false);
+const troppeRichieste = (): Response => errore(429, "troppe_richieste", true);
+const configIncompleta = (): Response => errore(503, "polar_configurazione_incompleta", true);
+
+/* ─────────────────────── vista della connessione ─────────────────────── */
+
+const CATEGORIE_NON_LETTE = {
+  esercizi: "non_letta",
+  attivita: "non_letta",
+  sonno: "non_letta",
+  recuperoNotturno: "non_letta",
+  fcContinua: "non_letta",
+} as const;
+
+/**
+ * Cio' che l'app puo' vedere. Mai token, mai id Polar, mai member-id: solo
+ * `accountRef` (impronta HMAC) e istanti.
+ */
+export function vistaConnessione(
+  riga: RigaConnessione | null,
+  opzioni: { adesso: Date; transazioneAperta?: boolean },
+): Record<string, unknown> {
+  let stato: StatoConnessione = riga?.stato ?? "non_collegato";
+  if (
+    stato === "scollegamento_in_corso" &&
+    riga?.scollegamentoIniziatoIl &&
+    opzioni.adesso.getTime() - Date.parse(riga.scollegamentoIniziatoIl) > LIMITE_SCOLLEGAMENTO_MS
+  ) {
+    stato = "scollegamento_incerto";
+  }
+  if (stato === "non_collegato" && opzioni.transazioneAperta) stato = "in_corso";
+  return {
+    stato,
+    generazione: riga?.generazione ?? 0,
+    accountRef: stato === "collegato" || stato === "revocato" ? (riga?.accountRef ?? null) : null,
+    collegatoIl: riga?.collegatoIl ?? null,
+    consensiVerificatiIl: null,
+    scadenzaCollegamentoIl: riga?.scadenzaCollegamentoIl ?? null,
+    primoDatoRicevutoIl: riga?.primoDatoRicevutoIl ?? null,
+    ultimoDatoValidoIl: riga?.ultimoDatoValidoIl ?? null,
+    ultimaLetturaRiuscitaIl: riga?.ultimaLetturaRiuscitaIl ?? null,
+    ultimoTentativoIl: riga?.ultimoTentativoIl ?? null,
+    // Il backend non ha ancora una finestra di freschezza: non lo afferma.
+    datiAggiornati: false,
+    categorie: CATEGORIE_NON_LETTE,
+    transazione: null,
+    riautorizzazioneNecessaria: stato === "revocato" || stato === "scaduto",
+    ultimoErrore: riga?.ultimoErrore ?? null,
+  };
+}
+
+function rigaVuota(userId: string): RigaConnessione {
+  return {
+    userId,
+    stato: "non_collegato",
+    generazione: 0,
+    accountRef: null,
+    tokenCifrato: null,
+    polarUserIdCifrato: null,
+    memberId: null,
+    collegatoIl: null,
+    scadenzaCollegamentoIl: null,
+    scollegamentoIniziatoIl: null,
+    primoDatoRicevutoIl: null,
+    ultimoDatoValidoIl: null,
+    ultimaLetturaRiuscitaIl: null,
+    ultimoTentativoIl: null,
+    ultimoErrore: null,
+  };
+}
+
+const aadToken = (userId: string) => `${userId}|polar-token`;
+const aadUid = (userId: string) => `${userId}|polar-uid`;
+const aadCodice = (stateHash: string) => `polar-code|${stateHash}`;
+
+/** Passi comuni: flag, JWT, limite, configurazione. */
+async function ingresso(
+  req: Request,
+  d: DipendenzePolar,
+  nome: string,
+): Promise<{ userId: string; cfg: ConfigPolar; store: PolarStore } | Response> {
+  if (!d.abilitato()) return nonDisponibile();
+  const a = await d.autentica(req);
+  if (a instanceof Response) return a;
+  if (!d.limite(`polar:${nome}:${a.userId}`)) return troppeRichieste();
+  const cfg = d.config();
+  const store = d.store();
+  if (!cfg || !store) return configIncompleta();
+  return { userId: a.userId, cfg, store };
+}
+
+/* ───────────────────── GET /api/v1/polar/connection ───────────────────── */
+
+export async function gestisciStato(req: Request, d: DipendenzePolar): Promise<Response> {
+  // Flag spento: nessuna autenticazione, nessuna chiamata esterna (principio 5).
+  if (!d.abilitato()) {
+    return json(200, {
+      disponibile: false,
+      connessione: {
+        ...vistaConnessione(null, { adesso: d.adesso() }),
+        stato: "non_disponibile",
+      },
+    });
+  }
+  const i = await ingresso(req, d, "stato");
+  if (i instanceof Response) return i;
+  const riga = await i.store.leggiConnessione(i.userId);
+  const aperta = await i.store.transazioneAperta(i.userId, d.adesso());
+  return json(200, {
+    disponibile: true,
+    connessione: vistaConnessione(riga, { adesso: d.adesso(), transazioneAperta: aperta }),
+  });
+}
+
+/* ──────────────── POST /api/v1/polar/connection/start ──────────────── */
+
+export async function gestisciAvvio(req: Request, d: DipendenzePolar): Promise<Response> {
+  const i = await ingresso(req, d, "avvio");
+  if (i instanceof Response) return i;
+  const riga = await i.store.leggiConnessione(i.userId);
+  if (riga?.stato === "collegato" || riga?.stato === "permessi_parziali") {
+    return errore(409, "polar_gia_collegato", false);
+  }
+  if (riga?.stato === "scollegamento_in_corso" || riga?.stato === "scollegamento_incerto") {
+    return errore(409, "scollegamento_in_sospeso", false);
+  }
+  await i.store.annullaAperte(i.userId);
+  const state = nuovoTokenOpaco();
+  const scadeIl = new Date(d.adesso().getTime() + SCADENZA_TRANSAZIONE_MS);
+  await i.store.creaTransazione({ userId: i.userId, stateHash: hashOpaco(state), scadeIl });
+  const url = new URL(POLAR_AUTHORIZATION_URL);
+  url.searchParams.set("response_type", "code");
+  url.searchParams.set("client_id", i.cfg.clientId);
+  url.searchParams.set("redirect_uri", POLAR_REDIRECT_URI);
+  url.searchParams.set("scope", POLAR_SCOPE);
+  url.searchParams.set("state", state);
+  return json(201, {
+    authorizeUrl: url.toString(),
+    scadeIl: scadeIl.toISOString(),
+    // Da `non_collegato`, `revocato` o `scaduto` una transazione aperta e' `in_corso`.
+    connessione: {
+      ...vistaConnessione(riga, { adesso: d.adesso(), transazioneAperta: true }),
+      stato: "in_corso",
+    },
+  });
+}
+
+/* ──────────────── POST /api/v1/polar/connection/cancel ──────────────── */
+
+export async function gestisciAnnulla(req: Request, d: DipendenzePolar): Promise<Response> {
+  const i = await ingresso(req, d, "annulla");
+  if (i instanceof Response) return i;
+  const annullate = await i.store.annullaAperte(i.userId);
+  const riga = await i.store.leggiConnessione(i.userId);
+  return json(200, {
+    annullate,
+    connessione: vistaConnessione(riga, { adesso: d.adesso() }),
+  });
+}
+
+/* ────────────── GET /api/v1/oauth/polar/callback (browser) ────────────── */
+
+export type EsitoRitorno =
+  | "autorizzata"
+  | "rifiutata"
+  | "scaduta"
+  | "non_valida"
+  | "non_disponibile";
+
+const FORMA_CODICE = /^[A-Za-z0-9._~-]{1,512}$/;
+const MINUTI_COMPLETAMENTO = 5;
+
+function paginaRitorno(esito: EsitoRitorno, ritorno?: string): Response {
+  if (ritorno !== undefined && !FORMA_TOKEN_OPACO.test(ritorno)) {
+    // Non succede con il codice sopra; se accadesse, mai un valore libero nella pagina.
+    esito = "non_valida";
+    ritorno = undefined;
+  }
+  const destinazione =
+    `${SCHEMA_RITORNO_APP}?esito=${esito}` + (ritorno ? `&ritorno=${ritorno}` : "");
+  const html =
+    `<!doctype html><html lang="it"><head><meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<meta name="robots" content="noindex">` +
+    `<meta http-equiv="refresh" content="0;url=${destinazione}">` +
+    `<title>FitMesh</title>` +
+    `<style>body{font:16px system-ui,sans-serif;margin:3rem 1.5rem;text-align:center}` +
+    `a{display:inline-block;margin-top:1.5rem;padding:.8rem 1.4rem;border-radius:.6rem;` +
+    `background:#111;color:#fff;text-decoration:none}</style></head><body>` +
+    `<p>Torna a FitMesh per continuare.</p>` +
+    `<a href="${destinazione}">Apri FitMesh</a></body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+      "content-security-policy":
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+export async function gestisciCallback(req: Request, d: DipendenzePolar): Promise<Response> {
+  if (!d.abilitato()) return paginaRitorno("non_disponibile");
+  const cfg = d.config();
+  const store = d.store();
+  if (!cfg || !store) return paginaRitorno("non_disponibile");
+
+  const q = new URL(req.url).searchParams;
+  const states = q.getAll("state");
+  const codes = q.getAll("code");
+  const errori = q.getAll("error");
+  // Parametri duplicati o state malformato: non valida, la transazione non si tocca.
+  if (states.length !== 1 || !FORMA_TOKEN_OPACO.test(states[0])) return paginaRitorno("non_valida");
+  if (codes.length > 1 || errori.length > 1) return paginaRitorno("non_valida");
+  const stateHash = hashOpaco(states[0]);
+  const adesso = d.adesso();
+
+  // Qualunque `error` o l'assenza di `code` e' rifiuto o annullamento.
+  if (errori.length === 1 || codes.length === 0 || codes[0].length === 0) {
+    const r = await store.rifiutaPerState({ stateHash, adesso });
+    return paginaRitorno(r === "ok" ? "rifiutata" : r);
+  }
+  if (!FORMA_CODICE.test(codes[0])) return paginaRitorno("non_valida");
+
+  const ritorno = nuovoTokenOpaco();
+  const r = await store.autorizzaPerState({
+    stateHash,
+    adesso,
+    // Il codice si custodisce, NON si scambia: un secondo recapito del link non
+    // produce un doppio scambio (contratto 6.4).
+    codiceCifrato: cifra(cfg.chiave, codes[0], aadCodice(stateHash)),
+    ritornoHash: hashOpaco(ritorno),
+    validoFinoA: new Date(adesso.getTime() + MINUTI_COMPLETAMENTO * 60_000),
+  });
+  return r === "ok" ? paginaRitorno("autorizzata", ritorno) : paginaRitorno(r);
+}
+
+/* ────────────── POST /api/v1/polar/connection/complete ────────────── */
+
+async function leggiCorpoJson(req: Request): Promise<Record<string, unknown> | null> {
+  let testo: string;
+  try {
+    testo = await req.text();
+  } catch {
+    return null;
+  }
+  if (testo.length > 4096) return null;
+  if (testo.trim().length === 0) return {};
+  try {
+    const v: unknown = JSON.parse(testo);
+    return typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function gestisciCompleta(req: Request, d: DipendenzePolar): Promise<Response> {
+  const i = await ingresso(req, d, "completa");
+  if (i instanceof Response) return i;
+  const corpo = await leggiCorpoJson(req);
+  const ritorno = corpo?.ritorno;
+  if (typeof ritorno !== "string" || !FORMA_TOKEN_OPACO.test(ritorno)) {
+    return errore(400, "ritorno_non_valido", false);
+  }
+
+  // (1) consumo ATOMICO. Da qui la transazione e' consumata: ogni errore
+  // successivo richiede un nuovo `start`.
+  const c = await i.store.consumaPerRitorno({
+    ritornoHash: hashOpaco(ritorno),
+    adesso: d.adesso(),
+    userId: i.userId,
+  });
+  if (c.esito !== "ok") {
+    switch (c.esito) {
+      case "scaduta":
+        return errore(410, "transazione_scaduta", false);
+      case "usata":
+        return errore(409, "transazione_gia_usata", false);
+      case "superata":
+        return errore(409, "transazione_superata", false);
+      case "rifiutata":
+        return errore(409, "autorizzazione_rifiutata", false);
+      case "altro_utente":
+        return errore(403, "transazione_di_altro_utente", false);
+      default:
+        return errore(400, "ritorno_non_valido", false);
+    }
+  }
+  let codice: string;
+  try {
+    codice = decifra(i.cfg.chiave, c.codiceCifrato, aadCodice(c.stateHash));
+  } catch {
+    return errore(500, "errore_interno", false);
+  }
+
+  // (2) scambio del codice, solo backend.
+  const token = await d.polar.scambiaCodice(codice, POLAR_REDIRECT_URI, {
+    clientId: i.cfg.clientId,
+    clientSecret: i.cfg.clientSecret,
+  });
+  if (!token.ok) return erroreDaPolar(token.tipo, token.attesaSec, "scambio_token_fallito");
+
+  // Unicita' dell'account Polar PRIMA di ogni effetto: se e' di un altro
+  // proprietario, i token si scartano senza deregistrare (revocherebbe il suo).
+  const ref = accountRef(i.cfg.chiave, token.dati.polarUserId);
+  if (await i.store.accountPolarUsatoDaAltri(ref, i.userId)) {
+    return errore(409, "account_polar_gia_collegato", false);
+  }
+
+  // (4) registrazione con un identificativo OPACO del backend.
+  const memberId = nuovoMemberId();
+  const reg = await d.polar.registraUtente(token.dati.accessToken, memberId);
+  if (!reg.ok) {
+    if (reg.tipo === "non_consentito") return errore(403, "consensi_polar_mancanti", false);
+    return erroreDaPolar(reg.tipo, reg.attesaSec, "registrazione_polar_fallita");
+  }
+
+  // (5) attivazione: token cifrato con AAD proprietario+scopo.
+  const adesso = d.adesso();
+  const prima = await i.store.leggiConnessione(i.userId);
+  const riga: RigaConnessione = {
+    ...rigaVuota(i.userId),
+    stato: "collegato",
+    generazione: (prima?.generazione ?? 0) + 1,
+    accountRef: ref,
+    tokenCifrato: cifra(i.cfg.chiave, token.dati.accessToken, aadToken(i.userId)),
+    polarUserIdCifrato: cifra(i.cfg.chiave, token.dati.polarUserId, aadUid(i.userId)),
+    memberId,
+    collegatoIl: adesso.toISOString(),
+    scadenzaCollegamentoIl:
+      token.dati.scadeTraSec === null
+        ? null
+        : new Date(adesso.getTime() + token.dati.scadeTraSec * 1000).toISOString(),
+  };
+  await i.store.salvaConnessione(riga);
+  return json(200, { connessione: vistaConnessione(riga, { adesso }) });
+}
+
+/** Mappa un fallimento di Polar su un codice del contratto, senza il suo testo. */
+function erroreDaPolar(
+  tipo: string,
+  attesaSec: number | undefined,
+  codiceGenerico: string,
+): Response {
+  switch (tipo) {
+    case "rete":
+      return errore(504, "polar_non_raggiungibile", false);
+    case "limite":
+      return errore(503, "polar_limite_richieste", false, attesaSec ? { attesaSec } : {});
+    case "non_valida":
+      return errore(502, "risposta_polar_non_valida", false);
+    default:
+      return errore(502, codiceGenerico, false);
+  }
+}
+
+/* ───────────────── DELETE /api/v1/polar/connection ───────────────── */
+
+export async function gestisciScollega(req: Request, d: DipendenzePolar): Promise<Response> {
+  const i = await ingresso(req, d, "scollega");
+  if (i instanceof Response) return i;
+  const corpo = await leggiCorpoJson(req);
+  if (corpo === null) return errore(400, "richiesta_non_valida", false);
+  const motivo = corpo.motivo ?? "utente";
+  if (motivo !== "utente" && motivo !== "cancellazione_account") {
+    return errore(400, "richiesta_non_valida", false);
+  }
+  const adesso = d.adesso();
+  await i.store.annullaAperte(i.userId);
+  const riga = await i.store.leggiConnessione(i.userId);
+  if (!riga || riga.stato === "non_collegato") {
+    return json(200, {
+      esitoRevoca: "nessuna_connessione",
+      connessione: vistaConnessione(riga, { adesso }),
+    });
+  }
+  if (
+    riga.stato === "scollegamento_in_corso" &&
+    riga.scollegamentoIniziatoIl &&
+    adesso.getTime() - Date.parse(riga.scollegamentoIniziatoIl) <= LIMITE_SCOLLEGAMENTO_MS
+  ) {
+    return errore(409, "scollegamento_gia_in_corso", true);
+  }
+  const chiusa = (generazione: number): RigaConnessione => ({
+    ...rigaVuota(i.userId),
+    generazione,
+  });
+
+  // Senza token (revocato o scaduto, token gia' cancellato): niente da chiamare.
+  if (!riga.tokenCifrato || !riga.polarUserIdCifrato) {
+    const fine = chiusa(riga.generazione + 1);
+    await i.store.salvaConnessione(fine);
+    return json(200, { esitoRevoca: "non_confermabile", connessione: vistaConnessione(fine, { adesso }) });
+  }
+
+  // Da qui la lettura dei dati e' disattivata.
+  await i.store.salvaConnessione({
+    ...riga,
+    stato: "scollegamento_in_corso",
+    scollegamentoIniziatoIl: adesso.toISOString(),
+  });
+  let accessToken: string;
+  let polarUserId: string;
+  try {
+    accessToken = decifra(i.cfg.chiave, riga.tokenCifrato, aadToken(i.userId));
+    polarUserId = decifra(i.cfg.chiave, riga.polarUserIdCifrato, aadUid(i.userId));
+  } catch {
+    // Non si riesce ad aprire il proprio testo cifrato: la revoca non e' confermabile.
+    const fine = chiusa(riga.generazione + 1);
+    await i.store.salvaConnessione(fine);
+    return json(200, { esitoRevoca: "non_confermabile", connessione: vistaConnessione(fine, { adesso }) });
+  }
+  const r = await d.polar.deregistraUtente(polarUserId, accessToken);
+  if (r.ok) {
+    const fine = chiusa(riga.generazione + 1);
+    await i.store.salvaConnessione(fine);
+    return json(200, { esitoRevoca: "confermata", connessione: vistaConnessione(fine, { adesso }) });
+  }
+  if (r.tipo === "non_autorizzato" || r.tipo === "non_consentito" || r.tipo === "non_trovato") {
+    // Polar non accetta piu' le credenziali: revoca non confermabile e non ripetibile.
+    const fine = chiusa(riga.generazione + 1);
+    await i.store.salvaConnessione(fine);
+    return json(200, { esitoRevoca: "non_confermabile", connessione: vistaConnessione(fine, { adesso }) });
+  }
+  // Rete, limite, 5xx: incerta. Ricezione gia' disattivata, token conservati per riprovare.
+  const incerta: RigaConnessione = {
+    ...riga,
+    stato: "scollegamento_incerto",
+    scollegamentoIniziatoIl: adesso.toISOString(),
+    ultimoErrore: "revoca_remota_incerta",
+  };
+  await i.store.salvaConnessione(incerta);
+  return errore(502, "revoca_remota_incerta", true, {
+    connessione: vistaConnessione(incerta, { adesso }),
+  });
+}
+
+/* ───────────────── GET /api/v1/polar/dati/esercizi ───────────────── */
+
+const FORMA_GIORNO = /^\d{4}-\d{2}-\d{2}$/;
+
+function giornoValido(s: string): Date | null {
+  if (!FORMA_GIORNO.test(s)) return null;
+  const dt = new Date(`${s}T00:00:00Z`);
+  return Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== s ? null : dt;
+}
+
+/** "PT1H30M15.5S" -> secondi interi; null se non e' una durata ISO valida e positiva. */
+export function durataIsoSec(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) && v > 0 ? Math.round(v) : null;
+  if (typeof v !== "string") return null;
+  const m = /^P(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)$/.exec(v);
+  if (!m || (!m[1] && !m[2] && !m[3])) return null;
+  const s = Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+  return Number.isFinite(s) && s > 0 ? Math.round(s) : null;
+}
+
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/**
+ * Un esercizio Polar nel formato di scambio del contratto (6.8). Elenco
+ * CHIUSO di campi: nessun altro campo di Polar passa. Valori non normalizzati
+ * di nascosto: un campo assente resta `null`, mai zero.
+ */
+export function mappaEsercizio(
+  raw: Record<string, unknown>,
+  ricevutoIl: Date,
+): Record<string, unknown> | null {
+  const id = typeof raw.id === "string" ? raw.id : typeof raw.id === "number" ? String(raw.id) : null;
+  const start = raw.start_time;
+  const offsetRaw = raw.start_time_utc_offset;
+  const durataSec = durataIsoSec(raw.duration);
+  if (!id || typeof start !== "string" || durataSec === null) return null;
+  const locale = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?$/.exec(start);
+  if (!locale) return null;
+  const offsetMin = typeof offsetRaw === "number" && Number.isFinite(offsetRaw) ? offsetRaw : null;
+  if (offsetMin === null) return null;
+  const giornoLocale = locale[1];
+  const localeMs = Date.parse(`${locale[1]}T${locale[2]}:${locale[3]}:${locale[4]}Z`);
+  if (Number.isNaN(localeMs)) return null;
+  const inizioUtc = new Date(localeMs - offsetMin * 60_000).toISOString().replace(".000Z", "Z");
+  const hr = typeof raw.heart_rate === "object" && raw.heart_rate !== null ? (raw.heart_rate as Record<string, unknown>) : null;
+  const sport = typeof raw.detailed_sport_info === "string" ? raw.detailed_sport_info : typeof raw.sport === "string" ? raw.sport : null;
+  return {
+    sorgente: "polar_accesslink",
+    idEsterno: id,
+    categoria: "esercizi",
+    inizioUtc,
+    offsetMinuti: offsetMin,
+    giornoLocale,
+    durataSec,
+    dispositivo: null,
+    ricevutoIl: ricevutoIl.toISOString(),
+    valori: {
+      sport,
+      distanzaMetri: num(raw.distance),
+      calorie: num(raw.calories),
+      fcMedia: num(hr?.average),
+      fcMassima: num(hr?.maximum),
+    },
+  };
+}
+
+export async function gestisciEsercizi(req: Request, d: DipendenzePolar): Promise<Response> {
+  const i = await ingresso(req, d, "esercizi");
+  if (i instanceof Response) return i;
+  const adesso = d.adesso();
+  const q = new URL(req.url).searchParams;
+  const oggi = adesso.toISOString().slice(0, 10);
+  const daStr = q.get("da");
+  const aStr = q.get("a") ?? oggi;
+  const da = daStr === null ? null : giornoValido(daStr);
+  const a = giornoValido(aStr);
+  if (!da || !a || a.getTime() < da.getTime()) return errore(400, "intervallo_non_valido", false);
+  if ((a.getTime() - da.getTime()) / 86_400_000 > FINESTRA_MASSIMA_GIORNI) {
+    return errore(400, "intervallo_non_valido", false);
+  }
+
+  const riga = await i.store.leggiConnessione(i.userId);
+  if (!riga || riga.stato === "non_collegato") return errore(409, "non_collegato", false);
+  if (riga.stato === "scollegamento_in_corso" || riga.stato === "scollegamento_incerto") {
+    return errore(409, "scollegamento_in_sospeso", false);
+  }
+  if (riga.stato === "revocato" || riga.stato === "scaduto" || !riga.tokenCifrato) {
+    return errore(409, "riautorizzazione_necessaria", false);
+  }
+  let accessToken: string;
+  try {
+    accessToken = decifra(i.cfg.chiave, riga.tokenCifrato, aadToken(i.userId));
+  } catch {
+    return errore(500, "errore_interno", false);
+  }
+
+  const lettura = await d.polar.elencaEsercizi(accessToken);
+  const conTentativo: RigaConnessione = { ...riga, ultimoTentativoIl: adesso.toISOString() };
+  if (!lettura.ok) {
+    switch (lettura.tipo) {
+      case "non_autorizzato": {
+        // Un 401 isolato non diventa `revocato` al primo colpo (contratto 6.6:
+        // non si sa se Polar da' 401 transitori): serve una seconda conferma.
+        const secondo = riga.ultimoErrore === "polar_401";
+        await i.store.salvaConnessione({
+          ...conTentativo,
+          stato: secondo ? "revocato" : riga.stato,
+          tokenCifrato: secondo ? null : riga.tokenCifrato,
+          polarUserIdCifrato: secondo ? null : riga.polarUserIdCifrato,
+          ultimoErrore: "polar_401",
+        });
+        return errore(409, "riautorizzazione_necessaria", !secondo);
+      }
+      case "non_consentito":
+        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_403" });
+        return errore(403, "categoria_non_consentita", false);
+      case "limite":
+        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_429" });
+        return errore(503, "polar_limite_richieste", true, lettura.attesaSec ? { attesaSec: lettura.attesaSec } : {});
+      case "rete":
+        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_rete" });
+        return errore(504, "polar_non_raggiungibile", true);
+      default:
+        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_risposta" });
+        return errore(502, "risposta_polar_non_valida", true);
+    }
+  }
+
+  const dati: Record<string, unknown>[] = [];
+  let scartati = 0;
+  for (const raw of lettura.dati) {
+    const e = mappaEsercizio(raw, adesso);
+    if (e === null) {
+      scartati++;
+      continue;
+    }
+    const g = e.giornoLocale as string;
+    if (g >= (daStr as string) && g <= aStr) dati.push(e);
+  }
+  const ora = adesso.toISOString();
+  const aggiornata: RigaConnessione = {
+    ...conTentativo,
+    ultimaLetturaRiuscitaIl: ora,
+    ultimoErrore: null,
+    ...(dati.length > 0
+      ? { ultimoDatoValidoIl: ora, primoDatoRicevutoIl: riga.primoDatoRicevutoIl ?? ora }
+      : {}),
+  };
+  await i.store.salvaConnessione(aggiornata);
+  return json(200, {
+    ok: dati.length > 0 ? "ok_con_dati" : "ok_vuota",
+    categoria: "esercizi",
+    esercizi: dati,
+    scartati,
+    connessione: vistaConnessione(aggiornata, { adesso }),
+  });
+}
