@@ -3,9 +3,11 @@
 import { Suspense, use, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 
+import { PROVIDER_CALLBACK_AMMESSI } from '@/lib/oauth/callback-provider-ammessi';
+
 /**
  * Callback OAuth condivisa per i provider che richiedono HTTPS redirect URI
- * (Fitbit, Polar, Withings, e ogni futuro provider che rifiuta scheme custom).
+ * (Fitbit, Withings, Oura; Polar non piu' dall'11/11/2026, e ogni futuro provider che rifiuta scheme custom).
  *
  * Route: `/oauth/<provider>/callback?code=...&state=...`
  *
@@ -25,7 +27,8 @@ import { useSearchParams } from 'next/navigation';
  *     che un attaccante usi questa pagina come open redirect arbitrario.
  */
 
-const ALLOWED_PROVIDERS = new Set(['fitbit', 'polar', 'withings', 'oura']);
+// Elenco e motivo (Polar escluso) in lib/oauth/callback-provider-ammessi.ts.
+const ALLOWED_PROVIDERS = PROVIDER_CALLBACK_AMMESSI;
 
 export default function ProviderCallback({
   params,
