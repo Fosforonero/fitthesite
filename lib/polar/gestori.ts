@@ -250,7 +250,11 @@ export async function gestisciAvvio(req: Request, d: DipendenzePolar): Promise<R
   await i.store.annullaAperte(i.userId);
   const state = nuovoTokenOpaco();
   const scadeIl = new Date(d.adesso().getTime() + SCADENZA_TRANSAZIONE_MS);
-  await i.store.creaTransazione({ userId: i.userId, stateHash: hashOpaco(state), scadeIl });
+  // Revisione R4: un altro `start` concorrente ha gia' aperto la sua
+  // transazione (indice unico parziale): questo si ferma, senza URL.
+  if (!(await i.store.creaTransazione({ userId: i.userId, stateHash: hashOpaco(state), scadeIl }))) {
+    return errore(409, "collegamento_in_corso", true);
+  }
   const url = new URL(POLAR_AUTHORIZATION_URL);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("client_id", i.cfg.clientId);
@@ -331,8 +335,7 @@ export const paginaNonDisponibile = (): Response => paginaRitorno("non_disponibi
 export async function gestisciCallback(req: Request, d: DipendenzePolar): Promise<Response> {
   if (!d.abilitato()) return paginaRitorno("non_disponibile");
   const cfg = d.config();
-  const store = d.store();
-  if (!cfg || !store) return paginaRitorno("non_disponibile");
+  if (!cfg) return paginaRitorno("non_disponibile");
 
   const q = new URL(req.url).searchParams;
   const states = q.getAll("state");
@@ -341,6 +344,11 @@ export async function gestisciCallback(req: Request, d: DipendenzePolar): Promis
   // Parametri duplicati o state malformato: non valida, la transazione non si tocca.
   if (states.length !== 1 || !FORMA_TOKEN_OPACO.test(states[0])) return paginaRitorno("non_valida");
   if (codes.length > 1 || errori.length > 1) return paginaRitorno("non_valida");
+  // Revisione R7: senza JWT chiunque puo' chiamarla; il limite (per IP nel
+  // cablaggio) evita di usare il database come amplificatore.
+  if (!d.limite("polar:callback")) return paginaRitorno("non_valida");
+  const store = d.store();
+  if (!store) return paginaRitorno("non_disponibile");
   const stateHash = hashOpaco(states[0]);
   const adesso = d.adesso();
 
@@ -366,14 +374,39 @@ export async function gestisciCallback(req: Request, d: DipendenzePolar): Promis
 
 /* ────────────── POST /api/v1/polar/connection/complete ────────────── */
 
+const CORPO_MASSIMO_BYTE = 4096;
+
+/**
+ * Corpo JSON con un tetto di 4096 byte applicato PRIMA di leggere tutto
+ * (revisione R11): un content-length dichiarato oltre il tetto si rifiuta
+ * subito, e il flusso si interrompe appena lo supera.
+ */
 async function leggiCorpoJson(req: Request): Promise<Record<string, unknown> | null> {
-  let testo: string;
+  const dichiarato = req.headers.get("content-length");
+  if (dichiarato !== null && (!/^\d+$/.test(dichiarato) || Number(dichiarato) > CORPO_MASSIMO_BYTE)) {
+    return null;
+  }
+  let testo = "";
   try {
-    testo = await req.text();
+    if (req.body) {
+      const lettore = req.body.getReader();
+      const pezzi: Uint8Array[] = [];
+      let totale = 0;
+      for (;;) {
+        const { done, value } = await lettore.read();
+        if (done) break;
+        totale += value.byteLength;
+        if (totale > CORPO_MASSIMO_BYTE) {
+          await lettore.cancel().catch(() => undefined);
+          return null;
+        }
+        pezzi.push(value);
+      }
+      testo = new TextDecoder().decode(Buffer.concat(pezzi));
+    }
   } catch {
     return null;
   }
-  if (testo.length > 4096) return null;
   if (testo.trim().length === 0) return {};
   try {
     const v: unknown = JSON.parse(testo);
@@ -415,6 +448,15 @@ export async function gestisciCompleta(req: Request, d: DipendenzePolar): Promis
         return errore(400, "ritorno_non_valido", false);
     }
   }
+  // Revisione R4: se il proprietario e' gia' collegato (un altro completamento
+  // ha vinto) o ha uno scollegamento in sospeso, nessuno scambio del codice.
+  const prima = await i.store.leggiConnessione(i.userId);
+  if (prima?.stato === "collegato" || prima?.stato === "permessi_parziali") {
+    return errore(409, "polar_gia_collegato", false);
+  }
+  if (prima?.stato === "scollegamento_in_corso" || prima?.stato === "scollegamento_incerto") {
+    return errore(409, "scollegamento_in_sospeso", false);
+  }
   let codice: string;
   try {
     codice = decifra(i.cfg.chiave, c.codiceCifrato, aadCodice(c.stateHash));
@@ -446,7 +488,6 @@ export async function gestisciCompleta(req: Request, d: DipendenzePolar): Promis
 
   // (5) attivazione: token cifrato con AAD proprietario+scopo.
   const adesso = d.adesso();
-  const prima = await i.store.leggiConnessione(i.userId);
   const riga: RigaConnessione = {
     ...rigaVuota(i.userId),
     stato: "collegato",
@@ -461,7 +502,25 @@ export async function gestisciCompleta(req: Request, d: DipendenzePolar): Promis
         ? null
         : new Date(adesso.getTime() + token.dati.scadeTraSec * 1000).toISOString(),
   };
-  await i.store.salvaConnessione(riga);
+  // Scrittura CONDIZIONATA alla riga letta prima dello scambio (revisione R4):
+  // se nel frattempo e' cambiata, non si sovrascrive il collegamento altrui.
+  const scritta = prima
+    ? await i.store.aggiornaSeInvariata(
+        i.userId,
+        { generazione: prima.generazione, stato: prima.stato },
+        campiDi(riga),
+      )
+    : await i.store.inserisciSeAssente(riga);
+  if (!scritta) {
+    // Corsa persa: questo account appena registrato non ha piu' una riga che lo
+    // custodisca. Si deregistra presso Polar, salvo che sia LO STESSO account
+    // del vincitore (deregistrarlo revocherebbe il collegamento valido).
+    const ora = await i.store.leggiConnessione(i.userId);
+    if (ora?.accountRef !== ref) {
+      await d.polar.deregistraUtente(token.dati.polarUserId, token.dati.accessToken);
+    }
+    return errore(409, "polar_gia_collegato", false);
+  }
   return json(200, { connessione: vistaConnessione(riga, { adesso }) });
 }
 

@@ -13,7 +13,7 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 
-import type { StatoConnessione } from "./costanti";
+import { STATI_ACCOUNT_ATTIVO, type StatoConnessione } from "./costanti";
 import type {
   CampiConnessione,
   CodaRevoche,
@@ -125,6 +125,17 @@ export class StoreSupabase implements PolarStore, CodaRevoche {
     await this.esegui(this.c.from("polar_connessioni").upsert(inRiga(riga), { onConflict: "user_id" }));
   }
 
+  /** INSERT ... ON CONFLICT (user_id) DO NOTHING RETURNING: vero solo se inserita. */
+  async inserisciSeAssente(riga: RigaConnessione): Promise<boolean> {
+    const d = await this.esegui<unknown[] | null>(
+      this.c
+        .from("polar_connessioni")
+        .upsert(inRiga(riga), { onConflict: "user_id", ignoreDuplicates: true })
+        .select("user_id"),
+    );
+    return Array.isArray(d) && d.length > 0;
+  }
+
   async aggiornaSeInvariata(
     userId: string,
     attesa: { generazione: number; stato: StatoConnessione },
@@ -154,7 +165,8 @@ export class StoreSupabase implements PolarStore, CodaRevoche {
         .select("user_id")
         .eq("account_ref", accountRef)
         .neq("user_id", userId)
-        .neq("stato", "revocato")
+        // Lo stesso predicato dell'indice parziale (revisione R12).
+        .in("stato", [...STATI_ACCOUNT_ATTIVO])
         .limit(1),
     );
     return Array.isArray(d) && d.length > 0;
@@ -185,15 +197,18 @@ export class StoreSupabase implements PolarStore, CodaRevoche {
     return Array.isArray(d) ? d.length : 0;
   }
 
-  async creaTransazione(t: { userId: string; stateHash: string; scadeIl: Date }): Promise<void> {
-    await this.esegui(
-      this.c.from("polar_transazioni").insert({
-        user_id: t.userId,
-        state_hash: t.stateHash,
-        stato: "in_attesa",
-        scade_il: iso(t.scadeIl),
-      }),
-    );
+  async creaTransazione(t: { userId: string; stateHash: string; scadeIl: Date }): Promise<boolean> {
+    const { error } = await this.c.from("polar_transazioni").insert({
+      user_id: t.userId,
+      state_hash: t.stateHash,
+      stato: "in_attesa",
+      scade_il: iso(t.scadeIl),
+    });
+    if (!error) return true;
+    // 23505 = violazione di unicita': un'altra transazione aperta dello stesso
+    // proprietario (indice polar_transazioni_una_aperta). Ogni altro errore lancia.
+    if ((error as { code?: unknown }).code === "23505") return false;
+    throw new Error("polar_store_errore");
   }
 
   /** Perche' un UPDATE condizionale non ha toccato niente, per `state`. */

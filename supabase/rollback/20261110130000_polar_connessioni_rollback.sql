@@ -94,6 +94,7 @@ begin
      or to_regclass('public.polar_connessioni') is not null
      or to_regclass('public.polar_connessioni_account_attivo') is not null
      or to_regclass('public.polar_transazioni_utente_stato') is not null
+     or to_regclass('public.polar_transazioni_una_aperta') is not null
      or to_regclass('public.polar_revoche_pendenti') is not null
      or to_regprocedure('private.polar_accoda_revoca()') is not null then
     raise exception 'rollback incompleto: oggetti polar_* ancora presenti in public.';

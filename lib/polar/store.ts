@@ -61,6 +61,12 @@ export interface PolarStore {
   leggiConnessione(userId: string): Promise<RigaConnessione | null>;
   salvaConnessione(riga: RigaConnessione): Promise<void>;
   /**
+   * ATOMICO: inserisce la riga solo se il proprietario non ne ha ancora una
+   * (INSERT ... ON CONFLICT DO NOTHING RETURNING). Falso = un'altra scrittura
+   * e' arrivata prima: niente si sovrascrive (revisione R4).
+   */
+  inserisciSeAssente(riga: RigaConnessione): Promise<boolean>;
+  /**
    * ATOMICO: scrive i soli [campi] se la riga ha ANCORA quella generazione e
    * quello stato (UPDATE ... WHERE user_id AND generazione AND stato). Falso =
    * la riga e' cambiata nel frattempo (scollegamento, nuovo collegamento) e non
@@ -79,7 +85,11 @@ export interface PolarStore {
   transazioneAperta(userId: string, adesso: Date): Promise<boolean>;
   /** Porta a `superata` le transazioni aperte del proprietario. Restituisce quante. */
   annullaAperte(userId: string): Promise<number>;
-  creaTransazione(t: { userId: string; stateHash: string; scadeIl: Date }): Promise<void>;
+  /**
+   * Falso = il proprietario ha gia' una transazione aperta (indice unico
+   * parziale `polar_transazioni_una_aperta`, revisione R4): nessuna riga nuova.
+   */
+  creaTransazione(t: { userId: string; stateHash: string; scadeIl: Date }): Promise<boolean>;
   /** ATOMICO: in_attesa e non scaduta -> autorizzata, con codice cifrato e hash del ritorno. */
   autorizzaPerState(a: {
     stateHash: string;

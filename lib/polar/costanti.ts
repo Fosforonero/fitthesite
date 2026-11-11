@@ -49,3 +49,17 @@ export type StatoConnessione = (typeof STATI_CONNESSIONE)[number];
 
 /** state e ritorno: 32 byte in base64url senza padding = 43 caratteri. */
 export const FORMA_TOKEN_OPACO = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * Stati in cui un account Polar e' "attivo" per un proprietario: lo STESSO
+ * elenco del predicato dell'indice unico parziale polar_connessioni_account_attivo
+ * (migration 20261110130000). Revisione R12: il controllo applicativo usa
+ * questo elenco, cosi' il planner puo' usare l'indice.
+ */
+export const STATI_ACCOUNT_ATTIVO = [
+  "collegato",
+  "permessi_parziali",
+  "scaduto",
+  "scollegamento_in_corso",
+  "scollegamento_incerto",
+] as const satisfies readonly StatoConnessione[];

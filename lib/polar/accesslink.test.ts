@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ClientAccessLink } from "./accesslink";
 
@@ -108,5 +108,53 @@ describe("registrazione, deregistrazione, esercizi", () => {
     expect(await new ClientAccessLink(c.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "non_valida" });
     const d = fetchCon(() => json({ non: "un elenco" }));
     expect(await new ClientAccessLink(d.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "non_valida" });
+  });
+});
+
+describe("R6: il timeout copre anche la lettura del corpo", () => {
+  /** 200 con intestazioni subito e un corpo che non si chiude mai. */
+  function corpoAppeso(): Response {
+    const flusso = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(new TextEncoder().encode("[{"));
+      },
+    });
+    return new Response(flusso, { status: 200, headers: { "content-type": "application/json" } });
+  }
+
+  async function finisceEntro(p: Promise<unknown>, ms: number): Promise<{ finita: boolean; valore?: unknown }> {
+    let esito: { finita: boolean; valore?: unknown } = { finita: false };
+    void p.then((v) => {
+      esito = { finita: true, valore: v };
+    });
+    await vi.advanceTimersByTimeAsync(ms);
+    return esito;
+  }
+
+  it("elencaEsercizi: corpo appeso -> rete entro 11 s", async () => {
+    vi.useFakeTimers();
+    try {
+      const { f } = fetchCon(corpoAppeso);
+      const r = await finisceEntro(new ClientAccessLink(f).elencaEsercizi("T"), 11_000);
+      expect(r).toEqual({ finita: true, valore: { ok: false, tipo: "rete" } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("scambiaCodice: corpo appeso -> rete entro 11 s", async () => {
+    vi.useFakeTimers();
+    try {
+      const { f } = fetchCon(corpoAppeso);
+      const r = await finisceEntro(new ClientAccessLink(f).scambiaCodice("c", "r", cred), 11_000);
+      expect(r).toEqual({ finita: true, valore: { ok: false, tipo: "rete" } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("un corpo normale non risente del timer (nessuna regressione)", async () => {
+    const { f } = fetchCon(() => json([{ id: 1 }]));
+    expect(await new ClientAccessLink(f).elencaEsercizi("T")).toEqual({ ok: true, dati: [{ id: 1 }] });
   });
 });

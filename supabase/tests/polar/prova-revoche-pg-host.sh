@@ -73,6 +73,20 @@ U1=a1000000-0000-0000-0000-000000000001
 U2=a2000000-0000-0000-0000-000000000002
 U3=a3000000-0000-0000-0000-000000000003
 
+# R9 (statico): in ogni tabella, RLS e revoke vengono PRIMA della creazione
+# della tabella successiva (un'interruzione in autocommit non lascia una
+# tabella esposta con i default privileges).
+r9() {
+  awk '
+    /^create table public\./ { if (aperta != "" && !(rls && rev)) { print "ESPOSTA " aperta; bad=1 }
+                               aperta=$3; rls=0; rev=0; next }
+    /enable row level security/ { if (index($0, aperta)) rls=1 }
+    /^revoke all on table/      { if (index($0, aperta)) rev=1 }
+    END { if (aperta != "" && !(rls && rev)) { print "ESPOSTA " aperta; bad=1 } exit bad }
+  ' "$MIG"
+}
+if out="$(r9)"; then ok "R9: RLS e revoke subito dopo ogni create table"; else ko "R9: $out"; fi
+
 for modo in autocommit transazione; do
   echo "== migration in $modo =="
   prepara
@@ -87,8 +101,27 @@ for modo in autocommit transazione; do
   atteso "nessuna policy sulla coda" "$(val "select count(*) from pg_policy where polrelid = 'public.polar_revoche_pendenti'::regclass")" "0"
   atteso "nessuna FK dalla coda" "$(val "select count(*) from pg_constraint where conrelid = 'public.polar_revoche_pendenti'::regclass and contype = 'f'")" "0"
 
-  q -c "insert into auth.users (id) values ('$U1'), ('$U2'), ('$U3');
-        insert into public.polar_connessioni (user_id, stato, generazione, token_cifrato, polar_user_id_cifrato)
+  # R9: RLS e privilegi revocati su ogni tabella
+  for t in polar_connessioni polar_transazioni polar_revoche_pendenti; do
+    atteso "RLS attiva su $t" "$(val "select relrowsecurity from pg_class where oid = 'public.$t'::regclass")" "t"
+    rifiutato "anon non legge $t" "select * from public.$t" anon
+    rifiutato "authenticated non scrive $t" "delete from public.$t" authenticated
+  done
+
+  # R4: al piu' una transazione aperta per proprietario
+  q -c "insert into auth.users (id) values ('$U1'), ('$U2'), ('$U3');"
+  q -c "insert into public.polar_transazioni (user_id, state_hash, stato, scade_il) values ('$U1', 'h1', 'in_attesa', now() + interval '10 minutes')"
+  out="$(q -c "insert into public.polar_transazioni (user_id, state_hash, stato, scade_il) values ('$U1', 'h2', 'in_attesa', now() + interval '10 minutes')" 2>&1)"
+  if printf '%s' "$out" | grep -q "polar_transazioni_una_aperta"; then ok "R4: seconda transazione aperta respinta (23505)"; else ko "R4: seconda transazione aperta accettata -> $out"; fi
+  q -c "update public.polar_transazioni set stato = 'autorizzata' where state_hash = 'h1'"
+  out="$(q -c "insert into public.polar_transazioni (user_id, state_hash, stato, scade_il) values ('$U1', 'h3', 'in_attesa', now() + interval '10 minutes')" 2>&1)"
+  if printf '%s' "$out" | grep -q "polar_transazioni_una_aperta"; then ok "R4: anche con l'altra autorizzata, respinta"; else ko "R4: accettata accanto a un'autorizzata -> $out"; fi
+  q -c "update public.polar_transazioni set stato = 'superata' where state_hash = 'h1';
+        insert into public.polar_transazioni (user_id, state_hash, stato, scade_il) values ('$U1', 'h4', 'in_attesa', now() + interval '10 minutes'),
+                                                                                         ('$U2', 'h5', 'in_attesa', now() + interval '10 minutes');" \
+    && ok "R4: dopo 'superata' se ne apre una nuova; un altro utente non e' bloccato" || ko "R4: nuova transazione dopo 'superata' respinta"
+
+  q -c "insert into public.polar_connessioni (user_id, stato, generazione, token_cifrato, polar_user_id_cifrato)
         values ('$U1', 'collegato', 1, 'v1.TOKCIFRATO1', 'v1.UIDCIFRATO1'),
                ('$U2', 'non_collegato', 2, null, null),
                ('$U3', 'scollegamento_incerto', 1, 'v1.TOKCIFRATO3', 'v1.UIDCIFRATO3');"

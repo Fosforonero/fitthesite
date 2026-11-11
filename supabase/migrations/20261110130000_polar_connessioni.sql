@@ -63,6 +63,14 @@ create table public.polar_connessioni (
   aggiornato_il timestamptz not null default now()
 );
 
+-- RLS e privilegi SUBITO dopo la creazione (revisione R9): se il file girasse
+-- in autocommit e si fermasse piu' avanti, la tabella non resterebbe mai con i
+-- default privileges di `public` (arwdDxtm ad anon e authenticated) ne' senza
+-- RLS. Nessuna policy; a service_role solo cio' che lo store usa.
+alter table public.polar_connessioni enable row level security;
+revoke all on table public.polar_connessioni from public, anon, authenticated, service_role;
+grant select, insert, update, delete on table public.polar_connessioni to service_role;
+
 -- Un account Polar attivo per un solo proprietario (contratto, sezione 8).
 create unique index polar_connessioni_account_attivo
   on public.polar_connessioni (account_ref)
@@ -87,20 +95,21 @@ create table public.polar_transazioni (
   creato_il timestamptz not null default now()
 );
 
+-- RLS e privilegi subito (R9), come sopra.
+alter table public.polar_transazioni enable row level security;
+revoke all on table public.polar_transazioni from public, anon, authenticated, service_role;
+grant select, insert, update, delete on table public.polar_transazioni to service_role;
+
 -- Indice della chiave esterna (colonna iniziale) e delle letture per stato.
 create index polar_transazioni_utente_stato
   on public.polar_transazioni (user_id, stato);
 
-alter table public.polar_connessioni enable row level security;
-alter table public.polar_transazioni enable row level security;
-
--- Nessuna policy. I default privileges di `public` concederebbero tutto ad
--- anon e authenticated: si revoca esplicitamente, e a service_role si concede
--- solo cio' che lo store usa.
-revoke all on table public.polar_connessioni from public, anon, authenticated, service_role;
-revoke all on table public.polar_transazioni from public, anon, authenticated, service_role;
-grant select, insert, update, delete on table public.polar_connessioni to service_role;
-grant select, insert, update, delete on table public.polar_transazioni to service_role;
+-- Al piu' UNA transazione aperta per proprietario (revisione R4, 11/11/2026):
+-- due `start` concorrenti non lasciano due autorizzazioni valide; il secondo
+-- INSERT fallisce con 23505 e il backend risponde 409 collegamento_in_corso.
+create unique index polar_transazioni_una_aperta
+  on public.polar_transazioni (user_id)
+  where stato in ('in_attesa', 'autorizzata');
 
 comment on table public.polar_connessioni is
   'Polar AccessLink: connessione per proprietario. Solo service role. Token cifrati.';

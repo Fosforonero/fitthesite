@@ -2,7 +2,7 @@
  * Archivio in memoria: SOLO prove. Stessa semantica delle operazioni atomiche
  * del contratto (codice sincrono: in JS un blocco senza await e' atomico).
  */
-import type { StatoConnessione } from "./costanti";
+import { STATI_ACCOUNT_ATTIVO, type StatoConnessione } from "./costanti";
 import type {
   CampiConnessione,
   CodaRevoche,
@@ -37,6 +37,11 @@ export class StoreMemoria implements PolarStore, CodaRevoche {
   }
   async salvaConnessione(riga: RigaConnessione): Promise<void> {
     this.connessioni.set(riga.userId, { ...riga });
+  }
+  async inserisciSeAssente(riga: RigaConnessione): Promise<boolean> {
+    if (this.connessioni.has(riga.userId)) return false;
+    this.connessioni.set(riga.userId, { ...riga });
+    return true;
   }
   async aggiornaSeInvariata(
     userId: string,
@@ -95,7 +100,13 @@ export class StoreMemoria implements PolarStore, CodaRevoche {
   }
   async accountPolarUsatoDaAltri(accountRef: string, userId: string): Promise<boolean> {
     for (const r of this.connessioni.values()) {
-      if (r.userId !== userId && r.accountRef === accountRef && r.stato !== "revocato") return true;
+      if (
+        r.userId !== userId &&
+        r.accountRef === accountRef &&
+        (STATI_ACCOUNT_ATTIVO as readonly string[]).includes(r.stato)
+      ) {
+        return true;
+      }
     }
     return false;
   }
@@ -120,7 +131,11 @@ export class StoreMemoria implements PolarStore, CodaRevoche {
     }
     return n;
   }
-  async creaTransazione(t: { userId: string; stateHash: string; scadeIl: Date }): Promise<void> {
+  async creaTransazione(t: { userId: string; stateHash: string; scadeIl: Date }): Promise<boolean> {
+    // Come l'indice unico parziale polar_transazioni_una_aperta.
+    if (this.transazioni.some((x) => x.userId === t.userId && (x.stato === "in_attesa" || x.stato === "autorizzata"))) {
+      return false;
+    }
     this.transazioni.push({
       ...t,
       stato: "in_attesa",
@@ -128,6 +143,7 @@ export class StoreMemoria implements PolarStore, CodaRevoche {
       ritornoHash: null,
       validoFinoA: null,
     });
+    return true;
   }
 
   private perState(stateHash: string): Tx | undefined {

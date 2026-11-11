@@ -48,6 +48,23 @@ export interface RispostaToken {
 }
 
 const TIMEOUT_MS = 10_000;
+
+/** Risposta di Polar gia' letta per intero (stato, intestazioni, testo). */
+interface RispostaLetta {
+  status: number;
+  ok: boolean;
+  headers: Headers;
+  testo: string;
+}
+
+/** JSON del corpo gia' letto, o undefined se non e' JSON. */
+function jsonDi(testo: string): unknown {
+  try {
+    return JSON.parse(testo);
+  } catch {
+    return undefined;
+  }
+}
 const ATTESA_MASSIMA_SEC = 15 * 60;
 
 function classifica(status: number): FallimentoPolar {
@@ -60,7 +77,7 @@ function classifica(status: number): FallimentoPolar {
   return "rifiutato";
 }
 
-function attesaDa(res: Response): number | undefined {
+function attesaDa(res: RispostaLetta): number | undefined {
   const v = res.headers.get("retry-after");
   if (!v) return undefined;
   const n = Number.parseInt(v, 10);
@@ -71,19 +88,37 @@ function attesaDa(res: Response): number | undefined {
 export class ClientAccessLink {
   constructor(private readonly fetchImpl: typeof fetch = fetch) {}
 
-  private async chiama(url: string, init: RequestInit): Promise<Response | null> {
+  /**
+   * Una chiamata intera, CORPO COMPRESO, entro TIMEOUT_MS (revisione R6): il
+   * timer si spegne solo dopo aver letto il testo. Un corpo che non si chiude
+   * vale come guasto di rete; null = rete, timeout o corpo illeggibile.
+   */
+  private async chiama(url: string, init: RequestInit): Promise<RispostaLetta | null> {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const scaduto = new Promise<null>((risolvi) => {
+      timer = setTimeout(() => {
+        ctrl.abort();
+        risolvi(null);
+      }, TIMEOUT_MS);
+    });
+    const lettura = (async (): Promise<RispostaLetta | null> => {
+      try {
+        const res = await this.fetchImpl(url, { ...init, signal: ctrl.signal });
+        const testo = await res.text();
+        return { status: res.status, ok: res.ok, headers: res.headers, testo };
+      } catch {
+        return null;
+      }
+    })();
     try {
-      return await this.fetchImpl(url, { ...init, signal: ctrl.signal });
-    } catch {
-      return null;
+      return await Promise.race([lettura, scaduto]);
     } finally {
       clearTimeout(timer);
     }
   }
 
-  private fallito<T>(res: Response): EsitoPolar<T> {
+  private fallito<T>(res: RispostaLetta): EsitoPolar<T> {
     const tipo = classifica(res.status);
     const attesaSec = tipo === "limite" ? attesaDa(res) : undefined;
     return attesaSec === undefined ? { ok: false, tipo } : { ok: false, tipo, attesaSec };
@@ -112,12 +147,8 @@ export class ClientAccessLink {
     if (!res) return { ok: false, tipo: "rete" };
     if (!res.ok) return this.fallito(res);
 
-    let corpo: unknown;
-    try {
-      corpo = await res.json();
-    } catch {
-      return { ok: false, tipo: "non_valida" };
-    }
+    const corpo = jsonDi(res.testo);
+    if (corpo === undefined) return { ok: false, tipo: "non_valida" };
     if (typeof corpo !== "object" || corpo === null) return { ok: false, tipo: "non_valida" };
     const c = corpo as Record<string, unknown>;
     const token = c.access_token;
@@ -188,12 +219,8 @@ export class ClientAccessLink {
     if (!res) return { ok: false, tipo: "rete" };
     if (res.status === 204) return { ok: true, dati: [] };
     if (!res.ok) return this.fallito(res);
-    let corpo: unknown;
-    try {
-      corpo = await res.json();
-    } catch {
-      return { ok: false, tipo: "non_valida" };
-    }
+    const corpo = jsonDi(res.testo);
+    if (corpo === undefined) return { ok: false, tipo: "non_valida" };
     if (!Array.isArray(corpo)) return { ok: false, tipo: "non_valida" };
     const out: Record<string, unknown>[] = [];
     for (const e of corpo) {
