@@ -16,7 +16,8 @@
  */
 export const dynamic = "force-dynamic";
 
-export async function POST(): Promise<Response> {
+export async function POST(_richiesta: Request): Promise<Response> {
+  void _richiesta; // mai letta: nessun campo della richiesta conta
   return new Response(JSON.stringify({ error: "endpoint_ritirato" }), {
     status: 410,
     headers: { "content-type": "application/json", "cache-control": "no-store" },

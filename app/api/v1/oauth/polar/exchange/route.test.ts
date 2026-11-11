@@ -29,8 +29,9 @@ const richiesta = (corpo: string) =>
     body: corpo,
   });
 
-let rete: ReturnType<typeof vi.spyOn>;
-let log: ReturnType<typeof vi.spyOn>[];
+// Spie: per le prove conta solo se sono state chiamate.
+let rete: unknown;
+let log: unknown[];
 
 beforeEach(() => {
   vi.stubEnv("POLAR_CLIENT_ID", "client-id-sintetico");
