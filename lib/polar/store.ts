@@ -97,3 +97,26 @@ export interface PolarStore {
    */
   consumaPerRitorno(c: { ritornoHash: string; adesso: Date; userId: string }): Promise<EsitoConsumo>;
 }
+
+/**
+ * Una revoca da fare presso Polar dopo che la connessione e' sparita (anche in
+ * cascata dalla cancellazione dell'account): la scrive SOLO il trigger
+ * `polar_connessioni_accoda_revoca` (migration 20261110130000). `userId` serve
+ * come AAD per aprire i testi cifrati: l'account puo' non esistere piu'.
+ */
+export interface VoceRevoca {
+  id: string;
+  userId: string;
+  tokenCifrato: string;
+  polarUserIdCifrato: string;
+  tentativi: number;
+}
+
+export interface CodaRevoche {
+  /** Le voci piu' vecchie, al piu' `quante`. */
+  revochePendenti(quante: number): Promise<VoceRevoca[]>;
+  /** Revoca fatta o non piu' possibile presso Polar: la voce (e i testi cifrati) si cancella. */
+  revocaChiusa(id: string): Promise<void>;
+  /** Da riprovare: +1 tentativo, codice stabile dell'errore, mai testo di Polar. */
+  revocaRinviata(voce: VoceRevoca, a: { adesso: Date; errore: string }): Promise<void>;
+}

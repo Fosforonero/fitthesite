@@ -5,6 +5,8 @@
 import type { StatoConnessione } from "./costanti";
 import type {
   CampiConnessione,
+  CodaRevoche,
+  VoceRevoca,
   EsitoConsumo,
   EsitoTransizione,
   PolarStore,
@@ -22,9 +24,12 @@ interface Tx {
   validoFinoA: Date | null;
 }
 
-export class StoreMemoria implements PolarStore {
+export class StoreMemoria implements PolarStore, CodaRevoche {
   readonly connessioni = new Map<string, RigaConnessione>();
   readonly transazioni: Tx[] = [];
+  /** Come la tabella polar_revoche_pendenti. */
+  readonly revoche: (VoceRevoca & { ultimoErrore: string | null; ultimoTentativoIl: Date | null })[] = [];
+  private prossimaRevoca = 1;
 
   async leggiConnessione(userId: string): Promise<RigaConnessione | null> {
     const r = this.connessioni.get(userId);
@@ -44,7 +49,49 @@ export class StoreMemoria implements PolarStore {
     return true;
   }
   async eliminaConnessione(userId: string): Promise<void> {
+    // Come il trigger BEFORE DELETE della migration: una riga con token lascia
+    // una revoca da fare (vale anche per la cascata da auth.users).
+    const r = this.connessioni.get(userId);
+    if (r?.tokenCifrato && r.polarUserIdCifrato) this.accodaRevoca(r);
     this.connessioni.delete(userId);
+  }
+  /** Simula la cancellazione dell'account (cascata da auth.users). */
+  async cancellaAccount(userId: string): Promise<void> {
+    await this.eliminaConnessione(userId);
+    for (let k = this.transazioni.length - 1; k >= 0; k--) {
+      if (this.transazioni[k].userId === userId) this.transazioni.splice(k, 1);
+    }
+  }
+  private accodaRevoca(r: RigaConnessione) {
+    this.revoche.push({
+      id: `rev-${this.prossimaRevoca++}`,
+      userId: r.userId,
+      tokenCifrato: r.tokenCifrato!,
+      polarUserIdCifrato: r.polarUserIdCifrato!,
+      tentativi: 0,
+      ultimoErrore: null,
+      ultimoTentativoIl: null,
+    });
+  }
+  async revochePendenti(quante: number): Promise<VoceRevoca[]> {
+    return this.revoche.slice(0, quante).map((v) => ({
+      id: v.id,
+      userId: v.userId,
+      tokenCifrato: v.tokenCifrato,
+      polarUserIdCifrato: v.polarUserIdCifrato,
+      tentativi: v.tentativi,
+    }));
+  }
+  async revocaChiusa(id: string): Promise<void> {
+    const k = this.revoche.findIndex((v) => v.id === id);
+    if (k >= 0) this.revoche.splice(k, 1);
+  }
+  async revocaRinviata(voce: VoceRevoca, a: { adesso: Date; errore: string }): Promise<void> {
+    const v = this.revoche.find((x) => x.id === voce.id);
+    if (!v) return;
+    v.tentativi = voce.tentativi + 1;
+    v.ultimoErrore = a.errore;
+    v.ultimoTentativoIl = a.adesso;
   }
   async accountPolarUsatoDaAltri(accountRef: string, userId: string): Promise<boolean> {
     for (const r of this.connessioni.values()) {

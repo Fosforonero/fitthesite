@@ -24,14 +24,15 @@
 --  - `state` e `ritorno` esistono solo come hash SHA-256.
 --  - un account Polar attivo appartiene a un solo proprietario (indice parziale).
 --
--- Nessuna funzione, nessun trigger, nessuna estensione: gen_random_uuid() e'
--- in pg_catalog da PG13 (produzione: 17.6). Le operazioni atomiche del
--- contratto sono UPDATE condizionati singoli, eseguiti da lib/polar/store-supabase.ts.
+-- Nessuna estensione: gen_random_uuid() e' in pg_catalog da PG13 (produzione:
+-- 17.6). Le operazioni atomiche del contratto sono UPDATE condizionati singoli,
+-- eseguiti da lib/polar/store-supabase.ts. Una sola funzione, trigger, in
+-- fondo al file (11/11/2026).
 --
 -- Cancellazione dell'account: `on delete cascade` da auth.users toglie le
 -- righe (delete_current_user e gdpr_process_deletions cancellano auth.users).
--- NON deregistra l'utente presso Polar: va fatto prima, con DELETE
--- /api/v1/polar/connection (motivo `cancellazione_account`).
+-- La revoca presso Polar non si perde: il trigger in fondo al file la accoda
+-- in polar_revoche_pendenti prima che la riga sparisca.
 --
 -- Rollback: supabase/rollback/20261110130000_polar_connessioni_rollback.sql
 -- ============================================================================
@@ -105,3 +106,75 @@ comment on table public.polar_connessioni is
   'Polar AccessLink: connessione per proprietario. Solo service role. Token cifrati.';
 comment on table public.polar_transazioni is
   'Polar AccessLink: transazioni di collegamento (state e ritorno solo come hash).';
+
+-- ============================================================================
+-- Revoca presso Polar quando la riga sparisce (11/11/2026, revisione R3).
+--
+-- La cancellazione dell'account (public.delete_current_user dall'app,
+-- public.gdpr_process_deletions dal cron del sito dopo 24 ore) cancella
+-- auth.users: la cascata toglie la riga di polar_connessioni e con essa
+-- l'unica copia del token. Senza questa sezione l'utente resterebbe registrato
+-- presso Polar per il client FitMesh senza che nessuno possa piu' revocarlo
+-- (licenza AccessLink 3.3).
+--
+-- Il trigger BEFORE DELETE scatta per OGNI cancellazione della riga, cascata
+-- compresa, e copia i testi cifrati in una coda SENZA chiave esterna verso
+-- auth.users. La coda la svuota il backend (app/api/cron/polar-revoche):
+-- DELETE /v3/users/{id} presso Polar e poi cancellazione della voce.
+-- gdpr_process_deletions e delete_current_user NON sono modificate.
+--
+-- Cosa resta nella coda finche' la revoca non e' fatta: user_id in chiaro
+-- (serve come AAD per aprire i testi cifrati; l'account non esiste piu') e i
+-- due testi cifrati. Nessun dato di salute.
+-- ============================================================================
+
+create table public.polar_revoche_pendenti (
+  id uuid primary key default gen_random_uuid(),
+  -- NESSUNA chiave esterna: la voce deve sopravvivere alla cancellazione
+  -- dell'account. Si cancella appena la revoca e' fatta o non e' piu' possibile.
+  user_id uuid not null,
+  token_cifrato text not null,
+  polar_user_id_cifrato text not null,
+  tentativi integer not null default 0 check (tentativi >= 0),
+  -- codice stabile, mai testo di Polar.
+  ultimo_errore text,
+  creata_il timestamptz not null default now(),
+  ultimo_tentativo_il timestamptz
+);
+
+create index polar_revoche_pendenti_creata
+  on public.polar_revoche_pendenti (creata_il);
+
+alter table public.polar_revoche_pendenti enable row level security;
+revoke all on table public.polar_revoche_pendenti from public, anon, authenticated, service_role;
+-- Il backend legge, aggiorna i tentativi e cancella. Le voci le scrive SOLO il trigger.
+grant select, update, delete on table public.polar_revoche_pendenti to service_role;
+
+comment on table public.polar_revoche_pendenti is
+  'Polar AccessLink: revoche da fare presso Polar dopo la cancellazione di una connessione con token (anche in cascata da auth.users). Solo service role. Token cifrati.';
+
+create schema if not exists private;
+
+-- SECURITY DEFINER: la cascata da auth.users e la DELETE del backend devono
+-- poter accodare senza che chi cancella abbia INSERT sulla coda. Funzione
+-- trigger: non e' invocabile direttamente. search_path vuoto, nomi qualificati.
+create or replace function private.polar_accoda_revoca()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.token_cifrato is not null and old.polar_user_id_cifrato is not null then
+    insert into public.polar_revoche_pendenti (user_id, token_cifrato, polar_user_id_cifrato)
+    values (old.user_id, old.token_cifrato, old.polar_user_id_cifrato);
+  end if;
+  return old;
+end;
+$$;
+
+revoke all on function private.polar_accoda_revoca() from public, anon, authenticated, service_role;
+
+create trigger polar_connessioni_accoda_revoca
+  before delete on public.polar_connessioni
+  for each row execute function private.polar_accoda_revoca();

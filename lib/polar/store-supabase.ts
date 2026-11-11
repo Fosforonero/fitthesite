@@ -16,10 +16,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { StatoConnessione } from "./costanti";
 import type {
   CampiConnessione,
+  CodaRevoche,
   EsitoConsumo,
   EsitoTransizione,
   PolarStore,
   RigaConnessione,
+  VoceRevoca,
 } from "./store";
 
 // database.types.ts non conosce le tabelle nuove: cast esplicito, come nel resto del sito.
@@ -99,7 +101,7 @@ function inRiga(r: RigaConnessione): Record<string, unknown> {
   };
 }
 
-export class StoreSupabase implements PolarStore {
+export class StoreSupabase implements PolarStore, CodaRevoche {
   private readonly c: Cliente;
   constructor(cliente?: Cliente) {
     this.c = cliente ?? (createAdminClient() as unknown as Sb as unknown as Cliente);
@@ -311,5 +313,37 @@ export class StoreSupabase implements PolarStore {
       default:
         return { esito: "non_valida" };
     }
+  }
+
+  /* ── coda delle revoche (polar_revoche_pendenti, scritta solo dal trigger) ── */
+
+  async revochePendenti(quante: number): Promise<VoceRevoca[]> {
+    const d = await this.esegui<Record<string, unknown>[] | null>(
+      this.c
+        .from("polar_revoche_pendenti")
+        .select("id, user_id, token_cifrato, polar_user_id_cifrato, tentativi")
+        .order("creata_il", { ascending: true })
+        .limit(quante),
+    );
+    return (d ?? []).map((r) => ({
+      id: String(r.id),
+      userId: String(r.user_id),
+      tokenCifrato: String(r.token_cifrato),
+      polarUserIdCifrato: String(r.polar_user_id_cifrato),
+      tentativi: Number(r.tentativi ?? 0),
+    }));
+  }
+
+  async revocaChiusa(id: string): Promise<void> {
+    await this.esegui(this.c.from("polar_revoche_pendenti").delete().eq("id", id));
+  }
+
+  async revocaRinviata(voce: VoceRevoca, a: { adesso: Date; errore: string }): Promise<void> {
+    await this.esegui(
+      this.c
+        .from("polar_revoche_pendenti")
+        .update({ tentativi: voce.tentativi + 1, ultimo_errore: a.errore, ultimo_tentativo_il: iso(a.adesso) })
+        .eq("id", voce.id),
+    );
   }
 }

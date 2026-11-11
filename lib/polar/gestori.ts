@@ -189,8 +189,8 @@ async function connessioneCambiata(store: PolarStore, userId: string, adesso: Da
   });
 }
 
-const aadToken = (userId: string) => `${userId}|polar-token`;
-const aadUid = (userId: string) => `${userId}|polar-uid`;
+export const aadToken = (userId: string) => `${userId}|polar-token`;
+export const aadUid = (userId: string) => `${userId}|polar-uid`;
 const aadCodice = (stateHash: string) => `polar-code|${stateHash}`;
 
 /** Passi comuni: flag, JWT, limite, configurazione. */

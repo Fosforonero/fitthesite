@@ -1,6 +1,6 @@
 # lib/polar: backend Polar AccessLink
 
-**Stato al 10/11/2026: sul ramo, NON in Production.** Migration vera in
+**Stato all'11/11/2026: sul ramo, NON in Production.** Migration vera in
 `supabase/migrations/20261110130000_polar_connessioni.sql`, **non applicata**;
 nessuna variabile impostata, nessun deploy. Il flag `POLAR_DIRECT_ENABLED` e'
 spento per default: con il flag spento ogni route risponde `non_disponibile`
@@ -28,6 +28,8 @@ Contratto: `POLAR-RICHIESTA-CONTRATTO-BACKEND-27OTT.md` (v0, proposta). Gli URL 
 | client AccessLink | `accesslink.ts` | provato con `fetch` finto; MAI contro Polar vero |
 | archivio | `store.ts`, `store-memoria.ts` (prove), `store-supabase.ts` | Supabase provato su PG17 Supabase usa-e-getta + PostgREST (`supabase/tests/polar/prova-migration-polar.sh`), MAI su Production |
 | guardia delle route | `cablaggio.ts` `rispondiJson`/`rispondiPagina` | un'eccezione diventa `500 errore_interno` (JSON) o la pagina `non_disponibile`; log solo con il codice |
+| corse lettura/scollegamento | `store.ts` `aggiornaSeInvariata`, usata da `gestisciEsercizi` e `gestisciScollega` | ogni scrittura condizionata a generazione e stato letti prima (11/11, revisione R2); provata con archivio finto e forma dell'UPDATE (`store-supabase.test.ts`); NON provata via PostgREST |
+| revoca alla cancellazione dell'account | trigger `polar_connessioni_accoda_revoca` + `polar_revoche_pendenti` (migration), `revoche.ts`, `app/api/cron/polar-revoche` | 11/11, revisione R3; trigger provato su PG17 dell'host (`supabase/tests/polar/prova-revoche-pg-host.sh`), svuotamento con archivio finto; MAI contro Polar vero |
 
 ## Cosa NON c'e' (resta nel contratto)
 
