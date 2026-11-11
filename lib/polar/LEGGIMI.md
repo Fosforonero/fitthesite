@@ -31,19 +31,20 @@ Contratto: `POLAR-RICHIESTA-CONTRATTO-BACKEND-27OTT.md` (v0, proposta). Gli URL 
 
 ## Cosa NON c'e' (resta nel contratto)
 
-`verify` (6.6), `dati/aggiorna` e le categorie diverse da `esercizi` (6.8), lo stato `permessi_parziali`, `scaduto` per durata, notifiche e webhook, il ritiro di `/api/v1/oauth/polar/exchange` (6.9: va fatto SOLO dopo il riallineamento dell'app, perche' la 191 pubblicata lo usa ancora).
+`verify` (6.6), `dati/aggiorna` e le categorie diverse da `esercizi` (6.8), lo stato `permessi_parziali`, `scaduto` per durata, notifiche e webhook.
 
 ## Passi esterni (nessuno fatto)
 
-1. **Pannello Polar (E1)**: aggiungere `https://www.fitmesh.fit/api/v1/oauth/polar/callback` ai redirect del client; lasciare quello della 191.
+1. **Pannello Polar (E1)**: aggiungere `https://www.fitmesh.fit/api/v1/oauth/polar/callback` ai redirect del client, SOLO dopo il deploy del ritiro dell'exchange vecchio; quello vecchio `https://www.fitmesh.fit/oauth/polar/callback` non serve piu' e si puo' togliere (la 191 non avvia Polar).
 2. **Prova reale (E4)**: un account Polar con un dispositivo e un esercizio recente.
 3. **Licenza (E5)**: «Polar API Limited License Agreement» (https://www.polar.com/en/legal/polar-api-agreement).
 
-## Scarti trovati nel modulo esistente `lib/oauth/polar-backend.ts` (non modificato)
+## Exchange vecchio: RITIRATO (11/11/2026)
 
-- usa `x_user_id` di Polar come `member-id`: il contratto vuole un identificativo opaco del backend;
-- restituisce all'app `access_token` e `x_user_id`;
-- in errore inoltra `polarStatus` e `polarBody` di Polar;
-- redirect di ripiego (`https://fitmesh.fit/oauth/polar/callback`) diverso da quello che la 191 invia (`https://www.fitmesh.fit/oauth/polar/callback`).
-
-Restano cosi' finche' la 191 e' pubblicata: correggerli cambierebbe il contratto che la 191 legge.
+`POST /api/v1/oauth/polar/exchange` risponde sempre `410 {"error":"endpoint_ritirato"}`:
+nessuna variabile letta, nessuna rete, nessun log. Restituiva un token Polar a
+chiunque presentasse un `code` (niente JWT, niente PKCE; revisione del 10/11,
+rilievo R1). Il modulo `lib/oauth/polar-backend.ts`, importato solo da quella
+route, e' cancellato. La 191 pubblicata non raggiunge la route (Polar «In
+arrivo», `kIngestingProviderIds` senza `polar`, tag `v3.10.0+191`); la 192 usa
+`/api/v1/polar`. Prova: `app/api/v1/oauth/polar/exchange/route.test.ts`.

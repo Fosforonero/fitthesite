@@ -16,7 +16,8 @@
  * NON implementati in questa fetta (restano nel contratto, vedi LEGGIMI di
  * lib/polar): `verify`, `dati/aggiorna`, le categorie diverse da `esercizi`,
  * lo stato `permessi_parziali`, `scaduto` per durata, l'acquisizione per
- * notifica o webhook, il ritiro dell'exchange vecchio.
+ * notifica o webhook. L'exchange vecchio (`/api/v1/oauth/polar/exchange`) e'
+ * ritirato dall'11/11/2026: risponde sempre 410.
  */
 import {
   CONTRACT_VERSION,
