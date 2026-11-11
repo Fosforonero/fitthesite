@@ -41,7 +41,7 @@ import {
   nuovoMemberId,
   nuovoTokenOpaco,
 } from "./custodia";
-import type { PolarStore, RigaConnessione } from "./store";
+import type { CampiConnessione, PolarStore, RigaConnessione } from "./store";
 
 export interface ConfigPolar {
   clientId: string;
@@ -162,6 +162,31 @@ function rigaVuota(userId: string): RigaConnessione {
     ultimoTentativoIl: null,
     ultimoErrore: null,
   };
+}
+
+/** Tutti i campi di una riga, per sostituirla con un UPDATE condizionale. */
+function campiDi(riga: RigaConnessione): CampiConnessione {
+  const { userId: _proprietario, ...campi } = riga;
+  void _proprietario;
+  return campi;
+}
+
+/**
+ * La riga e' cambiata mentre si aspettava Polar (scollegamento o nuovo
+ * collegamento): 409 con lo stato ATTUALE, nessun dato, nulla scritto.
+ */
+async function connessioneCambiata(store: PolarStore, userId: string, adesso: Date): Promise<Response> {
+  const attuale = await store.leggiConnessione(userId);
+  const stato = attuale?.stato ?? "non_collegato";
+  const codice =
+    stato === "non_collegato"
+      ? "non_collegato"
+      : stato === "scollegamento_in_corso" || stato === "scollegamento_incerto"
+        ? "scollegamento_in_sospeso"
+        : "connessione_cambiata";
+  return errore(409, codice, codice === "connessione_cambiata", {
+    connessione: vistaConnessione(attuale, { adesso }),
+  });
 }
 
 const aadToken = (userId: string) => `${userId}|polar-token`;
@@ -489,20 +514,31 @@ export async function gestisciScollega(req: Request, d: DipendenzePolar): Promis
     ...rigaVuota(i.userId),
     generazione,
   });
+  // Ogni transizione e' CONDIZIONATA allo stato e alla generazione attesi
+  // (R2 della revisione del 10/11): uno scollegamento lento non deve chiudere
+  // un collegamento nuovo nato nel frattempo, ne' una lettura in volo deve
+  // poter riscrivere la riga chiusa.
+  const transizione = async (
+    attesa: { generazione: number; stato: StatoConnessione },
+    nuova: RigaConnessione,
+  ): Promise<boolean> => i.store.aggiornaSeInvariata(i.userId, attesa, campiDi(nuova));
+  const cambiata = () => connessioneCambiata(i.store, i.userId, adesso);
 
   // Senza token (revocato o scaduto, token gia' cancellato): niente da chiamare.
   if (!riga.tokenCifrato || !riga.polarUserIdCifrato) {
     const fine = chiusa(riga.generazione + 1);
-    await i.store.salvaConnessione(fine);
+    if (!(await transizione({ generazione: riga.generazione, stato: riga.stato }, fine))) return cambiata();
     return json(200, { esitoRevoca: "non_confermabile", connessione: vistaConnessione(fine, { adesso }) });
   }
 
   // Da qui la lettura dei dati e' disattivata.
-  await i.store.salvaConnessione({
+  const inCorso: RigaConnessione = {
     ...riga,
     stato: "scollegamento_in_corso",
     scollegamentoIniziatoIl: adesso.toISOString(),
-  });
+  };
+  if (!(await transizione({ generazione: riga.generazione, stato: riga.stato }, inCorso))) return cambiata();
+  const daInCorso = { generazione: riga.generazione, stato: "scollegamento_in_corso" as const };
   let accessToken: string;
   let polarUserId: string;
   try {
@@ -511,19 +547,19 @@ export async function gestisciScollega(req: Request, d: DipendenzePolar): Promis
   } catch {
     // Non si riesce ad aprire il proprio testo cifrato: la revoca non e' confermabile.
     const fine = chiusa(riga.generazione + 1);
-    await i.store.salvaConnessione(fine);
+    if (!(await transizione(daInCorso, fine))) return cambiata();
     return json(200, { esitoRevoca: "non_confermabile", connessione: vistaConnessione(fine, { adesso }) });
   }
   const r = await d.polar.deregistraUtente(polarUserId, accessToken);
   if (r.ok) {
     const fine = chiusa(riga.generazione + 1);
-    await i.store.salvaConnessione(fine);
+    if (!(await transizione(daInCorso, fine))) return cambiata();
     return json(200, { esitoRevoca: "confermata", connessione: vistaConnessione(fine, { adesso }) });
   }
   if (r.tipo === "non_autorizzato" || r.tipo === "non_consentito" || r.tipo === "non_trovato") {
     // Polar non accetta piu' le credenziali: revoca non confermabile e non ripetibile.
     const fine = chiusa(riga.generazione + 1);
-    await i.store.salvaConnessione(fine);
+    if (!(await transizione(daInCorso, fine))) return cambiata();
     return json(200, { esitoRevoca: "non_confermabile", connessione: vistaConnessione(fine, { adesso }) });
   }
   // Rete, limite, 5xx: incerta. Ricezione gia' disattivata, token conservati per riprovare.
@@ -533,7 +569,7 @@ export async function gestisciScollega(req: Request, d: DipendenzePolar): Promis
     scollegamentoIniziatoIl: adesso.toISOString(),
     ultimoErrore: "revoca_remota_incerta",
   };
-  await i.store.salvaConnessione(incerta);
+  if (!(await transizione(daInCorso, incerta))) return cambiata();
   return errore(502, "revoca_remota_incerta", true, {
     connessione: vistaConnessione(incerta, { adesso }),
   });
@@ -636,33 +672,41 @@ export async function gestisciEsercizi(req: Request, d: DipendenzePolar): Promis
   }
 
   const lettura = await d.polar.elencaEsercizi(accessToken);
-  const conTentativo: RigaConnessione = { ...riga, ultimoTentativoIl: adesso.toISOString() };
+  // Corsa con lo scollegamento (R2 della revisione del 10/11): durante la
+  // chiamata a Polar la riga puo' essere stata chiusa o ricollegata. Ogni
+  // scrittura qui sotto e' quindi CONDIZIONATA alla generazione e allo stato
+  // letti prima: se la riga e' cambiata non si scrive nulla e non si restituisce
+  // nessun dato. Mai l'upsert della riga intera, che riporterebbe in vita il
+  // token appena cancellato.
+  const attesa = { generazione: riga.generazione, stato: riga.stato };
+  const scrivi = (campi: CampiConnessione) =>
+    i.store.aggiornaSeInvariata(i.userId, attesa, { ultimoTentativoIl: adesso.toISOString(), ...campi });
+  const cambiata = () => connessioneCambiata(i.store, i.userId, adesso);
   if (!lettura.ok) {
     switch (lettura.tipo) {
       case "non_autorizzato": {
         // Un 401 isolato non diventa `revocato` al primo colpo (contratto 6.6:
         // non si sa se Polar da' 401 transitori): serve una seconda conferma.
         const secondo = riga.ultimoErrore === "polar_401";
-        await i.store.salvaConnessione({
-          ...conTentativo,
-          stato: secondo ? "revocato" : riga.stato,
-          tokenCifrato: secondo ? null : riga.tokenCifrato,
-          polarUserIdCifrato: secondo ? null : riga.polarUserIdCifrato,
-          ultimoErrore: "polar_401",
-        });
+        const ok = await scrivi(
+          secondo
+            ? { stato: "revocato", tokenCifrato: null, polarUserIdCifrato: null, ultimoErrore: "polar_401" }
+            : { ultimoErrore: "polar_401" },
+        );
+        if (!ok) return cambiata();
         return errore(409, "riautorizzazione_necessaria", !secondo);
       }
       case "non_consentito":
-        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_403" });
+        if (!(await scrivi({ ultimoErrore: "polar_403" }))) return cambiata();
         return errore(403, "categoria_non_consentita", false);
       case "limite":
-        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_429" });
+        if (!(await scrivi({ ultimoErrore: "polar_429" }))) return cambiata();
         return errore(503, "polar_limite_richieste", true, lettura.attesaSec ? { attesaSec: lettura.attesaSec } : {});
       case "rete":
-        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_rete" });
+        if (!(await scrivi({ ultimoErrore: "polar_rete" }))) return cambiata();
         return errore(504, "polar_non_raggiungibile", true);
       default:
-        await i.store.salvaConnessione({ ...conTentativo, ultimoErrore: "polar_risposta" });
+        if (!(await scrivi({ ultimoErrore: "polar_risposta" }))) return cambiata();
         return errore(502, "risposta_polar_non_valida", true);
     }
   }
@@ -679,15 +723,18 @@ export async function gestisciEsercizi(req: Request, d: DipendenzePolar): Promis
     if (g >= (daStr as string) && g <= aStr) dati.push(e);
   }
   const ora = adesso.toISOString();
-  const aggiornata: RigaConnessione = {
-    ...conTentativo,
+  const campi: CampiConnessione = {
+    ultimoTentativoIl: ora,
     ultimaLetturaRiuscitaIl: ora,
     ultimoErrore: null,
     ...(dati.length > 0
       ? { ultimoDatoValidoIl: ora, primoDatoRicevutoIl: riga.primoDatoRicevutoIl ?? ora }
       : {}),
   };
-  await i.store.salvaConnessione(aggiornata);
+  // Scollegata o ricollegata durante la lettura: i dati letti con il token
+  // vecchio NON si consegnano.
+  if (!(await scrivi(campi))) return cambiata();
+  const aggiornata: RigaConnessione = { ...riga, ...campi };
   return json(200, {
     ok: dati.length > 0 ? "ok_con_dati" : "ok_vuota",
     categoria: "esercizi",

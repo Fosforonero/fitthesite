@@ -15,6 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import type { StatoConnessione } from "./costanti";
 import type {
+  CampiConnessione,
   EsitoConsumo,
   EsitoTransizione,
   PolarStore,
@@ -47,6 +48,34 @@ function daRiga(r: Record<string, unknown>): RigaConnessione {
     ultimoTentativoIl: t("ultimo_tentativo_il"),
     ultimoErrore: t("ultimo_errore"),
   };
+}
+
+/** Colonna del database per ogni campo di [CampiConnessione]. */
+const COLONNE: Record<keyof CampiConnessione, string> = {
+  stato: "stato",
+  generazione: "generazione",
+  accountRef: "account_ref",
+  tokenCifrato: "token_cifrato",
+  polarUserIdCifrato: "polar_user_id_cifrato",
+  memberId: "member_id",
+  collegatoIl: "collegato_il",
+  scadenzaCollegamentoIl: "scadenza_collegamento_il",
+  scollegamentoIniziatoIl: "scollegamento_iniziato_il",
+  primoDatoRicevutoIl: "primo_dato_ricevuto_il",
+  ultimoDatoValidoIl: "ultimo_dato_valido_il",
+  ultimaLetturaRiuscitaIl: "ultima_lettura_riuscita_il",
+  ultimoTentativoIl: "ultimo_tentativo_il",
+  ultimoErrore: "ultimo_errore",
+};
+
+/** Solo i campi presenti: un campo assente non si scrive (mai un null di ripiego). */
+export function inColonne(campi: CampiConnessione): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, col] of Object.entries(COLONNE)) {
+    if (k in campi) out[col] = (campi as Record<string, unknown>)[k];
+  }
+  out.aggiornato_il = new Date().toISOString();
+  return out;
 }
 
 function inRiga(r: RigaConnessione): Record<string, unknown> {
@@ -92,6 +121,24 @@ export class StoreSupabase implements PolarStore {
 
   async salvaConnessione(riga: RigaConnessione): Promise<void> {
     await this.esegui(this.c.from("polar_connessioni").upsert(inRiga(riga), { onConflict: "user_id" }));
+  }
+
+  async aggiornaSeInvariata(
+    userId: string,
+    attesa: { generazione: number; stato: StatoConnessione },
+    campi: CampiConnessione,
+  ): Promise<boolean> {
+    // Un solo UPDATE condizionale con RETURNING: nessuna lettura prima.
+    const d = await this.esegui<unknown[] | null>(
+      this.c
+        .from("polar_connessioni")
+        .update(inColonne(campi))
+        .eq("user_id", userId)
+        .eq("generazione", attesa.generazione)
+        .eq("stato", attesa.stato)
+        .select("user_id"),
+    );
+    return Array.isArray(d) && d.length > 0;
   }
 
   async eliminaConnessione(userId: string): Promise<void> {

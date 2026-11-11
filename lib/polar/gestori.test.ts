@@ -47,6 +47,9 @@ class PolarFinto extends ClientAccessLink {
   registrazione: EsitoPolar<"registrato" | "gia_registrato"> = { ok: true, dati: "registrato" };
   deregistrazione: EsitoPolar<true> = { ok: true, dati: true };
   esercizi: EsitoPolar<Record<string, unknown>[]> = { ok: true, dati: [] };
+  /** Se impostata, la chiamata a Polar resta sospesa finche' la promessa non si risolve. */
+  sospendiEsercizi: Promise<void> | null = null;
+  sospendiDeregistra: Promise<void> | null = null;
 
   override async scambiaCodice(codice: string): Promise<EsitoPolar<RispostaToken>> {
     this.chiamate.push(`scambio:${codice}`);
@@ -61,11 +64,13 @@ class PolarFinto extends ClientAccessLink {
   override async deregistraUtente(polarUserId: string, accessToken: string) {
     this.chiamate.push(`deregistra:${polarUserId}`);
     this.tokenUsati.push(accessToken);
+    if (this.sospendiDeregistra) await this.sospendiDeregistra;
     return this.deregistrazione;
   }
   override async elencaEsercizi(accessToken: string) {
     this.chiamate.push("esercizi");
     this.tokenUsati.push(accessToken);
+    if (this.sospendiEsercizi) await this.sospendiEsercizi;
     return this.esercizi;
   }
 }
@@ -849,6 +854,173 @@ describe("scollegamento", () => {
     await gestisciAvvio(req("POST", "/x", "A", {}), b.d);
     await gestisciScollega(req("DELETE", "/x", "A"), b.d);
     expect(b.store.transazioni[0].stato).toBe("superata");
+  });
+});
+
+/* ─────────── corse fra lettura e scollegamento (R2, 11/11/2026) ─────────── */
+
+function sospeso() {
+  let sblocca!: () => void;
+  const promessa = new Promise<void>((r) => (sblocca = r));
+  return { promessa, sblocca };
+}
+
+/** Lascia girare le promesse finche' la condizione non e' vera (al piu' 200 giri). */
+async function finche(cond: () => boolean) {
+  for (let k = 0; k < 200 && !cond(); k++) await new Promise((r) => setTimeout(r, 0));
+  expect(cond()).toBe(true);
+}
+
+const LETTURA = "/api/v1/polar/dati/esercizi?da=2026-10-20&a=2026-11-03";
+
+describe("corsa lettura/scollegamento: una lettura in volo non riporta in vita la connessione", () => {
+  it("lettura riuscita che finisce DOPO lo scollegamento: 409, nessun dato, riga chiusa con generazione 2", async () => {
+    const b = banco();
+    await collega(b);
+    const s = sospeso();
+    b.polar.sospendiEsercizi = s.promessa;
+    b.polar.esercizi = { ok: true, dati: [ESERCIZIO] };
+    const inVolo = gestisciEsercizi(req("GET", LETTURA, "A"), b.d);
+    await finche(() => b.polar.chiamate.includes("esercizi"));
+
+    const del = (await (await gestisciScollega(req("DELETE", "/x", "A"), b.d)).json()) as any;
+    expect(del.esitoRevoca).toBe("confermata");
+
+    s.sblocca();
+    const r = await inVolo;
+    const testo = await r.text();
+    expect(r.status).toBe(409);
+    expect(JSON.parse(testo).esercizi).toBeUndefined();
+    expect(testo).not.toContain("ex-1");
+    senzaSegreti(testo);
+
+    const riga = (await b.store.leggiConnessione(A))!;
+    expect(riga.stato).toBe("non_collegato");
+    expect(riga.generazione).toBe(2);
+    expect(riga.tokenCifrato).toBeNull();
+    expect(riga.polarUserIdCifrato).toBeNull();
+    expect(riga.memberId).toBeNull();
+    expect(riga.accountRef).toBeNull();
+  });
+
+  it("lo stesso per ogni esito di Polar della lettura (401 secondo, 403, 429, rete, risposta)", async () => {
+    const esiti: EsitoPolar<Record<string, unknown>[]>[] = [
+      { ok: false, tipo: "non_autorizzato" },
+      { ok: false, tipo: "non_consentito" },
+      { ok: false, tipo: "limite" },
+      { ok: false, tipo: "rete" },
+      { ok: false, tipo: "non_valida" },
+    ];
+    for (const esito of esiti) {
+      const b = banco();
+      await collega(b);
+      // un 401 precedente: il prossimo porterebbe a `revocato` (seconda conferma)
+      const r0 = (await b.store.leggiConnessione(A))!;
+      await b.store.salvaConnessione({ ...r0, ultimoErrore: "polar_401" });
+      const s = sospeso();
+      b.polar.sospendiEsercizi = s.promessa;
+      b.polar.esercizi = esito;
+      const inVolo = gestisciEsercizi(req("GET", LETTURA, "A"), b.d);
+      await finche(() => b.polar.chiamate.includes("esercizi"));
+      await gestisciScollega(req("DELETE", "/x", "A"), b.d);
+      s.sblocca();
+      const risposta = await inVolo;
+      const riga = (await b.store.leggiConnessione(A))!;
+      const etichetta = esito.ok ? "ok" : esito.tipo;
+      // la risposta descrive lo stato ATTUALE, non l'esito della lettura vecchia
+      expect(risposta.status, etichetta).toBe(409);
+      expect(((await risposta.json()) as any).error, etichetta).toBe("non_collegato");
+      expect(riga.stato, etichetta).toBe("non_collegato");
+      expect(riga.generazione, etichetta).toBe(2);
+      expect(riga.tokenCifrato, etichetta).toBeNull();
+    }
+  });
+
+  it("revoca incerta durante la lettura: la riga resta scollegamento_incerto, mai collegato", async () => {
+    const b = banco();
+    await collega(b);
+    const s = sospeso();
+    b.polar.sospendiEsercizi = s.promessa;
+    const inVolo = gestisciEsercizi(req("GET", LETTURA, "A"), b.d);
+    await finche(() => b.polar.chiamate.includes("esercizi"));
+    b.polar.deregistrazione = { ok: false, tipo: "rete" };
+    const del = await gestisciScollega(req("DELETE", "/x", "A"), b.d);
+    expect(del.status).toBe(502);
+    s.sblocca();
+    expect((await inVolo).status).toBe(409);
+    const riga = (await b.store.leggiConnessione(A))!;
+    expect(riga.stato).toBe("scollegamento_incerto");
+    expect(riga.generazione).toBe(1);
+  });
+
+  it("uno scollegamento lento non chiude il collegamento NUOVO fatto nel frattempo", async () => {
+    const b = banco();
+    await collega(b);
+    // DELETE n.1 resta appeso da Polar oltre il limite di 60 s
+    const s = sospeso();
+    b.polar.sospendiDeregistra = s.promessa;
+    const primo = gestisciScollega(req("DELETE", "/x", "A"), b.d);
+    await finche(() => b.polar.chiamate.some((c) => c.startsWith("deregistra")));
+    b.ora.t = new Date(b.ora.t.getTime() + 61_000);
+    // DELETE n.2 conclude, poi l'utente ricollega con un token nuovo
+    b.polar.sospendiDeregistra = null;
+    const secondo = (await (await gestisciScollega(req("DELETE", "/x", "A"), b.d)).json()) as any;
+    expect(secondo.esitoRevoca).toBe("confermata");
+    b.polar.scambio = {
+      ok: true,
+      dati: { accessToken: "TOKEN-POLAR-NUOVO-BBBB", polarUserId: UID_POLAR, scadeTraSec: null },
+    };
+    expect((await collega(b)).risposta.status).toBe(200);
+    const nuova = (await b.store.leggiConnessione(A))!;
+    expect(nuova.stato).toBe("collegato");
+    expect(nuova.generazione).toBe(3);
+
+    // ora il DELETE n.1 torna: non deve toccare la connessione nuova
+    s.sblocca();
+    const r1 = await primo;
+    expect(r1.status).toBe(409);
+    const dopo = (await b.store.leggiConnessione(A))!;
+    expect(dopo.stato).toBe("collegato");
+    expect(dopo.generazione).toBe(3);
+    expect(dopo.tokenCifrato).toBe(nuova.tokenCifrato);
+  });
+
+  it("lettura in volo, poi scollegamento e NUOVO collegamento: il 401 vecchio non revoca la connessione nuova", async () => {
+    const b = banco();
+    await collega(b);
+    const r0 = (await b.store.leggiConnessione(A))!;
+    await b.store.salvaConnessione({ ...r0, ultimoErrore: "polar_401" });
+    const s = sospeso();
+    b.polar.sospendiEsercizi = s.promessa;
+    b.polar.esercizi = { ok: false, tipo: "non_autorizzato" };
+    const inVolo = gestisciEsercizi(req("GET", LETTURA, "A"), b.d);
+    await finche(() => b.polar.chiamate.includes("esercizi"));
+    await gestisciScollega(req("DELETE", "/x", "A"), b.d);
+    // il nuovo collegamento parte "pulito": stesso stato `collegato` della riga letta
+    expect((await collega(b)).risposta.status).toBe(200);
+    const nuova = (await b.store.leggiConnessione(A))!;
+    expect(nuova.generazione).toBe(3);
+    s.sblocca();
+    const risposta = await inVolo;
+    expect(risposta.status).toBe(409);
+    expect(((await risposta.json()) as any).error).toBe("connessione_cambiata");
+    const dopo = (await b.store.leggiConnessione(A))!;
+    expect(dopo.stato).toBe("collegato");
+    expect(dopo.tokenCifrato).toBe(nuova.tokenCifrato);
+    expect(dopo.ultimoErrore).toBeNull();
+  });
+
+  it("senza concorrenza nulla cambia: lettura riuscita aggiorna gli istanti e resta collegato", async () => {
+    const b = banco();
+    await collega(b);
+    b.polar.esercizi = { ok: true, dati: [ESERCIZIO] };
+    const r = await gestisciEsercizi(req("GET", LETTURA, "A"), b.d);
+    expect(r.status).toBe(200);
+    const riga = (await b.store.leggiConnessione(A))!;
+    expect(riga.stato).toBe("collegato");
+    expect(riga.generazione).toBe(1);
+    expect(riga.ultimaLetturaRiuscitaIl).toBe(b.ora.t.toISOString());
+    expect(riga.tokenCifrato).not.toBeNull();
   });
 });
 

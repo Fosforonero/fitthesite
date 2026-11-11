@@ -2,7 +2,9 @@
  * Archivio in memoria: SOLO prove. Stessa semantica delle operazioni atomiche
  * del contratto (codice sincrono: in JS un blocco senza await e' atomico).
  */
+import type { StatoConnessione } from "./costanti";
 import type {
+  CampiConnessione,
   EsitoConsumo,
   EsitoTransizione,
   PolarStore,
@@ -30,6 +32,16 @@ export class StoreMemoria implements PolarStore {
   }
   async salvaConnessione(riga: RigaConnessione): Promise<void> {
     this.connessioni.set(riga.userId, { ...riga });
+  }
+  async aggiornaSeInvariata(
+    userId: string,
+    attesa: { generazione: number; stato: StatoConnessione },
+    campi: CampiConnessione,
+  ): Promise<boolean> {
+    const r = this.connessioni.get(userId);
+    if (!r || r.generazione !== attesa.generazione || r.stato !== attesa.stato) return false;
+    this.connessioni.set(userId, { ...r, ...campi, userId });
+    return true;
   }
   async eliminaConnessione(userId: string): Promise<void> {
     this.connessioni.delete(userId);

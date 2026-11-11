@@ -31,6 +31,9 @@ export interface RigaConnessione {
   ultimoErrore: string | null;
 }
 
+/** Campi scrivibili di una connessione (il proprietario non cambia mai). */
+export type CampiConnessione = Partial<Omit<RigaConnessione, "userId">>;
+
 export type StatoTransazione =
   | "in_attesa"
   | "autorizzata"
@@ -57,6 +60,17 @@ export type EsitoConsumo =
 export interface PolarStore {
   leggiConnessione(userId: string): Promise<RigaConnessione | null>;
   salvaConnessione(riga: RigaConnessione): Promise<void>;
+  /**
+   * ATOMICO: scrive i soli [campi] se la riga ha ANCORA quella generazione e
+   * quello stato (UPDATE ... WHERE user_id AND generazione AND stato). Falso =
+   * la riga e' cambiata nel frattempo (scollegamento, nuovo collegamento) e non
+   * si e' scritto nulla: chi chiama non deve riportare in vita uno stato vecchio.
+   */
+  aggiornaSeInvariata(
+    userId: string,
+    attesa: { generazione: number; stato: StatoConnessione },
+    campi: CampiConnessione,
+  ): Promise<boolean>;
   eliminaConnessione(userId: string): Promise<void>;
   /** Vero se UN ALTRO proprietario ha una connessione attiva su questo account Polar. */
   accountPolarUsatoDaAltri(accountRef: string, userId: string): Promise<boolean>;
