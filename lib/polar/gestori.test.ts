@@ -1024,6 +1024,52 @@ describe("corsa lettura/scollegamento: una lettura in volo non riporta in vita l
   });
 });
 
+/* ────────────── R5: rotazione chiavi e accountRef stabile ────────────── */
+
+describe("R5 rotazione delle chiavi e stabilita' di accountRef", () => {
+  it("dopo la rotazione di POLAR_TOKEN_ENC_KEY: lettura e scollegamento funzionano con chiavePrecedente e accountRef resta invariato", async () => {
+    const chiave1 = Buffer.alloc(32, 7);
+    const chiave2 = Buffer.alloc(32, 8);
+    const chiaveAccount = Buffer.alloc(32, 11);
+    let corrente = chiave1;
+    let precedente: Buffer | undefined;
+
+    const b = banco();
+    b.d.config = () => ({
+      clientId: CLIENT_ID,
+      clientSecret: CLIENT_SECRET,
+      chiave: corrente,
+      chiavePrecedente: precedente,
+      chiaveAccountRef: chiaveAccount,
+    });
+
+    // 1) Utente A collega con chiave1: accountRef derivato da chiaveAccount.
+    const collA = await collega(b, "A");
+    expect(collA.risposta.status).toBe(200);
+    const refPrima = (await b.store.leggiConnessione(A))!.accountRef;
+
+    // 2) Rotazione chiave AES: chiave2 corrente, chiave1 come chiavePrecedente.
+    corrente = chiave2;
+    precedente = chiave1;
+
+    // La lettura di A continua a funzionare decifrando il blob di chiave1.
+    b.polar.esercizi = { ok: true, dati: [ESERCIZIO] };
+    const rEsercizi = await gestisciEsercizi(req("GET", LETTURA, "A"), b.d);
+    expect(rEsercizi.status).toBe(200);
+
+    // L'accountRef di B con lo stesso UID Polar coincide con quello gia' salvato per A -> 409 account_polar_gia_collegato.
+    const rB = await collega(b, "B");
+    expect(rB.risposta.status).toBe(409);
+    expect(((await rB.risposta.json()) as { error: string }).error).toBe("account_polar_gia_collegato");
+    expect((await b.store.leggiConnessione(A))!.accountRef).toBe(refPrima);
+
+    // Anche lo scollegamento di A decifra con chiavePrecedente e revoca presso Polar.
+    const rDel = await gestisciScollega(req("DELETE", "/api/v1/polar/connection", "A"), b.d);
+    expect(rDel.status).toBe(200);
+    expect(((await rDel.json()) as { esitoRevoca: string }).esitoRevoca).toBe("confermata");
+  });
+});
+
 /* ───────────────────── funzioni pure ───────────────────── */
 
 describe("durata ISO e mappatura", () => {

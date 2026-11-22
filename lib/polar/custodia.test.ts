@@ -7,17 +7,20 @@ import {
   CustodiaError,
   decifra,
   hashOpaco,
+  idChiave,
   nuovoMemberId,
   nuovoTokenOpaco,
 } from "./custodia";
 
 const chiave = Buffer.alloc(32, 3);
+const chiavePrecedente = Buffer.alloc(32, 8);
 
 describe("custodia a riposo", () => {
-  it("cifra e decifra con lo stesso AAD; il chiaro non compare nel blob", () => {
+  it("cifra e decifra con lo stesso AAD; formato v1.<kid>.<iv>.<tag>.<ct> e nessun chiaro nel blob", () => {
     const blob = cifra(chiave, "segreto-sintetico", "utente|polar-token");
     expect(blob).not.toContain("segreto-sintetico");
-    expect(blob.startsWith("v1.")).toBe(true);
+    expect(blob.startsWith(`v1.${idChiave(chiave)}.`)).toBe(true);
+    expect(blob.split(".")).toHaveLength(5);
     expect(decifra(chiave, blob, "utente|polar-token")).toBe("segreto-sintetico");
   });
 
@@ -35,10 +38,31 @@ describe("custodia a riposo", () => {
     const blob = cifra(chiave, "x", "a");
     expect(() => decifra(Buffer.alloc(32, 4), blob, "a")).toThrow("apertura_fallita");
     const parti = blob.split(".");
-    parti[3] = Buffer.from("manomesso").toString("base64url");
+    parti[4] = Buffer.from("manomesso").toString("base64url");
     expect(() => decifra(chiave, parti.join("."), "a")).toThrow("apertura_fallita");
     expect(() => decifra(chiave, "v1.a.b", "a")).toThrow("formato_non_valido");
     expect(() => decifra(chiave, "v9.a.b.c", "a")).toThrow("formato_non_valido");
+  });
+
+  it("R5 rotazione chiavi: decifra blob v1.<kid> (5 parti) e legacy (4 parti) cifrati con la chiave precedente", async () => {
+    const blobNuovo = cifra(chiavePrecedente, "tok-vecchio", "u|polar-token");
+    expect(blobNuovo.startsWith(`v1.${idChiave(chiavePrecedente)}.`)).toBe(true);
+    expect(
+      decifra({ corrente: chiave, precedente: chiavePrecedente }, blobNuovo, "u|polar-token"),
+    ).toBe("tok-vecchio");
+    expect(() => decifra(chiave, blobNuovo, "u|polar-token")).toThrow("apertura_fallita");
+
+    // Retrocompatibilita' blob pre-R5 a 4 segmenti: v1.<iv>.<tag>.<ct>
+    const { createCipheriv, randomBytes } = await import("node:crypto");
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", chiavePrecedente, iv);
+    cipher.setAAD(Buffer.from("u|polar-token", "utf8"));
+    const ct = Buffer.concat([cipher.update("tok-legacy", "utf8"), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    const blobLegacy = ["v1", iv.toString("base64url"), tag.toString("base64url"), ct.toString("base64url")].join(".");
+    expect(
+      decifra({ corrente: chiave, precedente: chiavePrecedente }, blobLegacy, "u|polar-token"),
+    ).toBe("tok-legacy");
   });
 
   it("chiave non da 32 byte: errore esplicito", () => {

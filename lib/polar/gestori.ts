@@ -40,6 +40,7 @@ import {
   hashOpaco,
   nuovoMemberId,
   nuovoTokenOpaco,
+  type PortachiaviPolar,
 } from "./custodia";
 import type { CampiConnessione, PolarStore, RigaConnessione } from "./store";
 
@@ -48,7 +49,16 @@ export interface ConfigPolar {
   clientSecret: string;
   /** Chiave di cifratura (32 byte). */
   chiave: Buffer;
+  /** Chiave precedente opzionale (32 byte) accettata solo in lettura. */
+  chiavePrecedente?: Buffer;
+  /** Chiave dedicata (32 byte) per `accountRef` tramite HKDF (non ruota con `chiave`). */
+  chiaveAccountRef?: Buffer;
 }
+
+const portachiavi = (cfg: ConfigPolar): PortachiaviPolar => ({
+  corrente: cfg.chiave,
+  precedente: cfg.chiavePrecedente,
+});
 
 export interface DipendenzePolar {
   abilitato(): boolean;
@@ -365,7 +375,7 @@ export async function gestisciCallback(req: Request, d: DipendenzePolar): Promis
     adesso,
     // Il codice si custodisce, NON si scambia: un secondo recapito del link non
     // produce un doppio scambio (contratto 6.4).
-    codiceCifrato: cifra(cfg.chiave, codes[0], aadCodice(stateHash)),
+    codiceCifrato: cifra(portachiavi(cfg), codes[0], aadCodice(stateHash)),
     ritornoHash: hashOpaco(ritorno),
     validoFinoA: new Date(adesso.getTime() + MINUTI_COMPLETAMENTO * 60_000),
   });
@@ -459,7 +469,7 @@ export async function gestisciCompleta(req: Request, d: DipendenzePolar): Promis
   }
   let codice: string;
   try {
-    codice = decifra(i.cfg.chiave, c.codiceCifrato, aadCodice(c.stateHash));
+    codice = decifra(portachiavi(i.cfg), c.codiceCifrato, aadCodice(c.stateHash));
   } catch {
     return errore(500, "errore_interno", false);
   }
@@ -473,7 +483,7 @@ export async function gestisciCompleta(req: Request, d: DipendenzePolar): Promis
 
   // Unicita' dell'account Polar PRIMA di ogni effetto: se e' di un altro
   // proprietario, i token si scartano senza deregistrare (revocherebbe il suo).
-  const ref = accountRef(i.cfg.chiave, token.dati.polarUserId);
+  const ref = accountRef(i.cfg.chiaveAccountRef ?? i.cfg.chiave, token.dati.polarUserId);
   if (await i.store.accountPolarUsatoDaAltri(ref, i.userId)) {
     return errore(409, "account_polar_gia_collegato", false);
   }
@@ -493,8 +503,8 @@ export async function gestisciCompleta(req: Request, d: DipendenzePolar): Promis
     stato: "collegato",
     generazione: (prima?.generazione ?? 0) + 1,
     accountRef: ref,
-    tokenCifrato: cifra(i.cfg.chiave, token.dati.accessToken, aadToken(i.userId)),
-    polarUserIdCifrato: cifra(i.cfg.chiave, token.dati.polarUserId, aadUid(i.userId)),
+    tokenCifrato: cifra(portachiavi(i.cfg), token.dati.accessToken, aadToken(i.userId)),
+    polarUserIdCifrato: cifra(portachiavi(i.cfg), token.dati.polarUserId, aadUid(i.userId)),
     memberId,
     collegatoIl: adesso.toISOString(),
     scadenzaCollegamentoIl:
@@ -601,8 +611,8 @@ export async function gestisciScollega(req: Request, d: DipendenzePolar): Promis
   let accessToken: string;
   let polarUserId: string;
   try {
-    accessToken = decifra(i.cfg.chiave, riga.tokenCifrato, aadToken(i.userId));
-    polarUserId = decifra(i.cfg.chiave, riga.polarUserIdCifrato, aadUid(i.userId));
+    accessToken = decifra(portachiavi(i.cfg), riga.tokenCifrato, aadToken(i.userId));
+    polarUserId = decifra(portachiavi(i.cfg), riga.polarUserIdCifrato, aadUid(i.userId));
   } catch {
     // Non si riesce ad aprire il proprio testo cifrato: la revoca non e' confermabile.
     const fine = chiusa(riga.generazione + 1);
@@ -725,7 +735,7 @@ export async function gestisciEsercizi(req: Request, d: DipendenzePolar): Promis
   }
   let accessToken: string;
   try {
-    accessToken = decifra(i.cfg.chiave, riga.tokenCifrato, aadToken(i.userId));
+    accessToken = decifra(portachiavi(i.cfg), riga.tokenCifrato, aadToken(i.userId));
   } catch {
     return errore(500, "errore_interno", false);
   }

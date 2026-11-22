@@ -41,6 +41,7 @@ export async function svuotaRevoche(d: {
   coda: CodaRevoche;
   polar: ClientAccessLink;
   chiave: Buffer;
+  chiavePrecedente?: Buffer;
   adesso: () => Date;
   quante?: number;
 }): Promise<ContiRevoche> {
@@ -51,14 +52,15 @@ export async function svuotaRevoche(d: {
     rinviate: 0,
     fermatoPerLimite: false,
   };
+  const portachiavi = { corrente: d.chiave, precedente: d.chiavePrecedente };
   const voci = await d.coda.revochePendenti(d.quante ?? REVOCHE_PER_GIRO);
   for (const voce of voci) {
     conti.esaminate++;
     let accessToken: string;
     let polarUserId: string;
     try {
-      accessToken = decifra(d.chiave, voce.tokenCifrato, aadToken(voce.userId));
-      polarUserId = decifra(d.chiave, voce.polarUserIdCifrato, aadUid(voce.userId));
+      accessToken = decifra(portachiavi, voce.tokenCifrato, aadToken(voce.userId));
+      polarUserId = decifra(portachiavi, voce.polarUserIdCifrato, aadUid(voce.userId));
     } catch {
       await d.coda.revocaRinviata(voce, { adesso: d.adesso(), errore: "decifratura_fallita" });
       conti.rinviate++;

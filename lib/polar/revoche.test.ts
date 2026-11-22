@@ -156,4 +156,21 @@ describe("cancellazione dell'account: la revoca presso Polar non si perde", () =
     await svuotaRevoche({ coda: s, polar, chiave: CHIAVE, adesso });
     expect(polar.chiamate).toEqual([]);
   });
+
+  it("R5 rotazione chiavi: svuotaRevoche decifra voci accodate cifrate con chiavePrecedente", async () => {
+    const s = new StoreMemoria();
+    await s.salvaConnessione(riga(A, "collegato", "TOKEN-VECCHIO", "1001"));
+    await s.cancellaAccount(A);
+    const polar = new PolarFinto();
+    const conti = await svuotaRevoche({
+      coda: s,
+      polar,
+      chiave: ALTRA_CHIAVE,
+      chiavePrecedente: CHIAVE,
+      adesso,
+    });
+    expect(polar.chiamate).toEqual(["deregistra:1001:TOKEN-VECCHIO"]);
+    expect(conti).toMatchObject({ esaminate: 1, confermate: 1, rinviate: 0 });
+    expect(s.revoche).toHaveLength(0);
+  });
 });

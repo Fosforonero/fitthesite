@@ -78,11 +78,13 @@ function classifica(status: number): FallimentoPolar {
 }
 
 function attesaDa(res: RispostaLetta): number | undefined {
-  const v = res.headers.get("retry-after");
-  if (!v) return undefined;
-  const n = Number.parseInt(v, 10);
-  if (!Number.isFinite(n) || n <= 0) return undefined;
-  return Math.min(n, ATTESA_MASSIMA_SEC);
+  for (const header of ["retry-after", "ratelimit-reset"] as const) {
+    const raw = res.headers.get(header)?.trim();
+    if (!raw || !/^\d+$/.test(raw)) continue;
+    const n = Number.parseInt(raw, 10);
+    if (Number.isFinite(n) && n > 0) return Math.min(n, ATTESA_MASSIMA_SEC);
+  }
+  return undefined;
 }
 
 export class ClientAccessLink {

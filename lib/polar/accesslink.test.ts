@@ -68,6 +68,31 @@ describe("scambio del codice", () => {
     expect(r).toEqual({ ok: false, tipo: "limite", attesaSec: 900 });
   });
 
+  it("S1 429 con RateLimit-Reset (senza Retry-After): estratto, limitato a 900 e ignorato se invalido o 0", async () => {
+    const ok = fetchCon(() => new Response("", { status: 429, headers: { "ratelimit-reset": "120" } }));
+    expect(await new ClientAccessLink(ok.f).elencaEsercizi("T")).toEqual({
+      ok: false,
+      tipo: "limite",
+      attesaSec: 120,
+    });
+
+    const cap = fetchCon(() => new Response("", { status: 429, headers: { "ratelimit-reset": "3600" } }));
+    expect(await new ClientAccessLink(cap.f).elencaEsercizi("T")).toEqual({
+      ok: false,
+      tipo: "limite",
+      attesaSec: 900,
+    });
+
+    for (const bad of ["0", "-5", "12abc", "abc"]) {
+      const fBad = fetchCon(() => new Response("", { status: 429, headers: { "ratelimit-reset": bad } }));
+      expect(await new ClientAccessLink(fBad.f).elencaEsercizi("T")).toEqual({
+        ok: false,
+        tipo: "limite",
+        attesaSec: undefined,
+      });
+    }
+  });
+
   it("errore di rete: rete", async () => {
     const f = (async () => {
       throw new Error("ECONNRESET dettaglio interno");

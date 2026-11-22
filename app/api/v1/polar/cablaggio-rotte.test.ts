@@ -51,11 +51,12 @@ const SEGRETI = {
   POLAR_CLIENT_ID: "client-id-sintetico-rotte",
   POLAR_CLIENT_SECRET: "SEGRETO-SINTETICO-ROTTE-ZZZ",
   POLAR_TOKEN_ENC_KEY: Buffer.alloc(32, 9).toString("base64"),
+  POLAR_ACCOUNT_REF_KEY: Buffer.alloc(32, 11).toString("base64"),
   NEXT_PUBLIC_SUPABASE_URL: "https://sintetico.invalid",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "ANON-SINTETICA-ZZZ",
   SUPABASE_SERVICE_ROLE_KEY: "SERVICE-ROLE-SINTETICA-ZZZ",
 };
-const NOMI_VARIABILI = [...Object.keys(SEGRETI), "POLAR_DIRECT_ENABLED"];
+const NOMI_VARIABILI = [...Object.keys(SEGRETI), "POLAR_DIRECT_ENABLED", "POLAR_TOKEN_ENC_KEY_PRECEDENTE"];
 
 const BASE = "https://www.fitmesh.fit";
 const conJwt = { authorization: "Bearer jwt-sintetico" };
@@ -163,6 +164,15 @@ describe("flag acceso, configurazione incompleta: 503 polar_configurazione_incom
     [
       "POLAR_TOKEN_ENC_KEY di 16 byte",
       () => vi.stubEnv("POLAR_TOKEN_ENC_KEY", Buffer.alloc(16, 1).toString("base64")),
+    ],
+    ["POLAR_ACCOUNT_REF_KEY mancante", () => vi.stubEnv("POLAR_ACCOUNT_REF_KEY", "")],
+    [
+      "POLAR_ACCOUNT_REF_KEY di 16 byte",
+      () => vi.stubEnv("POLAR_ACCOUNT_REF_KEY", Buffer.alloc(16, 2).toString("base64")),
+    ],
+    [
+      "POLAR_TOKEN_ENC_KEY_PRECEDENTE non valida",
+      () => vi.stubEnv("POLAR_TOKEN_ENC_KEY_PRECEDENTE", Buffer.alloc(16, 3).toString("base64")),
     ],
     ["SUPABASE_SERVICE_ROLE_KEY mancante", () => vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "")],
   ];

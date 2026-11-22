@@ -25,6 +25,7 @@ beforeEach(() => {
   vi.stubEnv("POLAR_CLIENT_ID", "client-id-sintetico");
   vi.stubEnv("POLAR_CLIENT_SECRET", "SEGRETO-SINTETICO");
   vi.stubEnv("POLAR_TOKEN_ENC_KEY", Buffer.alloc(32, 7).toString("base64"));
+  vi.stubEnv("POLAR_ACCOUNT_REF_KEY", Buffer.alloc(32, 11).toString("base64"));
   rete = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("{}", { status: 204 }));
   log = [
     vi.spyOn(console, "log").mockImplementation(() => undefined),
@@ -66,7 +67,7 @@ describe("cron delle revoche Polar: accesso", () => {
 });
 
 describe("cron delle revoche Polar: fail-closed sulla configurazione", () => {
-  it.each(["POLAR_CLIENT_ID", "POLAR_CLIENT_SECRET", "POLAR_TOKEN_ENC_KEY"])(
+  it.each(["POLAR_CLIENT_ID", "POLAR_CLIENT_SECRET", "POLAR_TOKEN_ENC_KEY", "POLAR_ACCOUNT_REF_KEY"])(
     "%s mancante: 503, nessun archivio, nessuna rete, nessun nome di variabile nel corpo",
     async (nome) => {
       vi.stubEnv(nome, "");
@@ -79,6 +80,13 @@ describe("cron delle revoche Polar: fail-closed sulla configurazione", () => {
       expect(rete).not.toHaveBeenCalled();
     },
   );
+
+  it("POLAR_TOKEN_ENC_KEY_PRECEDENTE non valida: fail-closed 503", async () => {
+    vi.stubEnv("POLAR_TOKEN_ENC_KEY_PRECEDENTE", Buffer.alloc(16, 2).toString("base64"));
+    const r = await GET(chiamata(`Bearer ${SEGRETO_CRON}`));
+    expect(r.status).toBe(503);
+    expect(creaAdmin).not.toHaveBeenCalled();
+  });
 
   it("service role non disponibile: 503 senza rete", async () => {
     creaAdmin.mockImplementation(() => {

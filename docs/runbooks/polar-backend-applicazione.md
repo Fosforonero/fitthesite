@@ -24,6 +24,8 @@ Cambiato l'11/11/2026 rispetto al 10/11:
 | `POLAR_CLIENT_ID` | Production | pannello Polar AccessLink, client dell'app | `503 polar_configurazione_incompleta` (route e cron delle revoche) |
 | `POLAR_CLIENT_SECRET` | Production, **Sensitive** | pannello Polar AccessLink, stesso client | idem |
 | `POLAR_TOKEN_ENC_KEY` | Production, **Sensitive** | **nuova**: 32 byte casuali in base64, generati una volta (es. `openssl rand -base64 32`) e conservati fuori dal repository | assente o diversa da 32 byte: idem |
+| `POLAR_ACCOUNT_REF_KEY` | Production, **Sensitive** | **nuova (R5)**: 32 byte casuali in base64 per l'impronta `accountRef` (derivata con HKDF `polar-account-ref`), separata da `POLAR_TOKEN_ENC_KEY` cosi' una rotazione di cifratura non rompe il vincolo di unicita' | assente o diversa da 32 byte: idem |
+| `POLAR_TOKEN_ENC_KEY_PRECEDENTE` | Production, **Sensitive** | **opzionale (solo durante rotazione R5)**: vecchia `POLAR_TOKEN_ENC_KEY` in base64 (32 byte) tenuta in sola lettura finche' tutti i token/codici cifrati pre-rotazione sono stati rinnovati o scollegati | se valorizzata ma diversa da 32 byte validi: fail-closed (`503`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Production (gia' presente per altre route) | Supabase | idem |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Production (gia' presenti) | Supabase | idem (non il `500` interno di `requireUser`) |
 | `CRON_SECRET` | Production (gia' usata dagli altri cron) | gia' presente secondo il codice degli altri cron, **non verificato** | il cron delle revoche risponde `401` e non fa nulla |
@@ -39,10 +41,7 @@ Regole provate dai test (`app/api/v1/polar/cablaggio-rotte.test.ts`,
   {"error":"errore_interno"}`; il log porta solo `[polar] <route>: errore_interno`;
 - l'exchange vecchio risponde `410` anche con tutte le variabili presenti.
 
-`POLAR_TOKEN_ENC_KEY` cifra i token a riposo, anche quelli nella coda delle
-revoche. **Cambiarla rende illeggibili i token gia' salvati**: le connessioni
-andrebbero ricollegate e le revoche in coda resterebbero ferme (non vengono
-cancellate: con la chiave giusta ripartono). Non va ruotata senza un piano.
+`POLAR_TOKEN_ENC_KEY` cifra i token a riposo (`v1.<kid>.<iv>.<tag>.<ct>`), anche quelli nella coda delle revoche; `POLAR_ACCOUNT_REF_KEY` deriva via HKDF (`polar-account-ref`) l'impronta stabile `accountRef` separata dalla chiave di cifratura (R5). Per ruotare `POLAR_TOKEN_ENC_KEY`: spostare la chiave uscente in `POLAR_TOKEN_ENC_KEY_PRECEDENTE`, impostare la nuova chiave in `POLAR_TOKEN_ENC_KEY` e lasciare invariata `POLAR_ACCOUNT_REF_KEY` (cosi' token e revoche in coda si aprono ancora e `accountRef` non cambia).
 
 ## 2. Ordine di applicazione e rollback per passo
 
@@ -59,7 +58,7 @@ peggiore).
 | 1 | Migration `supabase/migrations/20261110130000_polar_connessioni.sql` in Production, in una transazione: `psql "$DB_URL" --single-transaction -v ON_ERROR_STOP=1 -f supabase/migrations/20261110130000_polar_connessioni.sql`, poi `insert into supabase_migrations.schema_migrations (version, name) values ('20261110130000', 'polar_connessioni');` (mai `supabase db push`) | sola lettura: tre tabelle (`polar_connessioni`, `polar_transazioni`, `polar_revoche_pendenti`), RLS attiva, zero policy, `has_table_privilege('anon', ..., 'SELECT') = false` sulle tre, trigger `polar_connessioni_accoda_revoca` presente | `psql "$DB_URL" -f supabase/rollback/20261110130000_polar_connessioni_rollback.sql` (rifiuta con token cifrati o revoche pendenti) + `delete from supabase_migrations.schema_migrations where version = '20261110130000';` |
 | 2 | Deploy del ramo (merge su `main`): route nuove a flag spento, exchange ritirato, cron delle revoche | `POST /api/v1/oauth/polar/exchange` = `410`; `GET /api/v1/polar/connection` = `200` con `disponibile:false`; ancora nessuna variabile `POLAR_*` | Instant Rollback al deployment precedente (sicuro SOLO finche' le credenziali non ci sono) |
 | 3 | Pannello Polar: redirect `https://www.fitmesh.fit/api/v1/oauth/polar/callback` aggiunto; quello vecchio `https://www.fitmesh.fit/oauth/polar/callback` tolto (non serve piu': nessuno lo scambia) | — | rimettere/togliere nel pannello |
-| 4 | Variabili `POLAR_CLIENT_ID`, `POLAR_CLIENT_SECRET`, `POLAR_TOKEN_ENC_KEY`; `POLAR_DIRECT_ENABLED` NON ancora `true`; poi Redeploy **del deployment piu' recente** | exchange ancora `410`; stato ancora `disponibile:false`; cron delle revoche (chiamata manuale con `CRON_SECRET`) = `200 {"esaminate":0,...}` | togliere le variabili, SOLO se `polar_connessioni` non ha token e la coda e' vuota |
+| 4 | Variabili `POLAR_CLIENT_ID`, `POLAR_CLIENT_SECRET`, `POLAR_TOKEN_ENC_KEY`, `POLAR_ACCOUNT_REF_KEY` (piu' eventuale `POLAR_TOKEN_ENC_KEY_PRECEDENTE` solo durante rotazione); `POLAR_DIRECT_ENABLED` NON ancora `true`; poi Redeploy **del deployment piu' recente** | exchange ancora `410`; stato ancora `disponibile:false`; cron delle revoche (chiamata manuale con `CRON_SECRET`) = `200 {"esaminate":0,...}` | togliere le variabili, SOLO se `polar_connessioni` non ha token e la coda e' vuota |
 | 5 | `POLAR_DIRECT_ENABLED=true` e Redeploy del deployment piu' recente | con un JWT di prova: `GET /api/v1/polar/connection` = `200 disponibile:true, stato non_collegato` | rimettere il flag a un valore diverso da `true` e Redeploy, solo DOPO aver scollegato l'account di prova (a flag spento `DELETE /connection` risponde `503`) |
 | 6 | Prova reale con UN account Polar di prova (build 192 interna) | collegamento, lettura esercizi, scollegamento con `esitoRevoca: confermata` | `DELETE /api/v1/polar/connection`, poi passo 5 al contrario |
 

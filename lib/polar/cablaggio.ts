@@ -3,10 +3,12 @@
  * richiesta. Niente logica qui: solo ambiente, autenticazione e archivio.
  *
  * Variabili (nomi, mai valori):
- *   POLAR_DIRECT_ENABLED   "true" per accendere; ogni altro valore = spento
- *   POLAR_CLIENT_ID        client AccessLink
- *   POLAR_CLIENT_SECRET    segreto del client (solo ambiente protetto)
- *   POLAR_TOKEN_ENC_KEY    32 byte in base64: cifra i token a riposo (NUOVA)
+ *   POLAR_DIRECT_ENABLED           "true" per accendere; ogni altro valore = spento
+ *   POLAR_CLIENT_ID                client AccessLink
+ *   POLAR_CLIENT_SECRET            segreto del client (solo ambiente protetto)
+ *   POLAR_TOKEN_ENC_KEY            32 byte in base64: cifra i token a riposo (NUOVA)
+ *   POLAR_ACCOUNT_REF_KEY          32 byte in base64: chiave separata per HMAC/HKDF accountRef
+ *   POLAR_TOKEN_ENC_KEY_PRECEDENTE opzionale, 32 byte in base64: rotazione in lettura
  * Con il flag spento nessuna delle altre e' letta.
  */
 import { requireUser } from "@/lib/api/auth-helpers";
@@ -61,8 +63,18 @@ export function configPolar(env: NodeJS.ProcessEnv = process.env): ConfigPolar |
   const clientId = env.POLAR_CLIENT_ID;
   const clientSecret = env.POLAR_CLIENT_SECRET;
   const chiave = chiaveDaBase64(env.POLAR_TOKEN_ENC_KEY);
-  if (!clientId || !clientSecret || !chiave) return null;
-  return { clientId, clientSecret, chiave };
+  const chiaveAccountRef = chiaveDaBase64(env.POLAR_ACCOUNT_REF_KEY);
+  const rawPrec = env.POLAR_TOKEN_ENC_KEY_PRECEDENTE;
+  const chiavePrecedente = rawPrec && rawPrec.length > 0 ? chiaveDaBase64(rawPrec) : undefined;
+  if (rawPrec && rawPrec.length > 0 && !chiavePrecedente) return null;
+  if (!clientId || !clientSecret || !chiave || !chiaveAccountRef) return null;
+  return {
+    clientId,
+    clientSecret,
+    chiave,
+    ...(chiavePrecedente ? { chiavePrecedente } : {}),
+    chiaveAccountRef,
+  };
 }
 
 export function dipendenzeReali(req: Request): DipendenzePolar {

@@ -46,6 +46,7 @@ export async function GET(req: Request): Promise<Response> {
       coda,
       polar: new ClientAccessLink(),
       chiave: cfg.chiave,
+      chiavePrecedente: cfg.chiavePrecedente,
       adesso: () => new Date(),
     });
     console.log(
