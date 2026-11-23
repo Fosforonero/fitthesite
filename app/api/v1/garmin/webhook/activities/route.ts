@@ -1,17 +1,20 @@
 /**
  * POST /api/v1/garmin/webhook/activities
  *
- * Ricezione NON attiva. Risponde 503 senza leggere il corpo (vedi
- * lib/garmin/webhook.ts). Il nucleo dell'Incremento B esiste ed e' provato in
- * locale, ma resta irraggiungibile finche' il meccanismo di autenticita' del
- * mittente non e' confermato da Garmin e implementato.
+ * Notifiche push Activity API: riepiloghi degli allenamenti (activities).
+ *
+ * Ricezione NON attiva finche' il verificatore di produzione e'
+ * `NESSUN_VERIFICATORE`: risponde 503 `ingestione_non_attiva` senza leggere il
+ * corpo e senza creare il client del database (vedi lib/garmin/webhook.ts).
+ * Il client service_role e' passato qui perche' il suo uso resti visibile in
+ * route.ts (scripts/check-mobile-routes.mjs, ADMIN_ALLOWLIST); il nucleo lo
+ * crea solo dopo una verifica del mittente riuscita.
  */
 import { verificaRicezioneGarmin } from "@/lib/garmin/webhook";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
-// La richiesta arriva al nucleo, ma il verificatore di produzione la rifiuta
-// prima di leggere il corpo (GARMIN-02, lib/garmin/ingestione/verificatore.ts).
 export async function POST(req?: Request): Promise<Response> {
-  return verificaRicezioneGarmin("activities", req);
+  return verificaRicezioneGarmin("activities", req, () => createAdminClient());
 }

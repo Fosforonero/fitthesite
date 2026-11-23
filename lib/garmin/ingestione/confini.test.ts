@@ -34,16 +34,27 @@ describe("confini dell'ingestione Garmin", () => {
   });
 
   it("le route webhook chiamano solo il cancello di produzione e non leggono il corpo", () => {
-    for (const t of ["dailies", "sleeps", "activities"]) {
-      const src = readFileSync(`app/api/v1/garmin/webhook/${t}/route.ts`, "utf8");
-      expect(src).toContain(`verificaRicezioneGarmin("${t}", req)`);
+    // 193: le route passano la fabbrica del client service_role, che il
+    // nucleo usa solo dopo una verifica riuscita (webhook-cablaggio.test.ts).
+    const rotte: Record<string, string> = {
+      dailies: "dailies", sleeps: "sleeps", activities: "activities",
+      deregistrations: "deregistrations", "user-permissions": "userPermissionsChange",
+    };
+    expect(readdirSync("app/api/v1/garmin/webhook").sort()).toEqual(Object.keys(rotte).sort());
+    for (const [cartella, t] of Object.entries(rotte)) {
+      const src = readFileSync(`app/api/v1/garmin/webhook/${cartella}/route.ts`, "utf8");
+      expect(src).toContain(`verificaRicezioneGarmin("${t}", req, () => createAdminClient())`);
       expect(src).not.toMatch(/\.(json|text|arrayBuffer|formData|body)\b/);
-      expect(src).not.toMatch(/riceviNotifica|VerificatoreMittente|createAdminClient/);
+      expect(src).not.toMatch(/riceviNotifica|VerificatoreMittente|DepositoIngestioneSql/);
     }
     const cancello = readFileSync("lib/garmin/webhook.ts", "utf8");
-    expect(cancello).toContain("verificatoreDiProduzione()");
-    expect(cancello).toContain("deposito_ingestione_non_cablato");
+    expect(cancello).toContain("verificatore: verificatoreDiProduzione()");
+    expect(cancello).not.toMatch(/verificatore\s*[:=]\s*(?!verificatoreDiProduzione\(\))\w/);
     expect(readFileSync("lib/garmin/ingestione/verificatore.ts", "utf8")).not.toMatch(/process\.env/);
+    // Il verificatore di produzione e' ancora quello che rifiuta tutto: chi lo
+    // sostituisce deve cambiare anche questo test, consapevolmente.
+    expect(readFileSync("lib/garmin/ingestione/verificatore.ts", "utf8"))
+      .toMatch(/export function verificatoreDiProduzione\(\): VerificatoreMittente \{\n  return NESSUN_VERIFICATORE;\n\}/);
   });
 
   it("nessun header di firma inventato nel codice di produzione Garmin", () => {
