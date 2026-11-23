@@ -239,3 +239,13 @@ describe("log dell'esito del verificatore (193): leggibile in produzione, senza 
     ]);
   });
 });
+
+describe("tipo nei log del nucleo: in minuscolo come in lib/garmin/webhook.ts (193)", () => {
+  it("userPermissionsChange non diventa «redatto» nei log del nucleo", async () => {
+    const req = new Request("https://banco.locale.invalid/x", { method: "POST", headers: { "x-vercel-forwarded-for": "8.8.8.8" }, body: "{}" });
+    await riceviNotifica("userPermissionsChange", req, { verificatore: verificatoreDiProduzione("client-id-finto-193"), deposito: vi.fn(), ora });
+    const tipi = log.map((l) => (JSON.parse(l) as { tipo?: string }).tipo);
+    expect(tipi).toEqual(["userpermissionschange", "userpermissionschange"]);
+    expect(log.join("\n")).not.toContain("redatto");
+  });
+});

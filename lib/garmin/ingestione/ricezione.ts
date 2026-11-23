@@ -127,10 +127,10 @@ export async function riceviNotifica(
     grezzo = await leggiConTetto(req, LIMITI_RICEZIONE.corpoMaxByte);
   } catch (e) {
     if (e instanceof CorpoTroppoGrande) {
-      logGarmin("notifica_rifiutata", { tipo, motivo: "corpo_troppo_grande" });
+      logGarmin("notifica_rifiutata", { tipo: tipoLog(tipo), motivo: "corpo_troppo_grande" });
       return rispostaErrore("corpo_troppo_grande");
     }
-    logGarmin("notifica_rifiutata", { tipo, motivo: "lettura_fallita" });
+    logGarmin("notifica_rifiutata", { tipo: tipoLog(tipo), motivo: "lettura_fallita" });
     return rispostaErrore("notifica_non_valida");
   }
 
@@ -145,12 +145,12 @@ export async function riceviNotifica(
   try {
     j = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(grezzo));
   } catch {
-    logGarmin("notifica_rifiutata", { tipo, motivo: "json_non_valido" });
+    logGarmin("notifica_rifiutata", { tipo: tipoLog(tipo), motivo: "json_non_valido" });
     return rispostaErrore("notifica_non_valida");
   }
   const diviso = dividiVoci(tipo, j);
   if (!diviso) {
-    logGarmin("notifica_rifiutata", { tipo, motivo: "forma_non_valida" });
+    logGarmin("notifica_rifiutata", { tipo: tipoLog(tipo), motivo: "forma_non_valida" });
     return rispostaErrore("notifica_non_valida");
   }
 
@@ -159,13 +159,22 @@ export async function riceviNotifica(
   try {
     const r = await d.deposito().ricevi(tipo, hash, grezzo.byteLength, diviso.voci, diviso.scartate, d.ora());
     const scartate = Object.values(r.scartate).reduce((a, b) => a + b, 0);
-    logGarmin("notifica_ricevuta", { tipo, esito: r.esito, accodate: r.accodate, scartate });
+    logGarmin("notifica_ricevuta", { tipo: tipoLog(tipo), esito: r.esito, accodate: r.accodate, scartate });
     // 6. ACK.
     return rispostaJson(200, { esito: r.esito });
   } catch {
-    logGarmin("notifica_non_persistita", { tipo });
+    logGarmin("notifica_non_persistita", { tipo: tipoLog(tipo) });
     return rispostaErrore("ricevuta_non_persistita");
   }
+}
+
+/**
+ * Tipo per i log: in minuscolo, come in lib/garmin/webhook.ts. Il registro
+ * accetta solo codici `[a-z_]` e trasformerebbe `userPermissionsChange` in
+ * «redatto», rendendo illeggibili i log di quel webhook.
+ */
+function tipoLog(tipo: TipoNotifica): string {
+  return tipo.toLowerCase();
 }
 
 /**
@@ -177,19 +186,19 @@ export async function riceviNotifica(
 function logVerifica(tipo: TipoNotifica, verificatore: VerificatoreMittente, v: EsitoVerifica): void {
   if (v.ok) {
     logGarmin("verifica_mittente", {
-      tipo, meccanismo: String(verificatore.meccanismo), esito: "ok",
+      tipo: tipoLog(tipo), meccanismo: String(verificatore.meccanismo), esito: "ok",
       ...(typeof v.rete === "number" ? { rete_indice: v.rete } : {}),
     });
   } else {
     logGarmin("verifica_mittente", {
-      tipo, meccanismo: String(verificatore.meccanismo), esito: "rifiutato", motivo: v.motivo,
+      tipo: tipoLog(tipo), meccanismo: String(verificatore.meccanismo), esito: "rifiutato", motivo: v.motivo,
       ...(v.dettaglio ? { dettaglio: v.dettaglio } : {}),
     });
   }
 }
 
 function rifiutoMittente(tipo: TipoNotifica, motivo: string): Response {
-  logGarmin("webhook_rifiutato", { tipo, motivo });
+  logGarmin("webhook_rifiutato", { tipo: tipoLog(tipo), motivo });
   // Nessun meccanismo: 503 (Garmin ritenta, nulla e' accettato). Mittente
   // verificabile ma non valido: 401.
   return motivo === "mittente_non_valido"
