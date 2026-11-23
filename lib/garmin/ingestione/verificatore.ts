@@ -100,12 +100,27 @@ export type DettaglioRifiuto =
   | "client_id_diverso";
 
 /**
+ * Diagnosi di `garmin-client-id` (revisione avversaria, punto 2): solo
+ * presenza e uguaglianza col nostro client ID, MAI il valore. Serve a capire
+ * dalla prova reale se Garmin manda l'header su tutte le route, prima di
+ * renderlo obbligatorio. Un header presente ma vuoto e' «presente».
+ */
+export type DiagnosiClientId = { presente: boolean; uguale: boolean };
+
+/**
  * `rete` = indice in GARMIN_PUSH_CIDR del primo intervallo che contiene
  * l'indirizzo (la rete di appartenenza, non l'indirizzo).
+ * `clientId` = diagnosi del client ID, data dal verificatore di rete anche
+ * quando rifiuta per un motivo precedente; assente con NESSUN_VERIFICATORE.
  */
 export type EsitoVerifica =
-  | { ok: true; rete?: number }
-  | { ok: false; motivo: "mittente_non_verificabile" | "mittente_non_valido"; dettaglio?: DettaglioRifiuto };
+  | { ok: true; rete?: number; clientId?: DiagnosiClientId }
+  | {
+    ok: false;
+    motivo: "mittente_non_verificabile" | "mittente_non_valido";
+    dettaglio?: DettaglioRifiuto;
+    clientId?: DiagnosiClientId;
+  };
 
 export type RichiestaDaVerificare = {
   intestazioni: Headers;
@@ -135,30 +150,30 @@ export function verificatoreReteGarmin(clientId: string): VerificatoreMittente {
     meccanismo: "rete_garmin_pubblicata" as const,
     richiedeCorpo: false,
     verifica: async ({ intestazioni }: RichiestaDaVerificare): Promise<EsitoVerifica> => {
+      const dichiarato = intestazioni.get("garmin-client-id");
+      const clientIdDiagnosi: DiagnosiClientId = {
+        presente: dichiarato !== null,
+        uguale: dichiarato !== null && dichiarato.trim() === clientId,
+      };
+      const rifiuto = (motivo: "mittente_non_verificabile" | "mittente_non_valido", dettaglio: DettaglioRifiuto): EsitoVerifica =>
+        ({ ok: false, motivo, dettaglio, clientId: clientIdDiagnosi });
       // 1. x-forwarded-for: sovrascritto da Vercel (documentato).
       const grezzo = intestazioni.get("x-forwarded-for");
-      if (grezzo === null) return { ok: false, motivo: "mittente_non_verificabile", dettaglio: "header_assente" };
+      if (grezzo === null) return rifiuto("mittente_non_verificabile", "header_assente");
       const ip = grezzo.trim();
       if (ip === "" || ip.includes(",") || ipv4ANumero(ip) === null) {
-        return { ok: false, motivo: "mittente_non_valido", dettaglio: "indirizzo_non_valido" };
+        return rifiuto("mittente_non_valido", "indirizzo_non_valido");
       }
       // 2. x-vercel-forwarded-for: presente e identico.
       const vercel = intestazioni.get("x-vercel-forwarded-for");
-      if (vercel === null) return { ok: false, motivo: "mittente_non_verificabile", dettaglio: "header_vercel_assente" };
-      if (vercel.trim() !== ip) {
-        return { ok: false, motivo: "mittente_non_valido", dettaglio: "header_discordanti" };
-      }
+      if (vercel === null) return rifiuto("mittente_non_verificabile", "header_vercel_assente");
+      if (vercel.trim() !== ip) return rifiuto("mittente_non_valido", "header_discordanti");
       // 3. Reti pubblicate da Garmin.
       const rete = GARMIN_PUSH_CIDR.findIndex((c) => ipv4InCidr(ip, c));
-      if (rete < 0) {
-        return { ok: false, motivo: "mittente_non_valido", dettaglio: "fuori_rete" };
-      }
-      // 4. Client ID, se dichiarato.
-      const dichiarato = intestazioni.get("garmin-client-id");
-      if (dichiarato !== null && dichiarato.trim() !== clientId) {
-        return { ok: false, motivo: "mittente_non_valido", dettaglio: "client_id_diverso" };
-      }
-      return { ok: true, rete };
+      if (rete < 0) return rifiuto("mittente_non_valido", "fuori_rete");
+      // 4. Client ID, se dichiarato: presente vuol dire uguale (vuoto = diverso).
+      if (clientIdDiagnosi.presente && !clientIdDiagnosi.uguale) return rifiuto("mittente_non_valido", "client_id_diverso");
+      return { ok: true, rete, clientId: clientIdDiagnosi };
     },
   });
 }

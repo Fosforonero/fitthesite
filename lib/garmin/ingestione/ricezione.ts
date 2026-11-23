@@ -180,20 +180,27 @@ function tipoLog(tipo: TipoNotifica): string {
 
 /**
  * 193: esito del verificatore in una riga, per leggere la prova in
- * produzione. Solo codici: meccanismo, ok/rifiutato, motivo e dettaglio, e
- * per un mittente accettato l'INDICE della rete pubblicata di appartenenza.
+ * produzione. Solo codici: meccanismo, ok/rifiutato, motivo e dettaglio, per
+ * un mittente accettato l'INDICE della rete pubblicata di appartenenza e, se
+ * il verificatore la fornisce, la diagnosi di `garmin-client-id` come due
+ * booleani (`client_id_presente`, `client_id_uguale`).
  * Mai l'indirizzo, il client ID o altri header.
  */
 function logVerifica(tipo: TipoNotifica, verificatore: VerificatoreMittente, v: EsitoVerifica): void {
+  const diagnosi: Record<string, boolean> = v.clientId
+    ? { client_id_presente: v.clientId.presente === true, client_id_uguale: v.clientId.uguale === true }
+    : {};
   if (v.ok) {
     logGarmin("verifica_mittente", {
       tipo: tipoLog(tipo), meccanismo: String(verificatore.meccanismo), esito: "ok",
       ...(typeof v.rete === "number" ? { rete_indice: v.rete } : {}),
+      ...diagnosi,
     });
   } else {
     logGarmin("verifica_mittente", {
       tipo: tipoLog(tipo), meccanismo: String(verificatore.meccanismo), esito: "rifiutato", motivo: v.motivo,
       ...(v.dettaglio ? { dettaglio: v.dettaglio } : {}),
+      ...diagnosi,
     });
   }
 }
