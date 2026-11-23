@@ -26,7 +26,7 @@ import { rispostaErrore, rispostaJson } from "../http";
 import { logGarmin } from "../registro";
 import type { DepositoIngestione, VoceDaRicevere } from "./deposito-ingestione";
 import { isTipoNotifica, type TipoNotifica } from "./normalizza";
-import type { VerificatoreMittente } from "./verificatore";
+import type { EsitoVerifica, VerificatoreMittente } from "./verificatore";
 
 export const LIMITI_RICEZIONE = {
   /** Sotto il limite di corpo delle funzioni della piattaforma (4,5 MB). */
@@ -117,6 +117,7 @@ export async function riceviNotifica(
   // 1. Mittente, prima del corpo quando possibile.
   if (!d.verificatore.richiedeCorpo) {
     const v = await d.verificatore.verifica({ intestazioni: req.headers, corpo: null });
+    logVerifica(tipo, d.verificatore, v);
     if (!v.ok) return rifiutoMittente(tipo, v.motivo);
   }
 
@@ -135,6 +136,7 @@ export async function riceviNotifica(
 
   if (d.verificatore.richiedeCorpo) {
     const v = await d.verificatore.verifica({ intestazioni: req.headers, corpo: grezzo });
+    logVerifica(tipo, d.verificatore, v);
     if (!v.ok) return rifiutoMittente(tipo, v.motivo);
   }
 
@@ -163,6 +165,26 @@ export async function riceviNotifica(
   } catch {
     logGarmin("notifica_non_persistita", { tipo });
     return rispostaErrore("ricevuta_non_persistita");
+  }
+}
+
+/**
+ * 193: esito del verificatore in una riga, per leggere la prova in
+ * produzione. Solo codici: meccanismo, ok/rifiutato, motivo e dettaglio, e
+ * per un mittente accettato l'INDICE della rete pubblicata di appartenenza.
+ * Mai l'indirizzo, il client ID o altri header.
+ */
+function logVerifica(tipo: TipoNotifica, verificatore: VerificatoreMittente, v: EsitoVerifica): void {
+  if (v.ok) {
+    logGarmin("verifica_mittente", {
+      tipo, meccanismo: String(verificatore.meccanismo), esito: "ok",
+      ...(typeof v.rete === "number" ? { rete_indice: v.rete } : {}),
+    });
+  } else {
+    logGarmin("verifica_mittente", {
+      tipo, meccanismo: String(verificatore.meccanismo), esito: "rifiutato", motivo: v.motivo,
+      ...(v.dettaglio ? { dettaglio: v.dettaglio } : {}),
+    });
   }
 }
 

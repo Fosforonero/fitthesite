@@ -53,7 +53,7 @@ describe("confine del verificatore", () => {
     expect(v).toBe(NESSUN_VERIFICATORE);
     expect(v.meccanismo).toBe("nessuno");
     expect(await v.verifica({ intestazioni: new Headers({ "garmin-client-id": "client-id-finto-garmin01" }), corpo: null }))
-      .toEqual({ ok: false, motivo: "mittente_non_verificabile" });
+      .toEqual({ ok: false, motivo: "mittente_non_verificabile", dettaglio: "nessun_verificatore" });
     expect(Object.isFrozen(NESSUN_VERIFICATORE)).toBe(true);
   });
 
@@ -181,5 +181,61 @@ describe("ricevuta prima dell'ACK (trasporto controllato)", () => {
     for (const s of [U1, U2, String(SENTINELLE.passi), SENTINELLE.nomeAttivita, SENTINELLE.dispositivo, String(SENTINELLE.latitudine)]) {
       expect(tutto).not.toContain(s);
     }
+  });
+});
+
+describe("log dell'esito del verificatore (193): leggibile in produzione, senza indirizzo", () => {
+  const CLIENT = "client-id-finto-193";
+  const IP_DENTRO = "198.233.176.200";
+  const IP_FUORI = "8.8.8.8";
+  const voce = (l: string) => JSON.parse(l) as Record<string, unknown>;
+  const righe = (evento: string) => log.filter((l) => l.includes(`"garmin":"${evento}"`)).map(voce);
+
+  it("mittente accettato: verifica_mittente esito ok con meccanismo e indice di rete, poi notifica_ricevuta", async () => {
+    const { dep } = depositoFinto();
+    const req = new Request("https://banco.locale.invalid/x", {
+      method: "POST",
+      headers: { "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": CLIENT },
+      body: JSON.stringify(corpoPush("dailies", [daily(U1)])),
+    });
+    const r = await riceviNotifica("dailies", req, { verificatore: verificatoreDiProduzione(CLIENT), deposito: () => dep, ora });
+    expect(r.status).toBe(200);
+    expect(righe("verifica_mittente")).toEqual([
+      { garmin: "verifica_mittente", tipo: "dailies", meccanismo: "rete_garmin_pubblicata", esito: "ok", rete_indice: 6 },
+    ]);
+    expect(righe("notifica_ricevuta")).toHaveLength(1);
+    expect(righe("webhook_rifiutato")).toHaveLength(0);
+    expect(log.join("\n")).not.toContain(IP_DENTRO);
+    expect(log.join("\n")).not.toContain(CLIENT);
+  });
+
+  it.each([
+    [{ "x-vercel-forwarded-for": IP_FUORI }, 401, "mittente_non_valido", "fuori_rete"],
+    [{ "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": "client-id-sbagliato" }, 401, "mittente_non_valido", "client_id_diverso"],
+    [{ "x-forwarded-for": IP_DENTRO, "x-real-ip": IP_DENTRO }, 503, "mittente_non_verificabile", "header_assente"],
+  ] as const)("mittente rifiutato %j: %i, verifica_mittente rifiutato con dettaglio, webhook_rifiutato, nessun deposito",
+    async (h, stato, motivo, dettaglio) => {
+      const creaDeposito = vi.fn();
+      const req = new Request("https://banco.locale.invalid/x", { method: "POST", headers: h, body: "{\"prova\":[]}" });
+      const r = await riceviNotifica("sleeps", req, { verificatore: verificatoreDiProduzione(CLIENT), deposito: creaDeposito, ora });
+      expect(r.status).toBe(stato);
+      expect(creaDeposito).not.toHaveBeenCalled();
+      expect(req.bodyUsed).toBe(false);
+      expect(righe("verifica_mittente")).toEqual([
+        { garmin: "verifica_mittente", tipo: "sleeps", meccanismo: "rete_garmin_pubblicata", esito: "rifiutato", motivo, dettaglio },
+      ]);
+      expect(righe("webhook_rifiutato")).toEqual([{ garmin: "webhook_rifiutato", tipo: "sleeps", motivo }]);
+      expect(log.join("\n")).not.toContain(IP_DENTRO);
+      expect(log.join("\n")).not.toContain(IP_FUORI);
+      expect(log.join("\n")).not.toContain("client-id-sbagliato");
+    });
+
+  it("NESSUN_VERIFICATORE: verifica_mittente con meccanismo nessuno", async () => {
+    const req = new Request("https://banco.locale.invalid/x", { method: "POST", body: "{}" });
+    await riceviNotifica("activities", req, { verificatore: NESSUN_VERIFICATORE, deposito: vi.fn(), ora });
+    expect(righe("verifica_mittente")).toEqual([
+      { garmin: "verifica_mittente", tipo: "activities", meccanismo: "nessuno", esito: "rifiutato",
+        motivo: "mittente_non_verificabile", dettaglio: "nessun_verificatore" },
+    ]);
   });
 });

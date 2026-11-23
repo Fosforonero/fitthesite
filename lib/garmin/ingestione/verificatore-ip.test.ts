@@ -60,26 +60,27 @@ describe("verificatoreReteGarmin", () => {
   it.each(["204.77.162.10", "204.77.163.244", "98.199.124.1", "185.132.79.9", "208.65.207.250", "185.207.95.3", "198.233.176.200"])(
     "IP %s dentro gli intervalli: ok",
     async (ip) => {
-      expect(await verifica({ "x-vercel-forwarded-for": ip })).toEqual({ ok: true });
+      const r = await verifica({ "x-vercel-forwarded-for": ip });
+      expect(r).toEqual({ ok: true, rete: GARMIN_PUSH_CIDR.findIndex((c) => ipv4InCidr(ip, c)) });
     },
   );
 
   it("client ID presente e uguale: ok", async () => {
-    expect(await verifica({ "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": CLIENT })).toEqual({ ok: true });
+    expect(await verifica({ "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": CLIENT })).toEqual({ ok: true, rete: 0 });
   });
 
   it("client ID presente e diverso: mittente_non_valido", async () => {
     expect(await verifica({ "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "altro" }))
-      .toEqual({ ok: false, motivo: "mittente_non_valido" });
+      .toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "client_id_diverso" });
   });
 
   it.each(["8.8.8.8", "204.77.164.1", "10.0.0.1", "127.0.0.1"])("IP %s fuori: mittente_non_valido", async (ip) => {
-    expect(await verifica({ "x-vercel-forwarded-for": ip })).toEqual({ ok: false, motivo: "mittente_non_valido" });
+    expect(await verifica({ "x-vercel-forwarded-for": ip })).toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "fuori_rete" });
   });
 
   it("solo x-forwarded-for falsificato dal client, senza l'header di Vercel: non verificabile", async () => {
     expect(await verifica({ "x-forwarded-for": "204.77.162.10", "x-real-ip": "204.77.162.10" }))
-      .toEqual({ ok: false, motivo: "mittente_non_verificabile" });
+      .toEqual({ ok: false, motivo: "mittente_non_verificabile", dettaglio: "header_assente" });
   });
 
   it.each(["204.77.162.10, 8.8.8.8", "8.8.8.8,204.77.162.10", "", "  ", "2001:db8::1", "::ffff:204.77.162.10"])(
@@ -98,5 +99,35 @@ describe("verificatore di produzione", () => {
   });
   it("con client ID e' il verificatore di rete Garmin", () => {
     expect(verificatoreDiProduzione(CLIENT).meccanismo).toBe("rete_garmin_pubblicata");
+  });
+});
+
+describe("diagnosi dell'esito, senza indirizzo (193, prova in produzione leggibile)", () => {
+  // L'esito porta un codice di dettaglio e, se accettato, l'INDICE della rete
+  // di appartenenza in GARMIN_PUSH_CIDR: mai l'indirizzo.
+  it.each([
+    ["204.77.162.10", 0], ["204.77.163.244", 0], ["98.199.124.1", 2], ["185.132.79.9", 3],
+    ["208.65.207.250", 4], ["185.207.95.3", 5], ["198.233.176.200", 6],
+  ] as const)("accettato %s: indice di rete %i", async (ip, indice) => {
+    expect(await verifica({ "x-vercel-forwarded-for": ip })).toEqual({ ok: true, rete: indice });
+  });
+
+  it.each([
+    [{}, "mittente_non_verificabile", "header_assente"],
+    [{ "x-forwarded-for": "204.77.162.10", "x-real-ip": "204.77.162.10" }, "mittente_non_verificabile", "header_assente"],
+    [{ "x-vercel-forwarded-for": "204.77.162.10, 8.8.8.8" }, "mittente_non_valido", "indirizzo_non_valido"],
+    [{ "x-vercel-forwarded-for": "" }, "mittente_non_valido", "indirizzo_non_valido"],
+    [{ "x-vercel-forwarded-for": "2001:db8::1" }, "mittente_non_valido", "indirizzo_non_valido"],
+    [{ "x-vercel-forwarded-for": "8.8.8.8" }, "mittente_non_valido", "fuori_rete"],
+    [{ "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "altro" }, "mittente_non_valido", "client_id_diverso"],
+  ] as const)("rifiutato %j: %s / %s", async (h, motivo, dettaglio) => {
+    const r = await verifica(h as Record<string, string>);
+    expect(r).toEqual({ ok: false, motivo, dettaglio });
+    expect(JSON.stringify(r)).not.toMatch(/\d+\.\d+|::|db8/);
+  });
+
+  it("NESSUN_VERIFICATORE: dettaglio nessun_verificatore", async () => {
+    expect(await NESSUN_VERIFICATORE.verifica({ intestazioni: new Headers(), corpo: null }))
+      .toEqual({ ok: false, motivo: "mittente_non_verificabile", dettaglio: "nessun_verificatore" });
   });
 });

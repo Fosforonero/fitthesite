@@ -66,7 +66,25 @@ export function ipv4InCidr(ip: string, cidr: string): boolean {
 
 export type MeccanismoVerifica = "nessuno" | "rete_garmin_pubblicata";
 
-export type EsitoVerifica = { ok: true } | { ok: false; motivo: "mittente_non_verificabile" | "mittente_non_valido" };
+/**
+ * Dettaglio del rifiuto, per i log (193): un codice, MAI l'indirizzo o un
+ * header. Serve a leggere la prova in produzione: `fuori_rete` su una
+ * consegna vera vuol dire che Garmin ha cambiato gli intervalli.
+ */
+export type DettaglioRifiuto =
+  | "nessun_verificatore"
+  | "header_assente"
+  | "indirizzo_non_valido"
+  | "fuori_rete"
+  | "client_id_diverso";
+
+/**
+ * `rete` = indice in GARMIN_PUSH_CIDR del primo intervallo che contiene
+ * l'indirizzo (la rete di appartenenza, non l'indirizzo).
+ */
+export type EsitoVerifica =
+  | { ok: true; rete?: number }
+  | { ok: false; motivo: "mittente_non_verificabile" | "mittente_non_valido"; dettaglio?: DettaglioRifiuto };
 
 export type RichiestaDaVerificare = {
   intestazioni: Headers;
@@ -85,7 +103,9 @@ export interface VerificatoreMittente {
 export const NESSUN_VERIFICATORE: VerificatoreMittente = Object.freeze({
   meccanismo: "nessuno" as const,
   richiedeCorpo: false,
-  verifica: async (): Promise<EsitoVerifica> => ({ ok: false, motivo: "mittente_non_verificabile" }),
+  verifica: async (): Promise<EsitoVerifica> => ({
+    ok: false, motivo: "mittente_non_verificabile", dettaglio: "nessun_verificatore",
+  }),
 });
 
 /** Verificatore per rete di provenienza pubblicata da Garmin (vedi testata). */
@@ -95,19 +115,20 @@ export function verificatoreReteGarmin(clientId: string): VerificatoreMittente {
     richiedeCorpo: false,
     verifica: async ({ intestazioni }: RichiestaDaVerificare): Promise<EsitoVerifica> => {
       const grezzo = intestazioni.get("x-vercel-forwarded-for");
-      if (grezzo === null) return { ok: false, motivo: "mittente_non_verificabile" };
+      if (grezzo === null) return { ok: false, motivo: "mittente_non_verificabile", dettaglio: "header_assente" };
       const ip = grezzo.trim();
       if (ip === "" || ip.includes(",") || ipv4ANumero(ip) === null) {
-        return { ok: false, motivo: "mittente_non_valido" };
+        return { ok: false, motivo: "mittente_non_valido", dettaglio: "indirizzo_non_valido" };
       }
-      if (!GARMIN_PUSH_CIDR.some((c) => ipv4InCidr(ip, c))) {
-        return { ok: false, motivo: "mittente_non_valido" };
+      const rete = GARMIN_PUSH_CIDR.findIndex((c) => ipv4InCidr(ip, c));
+      if (rete < 0) {
+        return { ok: false, motivo: "mittente_non_valido", dettaglio: "fuori_rete" };
       }
       const dichiarato = intestazioni.get("garmin-client-id");
       if (dichiarato !== null && dichiarato.trim() !== clientId) {
-        return { ok: false, motivo: "mittente_non_valido" };
+        return { ok: false, motivo: "mittente_non_valido", dettaglio: "client_id_diverso" };
       }
-      return { ok: true };
+      return { ok: true, rete };
     },
   });
 }
