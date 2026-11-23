@@ -8,14 +8,17 @@
 #
 # Cosa fa: per ciascuno dei cinque webhook pubblici
 #   dailies, sleeps, activities, deregistrations, user-permissions
-# manda sei POST SENZA credenziali e con un corpo JSON SINTETICO (nessun dato
-# reale), cercando di farsi passare per Garmin con header scritti dal client:
-#   1. nessun_header           nessun header d'origine
-#   2. x_forwarded_for         x-forwarded-for = indirizzo dentro gli intervalli Garmin
-#   3. x_vercel_forwarded_for  x-vercel-forwarded-for = idem
-#   4. x_real_ip               x-real-ip = idem
-#   5. tutti_falsificati       i tre insieme
-#   6. client_id_errato        i tre insieme + garmin-client-id sbagliato
+# manda cinque POST SENZA credenziali e con un corpo JSON SINTETICO (nessun
+# dato reale), cercando di farsi passare per Garmin con header scritti dal
+# client:
+#   1. nessun_header            nessun header d'origine
+#   2. x_forwarded_for          x-forwarded-for = indirizzo dentro gli intervalli Garmin
+#   3. x_vercel_forwarded_for   x-vercel-forwarded-for = idem
+#   4. entrambi_uguali          x-forwarded-for e x-vercel-forwarded-for, uguali
+#   5. client_id_errato         i due insieme + garmin-client-id sbagliato
+# In produzione l'atteso e' 401 per TUTTI i casi: Vercel sovrascrive
+# x-forwarded-for con l'IP reale (documentato), il verificatore richiede
+# x-vercel-forwarded-for identico e dentro gli intervalli pubblicati.
 # L'indirizzo e' derivato a runtime dal primo intervallo di GARMIN_PUSH_CIDR
 # in lib/garmin/ingestione/verificatore.ts e NON viene stampato.
 #
@@ -53,7 +56,7 @@ while [ $# -gt 0 ]; do
     --base) BASE="${2:-}"; shift 2 ;;
     --atteso) ATTESO="${2:-}"; shift 2 ;;
     --produzione-autorizzata) AUTORIZZATA=1; shift ;;
-    -h|--help) sed -n '2,46p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,47p' "$0"; exit 0 ;;
     *) echo "argomento sconosciuto: $1 (vedi --help)"; exit 2 ;;
   esac
 done
@@ -103,18 +106,17 @@ else
 fi
 
 ENDPOINT=(dailies sleeps activities deregistrations user-permissions)
-CASI=(nessun_header x_forwarded_for x_vercel_forwarded_for x_real_ip tutti_falsificati client_id_errato)
+CASI=(nessun_header x_forwarded_for x_vercel_forwarded_for entrambi_uguali client_id_errato)
 
 intestazioni() {
   case "$1" in
     nessun_header) : ;;
     x_forwarded_for) printf '%s\n' "x-forwarded-for: $IP_DENTRO" ;;
     x_vercel_forwarded_for) printf '%s\n' "x-vercel-forwarded-for: $IP_DENTRO" ;;
-    x_real_ip) printf '%s\n' "x-real-ip: $IP_DENTRO" ;;
-    tutti_falsificati)
-      printf '%s\n' "x-forwarded-for: $IP_DENTRO" "x-vercel-forwarded-for: $IP_DENTRO" "x-real-ip: $IP_DENTRO" ;;
+    entrambi_uguali)
+      printf '%s\n' "x-forwarded-for: $IP_DENTRO" "x-vercel-forwarded-for: $IP_DENTRO" ;;
     client_id_errato)
-      printf '%s\n' "x-forwarded-for: $IP_DENTRO" "x-vercel-forwarded-for: $IP_DENTRO" "x-real-ip: $IP_DENTRO" \
+      printf '%s\n' "x-forwarded-for: $IP_DENTRO" "x-vercel-forwarded-for: $IP_DENTRO" \
         "garmin-client-id: fitmesh-prova-client-id-errato" ;;
   esac
 }
@@ -195,11 +197,19 @@ echo "  Se le migrazioni Garmin non sono ancora applicate la query fallisce con"
 echo "  «schema garmin_privato non esiste»: nessun deposito possibile."
 echo
 echo "== (c) cosa leggere nei log di runtime Vercel (filtro: garmin) =="
-echo "  Per OGNI richiesta di questa prova, con flag e ricezione accesi:"
-echo "    {\"garmin\":\"verifica_mittente\",...,\"esito\":\"rifiutato\",\"motivo\":\"mittente_non_valido\",\"dettaglio\":\"fuori_rete\"}"
-echo "    {\"garmin\":\"webhook_rifiutato\",...,\"motivo\":\"mittente_non_valido\"}"
-echo "  (dettaglio indirizzo_non_valido = Vercel ha messo piu' indirizzi: rifiuto comunque corretto)."
+echo "  Per OGNI richiesta di questa prova, con flag e ricezione accesi, una riga"
+echo "    {\"garmin\":\"verifica_mittente\",...,\"esito\":\"rifiutato\",\"motivo\":\"mittente_non_valido\",\"dettaglio\":...,"
+echo "     \"client_id_presente\":...,\"client_id_uguale\":false}"
+echo "  seguita da {\"garmin\":\"webhook_rifiutato\",...,\"motivo\":\"mittente_non_valido\"}."
+echo "  Il dettaglio dice cosa ha fatto la piattaforma (mai l'indirizzo nei log):"
+echo "    fuori_rete          Vercel ha sovrascritto TUTTI e due gli header con l'IP reale;"
+echo "    header_discordanti  Vercel ha inoltrato l'x-vercel-forwarded-for del client:"
+echo "                        rifiuto comunque corretto, ma va annotato nel runbook;"
+echo "    indirizzo_non_valido  x-forwarded-for con piu' indirizzi: rifiuto corretto."
+echo "  client_id_presente:true solo nel caso client_id_errato (client_id_uguale:false)."
 echo "  Mai \"esito\":\"ok\" in questa finestra: se compare, il controllo e' stato aggirato."
+echo "  header_assente o header_vercel_assente in produzione (503 invece di 401) vuol dire"
+echo "  che la piattaforma non ha impostato un header: fermarsi e capire perche'."
 echo "  Con la ricezione spenta: solo webhook_rifiutato motivo ingestione_non_attiva."
 
 if [ "$allarmi" -gt 0 ]; then
