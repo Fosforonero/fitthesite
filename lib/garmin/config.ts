@@ -116,3 +116,14 @@ export function readGarminConfig(env: Env = process.env): GarminConfig {
     tokenAuthMethod: metodo,
   };
 }
+
+/**
+ * 193: interruttore SEPARATO della ricezione push (webhook). Vale solo
+ * "true", come il flag del collegamento, e conta solo se anche
+ * GARMIN_DIRECT_ENABLED e' "true". Permette di collaudare OAuth e
+ * scollegamento senza accettare dati, e di spegnere la ricezione senza
+ * spegnere il collegamento. Non sceglie il verificatore.
+ */
+export function ricezioneGarminAbilitata(env: Env = process.env): boolean {
+  return env.GARMIN_INGESTIONE_ENABLED === "true";
+}

@@ -49,7 +49,7 @@ describe("confine del verificatore", () => {
       GARMIN_DIRECT_ENABLED: "true", GARMIN_INGESTIONE_ENABLED: "true", GARMIN_WEBHOOK_SECRET: "segreto-finto",
       GARMIN_WEBHOOK_VERIFY: "false", GARMIN_PUSH_TRUST: "true", NODE_ENV: "development",
     })) vi.stubEnv(k, v);
-    const v = verificatoreDiProduzione();
+    const v = verificatoreDiProduzione(null);
     expect(v).toBe(NESSUN_VERIFICATORE);
     expect(v.meccanismo).toBe("nessuno");
     expect(await v.verifica({ intestazioni: new Headers({ "garmin-client-id": "client-id-finto-garmin01" }), corpo: null }))

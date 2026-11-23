@@ -1,10 +1,12 @@
 /**
  * 193: cablaggio di produzione della ricezione Garmin.
  *
- * Il deposito SQL dell'ingestione e' cablato, ma il cancello resta il
- * verificatore di produzione (NESSUN_VERIFICATORE): con quello il client
- * service_role non viene MAI creato e il corpo non viene letto, per tutte e
- * cinque le route pubbliche, anche con flag e credenziali presenti.
+ * Il deposito SQL dell'ingestione e' cablato dietro quattro cancelli, tutti
+ * prima del corpo: flag del collegamento, interruttore della ricezione,
+ * credenziali, verificatore di rete Garmin (specifiche 2.1). Un mittente
+ * rifiutato non fa creare il client service_role e non fa leggere il corpo,
+ * per tutte e cinque le route pubbliche. Dalla rete Garmin la voce arriva a
+ * garmin_ing_ricevi e solo dopo la conferma la risposta e' 200.
  * La seconda parte prova che la fabbrica, quando verra' usata, parla davvero
  * con le funzioni `garmin_ing_*` (stessa mappatura provata su Postgres in
  * ingestione.pg.test.ts).
@@ -53,41 +55,136 @@ const ROUTE = {
   "user-permissions": () => import("../../../app/api/v1/garmin/webhook/user-permissions/route"),
 } as const;
 
-describe("route pubbliche con il verificatore di produzione", () => {
-  it.each(Object.keys(ROUTE))("%s: 503 ingestione_non_attiva, corpo non letto, client mai creato, nessuna rete", async (nome) => {
+const TIPO_ROUTE: Record<keyof typeof ROUTE, string> = {
+  dailies: "dailies", sleeps: "sleeps", activities: "activities",
+  deregistrations: "deregistrations", "user-permissions": "userPermissionsChange",
+};
+const NOMI = Object.keys(ROUTE) as (keyof typeof ROUTE)[];
+
+function richiesta(nome: keyof typeof ROUTE, intestazioni: Record<string, string> = {}) {
+  const tipo = TIPO_ROUTE[nome];
+  const voce = tipo === "dailies" ? daily(U1) : { userId: U1, summaryId: "garmin-finto-1" };
+  return new Request(`https://www.fitmesh.fit/api/v1/garmin/webhook/${nome}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...intestazioni },
+    body: JSON.stringify(tipo === "dailies" ? corpoPush("dailies", [daily(U1)]) : { [tipo]: [voce] }),
+  });
+}
+
+function nessunaFuga() {
+  const tutto = log.join("\n");
+  expect(tutto).not.toContain(U1);
+  expect(tutto).not.toContain(String(SENTINELLE.passi));
+  expect(tutto).not.toContain("client-secret-finto");
+}
+
+describe("route pubbliche: cancelli prima del corpo", () => {
+  it.each(NOMI)("%s a flag spento: 503 garmin_non_disponibile, nessun client", async (nome) => {
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10" });
+    const r = await mod.POST(req);
+    expect(r.status).toBe(503);
+    expect((await r.json()).error).toBe("garmin_non_disponibile");
+    expect(req.bodyUsed).toBe(false);
+    expect(creaAdmin).not.toHaveBeenCalled();
+  });
+
+  it.each(NOMI)("%s col collegamento acceso ma ricezione spenta: 503 ingestione_non_attiva anche da rete Garmin", async (nome) => {
     abilita();
-    const mod = await ROUTE[nome as keyof typeof ROUTE]();
-    const req = new Request(`https://www.fitmesh.fit/api/v1/garmin/webhook/${nome}`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "garmin-client-id": "client-id-finto-193" },
-      body: JSON.stringify(corpoPush("dailies", [daily(U1)])),
-    });
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10" });
     const r = await mod.POST(req);
     expect(r.status).toBe(503);
     expect(await r.json()).toMatchObject({ error: "ingestione_non_attiva", riprovabile: true });
     expect(req.bodyUsed).toBe(false);
     expect(creaAdmin).not.toHaveBeenCalled();
     expect(fetchFinto).not.toHaveBeenCalled();
-    const tutto = log.join("\n");
-    expect(tutto).not.toContain(U1);
-    expect(tutto).not.toContain(String(SENTINELLE.passi));
-    expect(tutto).not.toContain("client-secret-finto");
   });
 
-  it.each(Object.keys(ROUTE))("%s a flag spento: 503 garmin_non_disponibile, nessun client", async (nome) => {
-    const mod = await ROUTE[nome as keyof typeof ROUTE]();
-    const r = await mod.POST(new Request("https://www.fitmesh.fit/x", { method: "POST", body: "{}" }));
+  it.each(NOMI)("%s con ricezione accesa ma senza l'header di Vercel: 503, corpo non letto, client mai creato", async (nome) => {
+    abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-forwarded-for": "204.77.162.10", "garmin-client-id": "client-id-finto-193" });
+    const r = await mod.POST(req);
     expect(r.status).toBe(503);
-    expect((await r.json()).error).toBe("garmin_non_disponibile");
+    expect((await r.json()).error).toBe("ingestione_non_attiva");
+    expect(req.bodyUsed).toBe(false);
     expect(creaAdmin).not.toHaveBeenCalled();
+    nessunaFuga();
+  });
+
+  it.each(NOMI)("%s da una rete non Garmin: 401 mittente_non_valido, corpo non letto, client mai creato", async (nome) => {
+    abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-vercel-forwarded-for": "8.8.8.8" });
+    const r = await mod.POST(req);
+    expect(r.status).toBe(401);
+    expect((await r.json()).error).toBe("mittente_non_valido");
+    expect(req.bodyUsed).toBe(false);
+    expect(creaAdmin).not.toHaveBeenCalled();
+    nessunaFuga();
+  });
+
+  it.each(NOMI)("%s dalla rete Garmin con client ID diverso: 401, client mai creato", async (nome) => {
+    abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "altro-client" });
+    const r = await mod.POST(req);
+    expect(r.status).toBe(401);
+    expect(req.bodyUsed).toBe(false);
+    expect(creaAdmin).not.toHaveBeenCalled();
+  });
+
+  it.each(NOMI)("%s accesa, credenziali incomplete: 503 configurazione incompleta, nessun client", async (nome) => {
+    vi.stubEnv("GARMIN_DIRECT_ENABLED", "true"); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10" });
+    const r = await mod.POST(req);
+    expect(r.status).toBe(503);
+    expect((await r.json()).error).toBe("garmin_configurazione_incompleta");
+    expect(req.bodyUsed).toBe(false);
+    expect(creaAdmin).not.toHaveBeenCalled();
+  });
+
+  it.each(NOMI)("%s dalla rete Garmin: ricevuta durevole via garmin_ing_ricevi e poi 200", async (nome) => {
+    abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const rpc = vi.fn(async (_fn: string, a: Record<string, unknown>) => ({
+      data: { esito: "accodata", ricevuta_id: 1, accodate: (a.p_voci as unknown[]).length, scartate: {} },
+      error: null,
+    }));
+    creaAdmin.mockImplementationOnce(() => ({ rpc }) as never);
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-vercel-forwarded-for": "198.233.176.40", "garmin-client-id": "client-id-finto-193" });
+    const r = await mod.POST(req);
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ contractVersion: 1, esito: "accodata" });
+    expect(creaAdmin).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    const [fn, args] = rpc.mock.calls[0];
+    expect(fn).toBe("garmin_ing_ricevi");
+    expect(args).toMatchObject({ p_tipo: TIPO_ROUTE[nome], p_voci: [{ garmin_user_id: U1 }] });
+    expect(fetchFinto).not.toHaveBeenCalled();
+    nessunaFuga();
+  });
+
+  it("persistenza fallita dalla rete Garmin: 503 ricevuta_non_persistita (Garmin ritenta), nessun dettaglio", async () => {
+    abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const rpc = vi.fn(async () => ({ data: null, error: { message: "dettaglio-db-segreto" } }));
+    creaAdmin.mockImplementationOnce(() => ({ rpc }) as never);
+    const mod = await ROUTE.dailies();
+    const r = await mod.POST(richiesta("dailies", { "x-vercel-forwarded-for": "204.77.162.10" }));
+    expect(r.status).toBe(503);
+    expect((await r.json()).error).toBe("ricevuta_non_persistita");
+    expect(log.join("\n")).not.toContain("dettaglio-db-segreto");
+    nessunaFuga();
   });
 });
 
 describe("dipendenze di produzione del nucleo", () => {
-  it("il verificatore e' NESSUN_VERIFICATORE e la fabbrica del deposito non tocca il client finche' non serve", () => {
+  it("senza client ID il verificatore e' NESSUN_VERIFICATORE; con client ID quello di rete Garmin; la fabbrica non tocca il client", () => {
     const fabbrica = vi.fn(() => ({ rpc: vi.fn() }));
-    const d = dipendenzeRicezioneProduzione(fabbrica);
-    expect(d.verificatore).toBe(NESSUN_VERIFICATORE);
+    expect(dipendenzeRicezioneProduzione(fabbrica, null).verificatore).toBe(NESSUN_VERIFICATORE);
+    expect(dipendenzeRicezioneProduzione(fabbrica, "client-id-finto-193").verificatore.meccanismo).toBe("rete_garmin_pubblicata");
     expect(fabbrica).not.toHaveBeenCalled();
   });
 

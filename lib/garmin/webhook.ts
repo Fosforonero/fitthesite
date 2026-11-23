@@ -3,24 +3,26 @@
  * d'account).
  *
  * GARMIN-01: a flag spento `garmin_non_disponibile`.
- * GARMIN-02: a flag acceso la richiesta passa dal nucleo di ricezione, ma con
- * il verificatore di produzione, che oggi e' `NESSUN_VERIFICATORE`: rifiuta
- * con 503 `ingestione_non_attiva` PRIMA di leggere il corpo. Nessun flag o
- * variabile d'ambiente lo cambia (vedi ingestione/verificatore.ts).
+ * GARMIN-02 (27/10): a flag acceso la richiesta passava dal nucleo con
+ * `NESSUN_VERIFICATORE` (503 prima di leggere il corpo) e senza deposito.
  *
- * 193 (23/11/2026): il deposito dell'ingestione E' cablato (service_role,
- * funzioni `garmin_ing_*`), ma la fabbrica viene chiamata dal nucleo SOLO
- * dopo una verifica del mittente riuscita. Con `NESSUN_VERIFICATORE` il
- * client del database non viene nemmeno creato: lo provano
- * `webhook-cablaggio.test.ts` (fabbrica mai chiamata, corpo non letto) e
- * `confini.test.ts`. Il cancello resta uno solo e sta nel codice: il giorno
- * in cui Garmin confermera' un meccanismo di autenticita', si sostituisce
- * `verificatoreDiProduzione()` con i suoi test e la ricezione si accende.
+ * 193 (23/11/2026):
+ *   - il deposito dell'ingestione E' cablato (service_role, funzioni
+ *     `garmin_ing_*`), ma la fabbrica viene chiamata dal nucleo SOLO dopo una
+ *     verifica del mittente riuscita: un mittente rifiutato non crea nemmeno
+ *     il client del database (webhook-cablaggio.test.ts);
+ *   - il verificatore di produzione e' quello per rete di provenienza
+ *     pubblicata da Garmin nelle specifiche 2.1 (ingestione/verificatore.ts),
+ *     con il client ID della configurazione;
+ *   - ordine dei cancelli, tutti PRIMA di leggere il corpo:
+ *     GARMIN_DIRECT_ENABLED -> GARMIN_INGESTIONE_ENABLED -> credenziali
+ *     complete -> verificatore. Il secondo interruttore e' separato per
+ *     collaudare il collegamento senza ricevere dati.
  *
  * Il corpo NON viene letto prima della verifica: niente dati salute in
  * memoria, nei log o negli errori.
  */
-import { readGarminConfig } from "./config";
+import { readGarminConfig, ricezioneGarminAbilitata } from "./config";
 import { esecutoreSupabase } from "./deposito";
 import { rispostaErrore } from "./http";
 import { DepositoIngestioneSql, type DepositoIngestione } from "./ingestione/deposito-ingestione";
@@ -44,11 +46,11 @@ export function depositoIngestioneProduzione(creaAdmin: () => unknown): Deposito
 
 /**
  * Dipendenze di produzione del nucleo. Il verificatore NON e' un parametro:
- * e' sempre `verificatoreDiProduzione()`.
+ * e' sempre `verificatoreDiProduzione(clientId)`.
  */
-export function dipendenzeRicezioneProduzione(creaAdmin: () => unknown): DipendenzeRicezione {
+export function dipendenzeRicezioneProduzione(creaAdmin: () => unknown, clientId: string | null): DipendenzeRicezione {
   return {
-    verificatore: verificatoreDiProduzione(),
+    verificatore: verificatoreDiProduzione(clientId),
     deposito: () => depositoIngestioneProduzione(creaAdmin),
     ora: () => new Date(),
   };
@@ -68,5 +70,13 @@ export async function verificaRicezioneGarmin(
     logGarmin("webhook_rifiutato", { tipo: tipo.toLowerCase(), motivo: "ingestione_non_attiva" });
     return rispostaErrore("ingestione_non_attiva");
   }
-  return riceviNotifica(tipo, req, dipendenzeRicezioneProduzione(creaAdmin));
+  if (!ricezioneGarminAbilitata()) {
+    logGarmin("webhook_rifiutato", { tipo: tipo.toLowerCase(), motivo: "ingestione_non_attiva" });
+    return rispostaErrore("ingestione_non_attiva");
+  }
+  if (!cfg.completa) {
+    logGarmin("webhook_rifiutato", { tipo: tipo.toLowerCase(), motivo: "garmin_configurazione_incompleta" });
+    return rispostaErrore("garmin_configurazione_incompleta");
+  }
+  return riceviNotifica(tipo, req, dipendenzeRicezioneProduzione(creaAdmin, cfg.clientId));
 }

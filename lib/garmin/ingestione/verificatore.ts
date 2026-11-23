@@ -1,32 +1,70 @@
 /**
  * GARMIN-02: CONFINE per la verifica del mittente delle notifiche push.
  *
- * Stato al 27/10/2026: le specifiche lette documentano solo un header con il
- * client ID dell'applicazione, che e' un identificativo e NON autentica chi
- * invia (chiunque conosca il client ID lo puo' scrivere). Non esiste quindi
- * alcun verificatore: l'unica implementazione di produzione e'
- * `NESSUN_VERIFICATORE`, che rifiuta tutto PRIMA di leggere il corpo.
+ * Stato al 27/10/2026 (specifiche 2.0): nessun meccanismo documentato. Solo
+ * l'header `garmin-client-id`, che e' un identificativo pubblico e NON
+ * autentica chi invia. Produzione = `NESSUN_VERIFICATORE`.
  *
- * Nessuna variabile d'ambiente, flag o header puo' cambiare questa scelta:
- * `verificatoreDiProduzione()` non legge la configurazione. Un verificatore
- * reale si aggiunge solo con una modifica di codice, dopo che Garmin ha
- * confermato il meccanismo, e con test su richieste valide, alterate e
- * ripetute.
+ * Stato al 23/11/2026 (193): la revisione 2.1 delle specifiche Health API e
+ * Activity API (30/10/2026, §4 «Push Service», e §8 per il ping) pubblica
+ * l'elenco degli intervalli IP da cui partono le notifiche e la politica di
+ * ritentativo (ogni ora, fino a 7 giorni, se la risposta non e' 200). E'
+ * l'unico metodo previsto dal fornitore: niente firme, niente segreti.
+ * Il verificatore di produzione diventa quindi `verificatoreReteGarmin`:
+ *   1. indirizzo SOLO da `x-vercel-forwarded-for` (Vercel lo imposta e lo
+ *      sovrascrive; un `x-forwarded-for` scritto dal client non conta);
+ *      un solo IPv4, altrimenti rifiuto;
+ *   2. appartenenza a uno degli intervalli congelati in GARMIN_PUSH_CIDR;
+ *   3. se la richiesta porta `garmin-client-id`, deve essere il nostro
+ *      (l'header compare negli esempi Garmin ma non e' dichiarato per le
+ *      push: la sua ASSENZA non rifiuta, un valore diverso si').
+ * Il legame `userId` -> connessione verificata sta nel database
+ * (garmin_ing_ricevi non crea connessioni; voci di utenti non collegati
+ * non vengono salvate).
  *
- * Garanzie DIVERSE, da non presentare come equivalenti quando arrivera' la
- * risposta:
- *   - firma del corpo (es. HMAC su corpo e istante): lega il contenuto al
- *     mittente e, con una finestra temporale, limita le ripetizioni;
- *   - segreto statico in un header o nell'URL: prova solo che chi invia
- *     conosce il segreto; non protegge il contenuto, e una ripetizione della
- *     stessa richiesta passa;
- *   - restrizione per rete di provenienza: dipende da intervalli pubblicati e
- *     mantenuti dal mittente e da come la piattaforma riporta l'indirizzo;
- *     non autentica il contenuto.
- * Nessuna «finestra temporanea non autenticata» e' prevista o ammessa.
+ * Livello di garanzia, da NON presentare come equivalente a una firma: prova
+ * che la richiesta arriva da reti dichiarate da Garmin; l'integrita' del
+ * contenuto in transito e' quella di TLS; una ripetizione dalla stessa rete
+ * passa ed e' assorbita dall'idempotenza (impronta del corpo, regole di
+ * versione). Dipende dall'elenco pubblicato: se Garmin lo cambia, le push
+ * dai nuovi indirizzi vengono rifiutate con 401 e Garmin ritenta per 7
+ * giorni: l'elenco va aggiornato con una modifica di codice.
+ *
+ * Nessuna variabile d'ambiente sceglie il verificatore: il client ID arriva
+ * dalla configurazione letta da lib/garmin/webhook.ts, e senza client ID il
+ * verificatore resta `NESSUN_VERIFICATORE`.
  */
 
-export type MeccanismoVerifica = "nessuno";
+/** HA 2.1 e AA 2.1, §4 Push Service (revisione 30/10/2026). */
+export const GARMIN_PUSH_CIDR: readonly string[] = Object.freeze([
+  "204.77.162.0/23",
+  "204.77.163.0/24",
+  "98.199.124.0/23",
+  "185.132.79.0/24",
+  "208.65.206.0/23",
+  "185.207.94.0/23",
+  "198.233.176.0/24",
+]);
+
+const RE_IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+
+function ipv4ANumero(ip: string): number | null {
+  if (!RE_IPV4.test(ip)) return null;
+  return ip.split(".").reduce((acc, ottetto) => acc * 256 + Number(ottetto), 0);
+}
+
+/** true se `ip` (IPv4 canonico) cade in `cidr`. Qualunque forma anomala: false. */
+export function ipv4InCidr(ip: string, cidr: string): boolean {
+  const [rete, lunghezza] = cidr.split("/");
+  const n = ipv4ANumero(ip);
+  const r = ipv4ANumero(rete ?? "");
+  const bit = Number(lunghezza);
+  if (n === null || r === null || !Number.isInteger(bit) || bit < 0 || bit > 32) return false;
+  const blocco = 2 ** (32 - bit);
+  return Math.floor(n / blocco) === Math.floor(r / blocco);
+}
+
+export type MeccanismoVerifica = "nessuno" | "rete_garmin_pubblicata";
 
 export type EsitoVerifica = { ok: true } | { ok: false; motivo: "mittente_non_verificabile" | "mittente_non_valido" };
 
@@ -50,10 +88,35 @@ export const NESSUN_VERIFICATORE: VerificatoreMittente = Object.freeze({
   verifica: async (): Promise<EsitoVerifica> => ({ ok: false, motivo: "mittente_non_verificabile" }),
 });
 
+/** Verificatore per rete di provenienza pubblicata da Garmin (vedi testata). */
+export function verificatoreReteGarmin(clientId: string): VerificatoreMittente {
+  return Object.freeze({
+    meccanismo: "rete_garmin_pubblicata" as const,
+    richiedeCorpo: false,
+    verifica: async ({ intestazioni }: RichiestaDaVerificare): Promise<EsitoVerifica> => {
+      const grezzo = intestazioni.get("x-vercel-forwarded-for");
+      if (grezzo === null) return { ok: false, motivo: "mittente_non_verificabile" };
+      const ip = grezzo.trim();
+      if (ip === "" || ip.includes(",") || ipv4ANumero(ip) === null) {
+        return { ok: false, motivo: "mittente_non_valido" };
+      }
+      if (!GARMIN_PUSH_CIDR.some((c) => ipv4InCidr(ip, c))) {
+        return { ok: false, motivo: "mittente_non_valido" };
+      }
+      const dichiarato = intestazioni.get("garmin-client-id");
+      if (dichiarato !== null && dichiarato.trim() !== clientId) {
+        return { ok: false, motivo: "mittente_non_valido" };
+      }
+      return { ok: true };
+    },
+  });
+}
+
 /**
- * Il verificatore usato dalle route pubbliche. Volutamente senza parametri e
- * senza lettura dell'ambiente.
+ * Il verificatore usato dalle route pubbliche. Non legge l'ambiente: riceve
+ * il client ID dalla configurazione gia' letta. Senza client ID: rifiuta tutto.
  */
-export function verificatoreDiProduzione(): VerificatoreMittente {
-  return NESSUN_VERIFICATORE;
+export function verificatoreDiProduzione(clientId: string | null): VerificatoreMittente {
+  if (!clientId) return NESSUN_VERIFICATORE;
+  return verificatoreReteGarmin(clientId);
 }

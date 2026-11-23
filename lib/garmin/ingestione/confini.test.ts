@@ -48,13 +48,18 @@ describe("confini dell'ingestione Garmin", () => {
       expect(src).not.toMatch(/riceviNotifica|VerificatoreMittente|DepositoIngestioneSql/);
     }
     const cancello = readFileSync("lib/garmin/webhook.ts", "utf8");
-    expect(cancello).toContain("verificatore: verificatoreDiProduzione()");
-    expect(cancello).not.toMatch(/verificatore\s*[:=]\s*(?!verificatoreDiProduzione\(\))\w/);
-    expect(readFileSync("lib/garmin/ingestione/verificatore.ts", "utf8")).not.toMatch(/process\.env/);
-    // Il verificatore di produzione e' ancora quello che rifiuta tutto: chi lo
-    // sostituisce deve cambiare anche questo test, consapevolmente.
-    expect(readFileSync("lib/garmin/ingestione/verificatore.ts", "utf8"))
-      .toMatch(/export function verificatoreDiProduzione\(\): VerificatoreMittente \{\n  return NESSUN_VERIFICATORE;\n\}/);
+    expect(cancello).toContain("verificatore: verificatoreDiProduzione(clientId)");
+    expect(cancello).not.toMatch(/verificatore\s*[:=]\s*(?!verificatoreDiProduzione\(clientId\))\w/);
+    expect(cancello).toContain("dipendenzeRicezioneProduzione(creaAdmin, cfg.clientId)");
+    const verificatore = readFileSync("lib/garmin/ingestione/verificatore.ts", "utf8");
+    expect(verificatore).not.toMatch(/process\.env/);
+    // Il verificatore di produzione e' quello di rete Garmin (specifiche 2.1),
+    // e senza client ID resta NESSUN_VERIFICATORE: chi lo cambia cambia
+    // anche questo test, consapevolmente.
+    expect(verificatore).toMatch(/export function verificatoreDiProduzione\(clientId: string \| null\): VerificatoreMittente \{\n  if \(!clientId\) return NESSUN_VERIFICATORE;\n  return verificatoreReteGarmin\(clientId\);\n\}/);
+    // L'indirizzo si legge solo dall'header impostato da Vercel.
+    expect(verificatore).toContain('intestazioni.get("x-vercel-forwarded-for")');
+    expect(verificatore).not.toMatch(/get\("x-forwarded-for"\)|get\("x-real-ip"\)/);
   });
 
   it("nessun header di firma inventato nel codice di produzione Garmin", () => {
