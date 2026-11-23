@@ -5,8 +5,9 @@
  *    (retry con ritardi crescenti, voci esaurite dopo `maxTentativi`,
  *    deduplica e regole di versione nel database) e poi la pulizia secondo
  *    `POLITICA_CONSERVAZIONE`. Gira solo con `GARMIN_DIRECT_ENABLED=true`.
- *    Finche' la ricezione pubblica rifiuta tutto (NESSUN_VERIFICATORE) la
- *    coda e' vuota e il turno prende zero voci.
+ *    Finche' la ricezione pubblica e' spenta (`GARMIN_INGESTIONE_ENABLED`
+ *    assente) o il verificatore di rete Garmin rifiuta il mittente, la coda
+ *    e' vuota e il turno prende zero voci.
  *  - CANCELLAZIONI (`/api/cron/garmin-cancellazioni`): revoca la registrazione
  *    Garmin degli utenti che hanno chiesto la cancellazione dell'account
  *    PRIMA che `gdpr_process_deletions` cancelli auth.users (la cascata

@@ -3,8 +3,9 @@
  *
  * Ordine fisso:
  *   1. verifica del mittente (confine `VerificatoreMittente`): se il
- *      verificatore non ha bisogno del corpo decide PRIMA di leggerlo; con
- *      `NESSUN_VERIFICATORE` (produzione oggi) si esce qui con 503 e il corpo
+ *      verificatore non ha bisogno del corpo decide PRIMA di leggerlo (in
+ *      produzione `verificatoreReteGarmin`, oppure `NESSUN_VERIFICATORE` se
+ *      manca il client ID): un rifiuto esce qui con 503 o 401 e il corpo
  *      non viene letto;
  *   2. limite di dimensione (Content-Length e lettura a flusso con tetto);
  *   3. JSON e forma: un oggetto con la sola lista del tipo atteso;
