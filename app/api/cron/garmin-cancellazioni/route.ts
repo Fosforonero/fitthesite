@@ -8,8 +8,8 @@
  * NON dipende da GARMIN_DIRECT_ENABLED (come polar-revoche): servono solo
  * GARMIN_CLIENT_ID, GARMIN_CLIENT_SECRET, GARMIN_TOKEN_ENC_KEY e la service
  * role; se mancano, 503 `garmin_configurazione_incompleta` senza database ne'
- * rete. NON e' registrato in vercel.json: l'aggancio e' un passo di
- * attivazione (runbook GARMIN-RUNBOOK-ATTIVAZIONE.md).
+ * rete. Registrato in vercel.json una volta al giorno alle 03:15 UTC (piano Pro;
+ * runbook GARMIN-RUNBOOK-ATTIVAZIONE.md, limite delle 24 ore).
  */
 import { gestisciCronCancellazioni } from "@/lib/garmin/cron";
 import { createAdminClient } from "@/lib/supabase/admin";

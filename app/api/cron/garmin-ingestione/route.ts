@@ -5,8 +5,8 @@
  *
  * Auth: `Authorization: Bearer <CRON_SECRET>`; altrimenti 401.
  * A `GARMIN_DIRECT_ENABLED` diverso da "true": 503 senza toccare il database.
- * NON e' registrato in vercel.json: l'aggancio e' un passo di attivazione
- * (runbook GARMIN-RUNBOOK-ATTIVAZIONE.md).
+ * Registrato in vercel.json ogni 10 minuti (piano Pro). A flag spento ogni
+ * esecuzione risponde 503 senza database: e' cosi' che resta spento.
  */
 import { depositoCronIngestione, gestisciCronIngestione } from "@/lib/garmin/cron";
 import { createAdminClient } from "@/lib/supabase/admin";

@@ -190,3 +190,43 @@ describe("route cron reali", () => {
     expect(creaAdmin).not.toHaveBeenCalled();
   });
 });
+
+describe("aggancio in vercel.json (193, piano Pro)", () => {
+  // Cadenza decisa nel runbook: ingestione ogni 10 minuti, cancellazioni una
+  // volta al giorno PRIMA di gdpr_process_deletions. Vercel Cron chiama in GET
+  // e manda da solo `Authorization: Bearer <CRON_SECRET>`.
+  const ATTESI = [
+    { path: "/api/cron/garmin-ingestione", schedule: "*/10 * * * *", modulo: "garmin-ingestione" },
+    { path: "/api/cron/garmin-cancellazioni", schedule: "15 3 * * *", modulo: "garmin-cancellazioni" },
+  ] as const;
+  // Piano Pro con Fluid compute: tetto 800 s; si resta molto sotto.
+  const TETTO_PRO_SECONDI = 800;
+
+  it("i due cron Garmin sono registrati una volta sola, con la cadenza prevista", async () => {
+    const { readFileSync } = await import("node:fs");
+    const path = await import("node:path");
+    const cfg = JSON.parse(readFileSync(path.resolve(__dirname, "../../vercel.json"), "utf8")) as {
+      crons?: Array<{ path: string; schedule: string }>;
+    };
+    for (const a of ATTESI) {
+      const voci = (cfg.crons ?? []).filter((c) => c.path === a.path);
+      expect(voci, a.path).toHaveLength(1);
+      expect(voci[0].schedule, a.path).toBe(a.schedule);
+    }
+  });
+
+  it("le route rispondono solo in GET, con maxDuration entro il piano Pro, e senza Bearer danno 401", async () => {
+    for (const a of ATTESI) {
+      const mod = (await import(`../../app/api/cron/${a.modulo}/route`)) as Record<string, unknown>;
+      expect(typeof mod.GET, a.modulo).toBe("function");
+      for (const verbo of ["POST", "PUT", "PATCH", "DELETE"]) expect(mod[verbo], `${a.modulo} ${verbo}`).toBeUndefined();
+      expect(typeof mod.maxDuration).toBe("number");
+      expect(mod.maxDuration as number).toBeGreaterThan(0);
+      expect(mod.maxDuration as number).toBeLessThanOrEqual(TETTO_PRO_SECONDI);
+      vi.stubEnv("CRON_SECRET", SEGRETO);
+      const r = await (mod.GET as (r: Request) => Promise<Response>)(req());
+      expect(r.status, a.modulo).toBe(401);
+      expect(creaAdmin).not.toHaveBeenCalled();
+    }
+  });
+});

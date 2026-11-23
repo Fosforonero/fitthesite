@@ -29,6 +29,14 @@
     {
       "path": "/api/cron/polar-revoche",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/garmin-ingestione",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/garmin-cancellazioni",
+      "schedule": "15 3 * * *"
     }
   ]
 }
