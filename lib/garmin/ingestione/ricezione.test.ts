@@ -201,7 +201,8 @@ describe("log dell'esito del verificatore (193): leggibile in produzione, senza 
     const r = await riceviNotifica("dailies", req, { verificatore: verificatoreDiProduzione(CLIENT), deposito: () => dep, ora });
     expect(r.status).toBe(200);
     expect(righe("verifica_mittente")).toEqual([
-      { garmin: "verifica_mittente", tipo: "dailies", meccanismo: "rete_garmin_pubblicata", esito: "ok", rete_indice: 6 },
+      { garmin: "verifica_mittente", tipo: "dailies", meccanismo: "rete_garmin_pubblicata", esito: "ok", rete_indice: 6,
+        client_id_presente: true, client_id_uguale: true },
     ]);
     expect(righe("notifica_ricevuta")).toHaveLength(1);
     expect(righe("webhook_rifiutato")).toHaveLength(0);
@@ -210,13 +211,14 @@ describe("log dell'esito del verificatore (193): leggibile in produzione, senza 
   });
 
   it.each([
-    [{ "x-forwarded-for": IP_FUORI, "x-vercel-forwarded-for": IP_FUORI }, 401, "mittente_non_valido", "fuori_rete"],
-    [{ "x-forwarded-for": IP_DENTRO, "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": "client-id-sbagliato" }, 401, "mittente_non_valido", "client_id_diverso"],
-    [{ "x-forwarded-for": IP_FUORI, "x-vercel-forwarded-for": IP_DENTRO }, 401, "mittente_non_valido", "header_discordanti"],
-    [{ "x-vercel-forwarded-for": IP_DENTRO }, 503, "mittente_non_verificabile", "header_assente"],
-    [{ "x-forwarded-for": IP_DENTRO, "x-real-ip": IP_DENTRO }, 503, "mittente_non_verificabile", "header_vercel_assente"],
-  ] as const)("mittente rifiutato %j: %i, verifica_mittente rifiutato con dettaglio, webhook_rifiutato, nessun deposito",
-    async (h, stato, motivo, dettaglio) => {
+    [{ "x-forwarded-for": IP_FUORI, "x-vercel-forwarded-for": IP_FUORI }, 401, "mittente_non_valido", "fuori_rete", false, false],
+    [{ "x-forwarded-for": IP_DENTRO, "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": "client-id-sbagliato" }, 401, "mittente_non_valido", "client_id_diverso", true, false],
+    [{ "x-forwarded-for": IP_DENTRO, "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": "" }, 401, "mittente_non_valido", "client_id_diverso", true, false],
+    [{ "x-forwarded-for": IP_FUORI, "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": CLIENT }, 401, "mittente_non_valido", "header_discordanti", true, true],
+    [{ "x-vercel-forwarded-for": IP_DENTRO }, 503, "mittente_non_verificabile", "header_assente", false, false],
+    [{ "x-forwarded-for": IP_DENTRO, "x-real-ip": IP_DENTRO }, 503, "mittente_non_verificabile", "header_vercel_assente", false, false],
+  ] as const)("mittente rifiutato %j: %i, verifica_mittente rifiutato con dettaglio e diagnosi del client ID, webhook_rifiutato, nessun deposito",
+    async (h, stato, motivo, dettaglio, presente, uguale) => {
       const creaDeposito = vi.fn();
       const req = new Request("https://banco.locale.invalid/x", { method: "POST", headers: h, body: "{\"prova\":[]}" });
       const r = await riceviNotifica("sleeps", req, { verificatore: verificatoreDiProduzione(CLIENT), deposito: creaDeposito, ora });
@@ -224,8 +226,10 @@ describe("log dell'esito del verificatore (193): leggibile in produzione, senza 
       expect(creaDeposito).not.toHaveBeenCalled();
       expect(req.bodyUsed).toBe(false);
       expect(righe("verifica_mittente")).toEqual([
-        { garmin: "verifica_mittente", tipo: "sleeps", meccanismo: "rete_garmin_pubblicata", esito: "rifiutato", motivo, dettaglio },
+        { garmin: "verifica_mittente", tipo: "sleeps", meccanismo: "rete_garmin_pubblicata", esito: "rifiutato", motivo, dettaglio,
+          client_id_presente: presente, client_id_uguale: uguale },
       ]);
+      expect(log.join("\n")).not.toContain(CLIENT);
       expect(righe("webhook_rifiutato")).toEqual([{ garmin: "webhook_rifiutato", tipo: "sleeps", motivo }]);
       expect(log.join("\n")).not.toContain(IP_DENTRO);
       expect(log.join("\n")).not.toContain(IP_FUORI);
