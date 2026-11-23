@@ -195,7 +195,7 @@ describe("log dell'esito del verificatore (193): leggibile in produzione, senza 
     const { dep } = depositoFinto();
     const req = new Request("https://banco.locale.invalid/x", {
       method: "POST",
-      headers: { "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": CLIENT },
+      headers: { "x-forwarded-for": IP_DENTRO, "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": CLIENT },
       body: JSON.stringify(corpoPush("dailies", [daily(U1)])),
     });
     const r = await riceviNotifica("dailies", req, { verificatore: verificatoreDiProduzione(CLIENT), deposito: () => dep, ora });
@@ -210,9 +210,11 @@ describe("log dell'esito del verificatore (193): leggibile in produzione, senza 
   });
 
   it.each([
-    [{ "x-vercel-forwarded-for": IP_FUORI }, 401, "mittente_non_valido", "fuori_rete"],
-    [{ "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": "client-id-sbagliato" }, 401, "mittente_non_valido", "client_id_diverso"],
-    [{ "x-forwarded-for": IP_DENTRO, "x-real-ip": IP_DENTRO }, 503, "mittente_non_verificabile", "header_assente"],
+    [{ "x-forwarded-for": IP_FUORI, "x-vercel-forwarded-for": IP_FUORI }, 401, "mittente_non_valido", "fuori_rete"],
+    [{ "x-forwarded-for": IP_DENTRO, "x-vercel-forwarded-for": IP_DENTRO, "garmin-client-id": "client-id-sbagliato" }, 401, "mittente_non_valido", "client_id_diverso"],
+    [{ "x-forwarded-for": IP_FUORI, "x-vercel-forwarded-for": IP_DENTRO }, 401, "mittente_non_valido", "header_discordanti"],
+    [{ "x-vercel-forwarded-for": IP_DENTRO }, 503, "mittente_non_verificabile", "header_assente"],
+    [{ "x-forwarded-for": IP_DENTRO, "x-real-ip": IP_DENTRO }, 503, "mittente_non_verificabile", "header_vercel_assente"],
   ] as const)("mittente rifiutato %j: %i, verifica_mittente rifiutato con dettaglio, webhook_rifiutato, nessun deposito",
     async (h, stato, motivo, dettaglio) => {
       const creaDeposito = vi.fn();
@@ -242,7 +244,7 @@ describe("log dell'esito del verificatore (193): leggibile in produzione, senza 
 
 describe("tipo nei log del nucleo: in minuscolo come in lib/garmin/webhook.ts (193)", () => {
   it("userPermissionsChange non diventa «redatto» nei log del nucleo", async () => {
-    const req = new Request("https://banco.locale.invalid/x", { method: "POST", headers: { "x-vercel-forwarded-for": "8.8.8.8" }, body: "{}" });
+    const req = new Request("https://banco.locale.invalid/x", { method: "POST", headers: { "x-forwarded-for": "8.8.8.8", "x-vercel-forwarded-for": "8.8.8.8" }, body: "{}" });
     await riceviNotifica("userPermissionsChange", req, { verificatore: verificatoreDiProduzione("client-id-finto-193"), deposito: vi.fn(), ora });
     const tipi = log.map((l) => (JSON.parse(l) as { tipo?: string }).tipo);
     expect(tipi).toEqual(["userpermissionschange", "userpermissionschange"]);

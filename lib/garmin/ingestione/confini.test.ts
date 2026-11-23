@@ -57,9 +57,12 @@ describe("confini dell'ingestione Garmin", () => {
     // e senza client ID resta NESSUN_VERIFICATORE: chi lo cambia cambia
     // anche questo test, consapevolmente.
     expect(verificatore).toMatch(/export function verificatoreDiProduzione\(clientId: string \| null\): VerificatoreMittente \{\n  if \(!clientId\) return NESSUN_VERIFICATORE;\n  return verificatoreReteGarmin\(clientId\);\n\}/);
-    // L'indirizzo si legge solo dall'header impostato da Vercel.
+    // L'indirizzo valido e' quello di x-forwarded-for (che Vercel dichiara di
+    // sovrascrivere), confrontato con x-vercel-forwarded-for: tutti e due
+    // letti, x-real-ip mai.
+    expect(verificatore).toContain('intestazioni.get("x-forwarded-for")');
     expect(verificatore).toContain('intestazioni.get("x-vercel-forwarded-for")');
-    expect(verificatore).not.toMatch(/get\("x-forwarded-for"\)|get\("x-real-ip"\)/);
+    expect(verificatore).not.toMatch(/get\("x-real-ip"\)/);
   });
 
   it("nessun header di firma inventato nel codice di produzione Garmin", () => {

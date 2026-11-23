@@ -3,9 +3,13 @@
  * (Health API 2.1 e Activity API 2.1, §4 Push Service, revisione del
  * 30/10/2026: elenco di intervalli IP e ritentativi orari fino a 7 giorni).
  *
- * L'indirizzo si legge SOLO da `x-vercel-forwarded-for`, che Vercel imposta
- * e sovrascrive (documentazione Vercel «Request headers»): mai dalla prima
- * voce di un `x-forwarded-for` fornito dal client. Valori multipli, assenti,
+ * Rinforzo del 23/11 sera. L'indirizzo valido e' quello di `x-forwarded-for`:
+ * la documentazione Vercel («Request headers») dice che Vercel SOVRASCRIVE
+ * questo header e non inoltra gli IP esterni, per impedire la falsificazione.
+ * Di `x-vercel-forwarded-for` la stessa pagina dice solo che e' «identical to
+ * x-forwarded-for», senza dichiarare la sovrascrittura: per questo deve
+ * essere PRESENTE e IDENTICO, ma da solo non basta. Senza uno dei due header
+ * la richiesta non e' passata da Vercel e viene rifiutata. Valori multipli,
  * IPv6 o malformati non passano.
  */
 import { describe, expect, it } from "vitest";
@@ -21,6 +25,13 @@ import {
 const CLIENT = "client-id-finto-193";
 const v = verificatoreReteGarmin(CLIENT);
 const verifica = (h: Record<string, string>) => v.verifica({ intestazioni: new Headers(h), corpo: null });
+/** Come arriva una richiesta passata da Vercel: i due header, uguali. */
+const daVercel = (ip: string, altri: Record<string, string> = {}) =>
+  ({ "x-forwarded-for": ip, "x-vercel-forwarded-for": ip, ...altri });
+
+const IP_GARMIN = "204.77.162.10";
+const IP_GARMIN_2 = "198.233.176.200";
+const IP_ESTERNO = "8.8.8.8";
 
 describe("intervalli pubblicati", () => {
   it("elenco congelato della revisione 2.1 (sette voci)", () => {
@@ -58,36 +69,67 @@ describe("verificatoreReteGarmin", () => {
   });
 
   it.each(["204.77.162.10", "204.77.163.244", "98.199.124.1", "185.132.79.9", "208.65.207.250", "185.207.95.3", "198.233.176.200"])(
-    "IP %s dentro gli intervalli: ok",
+    "IP %s dentro gli intervalli, nei due header uguali: ok",
     async (ip) => {
-      const r = await verifica({ "x-vercel-forwarded-for": ip });
+      const r = await verifica(daVercel(ip));
       expect(r).toEqual({ ok: true, rete: GARMIN_PUSH_CIDR.findIndex((c) => ipv4InCidr(ip, c)) });
     },
   );
 
   it("client ID presente e uguale: ok", async () => {
-    expect(await verifica({ "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": CLIENT })).toEqual({ ok: true, rete: 0 });
+    expect(await verifica(daVercel(IP_GARMIN, { "garmin-client-id": CLIENT }))).toEqual({ ok: true, rete: 0 });
   });
 
   it("client ID presente e diverso: mittente_non_valido", async () => {
-    expect(await verifica({ "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "altro" }))
+    expect(await verifica(daVercel(IP_GARMIN, { "garmin-client-id": "altro" })))
       .toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "client_id_diverso" });
   });
 
-  it.each(["8.8.8.8", "204.77.164.1", "10.0.0.1", "127.0.0.1"])("IP %s fuori: mittente_non_valido", async (ip) => {
-    expect(await verifica({ "x-vercel-forwarded-for": ip })).toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "fuori_rete" });
+  it.each(["8.8.8.8", "204.77.164.1", "10.0.0.1", "127.0.0.1"])("IP %s fuori, nei due header uguali: mittente_non_valido", async (ip) => {
+    expect(await verifica(daVercel(ip))).toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "fuori_rete" });
   });
 
-  it("solo x-forwarded-for falsificato dal client, senza l'header di Vercel: non verificabile", async () => {
-    expect(await verifica({ "x-forwarded-for": "204.77.162.10", "x-real-ip": "204.77.162.10" }))
+  it("senza nessun header d'indirizzo: non verificabile", async () => {
+    expect(await verifica({})).toEqual({ ok: false, motivo: "mittente_non_verificabile", dettaglio: "header_assente" });
+  });
+
+  it("solo x-vercel-forwarded-for dalla rete Garmin, senza x-forwarded-for: non basta", async () => {
+    // Il caso della revisione avversaria (punto 1): se Vercel inoltrasse un
+    // x-vercel-forwarded-for scritto dal client, questo da solo non passa.
+    expect(await verifica({ "x-vercel-forwarded-for": IP_GARMIN, "garmin-client-id": CLIENT }))
       .toEqual({ ok: false, motivo: "mittente_non_verificabile", dettaglio: "header_assente" });
   });
 
-  it.each(["204.77.162.10, 8.8.8.8", "8.8.8.8,204.77.162.10", "", "  ", "2001:db8::1", "::ffff:204.77.162.10"])(
-    "header di Vercel anomalo %j: rifiutato",
+  it("solo x-forwarded-for dalla rete Garmin, senza x-vercel-forwarded-for: percorso non Vercel, rifiutato", async () => {
+    expect(await verifica({ "x-forwarded-for": IP_GARMIN, "x-real-ip": IP_GARMIN, "garmin-client-id": CLIENT }))
+      .toEqual({ ok: false, motivo: "mittente_non_verificabile", dettaglio: "header_vercel_assente" });
+  });
+
+  it("x-vercel-forwarded-for falsificato dal client (rete Garmin) e x-forwarded-for sovrascritto da Vercel (IP reale): discordanti", async () => {
+    expect(await verifica({ "x-forwarded-for": IP_ESTERNO, "x-vercel-forwarded-for": IP_GARMIN, "garmin-client-id": CLIENT }))
+      .toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "header_discordanti" });
+  });
+
+  it("due indirizzi Garmin diversi nei due header: discordanti", async () => {
+    expect(await verifica({ "x-forwarded-for": IP_GARMIN, "x-vercel-forwarded-for": IP_GARMIN_2 }))
+      .toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "header_discordanti" });
+  });
+
+  it.each([`${IP_GARMIN}, ${IP_ESTERNO}`, `${IP_ESTERNO}, ${IP_GARMIN}`, "", "  ", "2001:db8::1", `::ffff:${IP_GARMIN}`, "204.77.162.010"])(
+    "x-vercel-forwarded-for anomalo %j con x-forwarded-for valido: rifiutato",
     async (valore) => {
-      const r = await verifica({ "x-vercel-forwarded-for": valore });
-      expect(r.ok).toBe(false);
+      const r = await verifica({ "x-forwarded-for": IP_GARMIN, "x-vercel-forwarded-for": valore });
+      expect(r).toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "header_discordanti" });
+    },
+  );
+
+  it.each([`${IP_GARMIN}, ${IP_ESTERNO}`, `${IP_ESTERNO},${IP_GARMIN}`, "", "  ", "2001:db8::1", `::ffff:${IP_GARMIN}`, "204.77.162.010"])(
+    "x-forwarded-for anomalo %j (anche se uguale all'altro header): indirizzo_non_valido",
+    async (valore) => {
+      expect(await verifica({ "x-forwarded-for": valore, "x-vercel-forwarded-for": valore }))
+        .toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "indirizzo_non_valido" });
+      expect(await verifica({ "x-forwarded-for": valore, "x-vercel-forwarded-for": IP_GARMIN }))
+        .toEqual({ ok: false, motivo: "mittente_non_valido", dettaglio: "indirizzo_non_valido" });
     },
   );
 });
@@ -109,17 +151,19 @@ describe("diagnosi dell'esito, senza indirizzo (193, prova in produzione leggibi
     ["204.77.162.10", 0], ["204.77.163.244", 0], ["98.199.124.1", 2], ["185.132.79.9", 3],
     ["208.65.207.250", 4], ["185.207.95.3", 5], ["198.233.176.200", 6],
   ] as const)("accettato %s: indice di rete %i", async (ip, indice) => {
-    expect(await verifica({ "x-vercel-forwarded-for": ip })).toEqual({ ok: true, rete: indice });
+    expect(await verifica(daVercel(ip))).toEqual({ ok: true, rete: indice });
   });
 
   it.each([
     [{}, "mittente_non_verificabile", "header_assente"],
-    [{ "x-forwarded-for": "204.77.162.10", "x-real-ip": "204.77.162.10" }, "mittente_non_verificabile", "header_assente"],
-    [{ "x-vercel-forwarded-for": "204.77.162.10, 8.8.8.8" }, "mittente_non_valido", "indirizzo_non_valido"],
-    [{ "x-vercel-forwarded-for": "" }, "mittente_non_valido", "indirizzo_non_valido"],
-    [{ "x-vercel-forwarded-for": "2001:db8::1" }, "mittente_non_valido", "indirizzo_non_valido"],
-    [{ "x-vercel-forwarded-for": "8.8.8.8" }, "mittente_non_valido", "fuori_rete"],
-    [{ "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "altro" }, "mittente_non_valido", "client_id_diverso"],
+    [{ "x-vercel-forwarded-for": IP_GARMIN }, "mittente_non_verificabile", "header_assente"],
+    [{ "x-forwarded-for": IP_GARMIN, "x-real-ip": IP_GARMIN }, "mittente_non_verificabile", "header_vercel_assente"],
+    [{ "x-forwarded-for": IP_ESTERNO, "x-vercel-forwarded-for": IP_GARMIN }, "mittente_non_valido", "header_discordanti"],
+    [daVercel(`${IP_GARMIN}, ${IP_ESTERNO}`), "mittente_non_valido", "indirizzo_non_valido"],
+    [daVercel(""), "mittente_non_valido", "indirizzo_non_valido"],
+    [daVercel("2001:db8::1"), "mittente_non_valido", "indirizzo_non_valido"],
+    [daVercel(IP_ESTERNO), "mittente_non_valido", "fuori_rete"],
+    [daVercel(IP_GARMIN, { "garmin-client-id": "altro" }), "mittente_non_valido", "client_id_diverso"],
   ] as const)("rifiutato %j: %s / %s", async (h, motivo, dettaglio) => {
     const r = await verifica(h as Record<string, string>);
     expect(r).toEqual({ ok: false, motivo, dettaglio });

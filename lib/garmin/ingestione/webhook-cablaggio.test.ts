@@ -81,7 +81,7 @@ function nessunaFuga() {
 describe("route pubbliche: cancelli prima del corpo", () => {
   it.each(NOMI)("%s a flag spento: 503 garmin_non_disponibile, nessun client", async (nome) => {
     const mod = await ROUTE[nome]();
-    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10" });
+    const req = richiesta(nome, { "x-forwarded-for": "204.77.162.10", "x-vercel-forwarded-for": "204.77.162.10" });
     const r = await mod.POST(req);
     expect(r.status).toBe(503);
     expect((await r.json()).error).toBe("garmin_non_disponibile");
@@ -92,7 +92,7 @@ describe("route pubbliche: cancelli prima del corpo", () => {
   it.each(NOMI)("%s col collegamento acceso ma ricezione spenta: 503 ingestione_non_attiva anche da rete Garmin", async (nome) => {
     abilita();
     const mod = await ROUTE[nome]();
-    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10" });
+    const req = richiesta(nome, { "x-forwarded-for": "204.77.162.10", "x-vercel-forwarded-for": "204.77.162.10" });
     const r = await mod.POST(req);
     expect(r.status).toBe(503);
     expect(await r.json()).toMatchObject({ error: "ingestione_non_attiva", riprovabile: true });
@@ -116,7 +116,7 @@ describe("route pubbliche: cancelli prima del corpo", () => {
   it.each(NOMI)("%s da una rete non Garmin: 401 mittente_non_valido, corpo non letto, client mai creato", async (nome) => {
     abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
     const mod = await ROUTE[nome]();
-    const req = richiesta(nome, { "x-vercel-forwarded-for": "8.8.8.8" });
+    const req = richiesta(nome, { "x-forwarded-for": "8.8.8.8", "x-vercel-forwarded-for": "8.8.8.8" });
     const r = await mod.POST(req);
     expect(r.status).toBe(401);
     expect((await r.json()).error).toBe("mittente_non_valido");
@@ -128,17 +128,41 @@ describe("route pubbliche: cancelli prima del corpo", () => {
   it.each(NOMI)("%s dalla rete Garmin con client ID diverso: 401, client mai creato", async (nome) => {
     abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
     const mod = await ROUTE[nome]();
-    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "altro-client" });
+    const req = richiesta(nome, { "x-forwarded-for": "204.77.162.10", "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "altro-client" });
     const r = await mod.POST(req);
     expect(r.status).toBe(401);
     expect(req.bodyUsed).toBe(false);
     expect(creaAdmin).not.toHaveBeenCalled();
   });
 
+  it.each(NOMI)("%s con x-vercel-forwarded-for falsificato sulla rete Garmin e x-forwarded-for esterno: 401, corpo non letto, client mai creato", async (nome) => {
+    abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-forwarded-for": "8.8.8.8", "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "client-id-finto-193" });
+    const r = await mod.POST(req);
+    expect(r.status).toBe(401);
+    expect((await r.json()).error).toBe("mittente_non_valido");
+    expect(req.bodyUsed).toBe(false);
+    expect(creaAdmin).not.toHaveBeenCalled();
+    nessunaFuga();
+  });
+
+  it.each(NOMI)("%s con il solo x-vercel-forwarded-for sulla rete Garmin: 503, corpo non letto, client mai creato", async (nome) => {
+    abilita(); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
+    const mod = await ROUTE[nome]();
+    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10", "garmin-client-id": "client-id-finto-193" });
+    const r = await mod.POST(req);
+    expect(r.status).toBe(503);
+    expect((await r.json()).error).toBe("ingestione_non_attiva");
+    expect(req.bodyUsed).toBe(false);
+    expect(creaAdmin).not.toHaveBeenCalled();
+    nessunaFuga();
+  });
+
   it.each(NOMI)("%s accesa, credenziali incomplete: 503 configurazione incompleta, nessun client", async (nome) => {
     vi.stubEnv("GARMIN_DIRECT_ENABLED", "true"); vi.stubEnv("GARMIN_INGESTIONE_ENABLED", "true");
     const mod = await ROUTE[nome]();
-    const req = richiesta(nome, { "x-vercel-forwarded-for": "204.77.162.10" });
+    const req = richiesta(nome, { "x-forwarded-for": "204.77.162.10", "x-vercel-forwarded-for": "204.77.162.10" });
     const r = await mod.POST(req);
     expect(r.status).toBe(503);
     expect((await r.json()).error).toBe("garmin_configurazione_incompleta");
@@ -154,7 +178,7 @@ describe("route pubbliche: cancelli prima del corpo", () => {
     }));
     creaAdmin.mockImplementationOnce(() => ({ rpc }) as never);
     const mod = await ROUTE[nome]();
-    const req = richiesta(nome, { "x-vercel-forwarded-for": "198.233.176.40", "garmin-client-id": "client-id-finto-193" });
+    const req = richiesta(nome, { "x-forwarded-for": "198.233.176.40", "x-vercel-forwarded-for": "198.233.176.40", "garmin-client-id": "client-id-finto-193" });
     const r = await mod.POST(req);
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ contractVersion: 1, esito: "accodata" });
@@ -172,7 +196,7 @@ describe("route pubbliche: cancelli prima del corpo", () => {
     const rpc = vi.fn(async () => ({ data: null, error: { message: "dettaglio-db-segreto" } }));
     creaAdmin.mockImplementationOnce(() => ({ rpc }) as never);
     const mod = await ROUTE.dailies();
-    const r = await mod.POST(richiesta("dailies", { "x-vercel-forwarded-for": "204.77.162.10" }));
+    const r = await mod.POST(richiesta("dailies", { "x-forwarded-for": "204.77.162.10", "x-vercel-forwarded-for": "204.77.162.10" }));
     expect(r.status).toBe(503);
     expect((await r.json()).error).toBe("ricevuta_non_persistita");
     expect(log.join("\n")).not.toContain("dettaglio-db-segreto");
