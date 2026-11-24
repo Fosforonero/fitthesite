@@ -1,6 +1,8 @@
 /**
  * GARMIN-01: i FILE route.ts reali, a flag spento. Nessun client service_role
  * creato, nessun fetch, nessuna verifica JWT. Il flag vale solo se "true".
+ * 193 (24/11): GET e DELETE con un JWT lo verificano anche a flag spento, per
+ * mostrare e chiudere una connessione esistente (integrazione-spenta.test.ts).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +28,8 @@ afterEach(() => {
 const URL_BASE = "https://www.fitmesh.fit/api/v1/garmin/connection";
 const req = (m: string, path = "") =>
   new Request(URL_BASE + path, { method: m, headers: { authorization: "Bearer jwt-finto" }, body: m === "GET" ? undefined : "{}" });
+/** 193 (24/11): GET e DELETE senza Authorization, come prima: zero chiamate. */
+const senzaJwt = (m: string) => new Request(URL_BASE, { method: m, body: m === "GET" ? undefined : "{}" });
 
 describe.each([undefined, "", "false", "TRUE", "1", "yes", " true"])("flag GARMIN_DIRECT_ENABLED=%s", (valore) => {
   it("tutte le route: non disponibile, zero chiamate", async () => {
@@ -34,10 +38,10 @@ describe.each([undefined, "", "false", "TRUE", "1", "yes", " true"])("flag GARMI
     vi.stubEnv("GARMIN_CLIENT_SECRET", "client-secret-finto");
 
     const radice = await import("./route");
-    const g = await radice.GET(req("GET"));
+    const g = await radice.GET(senzaJwt("GET"));
     expect(g.status).toBe(200);
     expect(await g.json()).toMatchObject({ disponibile: false, connessione: { stato: "non_disponibile" } });
-    const d = await radice.DELETE(req("DELETE"));
+    const d = await radice.DELETE(senzaJwt("DELETE"));
     expect(d.status).toBe(503);
 
     const moduli = {
@@ -66,6 +70,32 @@ describe.each([undefined, "", "false", "TRUE", "1", "yes", " true"])("flag GARMI
     }
     expect(creaAdmin).not.toHaveBeenCalled();
     expect(requireUser).not.toHaveBeenCalled();
+    expect(fetchFinto).not.toHaveBeenCalled();
+  });
+});
+
+describe("flag spento, GET e DELETE con un JWT (193, 24/11): si verifica il JWT, il deposito solo dopo", () => {
+  it("JWT rifiutato da Supabase: 401 con disponibile=false (GET) e 401 (DELETE), nessun client service_role, nessuna rete", async () => {
+    vi.stubEnv("GARMIN_DIRECT_ENABLED", "false");
+    const rifiuto = (async () =>
+      new Response(JSON.stringify({ error: "invalid_or_expired_token" }), { status: 401 })) as never;
+    // Implementazione ripristinata in ogni caso: non deve passare ai test successivi.
+    const predefinita = requireUser.getMockImplementation()!;
+    requireUser.mockImplementation(rifiuto);
+    let g: Response;
+    let d: Response;
+    try {
+      const radice = await import("./route");
+      g = await radice.GET(req("GET"));
+      d = await radice.DELETE(req("DELETE"));
+    } finally {
+      requireUser.mockImplementation(predefinita);
+    }
+    expect(g.status).toBe(401);
+    expect(await g.json()).toMatchObject({ disponibile: false, connessione: { stato: "non_disponibile" } });
+    expect(d.status).toBe(401);
+    expect(requireUser).toHaveBeenCalledTimes(2);
+    expect(creaAdmin).not.toHaveBeenCalled();
     expect(fetchFinto).not.toHaveBeenCalled();
   });
 });

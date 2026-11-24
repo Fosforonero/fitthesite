@@ -121,6 +121,24 @@ function senzaFughe(testo: string): void {
   expect(testo).not.toMatch(/relation|does not exist|supabase|stack/i);
 }
 
+/**
+ * Client service_role finto: ogni query riesce senza righe (nessuna connessione).
+ * 193 (24/11): GET e DELETE con un JWT valido leggono la connessione anche a
+ * integrazione spenta; qui l'utente non ne ha.
+ */
+function adminSenzaRighe(): unknown {
+  const catena: unknown = new Proxy(function () {}, {
+    get: (_t, p) =>
+      p === "then"
+        ? (ok: (v: unknown) => unknown) => ok({ data: [], error: null })
+        : p === "maybeSingle"
+          ? () => ({ then: (ok: (v: unknown) => unknown) => ok({ data: null, error: null }) })
+          : () => catena,
+    apply: () => catena,
+  });
+  return { from: () => catena };
+}
+
 function logSenzaFughe(): void {
   const tutto = [...spiaLog.mock.calls, ...spiaWarn.mock.calls].map((c) => c.map(String).join(" ")).join("\n");
   senzaFughe(tutto);
@@ -133,6 +151,7 @@ describe("flag spento: nessuna chiamata, risposta pulita", () => {
       if (valore === undefined) vi.stubEnv("POLAR_DIRECT_ENABLED", undefined as unknown as string);
       else vi.stubEnv("POLAR_DIRECT_ENABLED", valore);
       mocks.modoAuth = "utente";
+      mocks.adminFinto = adminSenzaRighe;
       for (const [nome, chiama] of ROTTE_JSON) {
         const r = await chiama();
         const testo = await r.text();
@@ -141,6 +160,10 @@ describe("flag spento: nessuna chiamata, risposta pulita", () => {
           const j = JSON.parse(testo);
           expect(j.disponibile).toBe(false);
           expect(j.connessione.stato).toBe("non_disponibile");
+        } else if (nome === "DELETE /polar/connection") {
+          // 193 (24/11): DELETE idempotente anche a flag spento.
+          expect(r.status, nome).toBe(200);
+          expect(JSON.parse(testo).esitoRevoca).toBe("nessuna_connessione");
         } else {
           expect(r.status, nome).toBe(503);
           expect(JSON.parse(testo).error, nome).toBe("non_disponibile");
@@ -153,7 +176,8 @@ describe("flag spento: nessuna chiamata, risposta pulita", () => {
       expect(html).toContain("fitmeshsync://polar/callback?esito=non_disponibile");
       senzaFughe(html);
       expect(spiaFetch).not.toHaveBeenCalled();
-      expect(mocks.adminCreati).toBe(0);
+      // Solo GET e DELETE, dopo un JWT valido, creano il client (una lettura ciascuna).
+      expect(mocks.adminCreati).toBe(2);
       logSenzaFughe();
     });
   }
@@ -184,9 +208,19 @@ describe("flag acceso, configurazione incompleta: 503 polar_configurazione_incom
       impostaTutto();
       togli();
       mocks.modoAuth = "utente";
+      // 193 (24/11): con l'archivio raggiungibile GET e DELETE leggono la connessione
+      // (qui assente): GET come prima, DELETE 200 nessuna_connessione.
+      const archivio = nome !== "SUPABASE_SERVICE_ROLE_KEY mancante";
+      if (archivio) mocks.adminFinto = adminSenzaRighe;
       for (const [rotta, chiama] of ROTTE_JSON) {
         const r = await chiama();
         const testo = await r.text();
+        if (archivio && rotta === "DELETE /polar/connection") {
+          expect(r.status, rotta).toBe(200);
+          expect(JSON.parse(testo).esitoRevoca, rotta).toBe("nessuna_connessione");
+          senzaFughe(testo);
+          continue;
+        }
         expect(r.status, rotta).toBe(503);
         expect(JSON.parse(testo), rotta).toMatchObject({
           error: "polar_configurazione_incompleta",

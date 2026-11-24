@@ -9,7 +9,8 @@
  *   cancel, complete ed esercizi SENZA configurazione, archivio o Polar;
  * - GET stato fuori elenco: `disponibile=false`, una sola lettura, la
  *   connessione vera solo se esiste;
- * - DELETE resta permesso a chi ha gia' una connessione (cancellazione);
+ * - DELETE resta permesso a chi ha gia' una connessione (cancellazione); senza
+ *   connessione 200 nessuna_connessione, zero scritture (24/11);
  * - callback: se nessuno e' ammesso, `non_disponibile` senza archivio.
  */
 import { beforeEach, describe, expect, it } from "vitest";
@@ -164,10 +165,11 @@ describe("account fuori elenco: niente configurazione, archivio, Polar", () => {
     expect(chiamati).toEqual([]);
   });
 
-  it("DELETE senza connessione: 503 non_disponibile, nessuna scrittura", async () => {
+  // 193 (24/11): idempotente, come per Garmin (integrazione-spenta.test.ts).
+  it("DELETE senza connessione: 200 nessuna_connessione, nessuna scrittura", async () => {
     const r = await gestisciScollega(req("DELETE", "/x", B, {}), d);
-    expect(r.status).toBe(503);
-    expect((await json(r)).error).toBe("non_disponibile");
+    expect(r.status).toBe(200);
+    expect((await json(r)).esitoRevoca).toBe("nessuna_connessione");
     expect(scritture()).toEqual([]);
     expect(polar.chiamate).toEqual([]);
   });

@@ -79,13 +79,15 @@ function nessunaFuga(testi: string[]) {
 }
 
 describe("flag spento: nessuna chiamata, codice stabile", () => {
+  // GET e DELETE con un JWT valido, a flag spento, mostrano e chiudono una connessione
+  // esistente (193, 24/11): integrazione-spenta.test.ts. Qui le route di lavoro.
   it("tutte le route rispondono non_disponibile senza JWT, deposito o Garmin", async () => {
     deps.config = () => ({ enabled: false });
     const stato = await gestisciStato(richiesta("GET", P), deps);
     expect(stato.status).toBe(200);
     expect(await json(stato)).toMatchObject({ contractVersion: 1, disponibile: false,
       connessione: { stato: "non_disponibile" } });
-    for (const h of [gestisciAvvio, gestisciAnnullamento, gestisciCompletamento, gestisciVerifica, gestisciScollegamento]) {
+    for (const h of [gestisciAvvio, gestisciAnnullamento, gestisciCompletamento, gestisciVerifica]) {
       const r = await h(richiesta("POST", P, JWT_A, {}), deps);
       expect(r.status).toBe(503);
       expect(await json(r)).toMatchObject({ error: "garmin_non_disponibile", riprovabile: false });

@@ -176,6 +176,8 @@ describe("flag spento: nessuna chiamata a nessuno", () => {
     expect(b.polar.chiamate).toEqual([]);
   });
 
+  // DELETE con un JWT, a flag spento, chiude una connessione esistente (193, 24/11):
+  // integrazione-spenta.test.ts. Qui le route di lavoro.
   it("ogni altra route: 503 non_disponibile, nessuna autenticazione ne' archivio", async () => {
     const b = banco();
     b.stato.abilitato = false;
@@ -183,7 +185,6 @@ describe("flag spento: nessuna chiamata a nessuno", () => {
       await gestisciAvvio(req("POST", "/x", "A", {}), b.d),
       await gestisciAnnulla(req("POST", "/x", "A", {}), b.d),
       await gestisciCompleta(req("POST", "/x", "A", { ritorno: "x" }), b.d),
-      await gestisciScollega(req("DELETE", "/x", "A"), b.d),
       await gestisciEsercizi(req("GET", "/x?da=2026-10-01", "A"), b.d),
     ];
     for (const r of risposte) {

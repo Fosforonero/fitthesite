@@ -6,7 +6,8 @@
  * - default sicuro: elenco vuoto e apertura spenta = nessuno disponibile;
  * - un account fuori elenco con JWT valido riceve `garmin_non_disponibile`
  *   da ogni gestore, SENZA alcuna scrittura nel deposito e senza Garmin;
- * - DELETE resta permesso a chi ha gia' una connessione (cancellazione).
+ * - DELETE resta permesso a chi ha gia' una connessione (cancellazione); senza
+ *   connessione risponde nessuna_connessione (integrazione-spenta.test.ts).
  *
  * I gestori sono chiamati direttamente, con il deposito in memoria avvolto da
  * un registratore che separa letture e scritture.
@@ -156,11 +157,12 @@ describe("GET /connection: disponibile solo per l'account ammesso", () => {
 });
 
 describe("account fuori elenco con JWT valido: garmin_non_disponibile e zero scritture", () => {
-  it("mai stato nell'elenco: start, cancel, complete, verify, data, DELETE", async () => {
+  // DELETE senza connessione: dal 24/11 risponde 200 nessuna_connessione (idempotente, zero
+  // scritture): vedi integrazione-spenta.test.ts, «fuori elenco (flag acceso)».
+  it("mai stato nell'elenco: start, cancel, complete, verify, data", async () => {
     disp = { pubblica: false, tester: new Set([UTENTE_A]) };
     const prima = fotografia();
-    const casi = [...gestoriC(), ["delete", () => gestisciScollegamento(richiesta("DELETE", P, JWT_C), deps)] as const];
-    for (const [nome, chiama] of casi) {
+    for (const [nome, chiama] of gestoriC()) {
       const r = await chiama();
       expect(r.status, nome).toBe(503);
       expect(await json(r), nome).toMatchObject({ contractVersion: 1, error: "garmin_non_disponibile", riprovabile: false });
