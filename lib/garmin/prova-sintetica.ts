@@ -12,6 +12,7 @@ import {
   GARMIN_REGISTRATION_URL,
   GARMIN_TOKEN_URL,
   GARMIN_USER_ID_URL,
+  type DisponibilitaGarmin,
   type GarminConfig,
 } from "./config";
 import { DepositoMemoria } from "./deposito-memoria";
@@ -26,6 +27,8 @@ export const SENTINELLA_UPSTREAM = "CORPO-UPSTREAM-SENTINELLA-9f8e";
 
 export const UTENTE_A = "aaaaaaaa-0000-4000-8000-00000000000a";
 export const UTENTE_B = "bbbbbbbb-0000-4000-8000-00000000000b";
+/** 193 scelta A: account FitMesh con JWT valido ma FUORI dall'elenco tester. */
+export const UTENTE_C = "cccccccc-0000-4000-8000-00000000000c";
 export const GARMIN_UTENTE_1 = "garmin-finto-utente-1";
 export const GARMIN_UTENTE_2 = "garmin-finto-utente-2";
 
@@ -172,22 +175,27 @@ export class GarminFinto {
 
 export const JWT_A = "jwt-finto-utente-a";
 export const JWT_B = "jwt-finto-utente-b";
+export const JWT_C = "jwt-finto-utente-c";
 
-/** Dipendenze di route con JWT finti: A e B validi, tutto il resto respinto. */
+/** Dipendenze di route con JWT finti: A, B e C validi (C fuori elenco), tutto il resto respinto. */
 export function dipendenzeFinte<D extends DepositoGarmin = DepositoMemoria>(o: {
   garmin: GarminFinto; deposito?: D; orologio?: Orologio; config?: GarminConfig;
+  disponibilita?: () => DisponibilitaGarmin;
 }) {
   const deposito = (o.deposito ?? new DepositoMemoria()) as D;
   const orologio = o.orologio ?? new Orologio();
   const chiamate = { autentica: 0, deposito: 0 };
   const deps: DipendenzeRoute = {
     config: () => o.config ?? configFinta(),
+    // 193 scelta A: per default A e B sono tester, C no, apertura pubblica spenta.
+    disponibilita: o.disponibilita ?? (() => ({ pubblica: false, tester: new Set([UTENTE_A, UTENTE_B]) })),
     autentica: async (req) => {
       chiamate.autentica += 1;
       const h = req.headers.get("authorization");
       if (!h) return { errore: "missing_bearer_token" };
       if (h === `Bearer ${JWT_A}`) return { userId: UTENTE_A };
       if (h === `Bearer ${JWT_B}`) return { userId: UTENTE_B };
+      if (h === `Bearer ${JWT_C}`) return { userId: UTENTE_C };
       return { errore: "invalid_or_expired_token" };
     },
     deposito: () => { chiamate.deposito += 1; return deposito; },

@@ -93,3 +93,65 @@ describe("flag acceso, ingestione non implementata", () => {
     expect(creaAdmin).not.toHaveBeenCalled();
   });
 });
+
+// 193 scelta A: i route.ts reali leggono elenco e apertura dall'ambiente del
+// server. Flag acceso e configurazione completa, JWT VALIDO di un account fuori
+// elenco: nessun client service_role (quindi nessuna lettura ne' scrittura nel
+// database), nessun fetch.
+describe("scelta A: account fuori elenco sui route.ts reali", () => {
+  const FUORI = "cccccccc-0000-4000-8000-00000000000c";
+  const accendi = (tester?: string) => {
+    vi.stubEnv("GARMIN_DIRECT_ENABLED", "true");
+    vi.stubEnv("GARMIN_CLIENT_ID", "client-id-finto");
+    vi.stubEnv("GARMIN_CLIENT_SECRET", "client-secret-finto");
+    vi.stubEnv("GARMIN_TOKEN_ENC_KEY", Buffer.alloc(32, 3).toString("base64"));
+    if (tester !== undefined) vi.stubEnv("GARMIN_TESTER_USER_IDS", tester);
+  };
+
+  // Un indirizzo per caso: il limite di frequenza (in memoria, per IP) viene prima del JWT.
+  let ip = 0;
+  const reqIp = (m: string, path: string) => new Request(URL_BASE + path, {
+    method: m, body: "{}", headers: { authorization: "Bearer jwt-finto", "x-forwarded-for": `198.51.100.${++ip}` },
+  });
+
+  it.each([undefined, "", "aaaaaaaa-0000-4000-8000-00000000000a"])("elenco=%s: start/cancel/complete/verify/data 503 garmin_non_disponibile", async (tester) => {
+    accendi(tester);
+    requireUser.mockImplementation(async () => ({ userId: FUORI }) as never);
+    const moduli = {
+      start: () => import("./start/route"), cancel: () => import("./cancel/route"),
+      complete: () => import("./complete/route"), verify: () => import("./verify/route"),
+    };
+    for (const [p, carica] of Object.entries(moduli)) {
+      const r: Response = await (await carica()).POST(reqIp("POST", `/${p}`));
+      expect(r.status, p).toBe(503);
+      expect((await r.json()).error, p).toBe("garmin_non_disponibile");
+    }
+    const dati = await import("../data/route");
+    const d = await dati.GET(new Request("https://www.fitmesh.fit/api/v1/garmin/data?dal=2026-11-01&al=2026-11-02",
+      { headers: { authorization: "Bearer jwt-finto" } }));
+    expect((await d.json()).error).toBe("garmin_non_disponibile");
+    expect(creaAdmin).not.toHaveBeenCalled();
+    expect(fetchFinto).not.toHaveBeenCalled();
+    requireUser.mockReset();
+  });
+
+  it("exchange e refresh con JWT fuori elenco: ritirate (410) come a flag spento, nessuna lettura", async () => {
+    accendi();
+    for (const carica of [() => import("../../oauth/garmin/exchange/route"), () => import("../../oauth/garmin/refresh/route")]) {
+      const r: Response = await (await carica()).POST(req("POST", ""));
+      expect(r.status).toBe(410);
+      expect((await r.json()).error).toBe("endpoint_ritirato");
+    }
+    expect(requireUser).not.toHaveBeenCalled();
+    expect(creaAdmin).not.toHaveBeenCalled();
+    expect(fetchFinto).not.toHaveBeenCalled();
+  });
+
+  it("elenco vuoto e apertura spenta: la callback non tocca il database", async () => {
+    accendi();
+    const cb = await import("../../oauth/garmin/callback/route");
+    const page = await cb.GET(new Request(`https://www.fitmesh.fit/api/v1/oauth/garmin/callback?code=c&state=${"s".repeat(43)}`));
+    expect(await page.text()).toContain("fitmeshsync://garmin/callback?esito=non_disponibile");
+    expect(creaAdmin).not.toHaveBeenCalled();
+  });
+});

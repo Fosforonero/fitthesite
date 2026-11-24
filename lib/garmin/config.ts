@@ -127,3 +127,48 @@ export function readGarminConfig(env: Env = process.env): GarminConfig {
 export function ricezioneGarminAbilitata(env: Env = process.env): boolean {
   return env.GARMIN_INGESTIONE_ENABLED === "true";
 }
+
+// ── 193, scelta A: disponibilita' per account, decisa dal server ────────────
+
+/**
+ * Chi puo' usare Garmin, oltre al flag e alla configurazione completa.
+ *
+ * - `GARMIN_TESTER_USER_IDS`: UUID degli account FitMesh (`auth.users.id`)
+ *   separati da virgole, spazi o a capo. Le voci che non sono UUID si
+ *   ignorano (contate in `vociScartate`, mai stampate).
+ * - `GARMIN_APERTURA_PUBBLICA`: vale solo la stringa esatta "true".
+ *
+ * Default sicuro: elenco vuoto e apertura spenta = nessuno disponibile.
+ * Solo variabili del server (mai `NEXT_PUBLIC_*`): l'elenco non arriva mai al
+ * client, e nessuna risposta dice se un altro account e' nell'elenco.
+ * Cambiarle richiede un Redeploy del sito su Vercel, non una nuova build
+ * dell'app ne' una migrazione.
+ */
+export type DisponibilitaGarmin = {
+  pubblica: boolean;
+  tester: ReadonlySet<string>;
+  vociScartate?: number;
+};
+
+const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export function leggiDisponibilitaGarmin(env: Env = process.env): DisponibilitaGarmin {
+  const tester = new Set<string>();
+  let vociScartate = 0;
+  for (const voce of (env.GARMIN_TESTER_USER_IDS ?? "").split(/[\s,]+/)) {
+    if (voce === "") continue;
+    const v = voce.toLowerCase();
+    if (RE_UUID.test(v)) tester.add(v);
+    else vociScartate += 1;
+  }
+  return { pubblica: env.GARMIN_APERTURA_PUBBLICA === "true", tester, vociScartate };
+}
+
+export function utenteGarminAmmesso(d: DisponibilitaGarmin, userId: string): boolean {
+  return d.pubblica || d.tester.has(userId.toLowerCase());
+}
+
+/** Almeno un account potrebbe usare Garmin (serve alla callback, che non ha JWT). */
+export function qualcunoGarminAmmesso(d: DisponibilitaGarmin): boolean {
+  return d.pubblica || d.tester.size > 0;
+}

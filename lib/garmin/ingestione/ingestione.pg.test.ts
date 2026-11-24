@@ -217,6 +217,8 @@ describe.skipIf(!ATTIVO)("percorso concreto: ricezione, worker, lettura", () => 
     const jwt: Record<string, string> = { "Bearer jwt-garmin02-a": a, "Bearer jwt-garmin02-b": b };
     const deps: DipendenzeRoute = {
       config: () => configFinta(),
+      // 193 scelta A: i due proprietari sono tester.
+      disponibilita: () => ({ pubblica: false, tester: new Set([a, b]) }),
       autentica: async (req) => {
         const h = req.headers.get("authorization");
         if (!h) return { errore: "missing_bearer_token" };

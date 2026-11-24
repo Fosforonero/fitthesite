@@ -2,14 +2,19 @@
  * GARMIN-01: gestori HTTP delle route del contratto v1.
  *
  * Ordine fisso in ogni gestore: (1) flag, (2) versione del contratto,
- * (3) configurazione completa, (4) limite di frequenza, (5) JWT, (6) logica.
+ * (3) configurazione completa, (4) limite di frequenza, (5) JWT,
+ * (6) disponibilita' per l'account (193, scelta A: elenco tester o apertura
+ * pubblica, decisa dal server), (7) logica.
  * A flag spento si esce al passo 1: nessuna verifica del JWT, nessuna
  * chiamata a Supabase o a Garmin.
  */
 import {
   GARMIN_CONTRACT_HEADER,
   GARMIN_CONTRACT_VERSION,
+  type DisponibilitaGarmin,
   type GarminConfig,
+  qualcunoGarminAmmesso,
+  utenteGarminAmmesso,
 } from "./config";
 import { casuale43 } from "./cripto";
 import type { DepositoGarmin } from "./deposito";
@@ -38,6 +43,12 @@ export type EsitoAutenticazione =
 
 export type DipendenzeRoute = {
   config: () => GarminConfig;
+  /**
+   * 193 scelta A: elenco tester e apertura pubblica. Obbligatoria: un
+   * cablaggio che la dimentica non compila (in produzione legge l'ambiente,
+   * default = nessuno).
+   */
+  disponibilita: () => DisponibilitaGarmin;
   autentica: (req: Request) => Promise<EsitoAutenticazione>;
   deposito: () => DepositoGarmin;
   trasporto: TrasportoGarmin;
@@ -71,33 +82,62 @@ export function rispostaErrore(
 }
 
 type Preparato =
-  | { risposta: Response }
-  | { userId: string; servizio: DipendenzeServizio };
+  | { risposta: Response; codice: CodiceErroreGarmin }
+  | { userId: string; ammesso: boolean; servizio: DipendenzeServizio };
 
-async function prepara(req: Request, deps: DipendenzeRoute, limitare: boolean): Promise<Preparato> {
+/**
+ * Chi passa il controllo di disponibilita' (193, scelta A):
+ * - "solo_ammessi": tester o apertura pubblica; gli altri ricevono
+ *   `garmin_non_disponibile` PRIMA di creare il deposito (zero letture e
+ *   zero scritture);
+ * - "anche_con_connessione": in piu' chi ha gia' una connessione (DELETE,
+ *   diritto di cancellazione). Per saperlo si fa una sola LETTURA;
+ * - "tutti": il chiamante decide (GET dello stato).
+ */
+type Ammissione = "solo_ammessi" | "anche_con_connessione" | "tutti";
+
+const STATI_SENZA_CONNESSIONE: ReadonlySet<string> = new Set(["non_disponibile", "non_collegato", "in_corso"]);
+
+function errore(codice: CodiceErroreGarmin): { risposta: Response; codice: CodiceErroreGarmin } {
+  return { risposta: rispostaErrore(codice), codice };
+}
+
+async function prepara(
+  req: Request, deps: DipendenzeRoute, limitare: boolean, ammissione: Ammissione = "solo_ammessi",
+): Promise<Preparato> {
   const cfg = deps.config();
-  if (!cfg.enabled) return { risposta: rispostaErrore("garmin_non_disponibile") };
+  if (!cfg.enabled) return errore("garmin_non_disponibile");
   const v = req.headers.get(GARMIN_CONTRACT_HEADER);
   if (v !== null && v.trim() !== String(GARMIN_CONTRACT_VERSION)) {
-    return { risposta: rispostaErrore("versione_contratto_non_supportata") };
+    return errore("versione_contratto_non_supportata");
   }
-  if (!cfg.completa) return { risposta: rispostaErrore("garmin_configurazione_incompleta") };
+  if (!cfg.completa) return errore("garmin_configurazione_incompleta");
   if (limitare && deps.limita && !deps.limita(req)) {
-    return { risposta: rispostaErrore("troppe_richieste") };
+    return errore("troppe_richieste");
   }
   const a = await deps.autentica(req);
-  if ("errore" in a) return { risposta: rispostaErrore(a.errore) };
-  return {
-    userId: a.userId,
-    servizio: {
-      config: cfg,
-      deposito: deps.deposito(),
-      trasporto: deps.trasporto,
-      ora: deps.ora ?? (() => new Date()),
-      casuale: deps.casuale ?? casuale43,
-      uuid: deps.uuid ?? (() => crypto.randomUUID()),
-    },
+  if ("errore" in a) return errore(a.errore);
+  const ammesso = utenteGarminAmmesso(deps.disponibilita(), a.userId);
+  if (!ammesso && ammissione === "solo_ammessi") return errore("garmin_non_disponibile");
+  const servizio: DipendenzeServizio = {
+    config: cfg,
+    deposito: deps.deposito(),
+    trasporto: deps.trasporto,
+    ora: deps.ora ?? (() => new Date()),
+    casuale: deps.casuale ?? casuale43,
+    uuid: deps.uuid ?? (() => crypto.randomUUID()),
   };
+  if (!ammesso && ammissione === "anche_con_connessione") {
+    let stato: string;
+    try {
+      stato = (await leggiStato(servizio, a.userId)).stato;
+    } catch {
+      logGarmin("errore_inatteso");
+      return errore("errore_interno");
+    }
+    if (STATI_SENZA_CONNESSIONE.has(stato)) return errore("garmin_non_disponibile");
+  }
+  return { userId: a.userId, ammesso, servizio };
 }
 
 async function esegui(fn: () => Promise<Response>, contesto?: () => Promise<Record<string, unknown>>) {
@@ -138,10 +178,25 @@ export async function gestisciStato(req: Request, deps: DipendenzeRoute): Promis
   if (!deps.config().enabled) {
     return rispostaJson(200, { disponibile: false, connessione: CONNESSIONE_NON_DISPONIBILE });
   }
-  const p = await prepara(req, deps, false);
-  if ("risposta" in p) return p.risposta;
-  return esegui(async () =>
-    rispostaJson(200, { disponibile: true, connessione: await leggiStato(p.servizio, p.userId) }));
+  const p = await prepara(req, deps, false, "tutti");
+  if ("risposta" in p) {
+    // Senza JWT valido: disponibile=false, insieme al 401 che l'app usa per
+    // rinnovare la sessione.
+    if (p.codice === "missing_bearer_token" || p.codice === "invalid_or_expired_token") {
+      return rispostaErrore(p.codice, undefined, { disponibile: false, connessione: CONNESSIONE_NON_DISPONIBILE });
+    }
+    return p.risposta;
+  }
+  return esegui(async () => {
+    const connessione = await leggiStato(p.servizio, p.userId);
+    if (p.ammesso) return rispostaJson(200, { disponibile: true, connessione });
+    // Fuori elenco: la connessione si mostra solo se esiste (per poterla
+    // scollegare); altrimenti «non disponibile», come a flag spento.
+    return rispostaJson(200, {
+      disponibile: false,
+      connessione: STATI_SENZA_CONNESSIONE.has(connessione.stato) ? CONNESSIONE_NON_DISPONIBILE : connessione,
+    });
+  });
 }
 
 /** POST /api/v1/garmin/connection/start */
@@ -179,7 +234,8 @@ export async function gestisciVerifica(req: Request, deps: DipendenzeRoute): Pro
 
 /** DELETE /api/v1/garmin/connection  corpo opzionale { motivo } */
 export async function gestisciScollegamento(req: Request, deps: DipendenzeRoute): Promise<Response> {
-  const p = await prepara(req, deps, true);
+  // 193 scelta A: chi ha gia' una connessione puo' sempre scollegarla.
+  const p = await prepara(req, deps, true, "anche_con_connessione");
   if ("risposta" in p) return p.risposta;
   const corpo = await leggiCorpo(req, false);
   if (!corpo) return rispostaErrore("richiesta_non_valida");
@@ -248,6 +304,12 @@ function paginaRitorno(esito: EsitoCallback, ritorno?: string): Response {
 export async function gestisciCallbackGarmin(req: Request, deps: DipendenzeRoute): Promise<Response> {
   const cfg = deps.config();
   if (!cfg.enabled || !cfg.completa) return paginaRitorno("non_disponibile");
+  // 193 scelta A: la callback non ha JWT. Se nessun account e' ammesso
+  // (elenco vuoto, apertura spenta) si esce qui, senza toccare il deposito.
+  // Con un elenco non vuoto la transazione esiste solo se il proprietario era
+  // ammesso all'avvio; se nel frattempo e' stato tolto, il completamento
+  // (con JWT) lo respinge e nessun token viene scambiato o salvato.
+  if (!qualcunoGarminAmmesso(deps.disponibilita())) return paginaRitorno("non_disponibile");
   const q = new URL(req.url).searchParams;
   // Parametri ripetuti = richiesta non valida (niente scelta arbitraria).
   for (const k of ["state", "code", "error"]) {
