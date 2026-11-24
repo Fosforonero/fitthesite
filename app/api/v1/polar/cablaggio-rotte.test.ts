@@ -56,7 +56,8 @@ const SEGRETI = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "ANON-SINTETICA-ZZZ",
   SUPABASE_SERVICE_ROLE_KEY: "SERVICE-ROLE-SINTETICA-ZZZ",
 };
-const NOMI_VARIABILI = [...Object.keys(SEGRETI), "POLAR_DIRECT_ENABLED", "POLAR_TOKEN_ENC_KEY_PRECEDENTE"];
+const NOMI_VARIABILI = [...Object.keys(SEGRETI), "POLAR_DIRECT_ENABLED", "POLAR_TOKEN_ENC_KEY_PRECEDENTE",
+  "POLAR_APERTURA_PUBBLICA", "POLAR_TESTER_USER_IDS"];
 
 const BASE = "https://www.fitmesh.fit";
 const conJwt = { authorization: "Bearer jwt-sintetico" };
@@ -93,6 +94,8 @@ let spiaWarn: MockInstance<typeof console.warn>;
 function impostaTutto(): void {
   for (const [k, v] of Object.entries(SEGRETI)) vi.stubEnv(k, v);
   vi.stubEnv("POLAR_DIRECT_ENABLED", "true");
+  // 193 (L3-A): qui si prova il cablaggio "tutto aperto"; elenco e default chiuso in fondo.
+  vi.stubEnv("POLAR_APERTURA_PUBBLICA", "true");
 }
 
 beforeEach(() => {

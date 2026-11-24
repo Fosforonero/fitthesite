@@ -9,6 +9,8 @@
  *   POLAR_TOKEN_ENC_KEY            32 byte in base64: cifra i token a riposo (NUOVA)
  *   POLAR_ACCOUNT_REF_KEY          32 byte in base64: chiave separata per HMAC/HKDF accountRef
  *   POLAR_TOKEN_ENC_KEY_PRECEDENTE opzionale, 32 byte in base64: rotazione in lettura
+ *   POLAR_TESTER_USER_IDS          193: UUID degli account ammessi (virgole/spazi)
+ *   POLAR_APERTURA_PUBBLICA        193: "true" = tutti gli account; default nessuno
  * Con il flag spento nessuna delle altre e' letta.
  */
 import { requireUser } from "@/lib/api/auth-helpers";
@@ -16,6 +18,7 @@ import { checkRateLimit, extractIp } from "@/lib/oauth/shared";
 
 import { ClientAccessLink } from "./accesslink";
 import { chiaveDaBase64 } from "./custodia";
+import { leggiDisponibilitaPolar } from "./disponibilita";
 import {
   erroreInterno,
   paginaNonDisponibile,
@@ -82,6 +85,7 @@ export function dipendenzeReali(req: Request): DipendenzePolar {
   let archivio: StoreSupabase | null | undefined;
   return {
     abilitato: () => polarAbilitato(),
+    disponibilita: () => leggiDisponibilitaPolar(),
     config: () => configPolar(),
     store: () => {
       if (archivio === undefined) {

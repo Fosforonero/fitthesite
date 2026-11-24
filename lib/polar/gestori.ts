@@ -33,6 +33,7 @@ import {
   type StatoConnessione,
 } from "./costanti";
 import type { ClientAccessLink } from "./accesslink";
+import { polarAmmesso, qualcunoPolarAmmesso, type DisponibilitaPolar } from "./disponibilita";
 import {
   accountRef,
   cifra,
@@ -62,6 +63,8 @@ const portachiavi = (cfg: ConfigPolar): PortachiaviPolar => ({
 
 export interface DipendenzePolar {
   abilitato(): boolean;
+  /** 193 (L3-A): elenco tester e apertura pubblica, solo variabili del server. */
+  disponibilita(): DisponibilitaPolar;
   config(): ConfigPolar | null;
   store(): PolarStore | null;
   polar: ClientAccessLink;
@@ -203,12 +206,20 @@ export const aadToken = (userId: string) => `${userId}|polar-token`;
 export const aadUid = (userId: string) => `${userId}|polar-uid`;
 const aadCodice = (stateHash: string) => `polar-code|${stateHash}`;
 
-/** Passi comuni: flag, JWT, limite, configurazione. */
+/**
+ * Passi comuni: flag, JWT, limite, ammissione, configurazione.
+ *
+ * 193 (L3-A): un account fuori elenco (ne' tester ne' apertura pubblica)
+ * riceve `non_disponibile` PRIMA di configurazione e archivio, salvo le route
+ * che lo dichiarano (`fuoriElenco: "permetti"`: stato e scollegamento), che
+ * ricevono `ammesso=false` e decidono da se'.
+ */
 async function ingresso(
   req: Request,
   d: DipendenzePolar,
   nome: string,
-): Promise<{ userId: string; cfg: ConfigPolar; store: PolarStore } | Response> {
+  fuoriElenco: "rifiuta" | "permetti" = "rifiuta",
+): Promise<{ userId: string; cfg: ConfigPolar; store: PolarStore; ammesso: boolean } | Response> {
   if (!d.abilitato()) return nonDisponibile();
   const a = await d.autentica(req);
   // Un 5xx dell'autenticazione e' configurazione mancante (requireUser senza
@@ -216,10 +227,12 @@ async function ingresso(
   // suo codice interno. 401 e gli altri 4xx passano invariati.
   if (a instanceof Response) return a.status >= 500 ? configIncompleta() : a;
   if (!d.limite(`polar:${nome}:${a.userId}`)) return troppeRichieste();
+  const ammesso = polarAmmesso(d.disponibilita(), a.userId);
+  if (!ammesso && fuoriElenco === "rifiuta") return nonDisponibile();
   const cfg = d.config();
   const store = d.store();
   if (!cfg || !store) return configIncompleta();
-  return { userId: a.userId, cfg, store };
+  return { userId: a.userId, cfg, store, ammesso };
 }
 
 /* ───────────────────── GET /api/v1/polar/connection ───────────────────── */
@@ -235,9 +248,20 @@ export async function gestisciStato(req: Request, d: DipendenzePolar): Promise<R
       },
     });
   }
-  const i = await ingresso(req, d, "stato");
+  const i = await ingresso(req, d, "stato", "permetti");
   if (i instanceof Response) return i;
   const riga = await i.store.leggiConnessione(i.userId);
+  if (!i.ammesso) {
+    // Fuori elenco: una sola lettura; la connessione vera solo se esiste
+    // (per poterla scollegare), altrimenti `non_disponibile`.
+    const esiste = riga !== null && riga.stato !== "non_collegato";
+    return json(200, {
+      disponibile: false,
+      connessione: esiste
+        ? vistaConnessione(riga, { adesso: d.adesso() })
+        : { ...vistaConnessione(null, { adesso: d.adesso() }), stato: "non_disponibile" },
+    });
+  }
   const aperta = await i.store.transazioneAperta(i.userId, d.adesso());
   return json(200, {
     disponibile: true,
@@ -344,6 +368,9 @@ export const paginaNonDisponibile = (): Response => paginaRitorno("non_disponibi
 
 export async function gestisciCallback(req: Request, d: DipendenzePolar): Promise<Response> {
   if (!d.abilitato()) return paginaRitorno("non_disponibile");
+  // 193 (L3-A): senza JWT non si sa chi e'; se nessuno e' ammesso non si tocca
+  // l'archivio. Con elenco non vuoto il completamento (con JWT) ricontrolla.
+  if (!qualcunoPolarAmmesso(d.disponibilita())) return paginaRitorno("non_disponibile");
   const cfg = d.config();
   if (!cfg) return paginaRitorno("non_disponibile");
 
@@ -555,8 +582,14 @@ function erroreDaPolar(
 /* ───────────────── DELETE /api/v1/polar/connection ───────────────── */
 
 export async function gestisciScollega(req: Request, d: DipendenzePolar): Promise<Response> {
-  const i = await ingresso(req, d, "scollega");
+  const i = await ingresso(req, d, "scollega", "permetti");
   if (i instanceof Response) return i;
+  if (!i.ammesso) {
+    // Diritto di cancellazione: fuori elenco si scollega solo una connessione
+    // che esiste; altrimenti `non_disponibile` senza scritture.
+    const esistente = await i.store.leggiConnessione(i.userId);
+    if (!esistente || esistente.stato === "non_collegato") return nonDisponibile();
+  }
   const corpo = await leggiCorpoJson(req);
   if (corpo === null) return errore(400, "richiesta_non_valida", false);
   const motivo = corpo.motivo ?? "utente";

@@ -99,6 +99,7 @@ const polar = new PolarFinto();
 function dipendenze(store: StoreSupabase): g.DipendenzePolar {
   return {
     abilitato: () => true,
+    disponibilita: () => ({ pubblica: true, tester: new Set<string>() }),
     config: () => ({ clientId: "client-sintetico", clientSecret: "segreto-sintetico", chiave: CHIAVE }),
     store: () => store,
     polar,

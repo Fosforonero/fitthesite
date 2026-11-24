@@ -42,6 +42,7 @@ function banco() {
   const stato = { limite: true, chiamateStore: 0 };
   const d: DipendenzePolar = {
     abilitato: () => true,
+    disponibilita: () => ({ pubblica: true, tester: new Set<string>() }),
     config: () => ({ clientId: "cid", clientSecret: "SEGRETO", chiave: CHIAVE }),
     store: () => {
       stato.chiamateStore++;

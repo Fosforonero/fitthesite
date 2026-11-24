@@ -92,6 +92,7 @@ function banco(): Banco {
   const stato = { abilitato: true, config: true, limite: true };
   const d: DipendenzePolar = {
     abilitato: () => stato.abilitato,
+    disponibilita: () => ({ pubblica: true, tester: new Set<string>() }),
     config: () => {
       contatori.config++;
       return stato.config

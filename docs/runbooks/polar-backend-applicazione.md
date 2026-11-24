@@ -21,6 +21,8 @@ Cambiato l'11/11/2026 rispetto al 10/11:
 | Nome | Ambiente Vercel | Da dove viene il valore | Se manca o non e' valida |
 |---|---|---|---|
 | `POLAR_DIRECT_ENABLED` | Production | si scrive a mano: esattamente `true` per accendere | qualunque altro valore (assente, `TRUE`, `1`, ` true`) = **spento**: le route rispondono `503 non_disponibile` (lo stato `200 disponibile:false`), la callback mostra `esito=non_disponibile`; nessuna chiamata a Polar, a Supabase o all'autenticazione. NON ferma il cron delle revoche |
+| `POLAR_TESTER_USER_IDS` | Production (e Preview se serve) | **193**: UUID degli account FitMesh ammessi (`auth.users.id`), separati da virgole/spazi; voci non UUID ignorate | vuota = nessun account ammesso: con il flag acceso `GET /connection` = `200 disponibile:false`, le altre route `503 non_disponibile` senza archivio; chi ha gia' una connessione puo' solo vederla e scollegarla |
+| `POLAR_APERTURA_PUBBLICA` | Production | **193**: esattamente `true` per aprire a tutti gli account, **solo dopo** la prova reale sull'account in elenco | qualunque altro valore = solo l'elenco |
 | `POLAR_CLIENT_ID` | Production | pannello Polar AccessLink, client dell'app | `503 polar_configurazione_incompleta` (route e cron delle revoche) |
 | `POLAR_CLIENT_SECRET` | Production, **Sensitive** | pannello Polar AccessLink, stesso client | idem |
 | `POLAR_TOKEN_ENC_KEY` | Production, **Sensitive** | **nuova**: 32 byte casuali in base64, generati una volta (es. `openssl rand -base64 32`) e conservati fuori dal repository | assente o diversa da 32 byte: idem |
@@ -60,7 +62,9 @@ peggiore).
 | 3 | Pannello Polar: redirect `https://www.fitmesh.fit/api/v1/oauth/polar/callback` aggiunto; quello vecchio `https://www.fitmesh.fit/oauth/polar/callback` tolto (non serve piu': nessuno lo scambia) | — | rimettere/togliere nel pannello |
 | 4 | Variabili `POLAR_CLIENT_ID`, `POLAR_CLIENT_SECRET`, `POLAR_TOKEN_ENC_KEY`, `POLAR_ACCOUNT_REF_KEY` (piu' eventuale `POLAR_TOKEN_ENC_KEY_PRECEDENTE` solo durante rotazione); `POLAR_DIRECT_ENABLED` NON ancora `true`; poi Redeploy **del deployment piu' recente** | exchange ancora `410`; stato ancora `disponibile:false`; cron delle revoche (chiamata manuale con `CRON_SECRET`) = `200 {"esaminate":0,...}` | togliere le variabili, SOLO se `polar_connessioni` non ha token e la coda e' vuota |
 | 5 | `POLAR_DIRECT_ENABLED=true` e Redeploy del deployment piu' recente | con un JWT di prova: `GET /api/v1/polar/connection` = `200 disponibile:true, stato non_collegato` | rimettere il flag a un valore diverso da `true` e Redeploy, solo DOPO aver scollegato l'account di prova (a flag spento `DELETE /connection` risponde `503`) |
-| 6 | Prova reale con UN account Polar di prova (build 192 interna) | collegamento, lettura esercizi, scollegamento con `esitoRevoca: confermata` | `DELETE /api/v1/polar/connection`, poi passo 5 al contrario |
+| 6 | Prova reale con UN account Polar in `POLAR_TESTER_USER_IDS` (193 pubblica: l'elenco sostituisce la build interna) | collegamento, lettura esercizi, scollegamento con `esitoRevoca: confermata` | `DELETE /api/v1/polar/connection`, poi passo 5 al contrario |
+
+Passo 7 (193): dopo il passo 6 verde, `POLAR_APERTURA_PUBBLICA=true` e Redeploy del deployment piu' recente; rollback: togliere la variabile e Redeploy (gli account gia' collegati possono ancora vedere la connessione e scollegarsi). La leva di chiusura con connessioni reali e' l'elenco/apertura, non `POLAR_DIRECT_ENABLED` (a flag spento `DELETE` risponde `503`).
 
 Il rollback della migration (passo 1) si fa solo DOPO aver spento il flag e
 ridistribuito: con il flag acceso e le tabelle tolte le route rispondono `500
