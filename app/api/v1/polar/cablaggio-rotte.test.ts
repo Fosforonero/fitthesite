@@ -338,3 +338,58 @@ describe("redirect del backend nuovo (passo esterno E1)", () => {
     expect(spiaFetch).not.toHaveBeenCalled();
   });
 });
+
+/** Indirizzo proprio: il limite di frequenza in memoria e' condiviso con i casi sopra. */
+const richiestaIp = (metodo: string, percorso: string, corpo?: unknown) =>
+  new Request(`${BASE}${percorso}`, {
+    method: metodo,
+    headers: { ...conJwt, "content-type": "application/json", "x-forwarded-for": "198.51.100.193" },
+    ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
+  });
+
+describe("193 (L3-A): flag acceso e configurazione completa NON bastano, serve elenco o apertura", () => {
+  it("senza POLAR_TESTER_USER_IDS ne' POLAR_APERTURA_PUBBLICA: start 503 non_disponibile, nessun client service_role", async () => {
+    impostaTutto();
+    vi.stubEnv("POLAR_APERTURA_PUBBLICA", undefined as unknown as string);
+    vi.stubEnv("POLAR_TESTER_USER_IDS", undefined as unknown as string);
+    mocks.modoAuth = "utente";
+    for (const chiama of [
+      () => avvioPOST(richiestaIp("POST", "/api/v1/polar/connection/start", {})),
+      () => annullaPOST(richiestaIp("POST", "/api/v1/polar/connection/cancel", {})),
+      () => eserciziGET(richiestaIp("GET", "/api/v1/polar/dati/esercizi?da=2026-11-01&a=2026-11-02")),
+    ]) {
+      const r = await chiama();
+      const testo = await r.text();
+      expect(r.status).toBe(503);
+      expect(JSON.parse(testo).error).toBe("non_disponibile");
+      senzaFughe(testo);
+    }
+    const html = await (await callback()).text();
+    expect(html).toContain("esito=non_disponibile");
+    expect(mocks.adminCreati).toBe(0);
+    expect(spiaFetch).not.toHaveBeenCalled();
+    logSenzaFughe();
+  });
+
+  it("account nell'elenco (variabile del server): start procede fino a Polar authorize", async () => {
+    impostaTutto();
+    vi.stubEnv("POLAR_APERTURA_PUBBLICA", "");
+    vi.stubEnv("POLAR_TESTER_USER_IDS", "33333333-3333-4333-8333-333333333333");
+    mocks.modoAuth = "utente";
+    mocks.adminFinto = () => {
+      const catena: unknown = new Proxy(function () {}, {
+        get: (_t, p) =>
+          p === "then"
+            ? (ok: (v: unknown) => unknown) => ok({ data: [], error: null, count: 0 })
+            : p === "maybeSingle"
+              ? () => ({ then: (ok: (v: unknown) => unknown) => ok({ data: null, error: null }) })
+              : () => catena,
+        apply: () => catena,
+      });
+      return { from: () => catena };
+    };
+    const r = await avvioPOST(richiestaIp("POST", "/api/v1/polar/connection/start", {}));
+    expect(r.status).toBe(201);
+    expect(spiaFetch).not.toHaveBeenCalled();
+  });
+});
