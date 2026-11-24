@@ -14,7 +14,7 @@
 import { requireUser } from "@/lib/api/auth-helpers";
 import { checkRateLimit, extractIp } from "@/lib/oauth/shared";
 
-import { leggiDisponibilitaGarmin, readGarminConfig } from "./config";
+import { leggiDisponibilitaGarmin, readGarminConfig, readGarminCredenziali } from "./config";
 import { DepositoSql, esecutoreSupabase } from "./deposito";
 import type { DipendenzeRoute, EsitoAutenticazione } from "./http";
 import { DepositoIngestioneSql } from "./ingestione/deposito-ingestione";
@@ -42,6 +42,7 @@ export function dipendenzeGarmin(creaAdmin: () => unknown): DipendenzeRoute {
   return {
     config: () => readGarminConfig(),
     disponibilita: () => leggiDisponibilitaGarmin(),
+    credenzialiScollegamento: () => readGarminCredenziali(),
     autentica: autenticaConSupabase,
     deposito: () => new DepositoSql(esecutoreSupabase(comeClientRpc(creaAdmin()))),
     letturaDati: () => new DepositoIngestioneSql(esecutoreSupabase(comeClientRpc(creaAdmin()))),

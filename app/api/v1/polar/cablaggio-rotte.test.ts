@@ -61,10 +61,16 @@ const NOMI_VARIABILI = [...Object.keys(SEGRETI), "POLAR_DIRECT_ENABLED", "POLAR_
 
 const BASE = "https://www.fitmesh.fit";
 const conJwt = { authorization: "Bearer jwt-sintetico" };
+/**
+ * Indirizzo del chiamante. 193 (24/11): a flag spento GET e DELETE con un JWT
+ * passano dal limite di frequenza (in memoria, condiviso fra i casi): i casi a
+ * flag spento usano un indirizzo ciascuno.
+ */
+let ipChiamante = "198.51.100.7";
 const richiesta = (metodo: string, percorso: string, corpo?: unknown) =>
   new Request(`${BASE}${percorso}`, {
     method: metodo,
-    headers: { ...conJwt, "content-type": "application/json", "x-forwarded-for": "198.51.100.7" },
+    headers: { ...conJwt, "content-type": "application/json", "x-forwarded-for": ipChiamante },
     ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
   });
 
@@ -100,6 +106,7 @@ function impostaTutto(): void {
 
 beforeEach(() => {
   mocks.modoAuth = "reale";
+  ipChiamante = "198.51.100.7";
   mocks.adminCreati = 0;
   mocks.adminFinto = null;
   spiaFetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
@@ -145,8 +152,10 @@ function logSenzaFughe(): void {
 }
 
 describe("flag spento: nessuna chiamata, risposta pulita", () => {
+  let caso = 0;
   for (const valore of [undefined, "", "TRUE", "1", "yes", " true"]) {
     it(`POLAR_DIRECT_ENABLED=${JSON.stringify(valore)} con tutte le altre variabili presenti`, async () => {
+      ipChiamante = `198.51.100.${40 + ++caso}`;
       impostaTutto();
       if (valore === undefined) vi.stubEnv("POLAR_DIRECT_ENABLED", undefined as unknown as string);
       else vi.stubEnv("POLAR_DIRECT_ENABLED", valore);

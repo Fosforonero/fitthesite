@@ -7,7 +7,9 @@
  * iniettano archivio in memoria e Polar finto.
  *
  * Regole che qui sono verificate dai test:
- *  - flag spento: nessuna chiamata a database, Polar o autenticazione;
+ *  - flag spento: nessuna chiamata a database, Polar o autenticazione; eccezione
+ *    (193, 24/11): GET e DELETE `/connection` con un JWT, per vedere e chiudere
+ *    una connessione esistente anche a integrazione spenta;
  *  - mai un token, un codice, un `x_user_id`, un `member-id`, un testo o uno
  *    stato di Polar in una risposta, in un deep link o in un log;
  *  - il proprietario e' SEMPRE `auth.uid()` del JWT: un id nel corpo e' ignorato;
@@ -207,19 +209,18 @@ export const aadUid = (userId: string) => `${userId}|polar-uid`;
 const aadCodice = (stateHash: string) => `polar-code|${stateHash}`;
 
 /**
- * Passi comuni: flag, JWT, limite, ammissione, configurazione.
+ * Passi comuni delle route di lavoro: flag, JWT, limite, ammissione,
+ * configurazione.
  *
  * 193 (L3-A): un account fuori elenco (ne' tester ne' apertura pubblica)
- * riceve `non_disponibile` PRIMA di configurazione e archivio, salvo le route
- * che lo dichiarano (`fuoriElenco: "permetti"`: stato e scollegamento), che
- * ricevono `ammesso=false` e decidono da se'.
+ * riceve `non_disponibile` PRIMA di configurazione e archivio. Stato e
+ * scollegamento hanno il loro ingresso (`ingressoConnessione`).
  */
 async function ingresso(
   req: Request,
   d: DipendenzePolar,
   nome: string,
-  fuoriElenco: "rifiuta" | "permetti" = "rifiuta",
-): Promise<{ userId: string; cfg: ConfigPolar; store: PolarStore; ammesso: boolean } | Response> {
+): Promise<{ userId: string; cfg: ConfigPolar; store: PolarStore } | Response> {
   if (!d.abilitato()) return nonDisponibile();
   const a = await d.autentica(req);
   // Un 5xx dell'autenticazione e' configurazione mancante (requireUser senza
@@ -227,29 +228,129 @@ async function ingresso(
   // suo codice interno. 401 e gli altri 4xx passano invariati.
   if (a instanceof Response) return a.status >= 500 ? configIncompleta() : a;
   if (!d.limite(`polar:${nome}:${a.userId}`)) return troppeRichieste();
-  const ammesso = polarAmmesso(d.disponibilita(), a.userId);
-  if (!ammesso && fuoriElenco === "rifiuta") return nonDisponibile();
+  if (!polarAmmesso(d.disponibilita(), a.userId)) return nonDisponibile();
   const cfg = d.config();
   const store = d.store();
   if (!cfg || !store) return configIncompleta();
+  return { userId: a.userId, cfg, store };
+}
+
+/**
+ * Ingresso di stato e scollegamento a flag ACCESO: JWT, limite, ammissione
+ * (non rifiuta: decide il gestore), archivio obbligatorio, configurazione
+ * facoltativa (`null` = configurazione incompleta, 193 24/11: chi ha una
+ * connessione la vede e la chiude lo stesso).
+ */
+async function ingressoConnessione(
+  req: Request,
+  d: DipendenzePolar,
+  nome: string,
+): Promise<{ userId: string; cfg: ConfigPolar | null; store: PolarStore; ammesso: boolean } | Response> {
+  const a = await d.autentica(req);
+  if (a instanceof Response) return a.status >= 500 ? configIncompleta() : a;
+  if (!d.limite(`polar:${nome}:${a.userId}`)) return troppeRichieste();
+  const ammesso = polarAmmesso(d.disponibilita(), a.userId);
+  const cfg = d.config();
+  const store = d.store();
+  if (!store) return configIncompleta();
   return { userId: a.userId, cfg, store, ammesso };
+}
+
+/* ─────────── 193 (24/11): integrazione spenta, stato e scollegamento ─────────── */
+//
+// Flag spento o configurazione incompleta: chi ha gia' collegato Polar deve
+// poter vedere la connessione e scollegarsi. Il resto come prima: senza
+// Authorization (flag spento) nessuna chiamata; senza connessione, o se
+// l'archivio non risponde, la risposta di prima.
+
+type ModoSpento = "flag_spento" | "configurazione_incompleta";
+
+/**
+ * «eseguita» = Polar ha confermato la deregistrazione; «non_necessaria» = Polar
+ * non accetta piu' il token (401/403/404) o non c'erano token; «non_eseguita» =
+ * configurazione assente, token illeggibile o Polar non raggiungibile.
+ */
+type RevocaFornitore = "eseguita" | "non_eseguita" | "non_necessaria";
+
+const statoNonDisponibile = (d: DipendenzePolar): Response =>
+  json(200, {
+    disponibile: false,
+    connessione: { ...vistaConnessione(null, { adesso: d.adesso() }), stato: "non_disponibile" },
+  });
+
+/** Flag spento: Authorization, JWT, limite, archivio. Ogni guasto = risposta di prima. */
+async function ingressoFlagSpento(
+  req: Request,
+  d: DipendenzePolar,
+  nome: string,
+  diPrima: () => Response,
+): Promise<{ userId: string; store: PolarStore } | Response> {
+  if (!req.headers.has("authorization")) return diPrima();
+  let a: { userId: string } | Response;
+  try {
+    a = await d.autentica(req);
+  } catch {
+    return diPrima();
+  }
+  if (a instanceof Response) return a.status >= 500 ? diPrima() : a;
+  if (!d.limite(`polar:${nome}:${a.userId}`)) return troppeRichieste();
+  let store: PolarStore | null;
+  try {
+    store = d.store();
+  } catch {
+    store = null;
+  }
+  if (!store) return diPrima();
+  return { userId: a.userId, store };
+}
+
+/** Una lettura della riga; `undefined` = archivio non raggiungibile (log col solo codice). */
+async function leggiRigaSpenta(store: PolarStore, userId: string, nome: string): Promise<RigaConnessione | null | undefined> {
+  try {
+    return await store.leggiConnessione(userId);
+  } catch {
+    console.error(`[polar] ${nome}: integrazione_spenta_lettura_fallita`);
+    return undefined;
+  }
+}
+
+const esisteConnessione = (r: RigaConnessione | null | undefined): r is RigaConnessione =>
+  !!r && r.stato !== "non_collegato";
+
+/** DELETE senza una connessione da chiudere: idempotente, nessuna scrittura. */
+function rispostaNessunaConnessione(riga: RigaConnessione | null, adesso: Date): Response {
+  return json(200, {
+    esitoRevoca: "nessuna_connessione",
+    revocaFornitore: "non_necessaria",
+    connessione: vistaConnessione(riga, { adesso }),
+  });
+}
+
+async function statoIntegrazioneSpenta(
+  d: DipendenzePolar,
+  store: PolarStore,
+  userId: string,
+  diPrima: () => Response,
+): Promise<Response> {
+  const riga = await leggiRigaSpenta(store, userId, "stato");
+  if (!esisteConnessione(riga)) return diPrima();
+  return json(200, { disponibile: false, connessione: vistaConnessione(riga, { adesso: d.adesso() }) });
 }
 
 /* ───────────────────── GET /api/v1/polar/connection ───────────────────── */
 
 export async function gestisciStato(req: Request, d: DipendenzePolar): Promise<Response> {
-  // Flag spento: nessuna autenticazione, nessuna chiamata esterna (principio 5).
+  // Flag spento: senza Authorization nessuna chiamata (principio 5). Con un JWT
+  // valido (193, 24/11) una lettura, per mostrare una connessione esistente.
   if (!d.abilitato()) {
-    return json(200, {
-      disponibile: false,
-      connessione: {
-        ...vistaConnessione(null, { adesso: d.adesso() }),
-        stato: "non_disponibile",
-      },
-    });
+    const diPrima = () => statoNonDisponibile(d);
+    const s = await ingressoFlagSpento(req, d, "stato", diPrima);
+    if (s instanceof Response) return s;
+    return statoIntegrazioneSpenta(d, s.store, s.userId, diPrima);
   }
-  const i = await ingresso(req, d, "stato", "permetti");
+  const i = await ingressoConnessione(req, d, "stato");
   if (i instanceof Response) return i;
+  if (!i.cfg) return statoIntegrazioneSpenta(d, i.store, i.userId, configIncompleta);
   const riga = await i.store.leggiConnessione(i.userId);
   if (!i.ammesso) {
     // Fuori elenco: una sola lettura; la connessione vera solo se esiste
@@ -582,13 +683,23 @@ function erroreDaPolar(
 /* ───────────────── DELETE /api/v1/polar/connection ───────────────── */
 
 export async function gestisciScollega(req: Request, d: DipendenzePolar): Promise<Response> {
-  const i = await ingresso(req, d, "scollega", "permetti");
-  if (i instanceof Response) return i;
+  if (!d.abilitato()) {
+    const s = await ingressoFlagSpento(req, d, "scollega", nonDisponibile);
+    if (s instanceof Response) return s;
+    return scollegaIntegrazioneSpenta(req, d, s.store, s.userId, nonDisponibile, "flag_spento");
+  }
+  const ing = await ingressoConnessione(req, d, "scollega");
+  if (ing instanceof Response) return ing;
+  if (!ing.cfg) {
+    return scollegaIntegrazioneSpenta(req, d, ing.store, ing.userId, configIncompleta, "configurazione_incompleta");
+  }
+  const i = { ...ing, cfg: ing.cfg };
   if (!i.ammesso) {
     // Diritto di cancellazione: fuori elenco si scollega solo una connessione
-    // che esiste; altrimenti `non_disponibile` senza scritture.
+    // che esiste; senza connessione 200 `nessuna_connessione` (idempotente,
+    // 24/11) senza scritture.
     const esistente = await i.store.leggiConnessione(i.userId);
-    if (!esistente || esistente.stato === "non_collegato") return nonDisponibile();
+    if (!esisteConnessione(esistente)) return rispostaNessunaConnessione(esistente, d.adesso());
   }
   const corpo = await leggiCorpoJson(req);
   if (corpo === null) return errore(400, "richiesta_non_valida", false);
@@ -675,6 +786,102 @@ export async function gestisciScollega(req: Request, d: DipendenzePolar): Promis
   return errore(502, "revoca_remota_incerta", true, {
     connessione: vistaConnessione(incerta, { adesso }),
   });
+}
+
+/**
+ * DELETE a integrazione spenta (193, 24/11). Con una connessione non risponde
+ * mai 503: la riga si chiude e i token si cancellano con le stesse operazioni
+ * del DELETE normale (`annullaAperte`, `aggiornaSeInvariata` condizionata a
+ * stato e generazione). La deregistrazione presso Polar si tenta solo se la
+ * configurazione c'e'; a differenza del DELETE normale un esito incerto NON
+ * lascia la riga in `scollegamento_incerto`: a integrazione spenta non ci
+ * sarebbe un secondo giro, e i dati restano presso Polar, non qui.
+ */
+async function scollegaIntegrazioneSpenta(
+  req: Request,
+  d: DipendenzePolar,
+  store: PolarStore,
+  userId: string,
+  diPrima: () => Response,
+  modo: ModoSpento,
+): Promise<Response> {
+  const adesso = d.adesso();
+  const letta = await leggiRigaSpenta(store, userId, "scollega");
+  if (letta === undefined) return diPrima();
+  if (!esisteConnessione(letta)) return rispostaNessunaConnessione(letta, adesso);
+  const corpo = await leggiCorpoJson(req);
+  if (corpo === null) return errore(400, "richiesta_non_valida", false);
+  const motivo = corpo.motivo ?? "utente";
+  if (motivo !== "utente" && motivo !== "cancellazione_account") {
+    return errore(400, "richiesta_non_valida", false);
+  }
+  await store.annullaAperte(userId);
+  const riga = await store.leggiConnessione(userId);
+  if (!esisteConnessione(riga)) return rispostaNessunaConnessione(riga, adesso);
+  if (
+    riga.stato === "scollegamento_in_corso" &&
+    riga.scollegamentoIniziatoIl &&
+    adesso.getTime() - Date.parse(riga.scollegamentoIniziatoIl) <= LIMITE_SCOLLEGAMENTO_MS
+  ) {
+    return errore(409, "scollegamento_gia_in_corso", true);
+  }
+  const transizione = (attesa: { generazione: number; stato: StatoConnessione }, nuova: RigaConnessione) =>
+    store.aggiornaSeInvariata(userId, attesa, campiDi(nuova));
+  const chiusa = (ultimoErrore: string | null): RigaConnessione => ({
+    ...rigaVuota(userId),
+    generazione: riga.generazione + 1,
+    ultimoErrore,
+  });
+  const rispondi = (revoca: RevocaFornitore, tentata: boolean, fine: RigaConnessione): Response => {
+    // Solo codici: mai token, id Polar o testi di Polar.
+    console.info(`[polar] scollega_integrazione_spenta: modalita=${modo} revoca=${revoca} tentata=${tentata}`);
+    return json(200, {
+      esitoRevoca: revoca === "eseguita" ? "confermata" : "non_confermabile",
+      revocaFornitore: revoca,
+      connessione: vistaConnessione(fine, { adesso }),
+    });
+  };
+
+  // Senza token (revocato o scaduto): niente da chiamare.
+  if (!riga.tokenCifrato || !riga.polarUserIdCifrato) {
+    const fine = chiusa(null);
+    if (!(await transizione({ generazione: riga.generazione, stato: riga.stato }, fine))) {
+      return connessioneCambiata(store, userId, adesso);
+    }
+    return rispondi("non_necessaria", false, fine);
+  }
+  const inCorso: RigaConnessione = { ...riga, stato: "scollegamento_in_corso", scollegamentoIniziatoIl: adesso.toISOString() };
+  if (!(await transizione({ generazione: riga.generazione, stato: riga.stato }, inCorso))) {
+    return connessioneCambiata(store, userId, adesso);
+  }
+  let cfg: ConfigPolar | null;
+  try {
+    cfg = d.config();
+  } catch {
+    cfg = null;
+  }
+  let revoca: RevocaFornitore = "non_eseguita";
+  let tentata = false;
+  if (cfg) {
+    try {
+      const accessToken = decifra(portachiavi(cfg), riga.tokenCifrato, aadToken(userId));
+      const polarUserId = decifra(portachiavi(cfg), riga.polarUserIdCifrato, aadUid(userId));
+      tentata = true;
+      const r = await d.polar.deregistraUtente(polarUserId, accessToken);
+      if (r.ok) revoca = "eseguita";
+      else if (r.tipo === "non_autorizzato" || r.tipo === "non_consentito" || r.tipo === "non_trovato") {
+        revoca = "non_necessaria";
+      }
+    } catch {
+      revoca = "non_eseguita";
+    }
+  }
+  const ultimoErrore = revoca !== "non_eseguita" ? null : cfg ? "revoca_remota_incerta" : "polar_configurazione_incompleta";
+  const fine = chiusa(ultimoErrore);
+  if (!(await transizione({ generazione: riga.generazione, stato: "scollegamento_in_corso" }, fine))) {
+    return connessioneCambiata(store, userId, adesso);
+  }
+  return rispondi(revoca, tentata, fine);
 }
 
 /* ───────────────── GET /api/v1/polar/dati/esercizi ───────────────── */

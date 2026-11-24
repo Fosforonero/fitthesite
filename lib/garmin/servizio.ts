@@ -117,7 +117,10 @@ export function derivaConnessione(
   return { ...comune, stato };
 }
 
-export async function leggiStato(d: DipendenzeServizio, owner: string): Promise<Connessione> {
+/** Per leggere lo stato bastano deposito e orologio (anche a integrazione spenta). */
+export type DipendenzeLettura = Pick<DipendenzeServizio, "deposito" | "ora">;
+
+export async function leggiStato(d: DipendenzeLettura, owner: string): Promise<Connessione> {
   const ora = d.ora();
   const { riga, transazioneScadeIl } = await d.deposito.connLeggi(owner, ora);
   return derivaConnessione(riga, transazioneScadeIl, ora);
@@ -444,6 +447,70 @@ export async function scollega(
   logGarmin("scollegamento", { motivo, esito, tentativo: ini.tentativo });
   if (esito === "incerta") throw new ErroreGarmin("revoca_remota_incerta");
   return { esitoRevoca: esito, connessione: await leggiStato(d, owner) };
+}
+
+/**
+ * 193 (24/11): esito della revoca presso Garmin per lo scollegamento a
+ * integrazione spenta. «eseguita» = Garmin ha confermato; «non_necessaria» =
+ * Garmin non accetta piu' il nostro token (consenso gia' ritirato,
+ * registrazione assente) o non c'erano token; «non_eseguita» = credenziali
+ * del client assenti oppure tentativo fallito (rete, 5xx, token illeggibile).
+ */
+export type RevocaFornitore = "eseguita" | "non_eseguita" | "non_necessaria";
+export type ModoSpento = "flag_spento" | "configurazione_incompleta";
+
+export type DipendenzeScollegamentoSpento = DipendenzeLettura &
+  Pick<DipendenzeServizio, "trasporto" | "uuid"> & {
+    /** Credenziali del client lette ignorando il flag; `null` = nessun tentativo presso Garmin. */
+    credenziali: ConfigCompleta | null;
+  };
+
+/**
+ * Scollegamento a integrazione spenta (flag spento o configurazione
+ * incompleta). Stesse funzioni del deposito del DELETE normale
+ * (`scollegaInizia`, `scollegaEsito`), ma la connessione si CHIUDE sempre
+ * qui, token compresi: la revoca presso Garmin e' un tentativo, non una
+ * condizione (a integrazione spenta non ci sarebbe un secondo giro). Il
+ * chiamante ha gia' verificato che una connessione esiste.
+ */
+export async function scollegaIntegrazioneSpenta(
+  d: DipendenzeScollegamentoSpento,
+  owner: string,
+  motivo: MotivoScollegamento,
+  modo: ModoSpento,
+): Promise<{ esitoRevoca: EsitoScollegamento; revocaFornitore: RevocaFornitore; connessione: Connessione }> {
+  const ini = await d.deposito.scollegaInizia(owner, d.ora(), POLITICA.stalloScollegamentoS);
+  if (ini.esito === "nessuna_connessione") {
+    return { esitoRevoca: "nessuna_connessione", revocaFornitore: "non_necessaria", connessione: await leggiStato(d, owner) };
+  }
+  if (ini.esito === "chiusa_senza_token") {
+    logGarmin("scollegamento_integrazione_spenta", { motivo, modalita: modo, revoca: "non_necessaria", tentata: false });
+    return { esitoRevoca: "non_confermabile", revocaFornitore: "non_necessaria", connessione: await leggiStato(d, owner) };
+  }
+  if (ini.esito === "gia_in_corso") throw new ErroreGarmin("scollegamento_gia_in_corso");
+
+  let revoca: RevocaFornitore = "non_eseguita";
+  const tentata = d.credenziali !== null;
+  if (d.credenziali) {
+    const sd: DipendenzeServizio = { ...d, config: d.credenziali, casuale: () => "" };
+    try {
+      const { access } = await accessTokenValido(sd, owner);
+      const e = await revocaRegistrazione(d.trasporto, access);
+      revoca = e === "confermata" ? "eseguita" : e === "non_confermabile" ? "non_necessaria" : "non_eseguita";
+    } catch (e) {
+      revoca = e instanceof ErroreGarmin && e.codice === "riautorizzazione_necessaria" ? "non_necessaria" : "non_eseguita";
+    }
+  }
+  const errore = revoca !== "non_eseguita" ? null
+    : tentata ? "revoca_remota_incerta" : "garmin_configurazione_incompleta";
+  await d.deposito.scollegaEsito(owner, ini.generazione, revoca === "eseguita" ? "confermata" : "non_confermabile",
+    errore, d.ora());
+  logGarmin("scollegamento_integrazione_spenta", { motivo, modalita: modo, revoca, tentata, tentativo: ini.tentativo });
+  return {
+    esitoRevoca: revoca === "eseguita" ? "confermata" : "non_confermabile",
+    revocaFornitore: revoca,
+    connessione: await leggiStato(d, owner),
+  };
 }
 
 /**

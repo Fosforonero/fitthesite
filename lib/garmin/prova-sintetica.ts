@@ -14,6 +14,7 @@ import {
   GARMIN_USER_ID_URL,
   type DisponibilitaGarmin,
   type GarminConfig,
+  type GarminConfigCompleta,
 } from "./config";
 import { DepositoMemoria } from "./deposito-memoria";
 import type { DepositoGarmin } from "./deposito";
@@ -181,6 +182,8 @@ export const JWT_C = "jwt-finto-utente-c";
 export function dipendenzeFinte<D extends DepositoGarmin = DepositoMemoria>(o: {
   garmin: GarminFinto; deposito?: D; orologio?: Orologio; config?: GarminConfig;
   disponibilita?: () => DisponibilitaGarmin;
+  /** 193 (24/11): credenziali per lo scollegamento a integrazione spenta; default = quelle finte. */
+  credenziali?: () => GarminConfigCompleta | null;
 }) {
   const deposito = (o.deposito ?? new DepositoMemoria()) as D;
   const orologio = o.orologio ?? new Orologio();
@@ -189,6 +192,7 @@ export function dipendenzeFinte<D extends DepositoGarmin = DepositoMemoria>(o: {
     config: () => o.config ?? configFinta(),
     // 193 scelta A: per default A e B sono tester, C no, apertura pubblica spenta.
     disponibilita: o.disponibilita ?? (() => ({ pubblica: false, tester: new Set([UTENTE_A, UTENTE_B]) })),
+    credenzialiScollegamento: o.credenziali ?? (() => configFinta() as GarminConfigCompleta),
     autentica: async (req) => {
       chiamate.autentica += 1;
       const h = req.headers.get("authorization");

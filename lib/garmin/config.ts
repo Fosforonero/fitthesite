@@ -117,6 +117,19 @@ export function readGarminConfig(env: Env = process.env): GarminConfig {
   };
 }
 
+export type GarminConfigCompleta = Extract<GarminConfig, { completa: true }>;
+
+/**
+ * 193 (24/11): credenziali del client lette IGNORANDO `GARMIN_DIRECT_ENABLED`.
+ * Servono SOLO allo scollegamento a integrazione spenta (rinnovo del token e
+ * deregistrazione presso Garmin, best effort): nessun'altra route le usa.
+ * `null` se mancano o non sono valide (stesse regole di `readGarminConfig`).
+ */
+export function readGarminCredenziali(env: Env = process.env): GarminConfigCompleta | null {
+  const c = readGarminConfig({ ...env, GARMIN_DIRECT_ENABLED: "true" });
+  return c.enabled && c.completa ? c : null;
+}
+
 /**
  * 193: interruttore SEPARATO della ricezione push (webhook). Vale solo
  * "true", come il flag del collegamento, e conta solo se anche

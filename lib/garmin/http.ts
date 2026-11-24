@@ -6,13 +6,16 @@
  * (6) disponibilita' per l'account (193, scelta A: elenco tester o apertura
  * pubblica, decisa dal server), (7) logica.
  * A flag spento si esce al passo 1: nessuna verifica del JWT, nessuna
- * chiamata a Supabase o a Garmin.
+ * chiamata a Supabase o a Garmin. Eccezione (193, 24/11): GET e DELETE
+ * `/connection` con un JWT, per chi ha gia' una connessione (vedere e
+ * scollegare anche a integrazione spenta); vedi `preparaSpento`.
  */
 import {
   GARMIN_CONTRACT_HEADER,
   GARMIN_CONTRACT_VERSION,
   type DisponibilitaGarmin,
   type GarminConfig,
+  type GarminConfigCompleta,
   qualcunoGarminAmmesso,
   utenteGarminAmmesso,
 } from "./config";
@@ -31,9 +34,13 @@ import {
   gestisciCallback,
   leggiStato,
   scollega,
+  scollegaIntegrazioneSpenta,
   verificaPermessi,
+  type Connessione,
+  type DipendenzeLettura,
   type DipendenzeServizio,
   type EsitoCallback,
+  type ModoSpento,
 } from "./servizio";
 import type { TrasportoGarmin } from "./trasporto";
 
@@ -49,6 +56,12 @@ export type DipendenzeRoute = {
    * default = nessuno).
    */
   disponibilita: () => DisponibilitaGarmin;
+  /**
+   * 193 (24/11): credenziali del client lette IGNORANDO il flag, solo per lo
+   * scollegamento a integrazione spenta (revoca presso Garmin best effort).
+   * Obbligatoria come `disponibilita`; `null` = nessun tentativo presso Garmin.
+   */
+  credenzialiScollegamento: () => GarminConfigCompleta | null;
   autentica: (req: Request) => Promise<EsitoAutenticazione>;
   deposito: () => DepositoGarmin;
   trasporto: TrasportoGarmin;
@@ -90,11 +103,10 @@ type Preparato =
  * - "solo_ammessi": tester o apertura pubblica; gli altri ricevono
  *   `garmin_non_disponibile` PRIMA di creare il deposito (zero letture e
  *   zero scritture);
- * - "anche_con_connessione": in piu' chi ha gia' una connessione (DELETE,
- *   diritto di cancellazione). Per saperlo si fa una sola LETTURA;
- * - "tutti": il chiamante decide (GET dello stato).
+ * - "tutti": il chiamante decide (GET dello stato; DELETE, che per chi e'
+ *   fuori elenco fa prima una sola LETTURA: diritto di cancellazione).
  */
-type Ammissione = "solo_ammessi" | "anche_con_connessione" | "tutti";
+type Ammissione = "solo_ammessi" | "tutti";
 
 const STATI_SENZA_CONNESSIONE: ReadonlySet<string> = new Set(["non_disponibile", "non_collegato", "in_corso"]);
 
@@ -127,17 +139,78 @@ async function prepara(
     casuale: deps.casuale ?? casuale43,
     uuid: deps.uuid ?? (() => crypto.randomUUID()),
   };
-  if (!ammesso && ammissione === "anche_con_connessione") {
-    let stato: string;
-    try {
-      stato = (await leggiStato(servizio, a.userId)).stato;
-    } catch {
-      logGarmin("errore_inatteso");
-      return errore("errore_interno");
-    }
-    if (STATI_SENZA_CONNESSIONE.has(stato)) return errore("garmin_non_disponibile");
-  }
   return { userId: a.userId, ammesso, servizio };
+}
+
+// ── 193 (24/11): integrazione spenta, GET e DELETE per chi ha una connessione ─
+//
+// Flag spento o configurazione incompleta: chi ha gia' collegato Garmin deve
+// poter vedere la connessione e scollegarsi. Tutto il resto resta come prima:
+// senza Authorization nessuna chiamata; senza connessione, o se la lettura non
+// riesce (tabelle assenti, database irraggiungibile), la risposta di prima.
+
+type Rotta = "stato" | "scollega";
+
+/** La risposta che la rotta dava prima del 24/11 a integrazione spenta. */
+function rispostaSpentaDiPrima(rotta: Rotta, modo: ModoSpento): Response {
+  if (modo === "configurazione_incompleta") return rispostaErrore("garmin_configurazione_incompleta");
+  if (rotta === "stato") return rispostaJson(200, { disponibile: false, connessione: CONNESSIONE_NON_DISPONIBILE });
+  return rispostaErrore("garmin_non_disponibile");
+}
+
+type PreparatoSpento =
+  | { risposta: Response }
+  | { userId: string; modo: ModoSpento; lettura: DipendenzeLettura; connessione: Connessione };
+
+/**
+ * Versione, Authorization, limite (solo DELETE), JWT, poi UNA lettura dello
+ * stato del proprietario del JWT. Nessuna scrittura qui.
+ */
+async function preparaSpento(req: Request, deps: DipendenzeRoute, rotta: Rotta, cfg: GarminConfig): Promise<PreparatoSpento> {
+  const modo: ModoSpento = cfg.enabled ? "configurazione_incompleta" : "flag_spento";
+  const diPrima = () => ({ risposta: rispostaSpentaDiPrima(rotta, modo) });
+  const v = req.headers.get(GARMIN_CONTRACT_HEADER);
+  if (v !== null && v.trim() !== String(GARMIN_CONTRACT_VERSION)) {
+    return cfg.enabled ? { risposta: rispostaErrore("versione_contratto_non_supportata") } : diPrima();
+  }
+  if (!req.headers.has("authorization")) return diPrima();
+  if (rotta === "scollega" && deps.limita && !deps.limita(req)) return { risposta: rispostaErrore("troppe_richieste") };
+  let a: EsitoAutenticazione;
+  try {
+    a = await deps.autentica(req);
+  } catch {
+    return diPrima();
+  }
+  if ("errore" in a) {
+    if (a.errore !== "missing_bearer_token" && a.errore !== "invalid_or_expired_token") return diPrima();
+    // JWT non valido: 401 come a integrazione accesa, cosi' l'app rinnova la sessione.
+    return {
+      risposta: rotta === "stato"
+        ? rispostaErrore(a.errore, undefined, { disponibile: false, connessione: CONNESSIONE_NON_DISPONIBILE })
+        : rispostaErrore(a.errore),
+    };
+  }
+  try {
+    const lettura: DipendenzeLettura = { deposito: deps.deposito(), ora: deps.ora ?? (() => new Date()) };
+    const connessione = await leggiStato(lettura, a.userId);
+    return { userId: a.userId, modo, lettura, connessione };
+  } catch {
+    logGarmin("integrazione_spenta_lettura_fallita", { rotta, modalita: modo });
+    return diPrima();
+  }
+}
+
+/**
+ * DELETE senza una connessione da chiudere: 200 `nessuna_connessione`, zero
+ * scritture (idempotente). Lo stato e' quello che l'app esige dopo un DELETE
+ * riuscito (`non_collegato`); una transazione aperta non si tocca (scade da sola).
+ */
+function rispostaNessunaConnessione(c: Connessione): Response {
+  return rispostaJson(200, {
+    esitoRevoca: "nessuna_connessione",
+    revocaFornitore: "non_necessaria",
+    connessione: c.stato === "non_collegato" ? c : { ...c, stato: "non_collegato", transazione: null },
+  });
 }
 
 async function esegui(fn: () => Promise<Response>, contesto?: () => Promise<Record<string, unknown>>) {
@@ -175,8 +248,14 @@ async function leggiCorpo(req: Request, obbligatorio: boolean): Promise<Record<s
 
 /** GET /api/v1/garmin/connection */
 export async function gestisciStato(req: Request, deps: DipendenzeRoute): Promise<Response> {
-  if (!deps.config().enabled) {
-    return rispostaJson(200, { disponibile: false, connessione: CONNESSIONE_NON_DISPONIBILE });
+  const cfg = deps.config();
+  if (!cfg.enabled || !cfg.completa) {
+    // 193 (24/11): integrazione spenta. La connessione esistente si mostra
+    // (disponibile=false) per poterla scollegare; altrimenti come prima.
+    const s = await preparaSpento(req, deps, "stato", cfg);
+    if ("risposta" in s) return s.risposta;
+    if (STATI_SENZA_CONNESSIONE.has(s.connessione.stato)) return rispostaSpentaDiPrima("stato", s.modo);
+    return rispostaJson(200, { disponibile: false, connessione: s.connessione });
   }
   const p = await prepara(req, deps, false, "tutti");
   if ("risposta" in p) {
@@ -234,15 +313,58 @@ export async function gestisciVerifica(req: Request, deps: DipendenzeRoute): Pro
 
 /** DELETE /api/v1/garmin/connection  corpo opzionale { motivo } */
 export async function gestisciScollegamento(req: Request, deps: DipendenzeRoute): Promise<Response> {
+  const cfg = deps.config();
+  if (!cfg.enabled || !cfg.completa) return scollegamentoIntegrazioneSpenta(req, deps, cfg);
   // 193 scelta A: chi ha gia' una connessione puo' sempre scollegarla.
-  const p = await prepara(req, deps, true, "anche_con_connessione");
+  const p = await prepara(req, deps, true, "tutti");
   if ("risposta" in p) return p.risposta;
+  if (!p.ammesso) {
+    let c: Connessione;
+    try {
+      c = await leggiStato(p.servizio, p.userId);
+    } catch {
+      logGarmin("errore_inatteso");
+      return rispostaErrore("errore_interno");
+    }
+    // Fuori elenco e nessuna connessione: idempotente, zero scritture.
+    if (STATI_SENZA_CONNESSIONE.has(c.stato)) return rispostaNessunaConnessione(c);
+  }
   const corpo = await leggiCorpo(req, false);
   if (!corpo) return rispostaErrore("richiesta_non_valida");
   const motivo = corpo.motivo ?? "utente";
   if (motivo !== "utente" && motivo !== "cancellazione_account") return rispostaErrore("richiesta_non_valida");
   return esegui(async () => rispostaJson(200, await scollega(p.servizio, p.userId, motivo)),
     async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+}
+
+/**
+ * DELETE a integrazione spenta (193, 24/11): con una connessione non risponde
+ * mai 503. Chiude la connessione e cancella i token (stesse funzioni del
+ * deposito del DELETE normale); la revoca presso Garmin si tenta solo se le
+ * credenziali del client ci sono. `revocaFornitore` dice com'e' andata.
+ */
+async function scollegamentoIntegrazioneSpenta(req: Request, deps: DipendenzeRoute, cfg: GarminConfig): Promise<Response> {
+  const s = await preparaSpento(req, deps, "scollega", cfg);
+  if ("risposta" in s) return s.risposta;
+  if (STATI_SENZA_CONNESSIONE.has(s.connessione.stato)) return rispostaNessunaConnessione(s.connessione);
+  const corpo = await leggiCorpo(req, false);
+  if (!corpo) return rispostaErrore("richiesta_non_valida");
+  const motivo = corpo.motivo ?? "utente";
+  if (motivo !== "utente" && motivo !== "cancellazione_account") return rispostaErrore("richiesta_non_valida");
+  let credenziali: GarminConfigCompleta | null;
+  try {
+    credenziali = deps.credenzialiScollegamento();
+  } catch {
+    credenziali = null;
+  }
+  const d = {
+    ...s.lettura,
+    trasporto: deps.trasporto,
+    uuid: deps.uuid ?? (() => crypto.randomUUID()),
+    credenziali,
+  };
+  return esegui(async () => rispostaJson(200, await scollegaIntegrazioneSpenta(d, s.userId, motivo, s.modo)),
+    async () => ({ connessione: await leggiStato(s.lettura, s.userId) }));
 }
 
 /**
