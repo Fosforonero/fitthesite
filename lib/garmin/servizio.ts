@@ -314,21 +314,45 @@ function fresco(scadeIl: Date, durataS: number, ora: Date): boolean {
 
 /**
  * Revisione R2 (27/11/2026): stato condiviso dalle operazioni di UN lotto del
- * cron delle cancellazioni: scadenza unica e conteggi. Le route HTTP non lo
- * passano, quindi per loro nessun controllo in piu'.
+ * cron delle cancellazioni: scadenza unica, interruttore dei rifiuti del
+ * client e conteggi. Le route HTTP non lo passano, quindi per loro nessun
+ * controllo in piu'.
  */
 export type ControlloCron = {
   scadenza?: ScadenzaCron;
-  conti: { conferme_perse: number };
+  interruttore?: InterruttoreClient;
+  conti: { conferme_perse: number; rifiuti_client: number };
 };
 
 /**
- * Una chiamata a Garmin NON e' partita per una regola del lotto (`tempo`: il
- * residuo del budget non la copre). Nessuna richiesta e' uscita; chi la riceve
- * conta l'operazione come rinviata.
+ * Revisione R2 m4: interruttore dei rifiuti del CLIENT (401, invalid_client,
+ * ...: RFC 6749 §5.2) di un lotto. Conta solo le chiamate al token endpoint,
+ * l'unico che usa le credenziali del client: una DELETE col Bearer non dice
+ * niente sul client e non azzera il conto. Dopo
+ * `POLITICA.rifiutiClientPerFermare` rifiuti consecutivi e' aperto: nessuna
+ * altra chiamata al token endpoint in quel lotto.
+ */
+export class InterruttoreClient {
+  private consecutivi = 0;
+  get aperto(): boolean {
+    return this.consecutivi >= POLITICA.rifiutiClientPerFermare;
+  }
+  get rifiuti(): number {
+    return this.consecutivi;
+  }
+  /** Esito di UNA chiamata al token endpoint. */
+  registra(rifiutoClient: boolean): void {
+    this.consecutivi = rifiutoClient ? this.consecutivi + 1 : 0;
+  }
+}
+
+/**
+ * Una chiamata a Garmin NON e' partita per una regola del lotto: `tempo` (il
+ * residuo del budget non la copre) o `client_rifiutato` (interruttore aperto).
+ * Nessuna richiesta e' uscita.
  */
 export class ChiamataNonTentata extends Error {
-  constructor(public readonly motivo: "tempo") {
+  constructor(public readonly motivo: "tempo" | "client_rifiutato") {
     super(`chiamata_non_tentata_${motivo}`);
     this.name = "ChiamataNonTentata";
   }
@@ -377,6 +401,12 @@ export async function accessTokenValido(
     logGarmin("rinnovo_impossibile", { motivo: "refresh_scaduto" });
     throw new ErroreGarmin("riautorizzazione_necessaria");
   }
+  if (cc?.interruttore?.aperto) {
+    // Revisione R2 m4: con le credenziali del client rifiutate due volte di
+    // fila, nessun'altra chiamata al token endpoint in questo lotto.
+    await d.deposito.rinnovoRilascia(owner, lease, false, null, d.ora());
+    throw new ChiamataNonTentata("client_rifiutato");
+  }
   if (!residuoCopre(cc?.scadenza, 1 + chiamateDopo)) {
     await d.deposito.rinnovoRilascia(owner, lease, false, null, d.ora());
     throw new ChiamataNonTentata("tempo");
@@ -386,10 +416,13 @@ export async function accessTokenValido(
   try {
     nuovo = await rinnovaToken(d.trasporto, cred(d.config),
       decifra(chiave, chiaveId, "refresh", owner, acq.refreshCifrato));
+    cc?.interruttore?.registra(false);
   } catch (e) {
     // Revisione I1 (27/11): solo 400 + invalid_grant (RFC 6749 §5.2) vuol dire
     // «refresh morto». Un 401 o un errore del client NON tocca i token.
     const classe = classificaErroreRinnovo(e);
+    cc?.interruttore?.registra(classe === "client_rifiutato");
+    if (cc && classe === "client_rifiutato") cc.conti.rifiuti_client += 1;
     if (classe === "refresh_rifiutato") {
       await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", d.ora());
       logGarmin("rinnovo_rifiutato", { status: (e as ErroreUpstream).status, codice_oauth: "invalid_grant" });
@@ -789,8 +822,14 @@ export async function revocaGarminPerCancellazioniInSospeso(
   limite = 50,
   scadenza?: ScadenzaCron,
 ) {
-  const conteggi = { confermata: 0, non_confermabile: 0, incerta: 0, nessuna_connessione: 0, errori: 0, rinviati: 0 };
-  const cc: ControlloCron = { scadenza, conti: { conferme_perse: 0 } };
+  const conteggi = {
+    confermata: 0, non_confermabile: 0, incerta: 0, nessuna_connessione: 0, errori: 0, rinviati: 0,
+    /** Revisione R2 m4: cancellazioni il cui rinnovo non e' partito per l'interruttore aperto (incerte, da rifare). */
+    fermate_client: 0,
+  };
+  const cc: ControlloCron = {
+    scadenza, interruttore: new InterruttoreClient(), conti: { conferme_perse: 0, rifiuti_client: 0 },
+  };
   const utenti = await d.deposito.cancellazioniDaRevocare(limite);
   for (const u of utenti) {
     // Revisione I2: una cancellazione puo' chiamare Garmin due volte (rinnovo
@@ -810,12 +849,20 @@ export async function revocaGarminPerCancellazioniInSospeso(
       const r = await scollega(d, u, "cancellazione_account", cc);
       conteggi[r.esitoRevoca] += 1;
     } catch (e) {
-      if (e instanceof ChiamataNonTentata) conteggi.rinviati += 1;
+      if (e instanceof ChiamataNonTentata) {
+        if (e.motivo === "tempo") conteggi.rinviati += 1;
+        else conteggi.fermate_client += 1;
+      }
       else if (e instanceof ErroreGarmin && e.codice === "revoca_remota_incerta") conteggi.incerta += 1;
       else conteggi.errori += 1;
     }
   }
   const esito = { ...conteggi, ...cc.conti };
+  if (cc.interruttore?.aperto) {
+    logGarmin("cancellazioni_garmin_interrotte", {
+      motivo: "credenziali_client_rifiutate", rifiuti: cc.interruttore.rifiuti,
+    });
+  }
   logGarmin("cancellazioni_garmin", { utenti: utenti.length, ...esito });
   return esito;
 }
