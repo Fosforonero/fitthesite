@@ -9,7 +9,7 @@
 --     -f supabase/rollback/20261127200000_garmin_revoche_pendenti_rollback.sql
 --
 -- COSA RIMUOVE: i due trigger (privacy_consents, connessioni), le due funzioni
--- trigger, le 8 funzioni public.garmin_revoca_* / garmin_revoche_* e le
+-- trigger, le 9 funzioni public.garmin_revoca_* / garmin_revoche_* e le
 -- tabelle garmin_privato.revoche_pendenti e revoche_esiti.
 -- ATTENZIONE: le righe ancora in revoche_pendenti sono revoche presso Garmin
 -- non ancora fatte. Prima di eseguirlo: `select count(*) from
@@ -32,5 +32,6 @@ drop function if exists public.garmin_revoca_rinvia(uuid, uuid, text, timestampt
 drop function if exists public.garmin_revoche_scadute(timestamptz);
 drop function if exists public.garmin_revoche_deregistrate(text[], timestamptz);
 drop function if exists public.garmin_revoche_stato(timestamptz);
+drop function if exists public.garmin_revoche_perse_da_segnalare(timestamptz);
 drop table if exists garmin_privato.revoche_pendenti;
 drop table if exists garmin_privato.revoche_esiti;

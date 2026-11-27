@@ -63,7 +63,9 @@ create table garmin_privato.revoche_esiti (
   giorno date not null,
   esito text not null check (esito in (
     'confermata', 'gia_deregistrata', 'refresh_morto', 'refresh_scaduto',
-    'superata_nuovo_collegamento', 'deregistrazione_ricevuta', 'esaurita', 'persa_in_cascata')),
+    'superata_nuovo_collegamento', 'deregistrazione_ricevuta', 'esaurita', 'persa_in_cascata',
+    -- 28/11: quante perse in cascata il cron ha gia' segnalato con un avviso (contatore interno).
+    'persa_segnalata')),
   conteggio integer not null check (conteggio >= 0),
   primary key (giorno, esito)
 );
@@ -295,7 +297,45 @@ as $$
                            where v.scade_il <= p_ora + interval '24 hours'),
     'esiti_30_giorni', coalesce((select jsonb_object_agg(x.esito, x.n) from (
         select e.esito, sum(e.conteggio)::integer as n from garmin_privato.revoche_esiti e
-         where e.giorno >= (p_ora at time zone 'UTC')::date - 30 group by e.esito) x), '{}'::jsonb));
+         where e.giorno >= (p_ora at time zone 'UTC')::date - 30 and e.esito <> 'persa_segnalata'
+         group by e.esito) x), '{}'::jsonb));
+$$;
+
+-- 28/11/2026 (revisione R2, m4): revoche perse nella cascata NON ancora
+-- segnalate. Il cron orario le chiede a ogni esecuzione e, se ce ne sono, da'
+-- un avviso nei log; qui si segnano come segnalate, cosi' l'avviso esce una
+-- volta per perdita. Si guardano oggi e ieri (UTC): una perdita delle 23:59
+-- si segnala anche se il cron dopo gira alle 00:07. Solo numeri.
+create or replace function public.garmin_revoche_perse_da_segnalare(p_ora timestamptz)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_oggi date := (p_ora at time zone 'UTC')::date;
+  v_nuove integer := 0;
+  r record;
+begin
+  -- Due esecuzioni concorrenti del cron: una sola conta le stesse perse.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('garmin:revoche_perse_da_segnalare', 0));
+  for r in
+    select g.giorno,
+           coalesce((select e.conteggio from garmin_privato.revoche_esiti e
+                      where e.giorno = g.giorno and e.esito = 'persa_in_cascata'), 0) as perse,
+           coalesce((select e.conteggio from garmin_privato.revoche_esiti e
+                      where e.giorno = g.giorno and e.esito = 'persa_segnalata'), 0) as segnalate
+      from (values (v_oggi - 1), (v_oggi)) as g(giorno)
+  loop
+    if r.perse > r.segnalate then
+      v_nuove := v_nuove + (r.perse - r.segnalate);
+      insert into garmin_privato.revoche_esiti as e (giorno, esito, conteggio)
+      values (r.giorno, 'persa_segnalata', r.perse)
+      on conflict (giorno, esito) do update set conteggio = excluded.conteggio;
+    end if;
+  end loop;
+  return jsonb_build_object('esito', 'ok', 'nuove', v_nuove);
+end;
 $$;
 
 -- ── Stop alla richiesta di cancellazione dal sito ───────────────────────────
@@ -401,8 +441,8 @@ begin
   select count(*) into v_funzioni
     from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and (p.proname like 'garmin\_revoca\_%' or p.proname like 'garmin\_revoche\_%');
-  if v_funzioni <> 8 then
-    raise exception 'GARMIN 193: attese 8 funzioni garmin_revoc*, trovate %', v_funzioni;
+  if v_funzioni <> 9 then
+    raise exception 'GARMIN 193: attese 9 funzioni garmin_revoc*, trovate %', v_funzioni;
   end if;
 
   select count(*) into v_falle

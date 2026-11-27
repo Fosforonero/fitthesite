@@ -188,7 +188,9 @@ export type DipendenzeCronRevoche = {
  * Fasi, dentro un budget unico di `POLITICA.budgetCronMs`, ciascuna protetta
  * (revisione M1, 27/11 sera: un errore in una fase non ferma le altre):
  *  1. SEMPRE, anche senza credenziali: righe scadute cancellate, avviso
- *     `revoche_garmin_esaurite`;
+ *     `revoche_garmin_esaurite` (se la pulizia fallisce: avviso
+ *     `revoche_garmin_pulizia_fallita`); poi le revoche perse nella cascata
+ *     non ancora segnalate, avviso `revoche_garmin_perse_in_cascata`;
  *  2. senza credenziali ci si ferma qui: nessuna chiamata, 503 con il
  *     conteggio dedicato `senza_credenziali` (avviso
  *     `revoche_garmin_senza_credenziali`);
@@ -230,6 +232,22 @@ export async function gestisciCronRevoche(req: Request, d: DipendenzeCronRevoche
   } catch {
     fasiInErrore.push("pulizia");
     corpo.pulizia = "errore_interno";
+    // Revisione R2 m4 (28/11): se la pulizia fallisce le righe scadute (token
+    // cifrati e ID Garmin) restano oltre i 7 giorni: avviso filtrabile.
+    avvisoGarmin("revoche_garmin_pulizia_fallita");
+  }
+
+  // Revisione R2 m4 (28/11): revoche perse nella cascata (account cancellato
+  // prima del passaggio alla coda) non ancora segnalate: un avviso per
+  // perdita. Anche senza credenziali; protetta come le altre fasi.
+  try {
+    const nuove = await deposito.revochePerseDaSegnalare(ora());
+    if (nuove > 0) {
+      corpo.perse_in_cascata = nuove;
+      avvisoGarmin("revoche_garmin_perse_in_cascata", { nuove });
+    }
+  } catch {
+    fasiInErrore.push("perse_in_cascata");
   }
 
   if (!credenziali) {

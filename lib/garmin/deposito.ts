@@ -142,6 +142,11 @@ export interface DepositoRevoche {
   /** Cancella le righe di questi utenti Garmin (deregistrazione ricevuta); restituisce quante. */
   revocheDeregistrate(garminUserIds: string[], ora: Date): Promise<number>;
   revocheStato(ora: Date): Promise<StatoCodaRevoche>;
+  /**
+   * 28/11/2026 (revisione R2, m4): revoche perse nella cascata non ancora
+   * segnalate (oggi e ieri, UTC); da qui risultano segnalate. Solo un numero.
+   */
+  revochePerseDaSegnalare(ora: Date): Promise<number>;
 }
 
 export type DepositoGarminCompleto = DepositoGarmin & DepositoRevoche;
@@ -454,6 +459,12 @@ export class DepositoSql implements DepositoGarmin, DepositoRevoche {
     const j = await this.chiama("garmin_revoche_deregistrate", { p_garmin_ids: ids, p_ora: iso(ora) });
     if (esito(j) !== "ok") throw new Error("deposito_esito_inatteso");
     return num(j.chiuse);
+  }
+
+  async revochePerseDaSegnalare(ora: Date) {
+    const j = await this.chiama("garmin_revoche_perse_da_segnalare", { p_ora: iso(ora) });
+    if (esito(j) !== "ok") throw new Error("deposito_esito_inatteso");
+    return num(j.nuove);
   }
 
   async revocheStato(ora: Date): Promise<StatoCodaRevoche> {

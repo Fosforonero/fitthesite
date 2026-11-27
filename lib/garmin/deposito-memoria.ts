@@ -330,6 +330,16 @@ export class DepositoMemoria implements DepositoGarmin, DepositoRevoche {
     return n;
   }
 
+  /** Perse gia' segnalate (simula `persa_segnalata`, senza il giorno). */
+  private perseSegnalate = 0;
+
+  async revochePerseDaSegnalare(_ora: Date) {
+    const perse = this.esiti.get("persa_in_cascata") ?? 0;
+    const nuove = Math.max(0, perse - this.perseSegnalate);
+    this.perseSegnalate = Math.max(perse, this.perseSegnalate);
+    return nuove;
+  }
+
   async revocheStato(ora: Date): Promise<StatoCodaRevoche> {
     const entro = piu(ora, 86_400);
     return {
