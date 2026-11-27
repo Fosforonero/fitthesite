@@ -1,0 +1,381 @@
+/**
+ * 193 (27/11/2026, mandato di Matteo): revoca Garmin alla RICHIESTA di
+ * cancellazione dell'account, con una coda di revoche pendenti.
+ *
+ * Perche' [DOC Garmin OAuth2 PKCE 2.0 §6]: «This endpoint must be called if
+ * the 3rd party website or application provides a "Delete My Account" or
+ * "Disconnect" mechanism». La cascata da auth.users cancella la connessione
+ * coi token (app: `delete_current_user`, subito; sito: `gdpr_process_deletions`
+ * dopo 24 ore). Se Garmin non risponde in quel momento la revoca andrebbe persa.
+ *
+ * Come:
+ *  1. STOP. La connessione esce da `attiva` (ingestione e rinnovi ordinari la
+ *     scartano): `scollegaInizia`, e per il sito anche il trigger su
+ *     privacy_consents della migrazione 20261127200000.
+ *  2. PASSAGGIO ALLA CODA, PRIMA della chiamata a Garmin: i token si
+ *     ricifrano legati all'ID della riga (non all'account) e la connessione si
+ *     chiude nella stessa transazione. Cosi' la riga sopravvive alla cascata,
+ *     anche se l'app chiama `delete_current_user` mentre la revoca e' in volo.
+ *  3. PRIMO TENTATIVO subito, poi tentativi automatici dal cron orario
+ *     `garmin-revoche` con backoff (1, 2, 4, 8, 16 ore, poi ogni 24) fino a una
+ *     scadenza esplicita: 7 giorni, o prima se i token muoiono prima. Sette
+ *     giorni = la finestra in cui Garmin stesso ritenta le sue consegne
+ *     [DOC Health API 2.1 §4 «Re-try logic»: «once per hour for up to 7 days»].
+ *  4. CONCLUSIONE: riuscita (2xx), registrazione gia' assente (401/403/404),
+ *     refresh morto (400 invalid_grant, RFC 6749 §5.2), refresh scaduto,
+ *     account Garmin ricollegato, deregistrazione ricevuta, scadenza: la riga
+ *     (token compresi) si cancella subito. Alla scadenza: avviso nei log e
+ *     conteggio `esaurita` nella riga di stato.
+ *
+ * Log e risposte: solo codici e conteggi. Mai token, ID Garmin, ID FitMesh o
+ * l'ID della riga.
+ */
+import { POLITICA, margineRinnovoS, type GarminConfig } from "./config";
+import { classificaErroreRinnovo, revocaRegistrazione, rinnovaToken, type InsiemeToken } from "./client-oauth";
+import { cifra, decifra } from "./cripto";
+import type {
+  DepositoGarminCompleto, EsitoChiusuraRevoca, NuoviToken, RevocaPresa, StatoCodaRevoche,
+} from "./deposito";
+import { ErroreGarmin } from "./errori";
+import { avvisoGarmin, logGarmin } from "./registro";
+import {
+  InterruttoreClient, leggiStato, residuoCopre, type Connessione, type DipendenzeServizio, type ScadenzaCron,
+} from "./servizio";
+
+export const POLITICA_REVOCHE = {
+  /** Scadenza massima di una riga: la finestra dei ritentativi di Garmin (Health API 2.1 §4). */
+  durataMassimaS: 7 * 86_400,
+  /** Primo ritardo dopo un tentativo fallito; poi raddoppia. */
+  primoRitardoS: 3_600,
+  /** Ritardo massimo fra due tentativi. */
+  ritardoMassimoS: 86_400,
+  /** L'ultimo tentativo cade almeno un'ora prima della scadenza (il cron e' orario). */
+  ultimoTentativoPrimaS: 3_600,
+  /** Lease sulla riga: piu' lunga di rinnovo + DELETE (2 x 15 s) + salvataggi. */
+  leaseS: 60,
+  /** Righe tentate al massimo per esecuzione del cron. */
+  righePerCron: 25,
+  /** Cancellazioni dal sito passate alla coda al massimo per esecuzione. */
+  cancellazioniPerCron: 50,
+  /** Guasti di Garmin DI FILA dopo i quali il lotto si ferma (Garmin giu': inutile insistere). */
+  guastiPerFermare: 2,
+} as const;
+
+/** Ritardo dopo il tentativo numero `tentativi` (1 = il primo). */
+export function ritardoDopo(tentativi: number): number {
+  const n = Math.max(1, Math.floor(tentativi));
+  return Math.min(POLITICA_REVOCHE.primoRitardoS * 2 ** (n - 1), POLITICA_REVOCHE.ritardoMassimoS);
+}
+
+/**
+ * Scadenza della riga: 7 giorni, ma non oltre l'ultimo token utile (refresh o
+ * access, il piu' lontano): dopo, la DELETE non si potrebbe piu' autenticare.
+ */
+export function scadenzaRevoca(ora: Date, t: { refreshScadeIl: Date; accessScadeIl: Date }): Date {
+  const massima = ora.getTime() + POLITICA_REVOCHE.durataMassimaS * 1000;
+  const token = Math.max(t.refreshScadeIl.getTime(), t.accessScadeIl.getTime());
+  return new Date(Math.min(massima, token));
+}
+
+function prossimoTentativo(ora: Date, tentativiDopo: number, scadeIl: Date): Date {
+  const ultimo = scadeIl.getTime() - POLITICA_REVOCHE.ultimoTentativoPrimaS * 1000;
+  const p = Math.min(ora.getTime() + ritardoDopo(tentativiDopo) * 1000, ultimo);
+  return new Date(p <= ora.getTime() ? scadeIl.getTime() : p);
+}
+
+/**
+ * Stato della revoca Garmin per i messaggi all'utente (contratto in
+ * GARMIN-POLAR.md, «Revoca alla cancellazione dell'account»):
+ *  - `completata`: Garmin ha confermato la DELETE registration;
+ *  - `non_necessaria`: nessuna connessione, oppure Garmin dice che la
+ *    registrazione non c'e' piu' / non accetta piu' il nostro accesso;
+ *  - `non_possibile`: il nostro accesso e' morto (refresh rifiutato o scaduto):
+ *    con le nostre credenziali non si puo' revocare, l'utente puo' farlo in
+ *    Garmin Connect;
+ *  - `in_corso`: non ancora confermata, tentativi automatici fino a
+ *    `tentativiAutomaticiFinoAl`.
+ * «Non riuscita entro la scadenza» non arriva mai all'utente: alla scadenza
+ * l'account non esiste piu'. Si vede solo nella riga di stato (`esaurita`).
+ */
+export type StatoRevocaGarmin = "completata" | "non_necessaria" | "non_possibile" | "in_corso";
+export type RevocaGarmin = { stato: StatoRevocaGarmin; tentativiAutomaticiFinoAl: string | null };
+
+export type DipendenzeRevoca = Omit<DipendenzeServizio, "deposito"> & { deposito: DepositoGarminCompleto };
+
+type ConfigCompleta = Extract<GarminConfig, { completa: true }>;
+
+/** Stato condiviso di UN'esecuzione (cron) o di una richiesta (route: senza scadenza). */
+export type ControlloRevoche = {
+  scadenza?: ScadenzaCron;
+  interruttore: InterruttoreClient;
+  guastiDiFila: number;
+  interruzione: "nessuna" | "tempo" | "client_rifiutato" | "garmin_non_raggiungibile";
+};
+
+export function nuovoControllo(scadenza?: ScadenzaCron): ControlloRevoche {
+  return { scadenza, interruttore: new InterruttoreClient(), guastiDiFila: 0, interruzione: "nessuna" };
+}
+
+const fresco = (scadeIl: Date, durataS: number, ora: Date) =>
+  ora.getTime() < scadeIl.getTime() - margineRinnovoS(durataS) * 1000;
+
+function cifraPerRiga(c: ConfigCompleta, riga: string, access: string, refresh: string,
+  accessScadeIl: Date, accessDurataS: number, refreshScadeIl: Date): NuoviToken {
+  return {
+    accessCifrato: cifra(c.chiave, c.chiaveId, "revoca_access", riga, access),
+    refreshCifrato: cifra(c.chiave, c.chiaveId, "revoca_refresh", riga, refresh),
+    chiaveId: c.chiaveId, accessScadeIl, accessDurataS, refreshScadeIl,
+  };
+}
+
+export type EsitoTentativo =
+  | { esito: "nessuna" }
+  | { esito: "chiusa"; motivo: EsitoChiusuraRevoca }
+  | { esito: "rinviata"; motivo: string; scadeIl: Date }
+  | { esito: "non_tentata"; motivo: "tempo" | "client_rifiutato"; scadeIl: Date };
+
+const GUASTI: ReadonlySet<string> = new Set(["garmin_non_raggiungibile", "revoca_incerta"]);
+
+/**
+ * Un tentativo su UNA riga: quella indicata (primo tentativo alla richiesta)
+ * o la piu' in ritardo fra le dovute (`riga` = null, dal cron).
+ */
+export async function tentaRevocaPendente(
+  d: DipendenzeRevoca, riga: string | null, cc: ControlloRevoche,
+): Promise<EsitoTentativo> {
+  const ora = d.ora();
+  const lease = d.uuid();
+  const p = await d.deposito.revocaPrendi(riga, lease, ora, POLITICA_REVOCHE.leaseS);
+  if (!p) return { esito: "nessuna" };
+  const { chiave, chiaveId } = d.config;
+
+  const chiudi = async (motivo: EsitoChiusuraRevoca): Promise<EsitoTentativo> => {
+    const r = await d.deposito.revocaChiudi(p.riga, lease, motivo, d.ora());
+    if (r === "lease_persa") logGarmin("revoca_chiusura_persa", { motivo });
+    cc.guastiDiFila = 0;
+    return { esito: "chiusa", motivo };
+  };
+  const rinvia = async (motivo: string): Promise<EsitoTentativo> => {
+    const adesso = d.ora();
+    await d.deposito.revocaRinvia(p.riga, lease, motivo, prossimoTentativo(adesso, p.tentativi + 1, p.scadeIl), true, adesso);
+    cc.guastiDiFila = GUASTI.has(motivo) ? cc.guastiDiFila + 1 : 0;
+    if (cc.guastiDiFila >= POLITICA_REVOCHE.guastiPerFermare) cc.interruzione = "garmin_non_raggiungibile";
+    return { esito: "rinviata", motivo, scadeIl: p.scadeIl };
+  };
+  const rimanda = async (motivo: "tempo" | "client_rifiutato"): Promise<EsitoTentativo> => {
+    const adesso = d.ora();
+    await d.deposito.revocaRinvia(p.riga, lease, motivo === "tempo" ? "rinviata_tempo" : "rinviata_client", adesso, false, adesso);
+    return { esito: "non_tentata", motivo, scadeIl: p.scadeIl };
+  };
+
+  if (p.superata) return chiudi("superata_nuovo_collegamento");
+
+  let access: string | null = null;
+  try {
+    if (fresco(p.accessScadeIl, p.accessDurataS, ora)) {
+      access = decifra(chiave, chiaveId, "revoca_access", p.riga, p.accessCifrato);
+    }
+  } catch {
+    // Chiave cambiata o configurata male: la riga resta (con la chiave giusta
+    // si potra' ancora revocare) e conta un tentativo.
+    return rinvia("cifrato_illeggibile");
+  }
+
+  if (access === null) {
+    if (p.refreshScadeIl.getTime() <= ora.getTime()) return chiudi("refresh_scaduto");
+    if (cc.interruttore.aperto) return rimanda("client_rifiutato");
+    if (!residuoCopre(cc.scadenza, 2)) return rimanda("tempo");
+    let refresh: string;
+    try {
+      refresh = decifra(chiave, chiaveId, "revoca_refresh", p.riga, p.refreshCifrato);
+    } catch {
+      return rinvia("cifrato_illeggibile");
+    }
+    let nuovo: InsiemeToken;
+    try {
+      nuovo = await rinnovaToken(d.trasporto, { clientId: d.config.clientId, clientSecret: d.config.clientSecret,
+        metodo: d.config.tokenAuthMethod }, refresh);
+      cc.interruttore.registra(false);
+    } catch (e) {
+      const classe = classificaErroreRinnovo(e);
+      cc.interruttore.registra(classe === "client_rifiutato");
+      if (cc.interruttore.aperto) cc.interruzione = "client_rifiutato";
+      if (classe === "refresh_rifiutato") return chiudi("refresh_morto");
+      if (classe === "client_rifiutato") return rinvia("client_rifiutato");
+      if (classe === "conferma_persa") return rinvia("conferma_persa");
+      return rinvia("garmin_non_raggiungibile");
+    }
+    // Garmin ha emesso un refresh NUOVO (PKCE 2.0 §3): si salva subito sulla riga.
+    const oraNuovo = d.ora();
+    const t = cifraPerRiga(d.config, p.riga, nuovo.accessToken, nuovo.refreshToken,
+      new Date(oraNuovo.getTime() + nuovo.expiresIn * 1000), nuovo.expiresIn,
+      new Date(oraNuovo.getTime() + nuovo.refreshExpiresIn * 1000));
+    let salvato: "ok" | "lease_persa";
+    try {
+      salvato = await d.deposito.revocaRinnovata(p.riga, lease, p.versione, t, oraNuovo);
+    } catch {
+      salvato = "lease_persa";
+    }
+    if (salvato !== "ok") logGarmin("revoca_rinnovo_non_salvato");
+    access = nuovo.accessToken;
+  }
+
+  if (!residuoCopre(cc.scadenza, 1)) return rimanda("tempo");
+  const r = await revocaRegistrazione(d.trasporto, access);
+  if (r === "confermata") return chiudi("confermata");
+  // 401/403/404: la registrazione non c'e' piu' o Garmin non accetta piu'
+  // questo accesso (consenso gia' ritirato in Garmin Connect).
+  if (r === "non_confermabile") return chiudi("gia_deregistrata");
+  return rinvia("revoca_incerta");
+}
+
+export type EsitoRevocaCancellazione = {
+  esitoRevoca: "confermata" | "non_confermabile" | "nessuna_connessione" | "in_coda";
+  revocaGarmin: RevocaGarmin;
+  connessione: Connessione;
+};
+
+function daTentativo(t: EsitoTentativo): Pick<EsitoRevocaCancellazione, "esitoRevoca" | "revocaGarmin"> {
+  if (t.esito === "chiusa") {
+    if (t.motivo === "confermata") return { esitoRevoca: "confermata", revocaGarmin: { stato: "completata", tentativiAutomaticiFinoAl: null } };
+    const stato: StatoRevocaGarmin = t.motivo === "gia_deregistrata" || t.motivo === "superata_nuovo_collegamento"
+      ? "non_necessaria" : "non_possibile";
+    return { esitoRevoca: "non_confermabile", revocaGarmin: { stato, tentativiAutomaticiFinoAl: null } };
+  }
+  const fino = t.esito === "nessuna" ? null : t.scadeIl.toISOString();
+  return { esitoRevoca: "in_coda", revocaGarmin: { stato: "in_corso", tentativiAutomaticiFinoAl: fino } };
+}
+
+/**
+ * Alla RICHIESTA di cancellazione dell'account (route DELETE con
+ * `motivo: "cancellazione_account"`, cron per le richieste dal sito): stop,
+ * passaggio alla coda, primo tentativo (`tentare` = false: solo passaggio).
+ */
+export async function revocaPerCancellazioneAccount(
+  d: DipendenzeRevoca, owner: string, cc: ControlloRevoche = nuovoControllo(), tentare = true,
+): Promise<EsitoRevocaCancellazione> {
+  const ini = await d.deposito.scollegaInizia(owner, d.ora(), POLITICA.stalloScollegamentoS);
+  if (ini.esito === "nessuna_connessione") {
+    return { esitoRevoca: "nessuna_connessione", revocaGarmin: { stato: "non_necessaria", tentativiAutomaticiFinoAl: null },
+      connessione: await leggiStato(d, owner) };
+  }
+  if (ini.esito === "chiusa_senza_token") {
+    logGarmin("revoca_cancellazione", { esito: "senza_token" });
+    return { esitoRevoca: "non_confermabile", revocaGarmin: { stato: "non_possibile", tentativiAutomaticiFinoAl: null },
+      connessione: await leggiStato(d, owner) };
+  }
+  if (ini.esito === "gia_in_corso") throw new ErroreGarmin("scollegamento_gia_in_corso");
+
+  const ora = d.ora();
+  const lease = d.uuid();
+  const incerta = async (motivo: string): Promise<never> => {
+    await d.deposito.scollegaEsito(owner, ini.generazione, "incerta", "revoca_remota_incerta", d.ora());
+    logGarmin("revoca_cancellazione", { esito: "non_accodata", motivo });
+    throw new ErroreGarmin("revoca_remota_incerta");
+  };
+  const acq = await d.deposito.rinnovoAcquisisci(owner, lease, ora, POLITICA.leaseRinnovoS);
+  if (acq.esito !== "ok") return incerta(acq.esito);
+
+  const scadeIl = scadenzaRevoca(ora, acq);
+  if (scadeIl.getTime() <= ora.getTime()) {
+    // Access e refresh entrambi scaduti: con le nostre credenziali non si
+    // puo' piu' revocare. Si chiude senza chiamare Garmin.
+    await d.deposito.scollegaEsito(owner, ini.generazione, "non_confermabile", "riautorizzazione_necessaria", d.ora());
+    logGarmin("revoca_cancellazione", { esito: "token_scaduti" });
+    return { esitoRevoca: "non_confermabile", revocaGarmin: { stato: "non_possibile", tentativiAutomaticiFinoAl: null },
+      connessione: await leggiStato(d, owner) };
+  }
+
+  const riga = d.uuid();
+  let t: NuoviToken;
+  try {
+    const { chiave, chiaveId } = d.config;
+    t = cifraPerRiga(d.config, riga,
+      decifra(chiave, chiaveId, "access", owner, acq.accessCifrato),
+      decifra(chiave, chiaveId, "refresh", owner, acq.refreshCifrato),
+      acq.accessScadeIl, acq.accessDurataS, acq.refreshScadeIl);
+  } catch {
+    await d.deposito.rinnovoRilascia(owner, lease, false, null, d.ora());
+    return incerta("cifrato_illeggibile");
+  }
+  const ap = await d.deposito.revocaApri(owner, lease, acq.versioneToken, riga, t, scadeIl, d.ora());
+  if (ap !== "ok") {
+    await d.deposito.rinnovoRilascia(owner, lease, false, null, d.ora());
+    return incerta("superata");
+  }
+  logGarmin("revoca_accodata", { tentativo: ini.tentativo });
+
+  const esito: EsitoTentativo = tentare && cc.interruzione === "nessuna"
+    ? await tentaRevocaPendente(d, riga, cc)
+    : { esito: "non_tentata", motivo: "tempo", scadeIl };
+  const out = daTentativo(esito);
+  logGarmin("revoca_cancellazione", { esito: out.revocaGarmin.stato });
+  return { ...out, connessione: await leggiStato(d, owner) };
+}
+
+export type ContiCoda = {
+  esaurite: number; prese: number; confermate: number; gia_deregistrate: number; refresh_morti: number;
+  refresh_scaduti: number; superate: number; rinviate: number; non_tentate: number;
+};
+
+const CHIAVE_CHIUSURA: Record<EsitoChiusuraRevoca, keyof ContiCoda> = {
+  confermata: "confermate", gia_deregistrata: "gia_deregistrate", refresh_morto: "refresh_morti",
+  refresh_scaduto: "refresh_scaduti", superata_nuovo_collegamento: "superate",
+};
+
+/** Passo del cron: chiude le scadute (con avviso), poi tenta le righe dovute. */
+export async function svuotaRevochePendenti(
+  d: DipendenzeRevoca, cc: ControlloRevoche = nuovoControllo(), limite: number = POLITICA_REVOCHE.righePerCron,
+): Promise<ContiCoda> {
+  const c: ContiCoda = { esaurite: 0, prese: 0, confermate: 0, gia_deregistrate: 0, refresh_morti: 0,
+    refresh_scaduti: 0, superate: 0, rinviate: 0, non_tentate: 0 };
+  c.esaurite = await d.deposito.revocheScadute(d.ora());
+  if (c.esaurite > 0) avvisoGarmin("revoche_garmin_esaurite", { righe: c.esaurite });
+  for (let i = 0; i < limite && cc.interruzione === "nessuna"; i += 1) {
+    if (!residuoCopre(cc.scadenza, 2)) { cc.interruzione = "tempo"; break; }
+    const t = await tentaRevocaPendente(d, null, cc);
+    if (t.esito === "nessuna") break;
+    c.prese += 1;
+    if (t.esito === "chiusa") c[CHIAVE_CHIUSURA[t.motivo]] += 1;
+    else if (t.esito === "rinviata") c.rinviate += 1;
+    else {
+      c.non_tentate += 1;
+      if (cc.interruzione === "nessuna") cc.interruzione = t.motivo;
+      break;
+    }
+  }
+  return c;
+}
+
+export type ContiCancellazioni = {
+  richieste: number; completate: number; non_necessarie: number; non_possibili: number; in_coda: number; errori: number;
+};
+
+/**
+ * Passo del cron per le richieste fatte dal SITO (privacy_consents) che non
+ * sono ancora passate dalla route: passaggio alla coda e primo tentativo,
+ * entro le 24 ore prima della cascata (circa 24 esecuzioni orarie).
+ */
+export async function accodaCancellazioniInSospeso(
+  d: DipendenzeRevoca, cc: ControlloRevoche = nuovoControllo(),
+): Promise<ContiCancellazioni> {
+  const c: ContiCancellazioni = { richieste: 0, completate: 0, non_necessarie: 0, non_possibili: 0, in_coda: 0, errori: 0 };
+  const utenti = await d.deposito.cancellazioniDaRevocare(POLITICA_REVOCHE.cancellazioniPerCron);
+  c.richieste = utenti.length;
+  for (const u of utenti) {
+    if (!residuoCopre(cc.scadenza, 2)) { if (cc.interruzione === "nessuna") cc.interruzione = "tempo"; break; }
+    try {
+      const r = await revocaPerCancellazioneAccount(d, u, cc, cc.interruzione === "nessuna");
+      const s = r.revocaGarmin.stato;
+      if (s === "completata") c.completate += 1;
+      else if (s === "non_necessaria") c.non_necessarie += 1;
+      else if (s === "non_possibile") c.non_possibili += 1;
+      else c.in_coda += 1;
+    } catch {
+      c.errori += 1;
+    }
+  }
+  return c;
+}
+
+export type { StatoCodaRevoche, RevocaPresa };

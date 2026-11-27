@@ -40,6 +40,13 @@ export type DipendenzeRicezione = {
   verificatore: VerificatoreMittente;
   deposito: () => DepositoIngestione;
   ora: () => Date;
+  /**
+   * 27/11/2026: dopo una deregistrazione SALVATA, chiude le revoche pendenti
+   * di quegli utenti Garmin (la registrazione non c'e' piu': OAuth2 PKCE 2.0
+   * §7). Facoltativa; un suo errore non cambia l'ACK (la ricevuta e' gia'
+   * persistita) e la riga si chiudera' comunque al tentativo dopo (404/401).
+   */
+  chiudiRevoche?: (garminUserIds: string[], ora: Date) => Promise<number>;
 };
 
 const RE_UTENTE_GARMIN = /^[A-Za-z0-9-]{1,128}$/;
@@ -161,6 +168,14 @@ export async function riceviNotifica(
     const r = await d.deposito().ricevi(tipo, hash, grezzo.byteLength, diviso.voci, diviso.scartate, d.ora());
     const scartate = Object.values(r.scartate).reduce((a, b) => a + b, 0);
     logGarmin("notifica_ricevuta", { tipo: tipoLog(tipo), esito: r.esito, accodate: r.accodate, scartate });
+    if (tipo === "deregistrations" && d.chiudiRevoche && diviso.voci.length > 0) {
+      try {
+        const chiuse = await d.chiudiRevoche([...new Set(diviso.voci.map((v) => v.garminUserId))], d.ora());
+        if (chiuse > 0) logGarmin("revoche_deregistrate", { chiuse });
+      } catch {
+        logGarmin("revoche_deregistrate_non_chiuse");
+      }
+    }
     // 6. ACK.
     return rispostaJson(200, { esito: r.esito });
   } catch {

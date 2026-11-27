@@ -183,10 +183,16 @@ describe("route pubbliche: cancelli prima del corpo", () => {
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ contractVersion: 1, esito: "accodata" });
     expect(creaAdmin).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledTimes(1);
+    // 27/11/2026: dopo una deregistrazione SALVATA, la chiusura delle revoche
+    // pendenti di quell'utente Garmin, sullo stesso client.
+    expect(rpc).toHaveBeenCalledTimes(nome === "deregistrations" ? 2 : 1);
     const [fn, args] = rpc.mock.calls[0];
     expect(fn).toBe("garmin_ing_ricevi");
     expect(args).toMatchObject({ p_tipo: TIPO_ROUTE[nome], p_voci: [{ garmin_user_id: U1 }] });
+    if (nome === "deregistrations") {
+      expect(rpc.mock.calls[1][0]).toBe("garmin_revoche_deregistrate");
+      expect(rpc.mock.calls[1][1]).toMatchObject({ p_garmin_ids: [U1] });
+    }
     expect(fetchFinto).not.toHaveBeenCalled();
     nessunaFuga();
   });

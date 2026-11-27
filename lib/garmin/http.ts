@@ -20,7 +20,8 @@ import {
   utenteGarminAmmesso,
 } from "./config";
 import { casuale43 } from "./cripto";
-import type { DepositoGarmin } from "./deposito";
+import type { DepositoGarminCompleto } from "./deposito";
+import { revocaPerCancellazioneAccount, type DipendenzeRevoca } from "./revoche";
 import type { DepositoLetturaDati } from "./ingestione/deposito-ingestione";
 import { intervalloValido, versoApp } from "./ingestione/lettura";
 import { CODICI_ERRORE, ErroreGarmin, type CodiceErroreGarmin } from "./errori";
@@ -63,7 +64,8 @@ export type DipendenzeRoute = {
    */
   credenzialiScollegamento: () => GarminConfigCompleta | null;
   autentica: (req: Request) => Promise<EsitoAutenticazione>;
-  deposito: () => DepositoGarmin;
+  /** 27/11/2026: anche la coda delle revoche (cancellazione dell'account). */
+  deposito: () => DepositoGarminCompleto;
   trasporto: TrasportoGarmin;
   ora?: () => Date;
   casuale?: () => string;
@@ -96,7 +98,7 @@ export function rispostaErrore(
 
 type Preparato =
   | { risposta: Response; codice: CodiceErroreGarmin }
-  | { userId: string; ammesso: boolean; servizio: DipendenzeServizio };
+  | { userId: string; ammesso: boolean; servizio: DipendenzeRevoca };
 
 /**
  * Chi passa il controllo di disponibilita' (193, scelta A):
@@ -131,7 +133,7 @@ async function prepara(
   if ("errore" in a) return errore(a.errore);
   const ammesso = utenteGarminAmmesso(deps.disponibilita(), a.userId);
   if (!ammesso && ammissione === "solo_ammessi") return errore("garmin_non_disponibile");
-  const servizio: DipendenzeServizio = {
+  const servizio: DipendenzeRevoca = {
     config: cfg,
     deposito: deps.deposito(),
     trasporto: deps.trasporto,
@@ -333,6 +335,20 @@ export async function gestisciScollegamento(req: Request, deps: DipendenzeRoute)
   if (!corpo) return rispostaErrore("richiesta_non_valida");
   const motivo = corpo.motivo ?? "utente";
   if (motivo !== "utente" && motivo !== "cancellazione_account") return rispostaErrore("richiesta_non_valida");
+  if (motivo === "cancellazione_account") {
+    // 193 (27/11/2026): alla richiesta di cancellazione dell'account la revoca
+    // passa dalla coda (lib/garmin/revoche.ts). Non riuscita subito: 502
+    // `revoca_remota_incerta` come prima, con `revocaGarmin` (stato e fine dei
+    // tentativi automatici, campo nuovo) e `riprovabile: false`: riprovare
+    // dall'app non serve, ci pensano i tentativi automatici.
+    return esegui(async () => {
+      const r = await revocaPerCancellazioneAccount(p.servizio, p.userId);
+      if (r.esitoRevoca === "in_coda") {
+        return rispostaErrore("revoca_remota_incerta", false, { revocaGarmin: r.revocaGarmin, connessione: r.connessione });
+      }
+      return rispostaJson(200, { esitoRevoca: r.esitoRevoca, revocaGarmin: r.revocaGarmin, connessione: r.connessione });
+    }, async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+  }
   return esegui(async () => rispostaJson(200, await scollega(p.servizio, p.userId, motivo)),
     async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
 }

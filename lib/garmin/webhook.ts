@@ -23,7 +23,7 @@
  * memoria, nei log o negli errori.
  */
 import { readGarminConfig, ricezioneGarminAbilitata } from "./config";
-import { esecutoreSupabase } from "./deposito";
+import { DepositoSql, esecutoreSupabase } from "./deposito";
 import { rispostaErrore } from "./http";
 import { DepositoIngestioneSql, type DepositoIngestione } from "./ingestione/deposito-ingestione";
 import { riceviNotifica, type DipendenzeRicezione } from "./ingestione/ricezione";
@@ -49,10 +49,15 @@ export function depositoIngestioneProduzione(creaAdmin: () => unknown): Deposito
  * e' sempre `verificatoreDiProduzione(clientId)`.
  */
 export function dipendenzeRicezioneProduzione(creaAdmin: () => unknown, clientId: string | null): DipendenzeRicezione {
+  // Un solo client per richiesta, creato al primo uso (dopo la verifica del mittente).
+  let admin: unknown;
+  const unico = () => (admin ??= creaAdmin());
   return {
     verificatore: verificatoreDiProduzione(clientId),
-    deposito: () => depositoIngestioneProduzione(creaAdmin),
+    deposito: () => depositoIngestioneProduzione(unico),
     ora: () => new Date(),
+    // 27/11/2026: una deregistrazione chiude le revoche pendenti di quell'utente Garmin.
+    chiudiRevoche: (ids, ora) => new DepositoSql(esecutoreSupabase(unico() as ClientRpc)).revocheDeregistrate(ids, ora),
   };
 }
 

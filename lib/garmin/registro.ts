@@ -25,3 +25,14 @@ export function logGarmin(evento: string, campi: Record<string, ValoreLog> = {})
   const e = RE_CODICE.test(evento) ? evento : "evento_redatto";
   console.info(JSON.stringify({ garmin: e, ...sanifica(campi) }));
 }
+
+/**
+ * 27/11/2026: AVVISO operativo (livello warning nei log di Vercel), stesse
+ * regole di `logGarmin`: solo codici e conteggi. Oggi il sito non ha un canale
+ * di avvisi operativi (nessun Slack, email o webhook di allarme nel codice):
+ * l'avviso e' questo evento strutturato, piu' la riga di stato nel database.
+ */
+export function avvisoGarmin(evento: string, campi: Record<string, ValoreLog> = {}): void {
+  const e = RE_CODICE.test(evento) ? evento : "evento_redatto";
+  console.warn(JSON.stringify({ garmin: e, avviso: true, ...sanifica(campi) }));
+}

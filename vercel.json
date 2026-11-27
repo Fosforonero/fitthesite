@@ -37,6 +37,10 @@
     {
       "path": "/api/cron/garmin-cancellazioni",
       "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/cron/garmin-revoche",
+      "schedule": "7 * * * *"
     }
   ]
 }

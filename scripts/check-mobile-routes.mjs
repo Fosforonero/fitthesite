@@ -55,6 +55,9 @@ const ADMIN_ALLOWLIST = new Set([
   "app/api/v1/garmin/webhook/user-permissions/route.ts",
   "app/api/cron/garmin-ingestione/route.ts",
   "app/api/cron/garmin-cancellazioni/route.ts",
+  // 193 (27/11/2026): cron orario della coda delle revoche Garmin alla
+  // cancellazione dell'account. Verifica CRON_SECRET PRIMA di creare il client.
+  "app/api/cron/garmin-revoche/route.ts",
   // Le due route delle notifiche degli store (2026-08-25) erano qui. Sono
   // uscite dalla 190 il 31/08/2026 insieme a F5 e F6: un canale asincrono che
   // revoca un diritto senza che nessun percorso server prolunghi `active_until`

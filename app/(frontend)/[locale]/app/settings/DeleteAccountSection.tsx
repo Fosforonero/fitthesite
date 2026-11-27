@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 
+import { revocaGarminAllaRichiestaDiCancellazione } from '@/lib/garmin/cancellazione-sito';
 import { createClient } from '@/lib/supabase/client';
 
 type Translations = {
@@ -70,6 +71,17 @@ export function DeleteAccountSection({
         detail: { method: 'web_ui', grace_hours: 24 },
       };
       await supabase.from('audit_logs').insert(auditPayload as never);
+
+      // 193 (27/11/2026): primo tentativo di revoca Garmin, PRIMA del logout
+      // (serve il JWT). Non blocca mai: lo stop e' gia' nel database e il
+      // cron orario garmin-revoche riprova. Il messaggio sotto resta quello di
+      // prima: parla dei soli dati FitMesh, che si cancellano comunque.
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (session?.access_token) {
+        await revocaGarminAllaRichiestaDiCancellazione(session.access_token);
+      }
 
       // Auto-logout
       await supabase.auth.signOut();

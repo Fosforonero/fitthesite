@@ -386,6 +386,7 @@ describe("tentativi automatici dal cron dedicato", () => {
     deposito.richiediCancellazione(UTENTE_B);
     orologio.avanza(25 * ORA); // servono rinnovo + DELETE per entrambe
     costoMs = () => POLITICA.timeoutHttpMs;
+    istantiDelete = []; // solo le DELETE di questa esecuzione
     const inizio = orologio.ora().getTime();
     const r = await cron();
     expect(r.status).toBe(200);

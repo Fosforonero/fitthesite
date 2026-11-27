@@ -36,7 +36,10 @@ import { depositoIngestioneProduzione } from "./webhook";
 import type { DepositoIngestione } from "./ingestione/deposito-ingestione";
 import { eseguiTurno, pulisciIngestione, type ContiTurno } from "./ingestione/worker";
 import { logGarmin } from "./registro";
-import type { DepositoGarmin } from "./deposito";
+import type { DepositoGarmin, DepositoGarminCompleto, StatoCodaRevoche } from "./deposito";
+import {
+  accodaCancellazioniInSospeso, nuovoControllo, svuotaRevochePendenti, type DipendenzeRevoca,
+} from "./revoche";
 import {
   revocaGarminPerCancellazioniInSospeso, rinnovaGarminInScadenza, type ContiRinnovoProgrammato, type DipendenzeServizio,
   type ScadenzaCron,
@@ -172,4 +175,76 @@ export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronC
 /** Fabbrica di produzione del deposito dell'ingestione per la route cron. */
 export function depositoCronIngestione(creaAdmin: () => unknown): () => DepositoIngestione {
   return () => depositoIngestioneProduzione(creaAdmin);
+}
+
+// ── 27/11/2026: cron ORARIO delle revoche alla cancellazione dell'account ───
+
+export type DipendenzeCronRevoche = {
+  env?: Env;
+  creaAdmin: () => unknown;
+  trasporto?: TrasportoGarmin;
+  ora?: () => Date;
+  /** Orologio del budget (ms). In produzione `performance.now()`. */
+  adessoMs?: () => number;
+  /** Solo test, MAI in produzione (la route non lo passa). */
+  creaDeposito?: () => DepositoGarminCompleto;
+};
+
+/**
+ * GET /api/cron/garmin-revoche (ogni ora, separato dal giornaliero
+ * `garmin-cancellazioni`). Come le cancellazioni NON dipende da
+ * GARMIN_DIRECT_ENABLED: le revoche vanno fatte anche a collegamento spento.
+ * Passi, dentro un budget unico di `POLITICA.budgetCronMs`:
+ *  1. richieste di cancellazione dal sito non ancora passate dalla route:
+ *     passaggio alla coda e primo tentativo;
+ *  2. coda: scadute chiuse (avviso `revoche_garmin_esaurite`), poi le righe
+ *     dovute, con backoff;
+ *  3. stato della coda (solo numeri).
+ * Risposta e log: solo conteggi. `allarme` c'e' solo se qualcosa e' scaduto.
+ */
+export async function gestisciCronRevoche(req: Request, d: DipendenzeCronRevoche): Promise<Response> {
+  const adessoMs = d.adessoMs ?? (() => performance.now());
+  const scadenza: ScadenzaCron = { adessoMs, fineMs: adessoMs() + POLITICA.budgetCronMs };
+  const env = d.env ?? process.env;
+  if (!cronAutorizzato(req, env)) return json(401, { error: "unauthorized" });
+  const cfg = readGarminConfig({ ...env, GARMIN_DIRECT_ENABLED: "true" });
+  if (!cfg.enabled || !cfg.completa) return json(503, { error: "garmin_configurazione_incompleta" });
+
+  let servizio: DipendenzeRevoca;
+  try {
+    servizio = {
+      config: cfg,
+      deposito: d.creaDeposito ? d.creaDeposito() : new DepositoSql(esecutoreSupabase(d.creaAdmin() as ClientRpc)),
+      trasporto: d.trasporto ?? trasportoReale,
+      ora: d.ora ?? (() => new Date()),
+      casuale: casuale43,
+      uuid: () => crypto.randomUUID(),
+    };
+  } catch {
+    return json(503, { error: "garmin_configurazione_incompleta" });
+  }
+  const cc = nuovoControllo(scadenza);
+  try {
+    const cancellazioni = await accodaCancellazioniInSospeso(servizio, cc);
+    const coda = await svuotaRevochePendenti(servizio, cc);
+    let stato: StatoCodaRevoche | "errore_interno";
+    try {
+      stato = await servizio.deposito.revocheStato(servizio.ora());
+    } catch {
+      stato = "errore_interno";
+    }
+    const corpo: Record<string, unknown> = { cancellazioni, coda, interruzione: cc.interruzione, stato };
+    if (coda.esaurite > 0) corpo.allarme = "revoche_esaurite";
+    logGarmin("cron_revoche", {
+      esito: "ok", interruzione: cc.interruzione, ...prefissa("canc", cancellazioni), ...prefissa("coda", coda),
+    });
+    return json(200, corpo);
+  } catch {
+    logGarmin("cron_revoche", { esito: "errore_interno", interruzione: cc.interruzione });
+    return json(500, { error: "errore_interno" });
+  }
+}
+
+function prefissa(p: string, o: Record<string, number>): Record<string, number> {
+  return Object.fromEntries(Object.entries(o).map(([k, v]) => [`${p}_${k}`, v]));
 }
