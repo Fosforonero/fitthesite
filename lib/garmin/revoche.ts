@@ -474,7 +474,13 @@ export async function accodaCancellazioniInSospeso(
   const utenti = await d.deposito.cancellazioniDaRevocare(POLITICA_REVOCHE.cancellazioniPerCron);
   c.richieste = utenti.length;
   for (const u of utenti) {
-    if (!residuoCopre(cc.scadenza, 2)) { if (cc.interruzione === "nessuna") cc.interruzione = "tempo"; break; }
+    // Revisione R2 m5 (28/11): tentare chiede il residuo di due chiamate a
+    // Garmin (rinnovo e DELETE). Se non c'e' piu', non si tenta, ma il solo
+    // passaggio alla coda (scritture nel database, nessuna chiamata) continua
+    // finche' il residuo copre il margine delle scritture: cosi' la richiesta
+    // sopravvive alla cascata delle 24 ore anche con Garmin lento o giu'.
+    if (cc.interruzione === "nessuna" && !residuoCopre(cc.scadenza, 2)) cc.interruzione = "tempo";
+    if (!residuoCopre(cc.scadenza, cc.interruzione === "nessuna" ? 2 : 0)) break;
     try {
       const r = await revocaPerCancellazioneAccount(d, u, cc, cc.interruzione === "nessuna");
       const s = r.revocaGarmin.stato;
