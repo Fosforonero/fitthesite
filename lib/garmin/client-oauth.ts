@@ -69,17 +69,27 @@ export class ErroreUpstream extends Error {
  *   un 4xx con `invalid_client`, `unauthorized_client`, `invalid_request`,
  *   `unsupported_grant_type`, `invalid_scope`: il problema e' la nostra
  *   configurazione o la nostra richiesta, non il refresh dell'utente;
+ * - `conferma_persa` (revisione R2 m2): un 2xx il cui corpo non si legge o non
+ *   e' valido (lettura interrotta, JSON troncato o incompleto). Garmin ha GIA'
+ *   emesso un refresh nuovo (OAuth2 PKCE 2.0 §3: «We return a new refresh token
+ *   every time you get a new access token») e noi non l'abbiamo: e' lo stesso
+ *   caso del salvataggio fallito dopo il 200, non un guasto qualsiasi. Niente
+ *   viene distrutto; si conta e si registra a parte;
  * - `transitorio`: tutto il resto (5xx, 429, rete, timeout, 4xx con corpo
- *   illeggibile o codice sconosciuto, 200 incompleta, errori locali): non si
- *   sa, quindi non si distrugge niente e si riprova.
+ *   illeggibile o codice sconosciuto, errori locali): non si sa, quindi non si
+ *   distrugge niente e si riprova.
  */
-export type ClasseErroreRinnovo = "refresh_rifiutato" | "client_rifiutato" | "transitorio";
+export type ClasseErroreRinnovo = "refresh_rifiutato" | "client_rifiutato" | "conferma_persa" | "transitorio";
 
 const CODICI_DEL_CLIENT: ReadonlySet<CodiceOAuth> = new Set<CodiceOAuth>([
   "invalid_client", "unauthorized_client", "invalid_request", "unsupported_grant_type", "invalid_scope",
 ]);
 
 export function classificaErroreRinnovo(e: unknown): ClasseErroreRinnovo {
+  if (e instanceof ErroreUpstream && e.categoria === "risposta_non_valida" && e.status !== null &&
+      e.status >= 200 && e.status < 300) {
+    return "conferma_persa";
+  }
   if (!(e instanceof ErroreUpstream) || e.categoria !== "http" || e.status === null) return "transitorio";
   if (e.status === 401) return "client_rifiutato";
   if (e.status === 400 && e.codiceOAuth === "invalid_grant") return "refresh_rifiutato";
@@ -113,14 +123,20 @@ function stringaToken(v: unknown): v is string {
   return typeof v === "string" && v.length > 0 && v.length <= 4096 && !/\s/.test(v);
 }
 
-export function validaRispostaToken(testo: string): InsiemeToken {
+/**
+ * `status` (revisione R2 m2): lo status della risposta da validare, conservato
+ * nell'errore. Il trasporto reale restituisce testo vuoto se la lettura del
+ * corpo si interrompe dopo gli header: con lo status 2xx nell'errore il
+ * chiamante sa che Garmin ha risposto con successo.
+ */
+export function validaRispostaToken(testo: string, status: number | null = null): InsiemeToken {
   let j: unknown;
   try {
     j = JSON.parse(testo);
   } catch {
-    throw new ErroreUpstream("risposta_non_valida");
+    throw new ErroreUpstream("risposta_non_valida", status);
   }
-  if (!j || typeof j !== "object") throw new ErroreUpstream("risposta_non_valida");
+  if (!j || typeof j !== "object") throw new ErroreUpstream("risposta_non_valida", status);
   const o = j as Record<string, unknown>;
   if (
     !stringaToken(o.access_token) ||
@@ -130,7 +146,7 @@ export function validaRispostaToken(testo: string): InsiemeToken {
     !interoPositivo(o.expires_in) ||
     !interoPositivo(o.refresh_token_expires_in)
   ) {
-    throw new ErroreUpstream("risposta_non_valida");
+    throw new ErroreUpstream("risposta_non_valida", status);
   }
   return {
     accessToken: o.access_token,
@@ -197,7 +213,7 @@ export async function rinnovaToken(
     richiestaToken(cred, { grant_type: "refresh_token", refresh_token: refreshToken }),
   );
   if (r.status < 200 || r.status >= 300) throw new ErroreUpstream("http", r.status, codiceErroreOAuth(r.testo));
-  return validaRispostaToken(r.testo);
+  return validaRispostaToken(r.testo, r.status);
 }
 
 function bearer(access: string) {

@@ -313,13 +313,23 @@ function fresco(scadeIl: Date, durataS: number, ora: Date): boolean {
 }
 
 /**
+ * Revisione R2 (27/11/2026): stato condiviso dalle operazioni di UN lotto del
+ * cron delle cancellazioni (conteggi). Le route HTTP non lo passano.
+ */
+export type ControlloCron = {
+  conti: { conferme_perse: number };
+};
+
+/**
  * Restituisce un access token utilizzabile, rinnovandolo se entra nel margine.
  * Solo chi ottiene la lease chiama il token endpoint; chi la trova occupata
  * riceve `rinnovo_in_corso` (riprovabile) e NON usa il refresh token.
+ * `cc`: solo dal cron delle cancellazioni (conteggi del lotto).
  */
 export async function accessTokenValido(
   d: DipendenzeServizio,
   owner: string,
+  cc?: ControlloCron,
 ): Promise<{ access: string; generazione: number }> {
   const { chiave, chiaveId } = d.config;
   const t = await d.deposito.tokenLeggi(owner);
@@ -363,7 +373,13 @@ export async function accessTokenValido(
     }
     const errore = mappaUpstream(e, "risposta_garmin_non_valida", true);
     await d.deposito.rinnovoRilascia(owner, lease, false, errore.codice, d.ora());
-    logGarmin("rinnovo_fallito", { ...campiErrore(e), classe });
+    if (classe === "conferma_persa") {
+      // Revisione R2 m2: 200 con corpo illeggibile = refresh emesso e perso.
+      if (cc) cc.conti.conferme_perse += 1;
+      logGarmin("rinnovo_conferma_persa", { motivo: "risposta_illeggibile", status: (e as ErroreUpstream).status });
+    } else {
+      logGarmin("rinnovo_fallito", { ...campiErrore(e), classe });
+    }
     throw errore;
   }
 
@@ -423,9 +439,10 @@ export function residuoCopre(s: ScadenzaCron | undefined, chiamate: number): boo
  *   lease si rilascia, si riprova all'esecuzione successiva;
  * - `rinviato`: con la lease in mano il residuo del budget non copre la
  *   chiamata + il salvataggio: nessuna chiamata, lease rilasciata, domani;
- * - `conferma_persa`: Garmin ha risposto 200 ma il salvataggio del nuovo
- *   token non e' riuscito (lease persa o errore del database). Il refresh
- *   nuovo e' perso; quello vecchio puo' non valere piu' (§3 non lo dice).
+ * - `conferma_persa`: Garmin ha risposto 200 ma il nuovo token non e' stato
+ *   salvato: lease persa, errore del database, oppure (revisione R2 m2) corpo
+ *   del 200 interrotto o non valido. Il refresh nuovo e' perso; quello vecchio
+ *   puo' non valere piu' (§3 non lo dice).
  */
 export type EsitoRinnovoProgrammato =
   | "rinnovato" | "non_necessario" | "occupato" | "non_attiva" | "riautorizzazione" | "rifiuto_client" | "errore"
@@ -482,6 +499,13 @@ export async function rinnovaRefreshInScadenza(
       return "riautorizzazione";
     }
     await d.deposito.rinnovoRilascia(owner, lease, false, mappaUpstream(e, "risposta_garmin_non_valida", true).codice, d.ora());
+    if (classe === "conferma_persa") {
+      // Revisione R2 m2: Garmin ha risposto 200 ma il corpo non si legge.
+      logGarmin("rinnovo_conferma_persa", {
+        motivo: "risposta_illeggibile", status: (e as ErroreUpstream).status, programmato: true,
+      });
+      return "conferma_persa";
+    }
     logGarmin("rinnovo_programmato_fallito", { ...campiErrore(e), classe });
     return classe === "client_rifiutato" ? "rifiuto_client" : "errore";
   }
@@ -618,6 +642,7 @@ export async function scollega(
   d: DipendenzeServizio,
   owner: string,
   motivo: MotivoScollegamento,
+  cc?: ControlloCron,
 ): Promise<{ esitoRevoca: EsitoScollegamento; connessione: Connessione }> {
   const ini = await d.deposito.scollegaInizia(owner, d.ora(), POLITICA.stalloScollegamentoS);
   if (ini.esito === "nessuna_connessione") {
@@ -631,7 +656,7 @@ export async function scollega(
 
   let esito: EsitoRevocaRemota;
   try {
-    const { access } = await accessTokenValido(d, owner);
+    const { access } = await accessTokenValido(d, owner, cc);
     esito = await revocaRegistrazione(d.trasporto, access);
   } catch (e) {
     esito = e instanceof ErroreGarmin && e.codice === "riautorizzazione_necessaria"
@@ -720,6 +745,7 @@ export async function revocaGarminPerCancellazioniInSospeso(
   scadenza?: ScadenzaCron,
 ) {
   const conteggi = { confermata: 0, non_confermabile: 0, incerta: 0, nessuna_connessione: 0, errori: 0, rinviati: 0 };
+  const cc: ControlloCron = { conti: { conferme_perse: 0 } };
   const utenti = await d.deposito.cancellazioniDaRevocare(limite);
   for (const u of utenti) {
     // Revisione I2: una cancellazione puo' chiamare Garmin due volte (rinnovo
@@ -731,13 +757,14 @@ export async function revocaGarminPerCancellazioniInSospeso(
       continue;
     }
     try {
-      const r = await scollega(d, u, "cancellazione_account");
+      const r = await scollega(d, u, "cancellazione_account", cc);
       conteggi[r.esitoRevoca] += 1;
     } catch (e) {
       if (e instanceof ErroreGarmin && e.codice === "revoca_remota_incerta") conteggi.incerta += 1;
       else conteggi.errori += 1;
     }
   }
-  logGarmin("cancellazioni_garmin", { utenti: utenti.length, ...conteggi });
-  return conteggi;
+  const esito = { ...conteggi, ...cc.conti };
+  logGarmin("cancellazioni_garmin", { utenti: utenti.length, ...esito });
+  return esito;
 }
