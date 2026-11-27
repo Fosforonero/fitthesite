@@ -10,6 +10,6 @@ contrattoDeposito("memoria (non persistente)", async () => {
   return {
     deposito: d,
     nuovoUtente: async () => crypto.randomUUID(),
-    segnaCancellazione: async (u) => { d.cancellazioniRichieste.add(u); },
+    segnaCancellazione: async (u, richiestaIl) => { d.cancellazioniRichieste.set(u, richiestaIl); },
   };
 });

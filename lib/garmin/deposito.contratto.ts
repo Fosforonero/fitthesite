@@ -12,7 +12,8 @@ import type { DepositoGarmin, NuoviToken } from "./deposito";
 export type Banco = {
   deposito: DepositoGarmin;
   nuovoUtente: () => Promise<string>;
-  segnaCancellazione: (u: string) => Promise<void>;
+  /** Simula l'upsert di privacy_consents.data_deletion_requested_at con l'ora indicata. */
+  segnaCancellazione: (u: string, richiestaIl: Date) => Promise<void>;
 };
 
 const T0 = new Date("2026-10-27T09:00:00.000Z");
@@ -175,17 +176,25 @@ export function contrattoDeposito(nome: string, crea: () => Promise<Banco>, salt
       expect(await b.deposito.rinnoviInScadenza(ora, soglia, 0)).toEqual([]);
     });
 
-    it("cancellazione account: elenca solo chi ha richiesto e ha una connessione non chiusa", async () => {
+    it("cancellazione account: elenca solo chi ha richiesto e ha una connessione non chiusa, con l'ora della richiesta", async () => {
       const b = await crea();
       const { u: a } = await collegato(b);
       const { u: c } = await collegato(b);
+      const { u: prima } = await collegato(b);
       const senza = await b.nuovoUtente();
-      await b.segnaCancellazione(a);
-      await b.segnaCancellazione(senza);
+      await b.segnaCancellazione(a, piu(3600));
+      await b.segnaCancellazione(prima, piu(60));
+      await b.segnaCancellazione(senza, piu(3600));
       const elenco = await b.deposito.cancellazioniDaRevocare(1000);
-      expect(elenco).toContain(a);
-      expect(elenco).not.toContain(c);
-      expect(elenco).not.toContain(senza);
+      const utenti = elenco.map((e) => e.userId);
+      expect(utenti).toContain(a);
+      expect(utenti).not.toContain(c);
+      expect(utenti).not.toContain(senza);
+      // Revisione R2 (27/11 notte): l'ora della richiesta esce dal deposito (la
+      // scadenza della coda parte da li'), e l'elenco e' in ordine di richiesta.
+      expect(elenco.find((e) => e.userId === a)?.richiestaIl.getTime()).toBe(piu(3600).getTime());
+      expect(elenco.find((e) => e.userId === prima)?.richiestaIl.getTime()).toBe(piu(60).getTime());
+      expect(utenti.indexOf(prima)).toBeLessThan(utenti.indexOf(a));
     });
   });
 }

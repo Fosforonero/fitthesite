@@ -15,6 +15,8 @@
  */
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,7 +27,7 @@ import { bancoHostDichiarato, verificaIdentitaBancoHost } from "./ingestione/ban
 import { DepositoIngestioneSql } from "./ingestione/deposito-ingestione";
 import { daily } from "./ingestione/prova-ingestione";
 import { GarminFinto, Orologio, collegaDiretto, configFinta } from "./prova-sintetica";
-import { revocaPerCancellazioneAccount, svuotaRevochePendenti, type DipendenzeRevoca } from "./revoche";
+import { POLITICA_REVOCHE, revocaPerCancellazioneAccount, svuotaRevochePendenti, type DipendenzeRevoca } from "./revoche";
 import type { ConfigCompleta } from "./servizio";
 import { ErroreTrasporto, type RichiestaGarmin } from "./trasporto";
 
@@ -338,5 +340,93 @@ describe.skipIf(!ATTIVO)("coda: passaggio, cascata a 24 ore, Garmin che torna", 
       accessDurataS: 86_400, refreshScadeIl: orologio.ora() };
     expect(await dep.revocaApri(u, crypto.randomUUID(), 1, crypto.randomUUID(), t, orologio.ora(), orologio.ora())).toBe("superata");
     expect((await dep.connLeggi(u, orologio.ora())).riga?.stato).toBe("scollegamento_in_corso");
+  });
+});
+
+/**
+ * Revisione R2 (REVISIONE-GARMIN-SITO-TESTI-R2.md, punto 1, 27/11 notte): la
+ * scadenza della riga parte dalla registrazione della richiesta. La funzione
+ * SQL restituisce anche `data_deletion_requested_at`.
+ */
+describe.skipIf(!ATTIVO)("cancellazioni dal sito: l'ora della richiesta arriva dal database", () => {
+  it("garmin_cancellazioni_da_revocare restituisce l'ora della richiesta; la riga scade 165 ore dopo la richiesta, non dopo il passaggio", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    const richiesta = new Date(orologio.ora().getTime() - 23 * 3600 * 1000);
+    await sql1(`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', '${richiesta.toISOString()}')`);
+    const voce = (await dep.cancellazioniDaRevocare(1000)).find((e) => e.userId === u);
+    expect(voce?.richiestaIl.getTime()).toBe(richiesta.getTime());
+    giu = true;
+    const r = await revocaPerCancellazioneAccount(sd, u, undefined, true, voce!.richiestaIl);
+    expect(r.revocaGarmin.stato).toBe("in_corso");
+    const scade = new Date(await sql1(`select to_json(scade_il)#>>'{}' from garmin_privato.revoche_pendenti where garmin_user_id=${q(g)}`));
+    expect(scade.getTime() - richiesta.getTime()).toBe(POLITICA_REVOCHE.durataMassimaS * 1000);
+  });
+});
+
+/**
+ * Revisione R2 (punto 3): il passo 3 del runbook delle cancellazioni via email
+ * si esegue COSI' COM'E' SCRITTO (estratto dal file), nei tre casi: utente
+ * senza riga in privacy_consents, riga con richiesta nulla, richiesta gia'
+ * fatta dal sito. Un `on conflict (user_id) do nothing` lascerebbe la riga con
+ * la richiesta nulla senza richiesta: la coda non la vedrebbe mai.
+ */
+describe.skipIf(!ATTIVO)("runbook email, passo 3 eseguito dal file", () => {
+  const RUNBOOK = path.resolve(__dirname, "../../docs/runbooks/cancellazione-account-via-email.md");
+  const passo3 = () => {
+    const testo = readFileSync(RUNBOOK, "utf8");
+    const inizio = testo.indexOf("3. **Segna la richiesta");
+    const fine = testo.indexOf("4. **", inizio);
+    expect(inizio).toBeGreaterThan(0);
+    expect(fine).toBeGreaterThan(inizio);
+    const m = /```sql\n([\s\S]*?)```/.exec(testo.slice(inizio, fine));
+    expect(m).not.toBeNull();
+    return m![1].replace(/^ {3}/gm, "");
+  };
+  const esegui = (u: string) => {
+    const sql = passo3();
+    expect(sql).toContain("'<user_id>'");
+    return sql1(sql.replaceAll("'<user_id>'", `'${u}'`));
+  };
+  const richiestaDi = async (u: string) =>
+    sql1(`select coalesce(to_json(data_deletion_requested_at)#>>'{}', 'nulla') from public.privacy_consents where user_id='${u}'`);
+  const controlla = async (u: string, attesa: Date | null) => {
+    const r = await richiestaDi(u);
+    expect(r).not.toBe("nulla");
+    if (attesa) expect(new Date(r).getTime()).toBe(attesa.getTime());
+    const c = (await dep.connLeggi(u, orologio.ora())).riga;
+    expect(c?.stato).toBe("scollegamento_incerto");
+    expect(c?.ultimoErrore).toBe("cancellazione_richiesta");
+    const voce = (await dep.cancellazioniDaRevocare(1000)).find((e) => e.userId === u);
+    expect(voce).toBeDefined();
+    if (attesa) expect(voce!.richiestaIl.getTime()).toBe(attesa.getTime());
+    expect(await num(`select count(*) from public.audit_logs where user_id='${u}' and action='deletion_requested' and detail->>'method'='email'`)).toBe(1);
+  };
+
+  it("utente senza riga in privacy_consents: la richiesta si segna e la connessione si ferma", async () => {
+    const u = await nuovoUtente();
+    await collegaDiretto(sd, garmin, u, nuovoGarmin());
+    await esegui(u);
+    await controlla(u, null);
+  });
+
+  it("riga con la richiesta nulla: la richiesta si segna (do update, non do nothing)", async () => {
+    const u = await nuovoUtente();
+    await collegaDiretto(sd, garmin, u, nuovoGarmin());
+    await sql1(`insert into public.privacy_consents (user_id) values ('${u}')`);
+    expect(await richiestaDi(u)).toBe("nulla");
+    await esegui(u);
+    await controlla(u, null);
+  });
+
+  it("richiesta gia' fatta dal sito 3 ore prima: non si sposta (coalesce), la scadenza resta ancorata li'", async () => {
+    const u = await nuovoUtente();
+    await collegaDiretto(sd, garmin, u, nuovoGarmin());
+    const prima = new Date(Date.now() - 3 * 3600 * 1000);
+    prima.setMilliseconds(0);
+    await sql1(`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', '${prima.toISOString()}')`);
+    await esegui(u);
+    await controlla(u, prima);
   });
 });

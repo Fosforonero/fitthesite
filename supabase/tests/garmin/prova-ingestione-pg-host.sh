@@ -64,6 +64,11 @@ q -c "create table if not exists public.privacy_consents (user_id uuid primary k
 q -c "grant select, insert, update on public.privacy_consents to authenticated" \
   -c "create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade)" \
   || { echo "stub profiles FALLITO"; exit 3; }
+# Revisione R2 (27/11 notte): il passo 3 del runbook delle cancellazioni via
+# email (docs/runbooks/cancellazione-account-via-email.md) scrive anche in
+# audit_logs; stub con le colonne della 20260513120004.
+q -c "create table if not exists public.audit_logs (id bigserial primary key, user_id uuid references public.profiles(id) on delete set null, action text not null, detail jsonb, ip inet, user_agent text, created_at timestamptz not null default now())" \
+  || { echo "stub audit_logs FALLITO"; exit 3; }
 q --single-transaction -f "$RADICE/supabase/migrations/20260616065134_gdpr_process_deletions_function.sql" >"$TMP/gdpr.log" 2>&1 \
   || { echo "gdpr_process_deletions FALLITA"; cat "$TMP/gdpr.log"; exit 3; }
 for m in 20261027100000_garmin_collegamento_diretto 20261027180000_garmin_ingestione 20261127120000_garmin_rinnovo_programmato 20261127200000_garmin_revoche_pendenti; do

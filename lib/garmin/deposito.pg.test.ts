@@ -100,8 +100,8 @@ describe.skipIf(!ATTIVO)("deposito SQL su container isolato", () => {
 contrattoDeposito("SQL su container isolato", async () => ({
   deposito: new DepositoSql(esecutorePsql),
   nuovoUtente,
-  segnaCancellazione: async (u) => {
-    await psql([`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', now())`], "postgres");
+  segnaCancellazione: async (u, richiestaIl) => {
+    await psql([`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', '${richiestaIl.toISOString()}')`], "postgres");
   },
 }), !ATTIVO);
 

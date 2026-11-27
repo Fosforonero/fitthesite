@@ -93,6 +93,17 @@ async function cron(flag: string) {
   return { status: r.status, j: (await r.json()) as Record<string, any> };
 }
 
+/** Revisione R2 (27/11 notte): cron senza le credenziali di Garmin (configurazione rotta): 503, nessuna chiamata. */
+async function cronSenzaCredenziali(flag: string) {
+  const r = await gestisciCronRevoche(new Request("https://www.fitmesh.fit/api/cron/garmin-revoche", {
+    headers: { authorization: `Bearer ${SEGRETO}` },
+  }), {
+    env: { CRON_SECRET: SEGRETO, GARMIN_DIRECT_ENABLED: flag }, creaAdmin: () => { throw new Error("deposito iniettato"); },
+    creaDeposito: () => deposito, trasporto, ora: orologio.ora, adessoMs: () => orologio.ora().getTime(),
+  });
+  return r.status;
+}
+
 describe("durata: i dati di revoca si cancellano entro i giorni dichiarati nei testi", () => {
   it("la scadenza della riga lascia spazio a due intervalli del cron orario e al margine", () => {
     const p = POLITICA_REVOCHE;
@@ -121,7 +132,7 @@ describe("durata: i dati di revoca si cancellano entro i giorni dichiarati nei t
       await collegaDiretto(sd, garmin, UTENTE_A, GARMIN_UTENTE_1);
       giu = true;
       const richiestaMs = orologio.ora().getTime();
-      deposito.richiediCancellazione(UTENTE_A); // solo il trigger su privacy_consents
+      deposito.richiediCancellazione(UTENTE_A, orologio.ora()); // solo il trigger su privacy_consents
       let cancellataMs: number | null = null;
       let ultimoTentativoMs = 0;
       for (let ore = 1; ore <= 8 * 24 && cancellataMs === null; ore += 1) {
@@ -160,6 +171,88 @@ describe("durata: i dati di revoca si cancellano entro i giorni dichiarati nei t
   });
 });
 
+/**
+ * Revisione R2 (REVISIONE-GARMIN-SITO-TESTI-R2.md, punto 1): la scadenza della
+ * riga parte dalla REGISTRAZIONE della richiesta (privacy_consents), non dal
+ * passaggio alla coda. Il passaggio puo' ritardare (credenziali assenti, cron
+ * saltati, lotto pieno): la riga deve sparire comunque entro 7 giorni dalla
+ * richiesta.
+ */
+describe("durata: la scadenza conta dalla registrazione della richiesta, non dal passaggio alla coda", () => {
+  for (const flag of ["true", "false"] as const) {
+    for (const oreSenza of [0, 3, 12, 23]) {
+      it(`flag ${flag}, richiesta dal sito, ${oreSenza} ore senza credenziali, Garmin sempre giu': riga cancellata entro 7 giorni dalla richiesta`, async () => {
+        await collegaDiretto(sd, garmin, UTENTE_A, GARMIN_UTENTE_1);
+        giu = true;
+        const richiestaMs = orologio.ora().getTime();
+        deposito.richiediCancellazione(UTENTE_A, orologio.ora()); // solo il trigger su privacy_consents
+        let cancellataMs: number | null = null;
+        let ultimoTentativoMs = 0;
+        let accodata = false;
+        for (let ore = 1; ore <= 8 * 24 && cancellataMs === null; ore += 1) {
+          orologio.avanza(ORA);
+          const prima = garmin.richieste.length;
+          if (ore <= oreSenza) expect(await cronSenzaCredenziali(flag)).toBe(503);
+          else await cron(flag);
+          if (garmin.richieste.length > prima) ultimoTentativoMs = orologio.ora().getTime();
+          if (deposito.revoche.size > 0) accodata = true;
+          if (ore === 24) deposito.cancellaUtente(UTENTE_A); // gdpr_process_deletions a 24 ore
+          if (accodata && deposito.revoche.size === 0) cancellataMs = orologio.ora().getTime();
+        }
+        expect(accodata).toBe(true);
+        expect(cancellataMs).not.toBeNull();
+        expect(cancellataMs! - richiestaMs).toBeLessThanOrEqual(GIORNI_NEI_TESTI * GIORNO * 1000);
+        expect(deposito.esiti.get("esaurita")).toBe(1);
+        expect(deposito.esiti.get("persa_in_cascata")).toBeUndefined();
+        expect(ultimoTentativoMs - richiestaMs).toBeGreaterThan(6 * GIORNO * 1000);
+      });
+    }
+
+    it(`flag ${flag}, richiesta gia' oltre la durata quando la coda la vede, Garmin giu': un solo tentativo, poi la riga si cancella al cron dopo`, async () => {
+      await collegaDiretto(sd, garmin, UTENTE_A, GARMIN_UTENTE_1);
+      giu = true;
+      deposito.richiediCancellazione(UTENTE_A, orologio.ora());
+      // Cron orario e cascata fermi per 166 ore (oltre le 165 della coda).
+      orologio.avanza(166 * ORA);
+      const prima = garmin.richieste.length;
+      const r = await cron(flag);
+      expect(r.status).toBe(200);
+      expect(garmin.richieste.length - prima).toBe(1); // un solo tentativo
+      expect(deposito.conn.get(UTENTE_A)?.refresh).toBeNull(); // i token non restano sulla connessione
+      // Nessun ritentativo: l'ora dopo nessuna chiamata, la riga e' cancellata.
+      orologio.avanza(ORA);
+      const dopo = garmin.richieste.length;
+      await cron(flag);
+      expect(garmin.richieste.length).toBe(dopo);
+      expect(deposito.revoche.size).toBe(0);
+      expect(deposito.esiti.get("esaurita")).toBe(1);
+    });
+
+    it(`flag ${flag}, richiesta gia' oltre la durata, Garmin su: il tentativo unico revoca`, async () => {
+      await collegaDiretto(sd, garmin, UTENTE_A, GARMIN_UTENTE_1);
+      deposito.richiediCancellazione(UTENTE_A, orologio.ora());
+      orologio.avanza(166 * ORA);
+      const r = await cron(flag);
+      expect(r.status).toBe(200);
+      expect(garmin.revocheRicevute).toBe(1);
+      expect(deposito.revoche.size).toBe(0);
+      expect(deposito.esiti.get("confermata")).toBe(1);
+    });
+  }
+
+  it("dall'app la scadenza parte gia' alla richiesta: 165 ore dal passaggio, che e' la richiesta", async () => {
+    await collegaDiretto(sd, garmin, UTENTE_A, GARMIN_UTENTE_1);
+    giu = true;
+    const richiestaMs = orologio.ora().getTime();
+    const { deps } = dipendenzeFinte({ garmin, deposito, orologio });
+    const res = await gestisciScollegamento(
+      richiesta("DELETE", "/api/v1/garmin/connection", JWT_A, { motivo: "cancellazione_account" }), { ...deps, trasporto });
+    expect(res.status).toBe(502);
+    const [riga] = [...deposito.revoche.values()];
+    expect(riga.scadeIl.getTime() - richiestaMs).toBe(POLITICA_REVOCHE.durataMassimaS * 1000);
+  });
+});
+
 describe("Garmin risponde subito con un errore: le richieste dal sito passano tutte alla coda in una sola esecuzione", () => {
   const casi = [
     ["5xx sulla DELETE", () => garmin.guasti.set(GARMIN_REGISTRATION_URL, [{ status: 503 }, { status: 503 }])],
@@ -171,7 +264,7 @@ describe("Garmin risponde subito con un errore: le richieste dal sito passano tu
         const utenti = Array.from({ length: 4 }, (_, i) => utenteSintetico(i + 1));
         for (const [i, u] of utenti.entries()) {
           await collegaDiretto(sd, garmin, u, `garmin-finto-guasti-${i}`);
-          deposito.richiediCancellazione(u); // la chiamata del browser non arriva
+          deposito.richiediCancellazione(u, orologio.ora()); // la chiamata del browser non arriva
         }
         guasta();
         orologio.avanza(ORA);
