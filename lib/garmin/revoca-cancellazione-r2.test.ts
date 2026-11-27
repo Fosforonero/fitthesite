@@ -62,8 +62,11 @@ let log: string[];
 let avvisi: string[];
 let giuFinoMs = 0;
 let t0: number;
+/** Costo simulato di ogni chiamata a Garmin, in ms (il budget del cron conta sull'orologio finto). */
+let costoMs: (r: RichiestaGarmin) => number;
 
 const trasporto = async (r: RichiestaGarmin): Promise<RispostaGarmin> => {
+  orologio.avanza(costoMs(r) / 1000);
   if (orologio.ora().getTime() < giuFinoMs && r.url === GARMIN_REGISTRATION_URL) {
     garmin.richieste.push(r);
     throw new ErroreTrasporto("timeout");
@@ -77,6 +80,7 @@ beforeEach(() => {
   orologio = new Orologio();
   t0 = orologio.ora().getTime();
   giuFinoMs = 0;
+  costoMs = () => 0;
   sd = {
     config: configFinta() as ConfigCompleta, deposito, trasporto, ora: orologio.ora,
     casuale: casuale43, uuid: () => crypto.randomUUID(),
@@ -126,12 +130,12 @@ async function cancellaDalSito(o: OpzRoute = {}) {
   return revocaGarminAllaRichiestaDiCancellazione(JWT_A, { fetch: f as unknown as typeof fetch });
 }
 
-async function cron(env: Record<string, string> = ENV_CRED_SPENTO) {
+async function cron(env: Record<string, string> = ENV_CRED_SPENTO, attendi?: (ms: number) => Promise<void>) {
   const r = await gestisciCronRevoche(new Request("https://www.fitmesh.fit/api/cron/garmin-revoche", {
     headers: { authorization: `Bearer ${SEGRETO}` },
   }), {
     env, creaAdmin: () => { throw new Error("deposito iniettato"); }, creaDeposito: () => deposito,
-    trasporto, ora: orologio.ora, adessoMs: () => orologio.ora().getTime(),
+    trasporto, ora: orologio.ora, adessoMs: () => orologio.ora().getTime(), attendi,
   });
   return { status: r.status, j: (await r.json()) as Record<string, any> };
 }
@@ -363,6 +367,27 @@ describe("M2 richiesta mentre un rinnovo ordinario tiene la lease", () => {
     expect(garmin.revocheRicevute).toBe(1);
     expect(deposito.esiti.get("refresh_morto")).toBeUndefined();
   });
+
+  it("dal cron l'attesa della lease non parte se il residuo non copre piu' rinnovo e DELETE (mutante m10)", async () => {
+    await collegaA();
+    const ord = await rinnovoOrdinarioInVolo();
+    deposito.richiediCancellazione(UTENTE_A);
+    const inizia = deposito.scollegaInizia.bind(deposito);
+    deposito.scollegaInizia = async (...a) => { orologio.avanza(11); return inizia(...a); }; // residuo 34 s < 35 s
+    const attese: number[] = [];
+    const r = await cron(ENV_CRED_SPENTO, async (ms) => { attese.push(ms); orologio.avanza(ms / 1000); });
+    expect(r.status).toBe(200);
+    expect(attese).toEqual([]);
+    expect(r.j.cancellazioni.errori).toBe(1);
+    expect(deposito.conn.get(UTENTE_A)?.leaseId).toBe(LEASE_ORDINARIO);
+    expect(await ord.completa()).toBe("ok");
+    // L'ora dopo il cron la riprende coi token salvati dal rinnovo.
+    deposito.scollegaInizia = inizia;
+    deposito.cancellazioniRichieste.add(UTENTE_A);
+    await cronOrario(1);
+    expect(garmin.revocheRicevute).toBe(1);
+    expect(deposito.esiti.get("refresh_morto")).toBeUndefined();
+  });
 });
 
 // ── M4: 401 sulla DELETE ───────────────────────────────────────────────────
@@ -422,6 +447,28 @@ describe("M4 401 sulla DELETE: rinnovo col refresh della riga e un solo nuovo te
     expect(deposito.revoche.size).toBe(0);
     expect(deposito.esiti.get("refresh_scaduto")).toBe(1);
     expect(deposito.esiti.get("gia_deregistrata")).toBeUndefined();
+  });
+
+  it("budget: dopo il rinnovo per il 401 la seconda DELETE parte solo se il residuo la copre (mutante m15)", async () => {
+    await rigaInCoda();
+    garmin.guasti.set(GARMIN_REGISTRATION_URL, [{ status: 401 }]);
+    // DELETE 10 s (residuo 35 s: il rinnovo parte), token 15 s, salvataggio 1 s: restano 19 s < 20 s.
+    costoMs = (x) => (x.url === GARMIN_REGISTRATION_URL ? 10_000 : x.url === GARMIN_TOKEN_URL ? POLITICA.timeoutHttpMs : 0);
+    const salva = deposito.revocaRinnovata.bind(deposito);
+    deposito.revocaRinnovata = async (...a) => { orologio.avanza(1); return salva(...a); };
+    const [d0, r0] = [deleteGarmin(), rinnoviGarmin()];
+    const tentativiPrima = righe()[0].tentativi;
+    const r = await cron();
+    expect(r.status).toBe(200);
+    expect(rinnoviGarmin() - r0).toBe(1);
+    expect(deleteGarmin() - d0).toBe(1);
+    expect(r.j.interruzione).toBe("tempo");
+    expect(deposito.revoche.size).toBe(1);
+    expect(righe()[0].tentativi).toBe(tentativiPrima);
+    // L'ora dopo: il rinnovo salvato sulla riga basta, una DELETE e confermata.
+    costoMs = () => 0;
+    await cronOrario(1);
+    expect(deposito.esiti.get("confermata")).toBe(1);
   });
 
   it("401 su un access appena rinnovato nello stesso tentativo: niente secondo rinnovo, chiusa", async () => {

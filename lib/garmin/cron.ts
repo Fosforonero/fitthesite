@@ -189,6 +189,8 @@ export type DipendenzeCronRevoche = {
   adessoMs?: () => number;
   /** Solo test, MAI in produzione (la route non lo passa). */
   creaDeposito?: () => DepositoGarminCompleto;
+  /** Attesa della lease occupata (revisione M2). In produzione `setTimeout`; nei test l'orologio finto. */
+  attendi?: (ms: number) => Promise<void>;
 };
 
 /**
@@ -266,7 +268,7 @@ export async function gestisciCronRevoche(req: Request, d: DipendenzeCronRevoche
 
   const servizio: DipendenzeRevoca = {
     config: credenziali, deposito, trasporto: d.trasporto ?? trasportoReale, ora,
-    casuale: casuale43, uuid: () => crypto.randomUUID(),
+    casuale: casuale43, uuid: () => crypto.randomUUID(), attendi: d.attendi,
   };
   const cc = nuovoControllo(scadenza);
   // Fasi 2 e 3, ciascuna protetta: un errore nell'una non ferma l'altra.
