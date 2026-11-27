@@ -126,9 +126,9 @@ describe("durata: i dati di revoca si cancellano entro i giorni dichiarati nei t
       let ultimoTentativoMs = 0;
       for (let ore = 1; ore <= 8 * 24 && cancellataMs === null; ore += 1) {
         orologio.avanza(ORA); // il cron dopo arriva un'ora piu' tardi
-        const prima = deleteGarmin();
+        const prima = garmin.richieste.length; // DELETE o rinnovo del token: un tentativo
         await cron(flag);
-        if (deleteGarmin() > prima) ultimoTentativoMs = orologio.ora().getTime();
+        if (garmin.richieste.length > prima) ultimoTentativoMs = orologio.ora().getTime();
         if (ore === 24) deposito.cancellaUtente(UTENTE_A); // gdpr_process_deletions a 24 ore
         if (ore > 1 && deposito.revoche.size === 0) cancellataMs = orologio.ora().getTime();
       }

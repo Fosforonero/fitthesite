@@ -148,11 +148,12 @@ const righe = () => [...deposito.revoche.values()];
 describe("politica della coda", () => {
   it("backoff 1, 2, 4, 8, 16 ore, poi 24; scadenza 7 giorni o prima, se i token muoiono prima", () => {
     expect([1, 2, 3, 4, 5, 6, 7, 20].map(ritardoDopo)).toEqual([1, 2, 4, 8, 16, 24, 24, 24].map((h) => h * ORA));
-    expect(POLITICA_REVOCHE.durataMassimaS).toBe(7 * GIORNO);
+    // 27/11 notte: 7 giorni meno due cron orari e il margine (cancellazione entro 7 giorni dalla richiesta).
+    expect(POLITICA_REVOCHE.durataMassimaS).toBe(7 * GIORNO - 3 * ORA);
     const ora = new Date("2026-11-27T10:00:00Z");
     const lontano = new Date("2027-02-01T00:00:00Z");
     expect(scadenzaRevoca(ora, { refreshScadeIl: lontano, accessScadeIl: ora }).toISOString())
-      .toBe("2026-12-04T10:00:00.000Z");
+      .toBe("2026-12-04T07:00:00.000Z");
     const tra3 = new Date("2026-11-30T10:00:00Z");
     expect(scadenzaRevoca(ora, { refreshScadeIl: tra3, accessScadeIl: ora }).toISOString()).toBe(tra3.toISOString());
   });
@@ -219,7 +220,7 @@ describe("primo tentativo alla richiesta", () => {
     expect(r.j.error).toBe("revoca_remota_incerta");
     expect(r.j.riprovabile).toBe(false);
     expect(r.j.revocaGarmin).toEqual({
-      stato: "in_corso", tentativiAutomaticiFinoAl: new Date(t0 + 7 * GIORNO * 1000).toISOString(),
+      stato: "in_corso", tentativiAutomaticiFinoAl: new Date(t0 + (7 * GIORNO - 3 * ORA) * 1000).toISOString(),
     });
     expect(r.j.connessione.stato).toBe("non_collegato");
     expect(deposito.revoche.size).toBe(1);
@@ -313,7 +314,7 @@ describe("tentativi automatici dal cron dedicato", () => {
     giuFinoMs = t0 + 30 * GIORNO * 1000;
     await cancellaDallApp();
     const risposte = await cronOrario(7 * 24 + 5);
-    expect(oreDa0(istantiDelete)).toEqual([0, 1, 3, 7, 15, 31, 55, 79, 103, 127, 151, 167]);
+    expect(oreDa0(istantiDelete)).toEqual([0, 1, 3, 7, 15, 31, 55, 79, 103, 127, 151, 164]);
     expect(deposito.revoche.size).toBe(0);
     expect(deposito.esiti.get("esaurita")).toBe(1);
     const conAllarme = risposte.filter((j) => j.allarme === "revoche_esaurite");

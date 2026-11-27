@@ -16,7 +16,7 @@ import { POLITICA_REVOCHE } from "@/lib/garmin/revoche";
 
 import { DELETE_ACCOUNT_COPY } from "./delete-account-copy";
 
-const GIORNI = POLITICA_REVOCHE.durataMassimaS / 86_400;
+const GIORNI = POLITICA_REVOCHE.giorniDichiarati;
 
 describe("/delete-account: revoca Garmin", () => {
   it("la durata della coda e' di 7 giorni (se cambia, cambiano i testi)", () => {

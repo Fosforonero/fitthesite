@@ -233,7 +233,7 @@ export async function gestisciCronRevoche(req: Request, d: DipendenzeCronRevoche
     fasiInErrore.push("pulizia");
     corpo.pulizia = "errore_interno";
     // Revisione R2 m4 (28/11): se la pulizia fallisce le righe scadute (token
-    // cifrati e ID Garmin) restano oltre i 7 giorni: avviso filtrabile.
+    // cifrati e ID Garmin) restano oltre la scadenza (e oltre i 7 giorni dichiarati): avviso filtrabile.
     avvisoGarmin("revoche_garmin_pulizia_fallita");
   }
 

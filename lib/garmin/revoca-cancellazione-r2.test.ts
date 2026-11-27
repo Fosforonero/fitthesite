@@ -164,7 +164,7 @@ describe("I1 integrazione spenta con le credenziali: la cancellazione passa dall
     expect(r.j.error).toBe("revoca_remota_incerta");
     expect(r.j.riprovabile).toBe(false);
     expect(r.j.revocaGarmin).toEqual({
-      stato: "in_corso", tentativiAutomaticiFinoAl: new Date(t0 + 7 * GIORNO * 1000).toISOString(),
+      stato: "in_corso", tentativiAutomaticiFinoAl: new Date(t0 + (7 * GIORNO - 3 * ORA) * 1000).toISOString(),
     });
     expect(deleteGarmin()).toBe(1); // il primo tentativo c'e' stato
     expect(deposito.revoche.size).toBe(1);

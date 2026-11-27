@@ -18,8 +18,10 @@
  *     anche se l'app chiama `delete_current_user` mentre la revoca e' in volo.
  *  3. PRIMO TENTATIVO subito, poi tentativi automatici dal cron orario
  *     `garmin-revoche` con backoff (1, 2, 4, 8, 16 ore, poi ogni 24) fino a una
- *     scadenza esplicita: 7 giorni, o prima se i token muoiono prima. Sette
- *     giorni = la finestra in cui Garmin stesso ritenta le sue consegne
+ *     scadenza esplicita: 165 ore (7 giorni meno due cron orari e un margine:
+ *     cosi' i dati di revoca si cancellano entro 7 giorni dalla richiesta,
+ *     come dicono i testi pubblici), o prima se i token muoiono prima. Base:
+ *     la finestra in cui Garmin stesso ritenta le sue consegne
  *     [DOC Health API 2.1 §4 «Re-try logic»: «once per hour for up to 7 days»].
  *  4. CONCLUSIONE: riuscita (2xx), registrazione gia' assente (401/403/404),
  *     refresh morto (400 invalid_grant, RFC 6749 §5.2), refresh scaduto,
@@ -43,8 +45,32 @@ import {
 } from "./servizio";
 
 export const POLITICA_REVOCHE = {
-  /** Scadenza massima di una riga: la finestra dei ritentativi di Garmin (Health API 2.1 §4). */
-  durataMassimaS: 7 * 86_400,
+  /**
+   * Giorni scritti nei testi pubblici (informativa §7, /delete-account): i
+   * dati di revoca si cancellano ENTRO questi giorni dal momento in cui la
+   * richiesta di cancellazione e' registrata. Se cambia, cambiano i testi
+   * (lib/content/revoca-garmin-testi.test.ts).
+   */
+  giorniDichiarati: 7,
+  /** Intervallo del cron orario `garmin-revoche` (vercel.json, `7 * * * *`). */
+  intervalloCronS: 3_600,
+  /**
+   * Margine per la durata di un'esecuzione (maxDuration 60 s), la lease della
+   * riga (60 s) e l'imprecisione della consegna dei cron di Vercel.
+   */
+  margineEsecuzioneS: 3_600,
+  /**
+   * Scadenza massima di una riga. Base: la finestra dei ritentativi di Garmin
+   * (Health API 2.1 §4, «once per hour for up to 7 days»). Revisione testi
+   * (27/11 notte): 7 giorni MENO due intervalli del cron e il margine, cioe'
+   * 165 ore. Nel caso peggiore previsto (richiesta dal sito senza la chiamata
+   * del browser, appena dopo un cron) il passaggio alla coda arriva fino a
+   * un'ora dopo la richiesta e la pulizia fino a un'ora dopo la scadenza: con
+   * 7 giorni pieni la riga restava fino a 169 ore. Con 7 giorni meno 2 ore il
+   * conto tornava solo al secondo (senza la durata dell'esecuzione e la lease).
+   * Prova: lib/garmin/revoca-durata-guasti.test.ts.
+   */
+  durataMassimaS: 7 * 86_400 - 2 * 3_600 - 3_600,
   /** Primo ritardo dopo un tentativo fallito; poi raddoppia. */
   primoRitardoS: 3_600,
   /** Ritardo massimo fra due tentativi. */
@@ -78,7 +104,7 @@ export function ritardoDopo(tentativi: number): number {
 }
 
 /**
- * Scadenza della riga: 7 giorni, ma non oltre l'ultimo token utile (refresh o
+ * Scadenza della riga: `durataMassimaS` (165 ore), ma non oltre l'ultimo token utile (refresh o
  * access, il piu' lontano): dopo, la DELETE non si potrebbe piu' autenticare.
  */
 export function scadenzaRevoca(ora: Date, t: { refreshScadeIl: Date; accessScadeIl: Date }): Date {
