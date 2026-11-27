@@ -314,22 +314,42 @@ function fresco(scadeIl: Date, durataS: number, ora: Date): boolean {
 
 /**
  * Revisione R2 (27/11/2026): stato condiviso dalle operazioni di UN lotto del
- * cron delle cancellazioni (conteggi). Le route HTTP non lo passano.
+ * cron delle cancellazioni: scadenza unica e conteggi. Le route HTTP non lo
+ * passano, quindi per loro nessun controllo in piu'.
  */
 export type ControlloCron = {
+  scadenza?: ScadenzaCron;
   conti: { conferme_perse: number };
 };
+
+/**
+ * Una chiamata a Garmin NON e' partita per una regola del lotto (`tempo`: il
+ * residuo del budget non la copre). Nessuna richiesta e' uscita; chi la riceve
+ * conta l'operazione come rinviata.
+ */
+export class ChiamataNonTentata extends Error {
+  constructor(public readonly motivo: "tempo") {
+    super(`chiamata_non_tentata_${motivo}`);
+    this.name = "ChiamataNonTentata";
+  }
+}
 
 /**
  * Restituisce un access token utilizzabile, rinnovandolo se entra nel margine.
  * Solo chi ottiene la lease chiama il token endpoint; chi la trova occupata
  * riceve `rinnovo_in_corso` (riprovabile) e NON usa il refresh token.
- * `cc`: solo dal cron delle cancellazioni (conteggi del lotto).
+ *
+ * `cc` e `chiamateDopo`: solo dal cron delle cancellazioni. Il residuo del
+ * budget si controlla SUBITO prima della chiamata al token endpoint (dopo
+ * lettura e lease, che possono essere lente) e deve coprire il rinnovo piu' le
+ * `chiamateDopo` chiamate che il chiamante fara' (la DELETE: 1). Se non le
+ * copre: lease rilasciata, nessuna chiamata, `ChiamataNonTentata("tempo")`.
  */
 export async function accessTokenValido(
   d: DipendenzeServizio,
   owner: string,
   cc?: ControlloCron,
+  chiamateDopo = 0,
 ): Promise<{ access: string; generazione: number }> {
   const { chiave, chiaveId } = d.config;
   const t = await d.deposito.tokenLeggi(owner);
@@ -357,6 +377,10 @@ export async function accessTokenValido(
     logGarmin("rinnovo_impossibile", { motivo: "refresh_scaduto" });
     throw new ErroreGarmin("riautorizzazione_necessaria");
   }
+  if (!residuoCopre(cc?.scadenza, 1 + chiamateDopo)) {
+    await d.deposito.rinnovoRilascia(owner, lease, false, null, d.ora());
+    throw new ChiamataNonTentata("tempo");
+  }
 
   let nuovo: InsiemeToken;
   try {
@@ -383,11 +407,22 @@ export async function accessTokenValido(
     throw errore;
   }
 
+  // Da qui Garmin ha emesso un refresh NUOVO: si salva subito, senza controlli
+  // di tempo. Se il salvataggio non riesce il refresh e' perso: si registra
+  // come conferma persa (revisione R2 m3) e l'errore risale come prima.
   const oraNuovo = d.ora();
-  const ok = await d.deposito.rinnovoConferma(owner, lease, acq.versioneToken,
-    preparaToken(d, owner, nuovo, oraNuovo), oraNuovo);
+  let ok: "ok" | "lease_persa";
+  try {
+    ok = await d.deposito.rinnovoConferma(owner, lease, acq.versioneToken,
+      preparaToken(d, owner, nuovo, oraNuovo), oraNuovo);
+  } catch (e) {
+    if (cc) cc.conti.conferme_perse += 1;
+    logGarmin("rinnovo_conferma_persa", { motivo: "errore_salvataggio" });
+    throw e;
+  }
   if (ok === "lease_persa") {
-    logGarmin("rinnovo_conferma_persa");
+    if (cc) cc.conti.conferme_perse += 1;
+    logGarmin("rinnovo_conferma_persa", { motivo: "lease_persa" });
     throw new ErroreGarmin("rinnovo_in_corso");
   }
   logGarmin("rinnovo_riuscito", { durata_s: nuovo.expiresIn });
@@ -655,18 +690,28 @@ export async function scollega(
   if (ini.esito === "gia_in_corso") throw new ErroreGarmin("scollegamento_gia_in_corso");
 
   let esito: EsitoRevocaRemota;
+  let nonTentata: ChiamataNonTentata | null = null;
   try {
-    const { access } = await accessTokenValido(d, owner, cc);
+    // Dal cron (cc): il rinnovo parte solo se il residuo copre anche la DELETE.
+    const { access } = await accessTokenValido(d, owner, cc, 1);
+    // Revisione R2 m3: secondo controllo SUBITO prima della DELETE (dopo le
+    // letture e l'eventuale rinnovo, gia' salvato).
+    if (!residuoCopre(cc?.scadenza, 1)) throw new ChiamataNonTentata("tempo");
     esito = await revocaRegistrazione(d.trasporto, access);
   } catch (e) {
+    if (e instanceof ChiamataNonTentata) nonTentata = e;
     esito = e instanceof ErroreGarmin && e.codice === "riautorizzazione_necessaria"
       ? "non_confermabile"
       : "incerta";
   }
 
+  // Una chiamata non tentata lascia la connessione `scollegamento_incerto`
+  // coi suoi token: resta fra le cancellazioni da revocare.
   await d.deposito.scollegaEsito(owner, ini.generazione, esito,
     esito === "incerta" ? "revoca_remota_incerta" : null, d.ora());
-  logGarmin("scollegamento", { motivo, esito, tentativo: ini.tentativo });
+  logGarmin("scollegamento", { motivo, esito, tentativo: ini.tentativo,
+    ...(nonTentata ? { non_tentata: nonTentata.motivo } : {}) });
+  if (nonTentata) throw nonTentata;
   if (esito === "incerta") throw new ErroreGarmin("revoca_remota_incerta");
   return { esitoRevoca: esito, connessione: await leggiStato(d, owner) };
 }
@@ -745,13 +790,18 @@ export async function revocaGarminPerCancellazioniInSospeso(
   scadenza?: ScadenzaCron,
 ) {
   const conteggi = { confermata: 0, non_confermabile: 0, incerta: 0, nessuna_connessione: 0, errori: 0, rinviati: 0 };
-  const cc: ControlloCron = { conti: { conferme_perse: 0 } };
+  const cc: ControlloCron = { scadenza, conti: { conferme_perse: 0 } };
   const utenti = await d.deposito.cancellazioniDaRevocare(limite);
   for (const u of utenti) {
     // Revisione I2: una cancellazione puo' chiamare Garmin due volte (rinnovo
     // dell'access + DELETE registration). Parte solo se il residuo del budget
-    // le copre entrambe col salvataggio; altrimenti domani (la riga resta
-    // nell'elenco: nulla e' stato toccato).
+    // le copre entrambe col salvataggio; altrimenti la riga resta nell'elenco,
+    // nulla e' stato toccato. Revisione R2 m3: il residuo si ricontrolla
+    // anche subito prima di ciascuna delle due chiamate (vedi scollega).
+    // ATTENZIONE (revisione R2, punto A, decisione di Matteo): il cron gira
+    // una volta al giorno e gdpr_process_deletions cancella l'account dopo
+    // 24 ore, quindi per una cancellazione rinviata un «giorno dopo» di
+    // solito non c'e'. Vedi GARMIN-POLAR.md, «Decisione per Matteo».
     if (!residuoCopre(scadenza, 2)) {
       conteggi.rinviati += 1;
       continue;
@@ -760,7 +810,8 @@ export async function revocaGarminPerCancellazioniInSospeso(
       const r = await scollega(d, u, "cancellazione_account", cc);
       conteggi[r.esitoRevoca] += 1;
     } catch (e) {
-      if (e instanceof ErroreGarmin && e.codice === "revoca_remota_incerta") conteggi.incerta += 1;
+      if (e instanceof ChiamataNonTentata) conteggi.rinviati += 1;
+      else if (e instanceof ErroreGarmin && e.codice === "revoca_remota_incerta") conteggi.incerta += 1;
       else conteggi.errori += 1;
     }
   }
