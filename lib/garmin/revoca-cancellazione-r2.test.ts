@@ -29,6 +29,7 @@ import { rinnovaToken } from "./client-oauth";
 import { GARMIN_REGISTRATION_URL, GARMIN_TOKEN_URL, POLITICA, type GarminConfig } from "./config";
 import { gestisciCronRevoche } from "./cron";
 import { casuale43, cifra, decifra } from "./cripto";
+import type { DepositoGarmin } from "./deposito";
 import { DepositoMemoria } from "./deposito-memoria";
 import { dipendenzeGarmin } from "./dipendenze";
 import { gestisciScollegamento, type DipendenzeRoute } from "./http";
@@ -306,7 +307,8 @@ describe("M2 richiesta mentre un rinnovo ordinario tiene la lease", () => {
     const completa = async () => {
       const n = await rinnovaToken(garmin.trasporto, { clientId: CLIENT_ID_FINTO, clientSecret: CLIENT_SECRET_FINTO, metodo: "body" }, vecchio);
       const ora = orologio.ora();
-      return deposito.rinnovoConferma(UTENTE_A, LEASE_ORDINARIO, acq.versioneToken, {
+      // Firma dell'interfaccia (con `ora`), come la chiama il servizio.
+      return (deposito as DepositoGarmin).rinnovoConferma(UTENTE_A, LEASE_ORDINARIO, acq.versioneToken, {
         accessCifrato: cifra(CHIAVE_FINTA, "k1", "access", UTENTE_A, n.accessToken),
         refreshCifrato: cifra(CHIAVE_FINTA, "k1", "refresh", UTENTE_A, n.refreshToken),
         chiaveId: "k1", accessScadeIl: new Date(ora.getTime() + n.expiresIn * 1000), accessDurataS: n.expiresIn,

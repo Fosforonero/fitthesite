@@ -318,7 +318,7 @@ describe("tentativi automatici dal cron dedicato", () => {
     expect(deposito.esiti.get("esaurita")).toBe(1);
     const conAllarme = risposte.filter((j) => j.allarme === "revoche_esaurite");
     expect(conAllarme).toHaveLength(1);
-    expect(conAllarme[0].coda.esaurite).toBe(1);
+    expect(conAllarme[0].pulizia.esaurite).toBe(1);
     expect(avvisi.filter((a) => a.includes("revoche_garmin_esaurite"))).toHaveLength(1);
     expect(avvisi.join("\n")).not.toContain(GARMIN_UTENTE_1);
   });

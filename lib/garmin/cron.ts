@@ -35,10 +35,11 @@ import { DepositoSql, esecutoreSupabase } from "./deposito";
 import { depositoIngestioneProduzione } from "./webhook";
 import type { DepositoIngestione } from "./ingestione/deposito-ingestione";
 import { eseguiTurno, pulisciIngestione, type ContiTurno } from "./ingestione/worker";
-import { logGarmin } from "./registro";
+import { avvisoGarmin, logGarmin } from "./registro";
 import type { DepositoGarmin, DepositoGarminCompleto, StatoCodaRevoche } from "./deposito";
 import {
-  accodaCancellazioniInSospeso, nuovoControllo, svuotaRevochePendenti, type DipendenzeRevoca,
+  POLITICA_REVOCHE, accodaCancellazioniInSospeso, chiudiRevocheScadute, nuovoControllo, svuotaRevochePendenti,
+  type ContiCancellazioni, type ContiCoda, type DipendenzeRevoca,
 } from "./revoche";
 import {
   revocaGarminPerCancellazioniInSospeso, rinnovaGarminInScadenza, type ContiRinnovoProgrammato, type DipendenzeServizio,
@@ -194,13 +195,19 @@ export type DipendenzeCronRevoche = {
  * GET /api/cron/garmin-revoche (ogni ora, separato dal giornaliero
  * `garmin-cancellazioni`). Come le cancellazioni NON dipende da
  * GARMIN_DIRECT_ENABLED: le revoche vanno fatte anche a collegamento spento.
- * Passi, dentro un budget unico di `POLITICA.budgetCronMs`:
- *  1. richieste di cancellazione dal sito non ancora passate dalla route:
+ * Fasi, dentro un budget unico di `POLITICA.budgetCronMs`, ciascuna protetta
+ * (revisione M1, 27/11 sera: un errore in una fase non ferma le altre):
+ *  1. SEMPRE, anche senza credenziali: righe scadute cancellate, avviso
+ *     `revoche_garmin_esaurite`;
+ *  2. senza credenziali ci si ferma qui: nessuna chiamata, 503 con il
+ *     conteggio dedicato `senza_credenziali` (avviso
+ *     `revoche_garmin_senza_credenziali`);
+ *  3. richieste di cancellazione dal sito non ancora passate dalla route:
  *     passaggio alla coda e primo tentativo;
- *  2. coda: scadute chiuse (avviso `revoche_garmin_esaurite`), poi le righe
- *     dovute, con backoff;
- *  3. stato della coda (solo numeri).
+ *  4. coda: le righe dovute, con backoff;
+ *  5. stato della coda (solo numeri).
  * Risposta e log: solo conteggi. `allarme` c'e' solo se qualcosa e' scaduto.
+ * Una fase in errore: 500 con `fasi_in_errore` e i conteggi delle altre.
  */
 export async function gestisciCronRevoche(req: Request, d: DipendenzeCronRevoche): Promise<Response> {
   const adessoMs = d.adessoMs ?? (() => performance.now());
@@ -208,41 +215,90 @@ export async function gestisciCronRevoche(req: Request, d: DipendenzeCronRevoche
   const env = d.env ?? process.env;
   if (!cronAutorizzato(req, env)) return json(401, { error: "unauthorized" });
   const cfg = readGarminConfig({ ...env, GARMIN_DIRECT_ENABLED: "true" });
-  if (!cfg.enabled || !cfg.completa) return json(503, { error: "garmin_configurazione_incompleta" });
+  const credenziali = cfg.enabled && cfg.completa ? cfg : null;
 
-  let servizio: DipendenzeRevoca;
+  // Revisione M1 (27/11 sera): il database serve anche senza le credenziali
+  // di Garmin (pulizia e conteggi). Solo le credenziali di Supabase.
+  let deposito: DepositoGarminCompleto;
   try {
-    servizio = {
-      config: cfg,
-      deposito: d.creaDeposito ? d.creaDeposito() : new DepositoSql(esecutoreSupabase(d.creaAdmin() as ClientRpc)),
-      trasporto: d.trasporto ?? trasportoReale,
-      ora: d.ora ?? (() => new Date()),
-      casuale: casuale43,
-      uuid: () => crypto.randomUUID(),
-    };
+    deposito = d.creaDeposito ? d.creaDeposito() : new DepositoSql(esecutoreSupabase(d.creaAdmin() as ClientRpc));
   } catch {
+    logGarmin("cron_revoche", { esito: "database_non_configurato" });
     return json(503, { error: "garmin_configurazione_incompleta" });
   }
-  const cc = nuovoControllo(scadenza);
+  const ora = d.ora ?? (() => new Date());
+  const corpo: Record<string, unknown> = {};
+  const fasiInErrore: string[] = [];
+
+  // Fase 1, SEMPRE e protetta (revisione M1): righe scadute cancellate
+  // (token cifrati e ID Garmin) e avviso. Non dipende dalle credenziali ne'
+  // dalle altre fasi.
   try {
-    const cancellazioni = await accodaCancellazioniInSospeso(servizio, cc);
-    const coda = await svuotaRevochePendenti(servizio, cc);
-    let stato: StatoCodaRevoche | "errore_interno";
-    try {
-      stato = await servizio.deposito.revocheStato(servizio.ora());
-    } catch {
-      stato = "errore_interno";
-    }
-    const corpo: Record<string, unknown> = { cancellazioni, coda, interruzione: cc.interruzione, stato };
-    if (coda.esaurite > 0) corpo.allarme = "revoche_esaurite";
-    logGarmin("cron_revoche", {
-      esito: "ok", interruzione: cc.interruzione, ...prefissa("canc", cancellazioni), ...prefissa("coda", coda),
-    });
-    return json(200, corpo);
+    const esaurite = await chiudiRevocheScadute({ deposito, ora });
+    corpo.pulizia = { esaurite };
+    if (esaurite > 0) corpo.allarme = "revoche_esaurite";
   } catch {
-    logGarmin("cron_revoche", { esito: "errore_interno", interruzione: cc.interruzione });
-    return json(500, { error: "errore_interno" });
+    fasiInErrore.push("pulizia");
+    corpo.pulizia = "errore_interno";
   }
+
+  if (!credenziali) {
+    // Revisione I1: senza credenziali nessuna chiamata a Garmin. Le righe
+    // restano fino alla loro scadenza (la fase 1 le chiude); le richieste dal
+    // sito restano `scollegamento_incerto` coi token fino alla cascata. Si
+    // contano a parte, con un avviso.
+    const senza: Record<string, number | "errore_interno"> = {};
+    try {
+      senza.righe_in_coda = (await deposito.revocheStato(ora())).pendenti;
+    } catch {
+      senza.righe_in_coda = "errore_interno";
+    }
+    try {
+      senza.cancellazioni_in_sospeso = (await deposito.cancellazioniDaRevocare(POLITICA_REVOCHE.cancellazioniPerCron)).length;
+    } catch {
+      senza.cancellazioni_in_sospeso = "errore_interno";
+    }
+    const n = Object.values(senza).reduce<number>((a, v) => a + (typeof v === "number" ? v : 0), 0);
+    if (n > 0) avvisoGarmin("revoche_garmin_senza_credenziali", senza);
+    logGarmin("cron_revoche", { esito: "senza_credenziali", ...senza, fasi_in_errore: fasiInErrore.join(",") });
+    return json(503, { error: "garmin_configurazione_incompleta", ...corpo, senza_credenziali: senza });
+  }
+
+  const servizio: DipendenzeRevoca = {
+    config: credenziali, deposito, trasporto: d.trasporto ?? trasportoReale, ora,
+    casuale: casuale43, uuid: () => crypto.randomUUID(),
+  };
+  const cc = nuovoControllo(scadenza);
+  // Fasi 2 e 3, ciascuna protetta: un errore nell'una non ferma l'altra.
+  let cancellazioni: ContiCancellazioni | null = null;
+  try {
+    cancellazioni = await accodaCancellazioniInSospeso(servizio, cc);
+    corpo.cancellazioni = cancellazioni;
+  } catch {
+    fasiInErrore.push("cancellazioni");
+  }
+  let coda: ContiCoda | null = null;
+  try {
+    coda = await svuotaRevochePendenti(servizio, cc);
+    corpo.coda = coda;
+  } catch {
+    fasiInErrore.push("coda");
+  }
+  let stato: StatoCodaRevoche | "errore_interno";
+  try {
+    stato = await deposito.revocheStato(ora());
+  } catch {
+    stato = "errore_interno";
+  }
+  corpo.interruzione = cc.interruzione;
+  corpo.stato = stato;
+  logGarmin("cron_revoche", {
+    esito: fasiInErrore.length ? "errore_interno" : "ok", interruzione: cc.interruzione,
+    fasi_in_errore: fasiInErrore.join(","),
+    ...(cancellazioni ? prefissa("canc", cancellazioni) : {}), ...(coda ? prefissa("coda", coda) : {}),
+  });
+  if (fasiInErrore.length) return json(500, { error: "errore_interno", fasi_in_errore: fasiInErrore, ...corpo });
+  return json(200, corpo);
 }
 
 function prefissa(p: string, o: Record<string, number>): Record<string, number> {

@@ -9,9 +9,9 @@
  * cron orario `garmin-revoche` passa la connessione alla coda entro un'ora.
  * Codice lato browser: niente segreti, niente import del server.
  */
-export type EsitoRevocaSito = "completata" | "non_necessaria" | "non_possibile" | "in_corso" | "non_raggiunta";
+export type EsitoRevocaSito = "completata" | "non_necessaria" | "non_possibile" | "in_corso" | "sospesa" | "non_raggiunta";
 
-const STATI: ReadonlySet<string> = new Set(["completata", "non_necessaria", "non_possibile", "in_corso"]);
+const STATI: ReadonlySet<string> = new Set(["completata", "non_necessaria", "non_possibile", "in_corso", "sospesa"]);
 
 export async function revocaGarminAllaRichiestaDiCancellazione(
   accessToken: string,

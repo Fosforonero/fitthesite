@@ -21,7 +21,9 @@ import {
 } from "./config";
 import { casuale43 } from "./cripto";
 import type { DepositoGarminCompleto } from "./deposito";
-import { revocaPerCancellazioneAccount, type DipendenzeRevoca } from "./revoche";
+import {
+  revocaPerCancellazioneAccount, sospendiRevocaSenzaCredenziali, type DipendenzeRevoca, type EsitoRevocaCancellazione,
+} from "./revoche";
 import type { DepositoLetturaDati } from "./ingestione/deposito-ingestione";
 import { intervalloValido, versoApp } from "./ingestione/lettura";
 import { CODICI_ERRORE, ErroreGarmin, type CodiceErroreGarmin } from "./errori";
@@ -71,6 +73,11 @@ export type DipendenzeRoute = {
   casuale?: () => string;
   uuid?: () => string;
   limita?: (req: Request) => boolean;
+  /**
+   * Revisione M2 (27/11 sera): attesa fra due tentativi di prendere la lease
+   * occupata da un rinnovo ordinario. Default `setTimeout`; nei test un orologio finto.
+   */
+  attendi?: (ms: number) => Promise<void>;
   /** GARMIN-02: lettura dei dati ingeriti (solo route GET /data). */
   letturaDati?: () => DepositoLetturaDati;
 };
@@ -140,6 +147,7 @@ async function prepara(
     ora: deps.ora ?? (() => new Date()),
     casuale: deps.casuale ?? casuale43,
     uuid: deps.uuid ?? (() => crypto.randomUUID()),
+    attendi: deps.attendi,
   };
   return { userId: a.userId, ammesso, servizio };
 }
@@ -162,7 +170,7 @@ function rispostaSpentaDiPrima(rotta: Rotta, modo: ModoSpento): Response {
 
 type PreparatoSpento =
   | { risposta: Response }
-  | { userId: string; modo: ModoSpento; lettura: DipendenzeLettura; connessione: Connessione };
+  | { userId: string; modo: ModoSpento; lettura: DipendenzeLettura; deposito: DepositoGarminCompleto; connessione: Connessione };
 
 /**
  * Versione, Authorization, limite (solo DELETE), JWT, poi UNA lettura dello
@@ -193,9 +201,10 @@ async function preparaSpento(req: Request, deps: DipendenzeRoute, rotta: Rotta, 
     };
   }
   try {
-    const lettura: DipendenzeLettura = { deposito: deps.deposito(), ora: deps.ora ?? (() => new Date()) };
+    const deposito = deps.deposito();
+    const lettura: DipendenzeLettura = { deposito, ora: deps.ora ?? (() => new Date()) };
     const connessione = await leggiStato(lettura, a.userId);
-    return { userId: a.userId, modo, lettura, connessione };
+    return { userId: a.userId, modo, lettura, deposito, connessione };
   } catch {
     logGarmin("integrazione_spenta_lettura_fallita", { rotta, modalita: modo });
     return diPrima();
@@ -336,28 +345,35 @@ export async function gestisciScollegamento(req: Request, deps: DipendenzeRoute)
   const motivo = corpo.motivo ?? "utente";
   if (motivo !== "utente" && motivo !== "cancellazione_account") return rispostaErrore("richiesta_non_valida");
   if (motivo === "cancellazione_account") {
-    // 193 (27/11/2026): alla richiesta di cancellazione dell'account la revoca
-    // passa dalla coda (lib/garmin/revoche.ts). Non riuscita subito: 502
-    // `revoca_remota_incerta` come prima, con `revocaGarmin` (stato e fine dei
-    // tentativi automatici, campo nuovo) e `riprovabile: false`: riprovare
-    // dall'app non serve, ci pensano i tentativi automatici.
-    return esegui(async () => {
-      const r = await revocaPerCancellazioneAccount(p.servizio, p.userId);
-      if (r.esitoRevoca === "in_coda") {
-        return rispostaErrore("revoca_remota_incerta", false, { revocaGarmin: r.revocaGarmin, connessione: r.connessione });
-      }
-      return rispostaJson(200, { esitoRevoca: r.esitoRevoca, revocaGarmin: r.revocaGarmin, connessione: r.connessione });
-    }, async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
+    return esegui(async () => rispostaCancellazione(await revocaPerCancellazioneAccount(p.servizio, p.userId)),
+      async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
   }
   return esegui(async () => rispostaJson(200, await scollega(p.servizio, p.userId, motivo)),
     async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));
 }
 
 /**
+ * 193 (27/11/2026): risposta alla richiesta di cancellazione dell'account, a
+ * integrazione accesa e spenta. La revoca passa dalla coda
+ * (lib/garmin/revoche.ts). Non riuscita subito: 502 `revoca_remota_incerta`
+ * come prima, con `revocaGarmin` (stato e fine dei tentativi automatici,
+ * campo nuovo) e `riprovabile: false`: riprovare dall'app non serve, ci
+ * pensano i tentativi automatici (o, `sospesa`, non c'e' nulla da riprovare
+ * finche' mancano le credenziali).
+ */
+function rispostaCancellazione(r: EsitoRevocaCancellazione): Response {
+  if (r.esitoRevoca === "in_coda" || r.esitoRevoca === "sospesa") {
+    return rispostaErrore("revoca_remota_incerta", false, { revocaGarmin: r.revocaGarmin, connessione: r.connessione });
+  }
+  return rispostaJson(200, { esitoRevoca: r.esitoRevoca, revocaGarmin: r.revocaGarmin, connessione: r.connessione });
+}
+
+/**
  * DELETE a integrazione spenta (193, 24/11): con una connessione non risponde
- * mai 503. Chiude la connessione e cancella i token (stesse funzioni del
- * deposito del DELETE normale); la revoca presso Garmin si tenta solo se le
- * credenziali del client ci sono. `revocaFornitore` dice com'e' andata.
+ * mai 503. «Disconnetti» (motivo `utente`): chiude la connessione e cancella i
+ * token (stesse funzioni del deposito del DELETE normale); la revoca presso
+ * Garmin si tenta solo se le credenziali del client ci sono. `revocaFornitore`
+ * dice com'e' andata. Cancellazione dell'account: la coda (revisione I1, 27/11).
  */
 async function scollegamentoIntegrazioneSpenta(req: Request, deps: DipendenzeRoute, cfg: GarminConfig): Promise<Response> {
   const s = await preparaSpento(req, deps, "scollega", cfg);
@@ -373,12 +389,24 @@ async function scollegamentoIntegrazioneSpenta(req: Request, deps: DipendenzeRou
   } catch {
     credenziali = null;
   }
-  const d = {
-    ...s.lettura,
-    trasporto: deps.trasporto,
-    uuid: deps.uuid ?? (() => crypto.randomUUID()),
-    credenziali,
-  };
+  const uuid = deps.uuid ?? (() => crypto.randomUUID());
+  if (motivo === "cancellazione_account") {
+    // Revisione I1 (27/11 sera): la revoca alla cancellazione dell'account e'
+    // un dovere verso l'utente, non una funzione da accendere. Con le
+    // credenziali passa dalla STESSA coda del ramo acceso (passaggio alla coda
+    // prima della chiamata, token ricifrati sulla riga, tentativi dal cron
+    // orario, che lavora anche a flag spento). Senza credenziali: nessuna
+    // chiamata, token conservati sulla connessione (`sospesa`).
+    return esegui(async () => {
+      if (!credenziali) return rispostaCancellazione(await sospendiRevocaSenzaCredenziali(s.lettura, s.userId));
+      const servizio: DipendenzeRevoca = {
+        config: credenziali, deposito: s.deposito, trasporto: deps.trasporto, ora: s.lettura.ora,
+        casuale: deps.casuale ?? casuale43, uuid, attendi: deps.attendi,
+      };
+      return rispostaCancellazione(await revocaPerCancellazioneAccount(servizio, s.userId));
+    }, async () => ({ connessione: await leggiStato(s.lettura, s.userId) }));
+  }
+  const d = { ...s.lettura, trasporto: deps.trasporto, uuid, credenziali };
   return esegui(async () => rispostaJson(200, await scollegaIntegrazioneSpenta(d, s.userId, motivo, s.modo)),
     async () => ({ connessione: await leggiStato(s.lettura, s.userId) }));
 }
