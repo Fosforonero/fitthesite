@@ -93,6 +93,33 @@ describe("scambio del codice", () => {
     }
   });
 
+  // Polar AccessLink v3, sezione «Rate limiting» (https://www.polar.com/accesslink-api/):
+  // RateLimit-Usage, RateLimit-Limit e RateLimit-Reset portano DUE interi separati
+  // da virgola, prima il limite di 15 minuti e poi quello di 24 ore.
+  it("27/11 429 con le intestazioni a due valori della documentazione: attesa della finestra esaurita", async () => {
+    const breve = fetchCon(() => new Response("", {
+      status: 429,
+      headers: { "ratelimit-usage": "520, 900", "ratelimit-limit": "520, 5100", "ratelimit-reset": "300, 80000" },
+    }));
+    expect(await new ClientAccessLink(breve.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "limite", attesaSec: 300 });
+
+    // Finestra di 24 ore esaurita: aspettare la breve non basta; resta il tetto di 900 s.
+    const lunga = fetchCon(() => new Response("", {
+      status: 429,
+      headers: { "ratelimit-usage": "10, 5100", "ratelimit-limit": "520, 5100", "ratelimit-reset": "120, 600" },
+    }));
+    expect(await new ClientAccessLink(lunga.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "limite", attesaSec: 600 });
+
+    // Senza Usage/Limit leggibili: la piu' lunga delle due, sempre entro 900 s.
+    const senza = fetchCon(() => new Response("", { status: 429, headers: { "ratelimit-reset": "60,7200" } }));
+    expect(await new ClientAccessLink(senza.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "limite", attesaSec: 900 });
+
+    for (const bad of ["60,", ",60", "60,abc", "0, 0", "1,2,3"]) {
+      const fBad = fetchCon(() => new Response("", { status: 429, headers: { "ratelimit-reset": bad } }));
+      expect(await new ClientAccessLink(fBad.f).elencaEsercizi("T")).toEqual({ ok: false, tipo: "limite", attesaSec: undefined });
+    }
+  });
+
   it("errore di rete: rete", async () => {
     const f = (async () => {
       throw new Error("ECONNRESET dettaglio interno");
