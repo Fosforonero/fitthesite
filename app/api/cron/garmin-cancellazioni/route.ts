@@ -10,6 +10,10 @@
  * role; se mancano, 503 `garmin_configurazione_incompleta` senza database ne'
  * rete. Registrato in vercel.json una volta al giorno alle 03:15 UTC (piano Pro;
  * runbook GARMIN-RUNBOOK-ATTIVAZIONE.md, limite delle 24 ore).
+ *
+ * 27/11/2026: dopo le revoche, SOLO a GARMIN_DIRECT_ENABLED=true, rinnova i
+ * refresh token che scadono entro 14 giorni (OAuth2 PKCE 2.0 §3). Nessun cron
+ * nuovo: stesso aggancio giornaliero.
  */
 import { gestisciCronCancellazioni } from "@/lib/garmin/cron";
 import { createAdminClient } from "@/lib/supabase/admin";

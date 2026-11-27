@@ -51,6 +51,18 @@ export const POLITICA = {
   timeoutHttpMs: 15_000,
   /** Margine di rinnovo pieno (raccomandazione di OAuth2 PKCE 2.0 §2). */
   margineRinnovoS: 600,
+  /**
+   * 27/11/2026, rinnovo PROGRAMMATO (OAuth2 PKCE 2.0 §3: il refresh scade dopo
+   * tre mesi e va rinnovato per mantenere l'accesso). Il cron giornaliero
+   * `garmin-cancellazioni` rinnova chi ha il refresh entro 14 giorni dalla
+   * scadenza: circa 14 tentativi prima dei 90 giorni (`refresh_token_expires_in`
+   * 7775998 nell'esempio di §2-§3).
+   */
+  sogliaRinnovoRefreshS: 14 * 86_400,
+  /** Connessioni rinnovate al massimo per esecuzione del cron. */
+  rinnoviPerCron: 25,
+  /** Dopo questo tempo il cron non inizia altri rinnovi (resta sotto maxDuration 60 s). */
+  budgetRinnoviMs: 30_000,
 } as const;
 
 /**

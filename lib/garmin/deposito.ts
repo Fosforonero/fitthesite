@@ -87,6 +87,12 @@ export interface DepositoGarmin {
   scollegaEsito(owner: string, generazione: number, esito: "confermata" | "non_confermabile" | "incerta",
     errore: string | null, ora: Date): Promise<"ok" | "superata">;
   cancellazioniDaRevocare(limite: number): Promise<string[]>;
+  /**
+   * 27/11: connessioni `attiva` con refresh che scade entro `sogliaS` da `ora`
+   * (gia' scaduti compresi) e senza lease viva, le piu' vicine alla scadenza
+   * per prime. Solo ID FitMesh: nessun token esce da qui.
+   */
+  rinnoviInScadenza(ora: Date, sogliaS: number, limite: number): Promise<string[]>;
 }
 
 export type EsecutoreRpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
@@ -318,6 +324,16 @@ export class DepositoSql implements DepositoGarmin {
 
   async cancellazioniDaRevocare(limite: number) {
     const j = await this.chiama("garmin_cancellazioni_da_revocare", { p_limite: limite });
+    const u = j.utenti;
+    if (!Array.isArray(u)) throw new Error("deposito_risposta_non_valida");
+    return u.map(strObbl);
+  }
+
+  async rinnoviInScadenza(ora: Date, sogliaS: number, limite: number) {
+    const j = await this.chiama("garmin_rinnovi_in_scadenza", {
+      p_ora: iso(ora), p_soglia_s: sogliaS, p_limite: limite,
+    });
+    if (esito(j) !== "ok") throw new Error("deposito_esito_inatteso");
     const u = j.utenti;
     if (!Array.isArray(u)) throw new Error("deposito_risposta_non_valida");
     return u.map(strObbl);

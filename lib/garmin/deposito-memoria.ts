@@ -215,4 +215,14 @@ export class DepositoMemoria implements DepositoGarmin {
       .filter((u) => { const c = this.conn.get(u); return !!c && c.stato !== "chiusa"; })
       .slice(0, limite);
   }
+
+  async rinnoviInScadenza(ora: Date, sogliaS: number, limite: number) {
+    const entro = piu(ora, sogliaS).getTime();
+    return [...this.conn.values()]
+      .filter((c) => c.stato === "attiva" && c.refreshScadeIl !== null && c.refreshScadeIl.getTime() <= entro &&
+        (c.leaseId === null || (c.leaseScadeIl as Date) <= ora))
+      .sort((a, b) => (a.refreshScadeIl as Date).getTime() - (b.refreshScadeIl as Date).getTime())
+      .slice(0, Math.max(0, limite))
+      .map((c) => c.userId);
+  }
 }

@@ -104,8 +104,9 @@ describe("rinnovo programmato nel cron garmin-cancellazioni (OAuth2 PKCE 2.0 §3
 
   it("refresh a 10 giorni dalla scadenza: rinnovato UNA volta; il giorno dopo nessuna chiamata", async () => {
     await collega();
-    const prima = deposito.conn.get(UTENTE_A)!;
-    const refreshPrima = prima.refreshScadeIl!.getTime();
+    // Valori copiati: la riga in memoria e' lo stesso oggetto che il rinnovo aggiorna.
+    const versionePrima = deposito.conn.get(UTENTE_A)!.versioneToken;
+    const refreshPrima = deposito.conn.get(UTENTE_A)!.refreshScadeIl!.getTime();
     orologio.avanza(80 * GIORNO);
 
     const r = await cron();
@@ -115,7 +116,7 @@ describe("rinnovo programmato nel cron garmin-cancellazioni (OAuth2 PKCE 2.0 §3
     expect(rinnoviChiesti()).toHaveLength(1);
     const dopo = deposito.conn.get(UTENTE_A)!;
     expect(dopo.stato).toBe("attiva");
-    expect(dopo.versioneToken).toBe(prima.versioneToken + 1);
+    expect(dopo.versioneToken).toBe(versionePrima + 1);
     // Nuovo refresh: 90 giorni da OGGI (rotazione, §3).
     expect(dopo.refreshScadeIl!.getTime()).toBe(orologio.ora().getTime() + garmin.durataRefreshS * 1000);
     expect(dopo.refreshScadeIl!.getTime()).toBeGreaterThan(refreshPrima);

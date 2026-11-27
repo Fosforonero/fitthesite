@@ -14,6 +14,12 @@
  *    cancellerebbe i token e la revoca remota non sarebbe piu' possibile).
  *    Come per Polar NON dipende dal flag: le revoche vanno fatte anche dopo
  *    che il collegamento e' stato spento. Servono solo le credenziali.
+ *    27/11/2026: DOPO le revoche, e SOLO a `GARMIN_DIRECT_ENABLED=true`, il
+ *    rinnovo PROGRAMMATO dei refresh token in scadenza entro
+ *    `POLITICA.sogliaRinnovoRefreshS` (OAuth2 PKCE 2.0 §3: il refresh scade
+ *    dopo tre mesi). Senza, dopo 90 giorni senza chiamate il «Disconnetti» non
+ *    potrebbe piu' fare il DELETE registration (§6). Stesso cron giornaliero:
+ *    nessun cron nuovo in vercel.json.
  *
  * Autorizzazione: `Authorization: Bearer <CRON_SECRET>` (come Vercel Cron),
  * confronto a tempo costante. Senza CRON_SECRET: 401, nient'altro.
@@ -30,7 +36,10 @@ import { depositoIngestioneProduzione } from "./webhook";
 import type { DepositoIngestione } from "./ingestione/deposito-ingestione";
 import { eseguiTurno, pulisciIngestione, type ContiTurno } from "./ingestione/worker";
 import { logGarmin } from "./registro";
-import { revocaGarminPerCancellazioniInSospeso, type DipendenzeServizio } from "./servizio";
+import type { DepositoGarmin } from "./deposito";
+import {
+  revocaGarminPerCancellazioniInSospeso, rinnovaGarminInScadenza, type ContiRinnovoProgrammato, type DipendenzeServizio,
+} from "./servizio";
 import { trasportoReale, type TrasportoGarmin } from "./trasporto";
 
 type Env = Record<string, string | undefined>;
@@ -105,6 +114,8 @@ export type DipendenzeCronCancellazioni = {
   creaAdmin: () => unknown;
   trasporto?: TrasportoGarmin;
   ora?: () => Date;
+  /** Solo test: deposito al posto di quello SQL costruito da `creaAdmin`. */
+  creaDeposito?: () => DepositoGarmin;
 };
 
 export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronCancellazioni): Promise<Response> {
@@ -118,7 +129,7 @@ export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronC
   try {
     servizio = {
       config: cfg,
-      deposito: new DepositoSql(esecutoreSupabase(d.creaAdmin() as ClientRpc)),
+      deposito: d.creaDeposito ? d.creaDeposito() : new DepositoSql(esecutoreSupabase(d.creaAdmin() as ClientRpc)),
       trasporto: d.trasporto ?? trasportoReale,
       ora: d.ora ?? (() => new Date()),
       casuale: casuale43,
@@ -127,13 +138,25 @@ export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronC
   } catch {
     return json(503, { error: "garmin_configurazione_incompleta" });
   }
+  let conti: Awaited<ReturnType<typeof revocaGarminPerCancellazioniInSospeso>>;
   try {
-    const conti = await revocaGarminPerCancellazioniInSospeso(servizio);
-    return json(200, { ...conti });
+    conti = await revocaGarminPerCancellazioniInSospeso(servizio);
   } catch {
     logGarmin("cron_cancellazioni", { esito: "errore_interno" });
     return json(500, { error: "errore_interno" });
   }
+  // Rinnovo programmato: solo a collegamento acceso. A flag spento nessuna
+  // lettura dell'elenco e nessuna chiamata a Garmin.
+  let rinnovi: ContiRinnovoProgrammato | "spento" | "errore_interno" = "spento";
+  if (readGarminConfig(env).enabled) {
+    try {
+      rinnovi = await rinnovaGarminInScadenza(servizio);
+    } catch {
+      logGarmin("rinnovo_programmato", { esito: "errore_interno" });
+      rinnovi = "errore_interno";
+    }
+  }
+  return json(200, { ...conti, rinnovi });
 }
 
 /** Fabbrica di produzione del deposito dell'ingestione per la route cron. */

@@ -375,6 +375,112 @@ export async function accessTokenValido(
   return { access: nuovo.accessToken, generazione: t.generazione };
 }
 
+// ── Rinnovo programmato (27/11/2026) ────────────────────────────────────────
+
+/**
+ * Esito del rinnovo programmato di UNA connessione.
+ * - `rinnovato`: nuovo access + refresh salvati insieme (rotazione, §3);
+ * - `non_necessario`: con la lease in mano il refresh risulta gia' lontano
+ *   dalla soglia (un'altra esecuzione l'ha appena rinnovato): nessuna chiamata;
+ * - `occupato`: un altro rinnovo (cron o route) ha la lease: nessuna chiamata;
+ * - `non_attiva`: la connessione non e' piu' `attiva`: nessuna chiamata;
+ * - `riautorizzazione`: refresh scaduto o rifiutato da Garmin (400/401, per
+ *   esempio `invalid_grant`, RFC 6749 §5.2): connessione `revocata`, token
+ *   distrutti, esce dall'elenco (nessun nuovo tentativo, nessun loop);
+ * - `errore`: guasto transitorio (rete, 5xx, risposta non valida): resta
+ *   attiva, la lease si rilascia, si riprova all'esecuzione successiva.
+ */
+export type EsitoRinnovoProgrammato =
+  | "rinnovato" | "non_necessario" | "occupato" | "non_attiva" | "riautorizzazione" | "errore";
+
+/**
+ * Rinnova il refresh token di `owner` se scade entro `sogliaS`, anche se
+ * l'access token e' ancora valido. Stessa lease di `accessTokenValido`:
+ * mai due chiamate al token endpoint con lo stesso refresh token.
+ */
+export async function rinnovaRefreshInScadenza(
+  d: DipendenzeServizio,
+  owner: string,
+  sogliaS: number,
+): Promise<EsitoRinnovoProgrammato> {
+  const t = await d.deposito.tokenLeggi(owner);
+  if (!t || t.stato !== "attiva") return "non_attiva";
+  const ora = d.ora();
+  const lease = d.uuid();
+  const acq = await d.deposito.rinnovoAcquisisci(owner, lease, ora, POLITICA.leaseRinnovoS);
+  if (acq.esito === "occupato") return "occupato";
+  if (acq.esito === "non_attiva") return "non_attiva";
+
+  // Ricontrollo con la lease in mano: l'elenco puo' essere stato letto prima
+  // che un'altra esecuzione rinnovasse.
+  if (acq.refreshScadeIl.getTime() > ora.getTime() + sogliaS * 1000) {
+    await d.deposito.rinnovoRilascia(owner, lease, false, null, ora);
+    return "non_necessario";
+  }
+  if (acq.refreshScadeIl.getTime() <= ora.getTime()) {
+    await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", ora);
+    return "riautorizzazione";
+  }
+
+  const { chiave, chiaveId } = d.config;
+  let nuovo: InsiemeToken;
+  try {
+    nuovo = await rinnovaToken(d.trasporto, cred(d.config),
+      decifra(chiave, chiaveId, "refresh", owner, acq.refreshCifrato));
+  } catch (e) {
+    if (e instanceof ErroreUpstream && e.categoria === "http" && (e.status === 400 || e.status === 401)) {
+      await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", d.ora());
+      return "riautorizzazione";
+    }
+    await d.deposito.rinnovoRilascia(owner, lease, false, mappaUpstream(e, "risposta_garmin_non_valida", true).codice, d.ora());
+    return "errore";
+  }
+  const oraNuovo = d.ora();
+  const ok = await d.deposito.rinnovoConferma(owner, lease, acq.versioneToken,
+    preparaToken(d, owner, nuovo, oraNuovo), oraNuovo);
+  return ok === "ok" ? "rinnovato" : "errore";
+}
+
+export type ContiRinnovoProgrammato = {
+  candidati: number; rinnovati: number; non_necessari: number; occupati: number;
+  non_attive: number; riautorizzazione: number; errori: number; rinviati: number;
+};
+
+/**
+ * Passo del cron giornaliero: rinnova chi ha il refresh in scadenza. Log e
+ * risultato: solo conteggi (mai ID, token o corpi).
+ */
+export async function rinnovaGarminInScadenza(
+  d: DipendenzeServizio,
+  opz: { sogliaS?: number; limite?: number; budgetMs?: number; adessoMs?: () => number } = {},
+): Promise<ContiRinnovoProgrammato> {
+  const sogliaS = opz.sogliaS ?? POLITICA.sogliaRinnovoRefreshS;
+  const adessoMs = opz.adessoMs ?? Date.now;
+  const inizio = adessoMs();
+  const utenti = await d.deposito.rinnoviInScadenza(d.ora(), sogliaS, opz.limite ?? POLITICA.rinnoviPerCron);
+  const c: ContiRinnovoProgrammato = {
+    candidati: utenti.length, rinnovati: 0, non_necessari: 0, occupati: 0, non_attive: 0,
+    riautorizzazione: 0, errori: 0, rinviati: 0,
+  };
+  const chiave: Record<EsitoRinnovoProgrammato, keyof ContiRinnovoProgrammato> = {
+    rinnovato: "rinnovati", non_necessario: "non_necessari", occupato: "occupati", non_attiva: "non_attive",
+    riautorizzazione: "riautorizzazione", errore: "errori",
+  };
+  for (const u of utenti) {
+    if (adessoMs() - inizio > (opz.budgetMs ?? POLITICA.budgetRinnoviMs)) {
+      c.rinviati += 1;
+      continue;
+    }
+    try {
+      c[chiave[await rinnovaRefreshInScadenza(d, u, sogliaS)]] += 1;
+    } catch {
+      c.errori += 1;
+    }
+  }
+  logGarmin("rinnovo_programmato", { ...c });
+  return c;
+}
+
 // ── Verifica permessi ───────────────────────────────────────────────────────
 
 export async function verificaPermessi(d: DipendenzeServizio, owner: string) {

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# Garmin: le due migrazioni e lib/garmin/ingestione/ingestione.pg.test.ts su un
+# Garmin: le tre migrazioni (collegamento, ingestione, rinnovo programmato) e lib/garmin/ingestione/ingestione.pg.test.ts su un
 # PostgreSQL 17 USA-E-GETTA dell'host, senza Docker (27/11/2026).
 #
 # Stesso preambolo dei ruoli Supabase del gate di release
 # (supabase/tests/reset-pg17/00-preambolo-ruoli-supabase.sql) senza le due righe
 # `create extension pg_cron/pg_net` (le migrazioni Garmin non le usano), lo
-# stub minimo di public.privacy_consents (in produzione esiste), poi le due
+# stub minimo di public.privacy_consents (in produzione esiste), poi le tre
 # migrazioni in --single-transaction. Solo socket Unix, nessuna porta TCP;
 # la cartella dei dati si cancella all'uscita.
 #
@@ -46,7 +46,7 @@ grep -v -E '^create extension if not exists pg_(cron|net);' \
 echo "preambolo ok"
 q -c "create table if not exists public.privacy_consents (user_id uuid primary key references auth.users(id) on delete cascade, data_deletion_requested_at timestamptz, data_deletion_completed_at timestamptz)" \
   || { echo "stub privacy_consents FALLITO"; exit 3; }
-for m in 20261027100000_garmin_collegamento_diretto 20261027180000_garmin_ingestione; do
+for m in 20261027100000_garmin_collegamento_diretto 20261027180000_garmin_ingestione 20261127120000_garmin_rinnovo_programmato; do
   q --single-transaction -f "$RADICE/supabase/migrations/$m.sql" >"$TMP/$m.log" 2>&1 \
     || { echo "$m FALLITA"; cat "$TMP/$m.log"; exit 3; }
   echo "$m ok"

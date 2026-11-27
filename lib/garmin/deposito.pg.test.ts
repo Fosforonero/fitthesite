@@ -82,8 +82,8 @@ describe.skipIf(!ATTIVO)("deposito SQL su container isolato", () => {
     const c = JSON.parse(r);
     expect(c).toEqual({
       rls: true, policy: 0, usage_anon: false, usage_auth: false, tab_anon: 0, tab_auth: 0,
-      // 14 dell'Incremento A + 6 dell'Incremento B (20261027180000).
-      fn_totali: 20, fn_anon: 0, fn_auth: 0, fn_service: 20, fn_definer: 0, acl_public: 0,
+      // 14 dell'Incremento A + 6 dell'Incremento B (20261027180000) + 1 del rinnovo programmato (20261127120000).
+      fn_totali: 21, fn_anon: 0, fn_auth: 0, fn_service: 21, fn_definer: 0, acl_public: 0,
     });
   });
 
