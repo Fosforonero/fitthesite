@@ -1006,8 +1006,15 @@ export async function gestisciEsercizi(req: Request, d: DipendenzePolar): Promis
         return errore(409, "riautorizzazione_necessaria", !secondo);
       }
       case "non_consentito":
-        if (!(await scrivi({ ultimoErrore: "polar_403" }))) return cambiata();
-        return errore(403, "categoria_non_consentita", false);
+        // Polar AccessLink v3, «Exercises» > «List exercises» > Responses:
+        // «403 Forbidden - User has not accepted all mandatory consents»
+        // (https://www.polar.com/accesslink-api/). Non e' un permesso FitMesh:
+        // l'utente deve accettare i consensi obbligatori in Polar Flow.
+        // `error` resta `categoria_non_consentita` (l'app 193 lo classifica come
+        // «permesso» e non conosce altri codici su questa route); il motivo
+        // distinto viaggia in `motivo` e in `ultimoErrore`, senza rompere l'app.
+        if (!(await scrivi({ ultimoErrore: "consensi_polar_mancanti" }))) return cambiata();
+        return errore(403, "categoria_non_consentita", false, { motivo: "consensi_polar_mancanti" });
       case "limite":
         if (!(await scrivi({ ultimoErrore: "polar_429" }))) return cambiata();
         return errore(503, "polar_limite_richieste", true, lettura.attesaSec ? { attesaSec: lettura.attesaSec } : {});
