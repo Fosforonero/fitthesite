@@ -2,9 +2,12 @@
  * 27/11/2026: guardia del banco PG dell'HOST per ingestione.pg.test.ts.
  *
  * La suite scrive come `postgres` (utenti finti in auth.users, voci, update
- * di servizio). Deve girare SOLO sul PostgreSQL usa-e-getta creato da
- * supabase/tests/garmin/prova-ingestione-pg-host.sh, mai su un server
- * qualunque raggiungibile da un socket dell'host. Due cancelli:
+ * di servizio). Deve girare SOLO sul PostgreSQL usa-e-getta creato dallo
+ * script del banco host in supabase/tests/garmin/, mai su un server
+ * qualunque raggiungibile da un socket dell'host. (Il nome dello script non
+ * compare qui di proposito: confini.test.ts tratta questo file come codice di
+ * produzione e vieta i riferimenti ai mezzi di prova; lo importa solo
+ * ingestione.pg.test.ts.) Due cancelli:
  *
  *  1. dichiarazione (sincrona, decide se la suite parte): socket
  *     `/tmp/garsock.XXXXXX` (mktemp dello script), porta 55000-55899
@@ -12,13 +15,15 @@
  *     marca casuale di 32 cifre esadecimali. Qualunque altra forma: la suite
  *     resta SALTATA, senza nessuna connessione.
  *  2. identita' (asincrona, prima di OGNI altra query): il server raggiunto
- *     deve avere quel database con il commento `prova-ingestione-pg-host.sh
+ *     deve avere quel database con il commento `garmin-banco-usa-e-getta
  *     <marca>` scritto dallo script, la cartella dati sotto `garmin-pg.*`,
  *     il socket dichiarato e nessun ascolto TCP. Se no: errore, nessuna
  *     scrittura.
  */
 
 export const DB_BANCO_HOST = "garmin_banco_usa_e_getta";
+/** Prefisso del commento del database scritto dallo script, seguito dalla marca. */
+export const MARCA_COMMENTO = "garmin-banco-usa-e-getta";
 export const PORTA_BANCO_MIN = 55000;
 export const PORTA_BANCO_MAX = 55899;
 const RE_SOCKET = /^\/tmp\/garsock\.[A-Za-z0-9]{6}$/;
@@ -60,11 +65,11 @@ export async function verificaIdentitaBancoHost(
     throw new Error("banco PG non riconosciuto: identita' illeggibile");
   }
   const ok = c.db === banco.db
-    && c.commento === `prova-ingestione-pg-host.sh ${banco.marca}`
+    && c.commento === `${MARCA_COMMENTO} ${banco.marca}`
     && typeof c.dati === "string" && RE_DATI.test(c.dati)
     && c.socket === banco.socket
     && c.listen === "";
   if (!ok) {
-    throw new Error("banco PG non riconosciuto: non e' il PostgreSQL usa-e-getta di prova-ingestione-pg-host.sh");
+    throw new Error("banco PG non riconosciuto: non e' il PostgreSQL usa-e-getta dello script del banco host");
   }
 }

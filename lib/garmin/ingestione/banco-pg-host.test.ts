@@ -46,7 +46,7 @@ describe("dichiarazione del banco PG dell'host", () => {
 describe("identita' del server raggiunto (prima di ogni scrittura)", () => {
   const banco = bancoHostDichiarato(BUONO)!;
   const server = (o: Record<string, unknown> = {}) => vi.fn(async () => JSON.stringify({
-    db: DB_BANCO_HOST, commento: `prova-ingestione-pg-host.sh ${MARCA}`,
+    db: DB_BANCO_HOST, commento: `garmin-banco-usa-e-getta ${MARCA}`,
     dati: "/var/folders/xy/T/garmin-pg.Qw12Er/dati", socket: "/tmp/garsock.Ab12Cd", listen: "", ...o,
   }));
 
@@ -57,7 +57,7 @@ describe("identita' del server raggiunto (prima di ogni scrittura)", () => {
   });
 
   it.each([
-    ["marca diversa (altro cluster, stesse variabili)", { commento: `prova-ingestione-pg-host.sh ${"f".repeat(32)}` }],
+    ["marca diversa (altro cluster, stesse variabili)", { commento: `garmin-banco-usa-e-getta ${"f".repeat(32)}` }],
     ["nessun commento", { commento: null }],
     ["database diverso", { db: "postgres" }],
     ["cartella dati non usa-e-getta", { dati: "/opt/homebrew/var/postgresql@17" }],

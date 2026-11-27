@@ -47,7 +47,7 @@ initdb -D "$PGDATA" -U postgres -A trust --no-sync >"$TMP/initdb.log" 2>&1 || { 
 pg_ctl -D "$PGDATA" -l "$TMP/pg.log" -o "-k $SOCK -p $PORTA -c listen_addresses=''" -w start >/dev/null || { cat "$TMP/pg.log"; exit 3; }
 
 psql -X -q -h "$SOCK" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 \
-  -c "create database $DB" -c "comment on database $DB is 'prova-ingestione-pg-host.sh $MARCA'" \
+  -c "create database $DB" -c "comment on database $DB is 'garmin-banco-usa-e-getta $MARCA'" \
   || { echo "database dedicato FALLITO"; exit 3; }
 q() { psql -X -q -h "$SOCK" -p "$PORTA" -U postgres -d "$DB" -v ON_ERROR_STOP=1 "$@"; }
 
