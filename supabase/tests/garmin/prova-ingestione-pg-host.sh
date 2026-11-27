@@ -18,7 +18,8 @@
 # anche li'): prova cio' che dipende da Postgres e dalle funzioni garmin_*.
 #
 # Uso: bash supabase/tests/garmin/prova-ingestione-pg-host.sh [filtro-vitest]
-# Esce con l'exit di vitest; 2 = SALTATO (manca psql 17), 3 = banco non pronto.
+# Esce con l'exit di vitest; 2 = SALTATO (manca psql 17), 3 = banco non pronto,
+# 4 = vitest verde ma i rollback falliscono o lasciano resti.
 # ============================================================================
 set -uo pipefail
 RADICE="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -83,4 +84,24 @@ GARMIN02_PG_HOST_SOCKET="$SOCK" GARMIN02_PG_HOST_PORT="$PORTA" GARMIN02_PG_HOST_
   ./node_modules/.bin/vitest run lib/garmin/ingestione/ingestione.pg.test.ts lib/garmin/revoche.pg.test.ts ${1:+-t "$1"}
 esito=$?
 echo "vitest exit $esito"
-exit "$esito"
+
+# Revisione R2 (27/11 notte, la 20261027100000 cambia la forma di
+# garmin_cancellazioni_da_revocare): i quattro rollback in ordine inverso sul
+# banco appena usato (dati e token presenti: garmin_rollback_force=1, come
+# documentato nei file). Atteso: nessuna funzione public.garmin_* e nessuno
+# schema garmin_privato. Exit 4 se un rollback fallisce o lascia resti.
+rb=0
+for m in 20261127200000_garmin_revoche_pendenti 20261127120000_garmin_rinnovo_programmato 20261027180000_garmin_ingestione 20261027100000_garmin_collegamento_diretto; do
+  q --single-transaction -v garmin_rollback_force=1 -f "$RADICE/supabase/rollback/${m}_rollback.sql" >"$TMP/rb-$m.log" 2>&1 \
+    || { echo "rollback $m FALLITO"; cat "$TMP/rb-$m.log"; rb=1; break; }
+  echo "rollback $m ok"
+done
+if [ "$rb" -eq 0 ]; then
+  resti="$(q -At -c "select (select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'garmin\\_%') + (select count(*) from pg_catalog.pg_namespace where nspname = 'garmin_privato')")"
+  echo "resti dopo i rollback: $resti"
+  [ "$resti" = "0" ] || rb=1
+fi
+[ "$esito" -ne 0 ] && exit "$esito"
+[ "$rb" -ne 0 ] && { echo "rollback NON puliti"; exit 4; }
+echo "rollback puliti"
+exit 0
