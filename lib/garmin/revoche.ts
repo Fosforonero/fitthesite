@@ -62,9 +62,12 @@ export const POLITICA_REVOCHE = {
   /**
    * Revisione M2: attesa massima della lease occupata da un rinnovo ordinario
    * alla richiesta di cancellazione. Sotto il tetto di 10 s dell'app 193
-   * (`tettoRevocaGarmin`), che poi chiama `delete_current_user`.
+   * (`tettoRevocaGarmin`), che poi chiama `delete_current_user`. Revisione R2
+   * m3 (28/11): 4 s (era 6 s). Il tetto dell'app comprende rete e avvio a
+   * freddo della funzione: con 4 s di attesa restano circa 6 s per quello e
+   * per le scritture fino a `garmin_revoca_apri`.
    */
-  attesaLeaseMs: 6_000,
+  attesaLeaseMs: 4_000,
   passoAttesaLeaseMs: 500,
 } as const;
 
