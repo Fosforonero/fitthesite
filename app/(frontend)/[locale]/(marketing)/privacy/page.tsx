@@ -19,13 +19,13 @@ const SITE_URL = "https://www.fitmesh.fit";
  * Non lasciare una data falsa: rappresenta quando il contenuto legale è
  * davvero cambiato, non quando è stato scritto il codice.
  */
-const LEGAL_DATE_ISO = "2026-11-22";
-const LAST_UPDATED_IT = "22 novembre 2026";
-const LAST_UPDATED_EN = "November 22, 2026";
-const LAST_UPDATED_ES = "22 de noviembre de 2026";
-const LAST_UPDATED_DE = "22. November 2026";
-const LAST_UPDATED_PT = "22 de novembro de 2026";
-const LAST_UPDATED_FR = "22 novembre 2026";
+const LEGAL_DATE_ISO = "2026-11-27";
+const LAST_UPDATED_IT = "27 novembre 2026";
+const LAST_UPDATED_EN = "November 27, 2026";
+const LAST_UPDATED_ES = "27 de noviembre de 2026";
+const LAST_UPDATED_DE = "27. November 2026";
+const LAST_UPDATED_PT = "27 de novembro de 2026";
+const LAST_UPDATED_FR = "27 novembre 2026";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -187,6 +187,11 @@ function PrivacyIT() {
           ["Supporto", "diagnosticare problemi tecnici quando ce li segnali via email"],
           ["Notifiche", "inviare avvisi configurabili (es. promemoria sync) tramite Firebase Cloud Messaging"],
           ["Stabilità", "diagnosticare crash ed errori dell'app tramite Firebase Crashlytics"],
+          // 27/11/2026, revoca Garmin alla cancellazione dell'account (GARMIN-POLAR.md §8.11.1).
+          // Fonte: it. Derivati: en, es, de, pt, fr (stessa revisione). Controllo nativo
+          // (TRANSLATIONS 6): non fatto. Pubblicabile solo con la voce approvata da Matteo
+          // (SITE-WRITING 17). Fatti nel codice: lib/garmin/revoche.ts, migrazione 20261127200000.
+          ["Revoca dell'accesso Garmin (se avevi collegato Garmin direttamente a FitMesh)", "completare la revoca dell'accesso di FitMesh ai tuoi dati Garmin dopo la richiesta di cancellazione dell'account (dettagli nella sezione 7)"],
         ]} />
         <p className="text-text-primary font-medium">
           Non vendiamo, non condividiamo e non utilizziamo i tuoi dati per pubblicità o marketing.
@@ -243,6 +248,11 @@ function PrivacyIT() {
           ["Email di contatto (privacy/support)", "conservate 24 mesi per garantire continuità del supporto, poi cancellate"],
           ["Copie di sicurezza del database", "FitMesh non crea né conserva attualmente backup separati del database. Il fornitore del database può conservare copie tecniche di ripristino della piattaforma per un massimo di 7 giorni. Eventuali dati residui presenti in tali copie dopo la cancellazione dell'account non vengono utilizzati da FitMesh per il trattamento ordinario e vengono eliminati alla scadenza del ciclo del fornitore"],
           ["Dati account beta signup", "conservati fino al lancio pubblico, poi anonimizzati o cancellati"],
+          // 27/11/2026, revoca Garmin alla cancellazione dell'account (GARMIN-POLAR.md §8.11.1).
+          // Fonte: it. Derivati: en, es, de, pt, fr (stessa revisione). Controllo nativo
+          // (TRANSLATIONS 6): non fatto. Pubblicabile solo con la voce approvata da Matteo
+          // (SITE-WRITING 17). Fatti nel codice: lib/garmin/revoche.ts, migrazione 20261127200000.
+          ["Dati per la revoca dell'accesso Garmin (se avevi collegato Garmin direttamente a FitMesh)", "quando chiedi la cancellazione dell'account, FitMesh chiede a Garmin di revocare l'accesso di FitMesh ai tuoi dati Garmin. Solo per completare questa revoca conserva l'ID utente Garmin e i token di accesso cifrati, separati dal resto e senza alcun legame con il tuo account FitMesh. Se Garmin non risponde, FitMesh riprova in automatico per al massimo 7 giorni. Questi dati si cancellano appena la revoca riesce, oppure appena risulta non più necessaria o non più possibile; alla fine dei 7 giorni si cancellano anche se la revoca non è riuscita. Base giuridica: art. 6(1)(b) GDPR (esecuzione della tua richiesta di cancellazione dell'account)"],
         ]} />
       </Section>
 
@@ -427,6 +437,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Support", "diagnose technical issues when you report them by email"],
           ["Notifications", "deliver configurable reminders (e.g. sync nudges) via Firebase Cloud Messaging"],
           ["Stability", "diagnose app crashes and errors via Firebase Crashlytics"],
+          ["Garmin access revocation (if you had connected Garmin to FitMesh directly)", "complete the revocation of FitMesh's access to your Garmin data after you ask to delete your account (details in section 7)"],
         ]} />
         <p className="text-text-primary font-medium">
           We never sell, share or use your data for advertising or marketing.
@@ -480,6 +491,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Contact emails (privacy/support)", "kept for 24 months to ensure support continuity, then deleted"],
           ["Database backups", "FitMesh does not currently create or retain separate database backups. The database provider may retain platform recovery copies for up to 7 days. Any data remaining in those copies after account deletion is not used by FitMesh for normal processing and expires with the provider's backup cycle"],
           ["Beta signup data", "kept until public launch, then anonymized or deleted"],
+          ["Garmin access revocation data (if you had connected Garmin to FitMesh directly)", "when you ask to delete your account, FitMesh asks Garmin to revoke FitMesh's access to your Garmin data. Only to complete this revocation, FitMesh keeps your Garmin user ID and the encrypted access tokens, stored separately and with no link to your FitMesh account. If Garmin does not respond, FitMesh retries automatically for up to 7 days. This data is deleted as soon as the revocation succeeds, or as soon as it is no longer needed or no longer possible; at the end of the 7 days it is deleted even if the revocation has not succeeded. Legal basis: GDPR Art. 6(1)(b) (carrying out your account deletion request)"],
         ]} />
       </Section>
 
@@ -662,6 +674,7 @@ function PrivacyES() {
           ["Soporte", "diagnosticar problemas técnicos cuando nos los comunicas por correo electrónico"],
           ["Notificaciones", "enviarte recordatorios configurables (p. ej., avisos de sincronización) mediante Firebase Cloud Messaging"],
           ["Estabilidad", "diagnosticar fallos y errores de la app mediante Firebase Crashlytics"],
+          ["Revocación del acceso a Garmin (si habías conectado Garmin directamente a FitMesh)", "completar la revocación del acceso de FitMesh a tus datos de Garmin después de que solicites eliminar tu cuenta (detalles en la sección 7)"],
         ]} />
         <p className="text-text-primary font-medium">
           No vendemos, compartimos ni utilizamos tus datos con fines publicitarios o de marketing.
@@ -718,6 +731,7 @@ function PrivacyES() {
           ["Correos de contacto (privacidad/soporte)", "conservados 24 meses para garantizar la continuidad del soporte y, después, eliminados"],
           ["Copias de seguridad de la base de datos", "FitMesh no crea ni conserva actualmente copias de seguridad de la base de datos independientes. El proveedor de la base de datos puede conservar copias técnicas de recuperación de la plataforma durante un máximo de 7 días. Los datos que puedan quedar en esas copias tras la eliminación de la cuenta no se utilizan para el tratamiento habitual y caducan con el ciclo de copias de seguridad del proveedor"],
           ["Datos de registro beta", "conservados hasta el lanzamiento público y, después, anonimizados o eliminados"],
+          ["Datos para revocar el acceso a Garmin (si habías conectado Garmin directamente a FitMesh)", "cuando solicitas eliminar tu cuenta, FitMesh pide a Garmin que revoque el acceso de FitMesh a tus datos de Garmin. Solo para completar esta revocación, FitMesh conserva tu ID de usuario de Garmin y los tokens de acceso cifrados, guardados por separado y sin ningún vínculo con tu cuenta de FitMesh. Si Garmin no responde, FitMesh lo vuelve a intentar automáticamente durante un máximo de 7 días. Estos datos se eliminan en cuanto la revocación tiene éxito, o en cuanto deja de ser necesaria o de ser posible; al terminar los 7 días se eliminan aunque la revocación no haya tenido éxito. Base jurídica: art. 6(1)(b) RGPD (ejecución de tu solicitud de eliminación de la cuenta)"],
         ]} />
       </Section>
 
@@ -902,6 +916,7 @@ function PrivacyDE() {
           ["Support", "Diagnose technischer Probleme, wenn Sie uns diese per E-Mail melden"],
           ["Benachrichtigungen", "Versand konfigurierbarer Erinnerungen (z. B. Sync-Hinweise) über Firebase Cloud Messaging"],
           ["Stabilität", "App-Abstürze und Fehler über Firebase Crashlytics diagnostizieren"],
+          ["Widerruf des Garmin-Zugriffs (falls Sie Garmin direkt mit FitMesh verbunden hatten)", "Abschluss des Widerrufs des Zugriffs von FitMesh auf Ihre Garmin-Daten, nachdem Sie die Löschung Ihres Kontos beantragt haben (Details in Abschnitt 7)"],
         ]} />
         <p className="text-text-primary font-medium">
           Wir verkaufen, teilen oder verwenden Ihre Daten nicht für Werbung oder Marketing.
@@ -958,6 +973,7 @@ function PrivacyDE() {
           ["Kontakt-E-Mails (Datenschutz/Support)", "24 Monate zur Sicherstellung des Support-Kontinuums aufbewahrt, danach gelöscht"],
           ["Datenbank-Sicherungskopien", "FitMesh erstellt oder speichert derzeit keine eigenen Datenbank-Sicherungskopien. Der Datenbankanbieter kann technische Wiederherstellungskopien der Plattform bis zu 7 Tage lang aufbewahren. Verbleibende Daten in diesen Kopien werden nach der Kontolöschung nicht von FitMesh für die normale Verarbeitung genutzt und verfallen mit dem Sicherungszyklus des Anbieters"],
           ["Beta-Anmeldedaten", "bis zum öffentlichen Launch aufbewahrt, danach anonymisiert oder gelöscht"],
+          ["Daten für den Widerruf des Garmin-Zugriffs (falls Sie Garmin direkt mit FitMesh verbunden hatten)", "wenn Sie die Löschung Ihres Kontos beantragen, bittet FitMesh Garmin, den Zugriff von FitMesh auf Ihre Garmin-Daten zu widerrufen. Nur um diesen Widerruf abzuschließen, speichert FitMesh Ihre Garmin-Nutzer-ID und die verschlüsselten Zugriffstoken, getrennt vom Rest und ohne jede Verbindung zu Ihrem FitMesh-Konto. Antwortet Garmin nicht, versucht FitMesh es automatisch erneut, höchstens 7 Tage lang. Diese Daten werden gelöscht, sobald der Widerruf erfolgreich ist oder sobald er nicht mehr nötig oder nicht mehr möglich ist; nach Ablauf der 7 Tage werden sie auch dann gelöscht, wenn der Widerruf nicht gelungen ist. Rechtsgrundlage: Art. 6(1)(b) DSGVO (Ausführung Ihres Antrags auf Kontolöschung)"],
         ]} />
       </Section>
 
@@ -1143,6 +1159,7 @@ function PrivacyPT() {
           ["Suporte", "diagnosticar problemas técnicos quando você os reporta por e-mail"],
           ["Notificações", "enviar lembretes configuráveis (por exemplo, avisos de sincronização) via Firebase Cloud Messaging"],
           ["Estabilidade", "diagnosticar falhas e erros do app via Firebase Crashlytics"],
+          ["Revogação do acesso à Garmin (se você tinha conectado a Garmin diretamente à FitMesh)", "concluir a revogação do acesso da FitMesh aos seus dados da Garmin depois que você pedir a exclusão da conta (detalhes na seção 7)"],
         ]} />
         <p className="text-text-primary font-medium">
           Não vendemos, compartilhamos nem usamos seus dados para publicidade ou marketing.
@@ -1199,6 +1216,7 @@ function PrivacyPT() {
           ["E-mails de contato (privacidade/suporte)", "mantidos por 24 meses para garantir a continuidade do suporte, depois excluídos"],
           ["Backups do banco de dados", "A FitMesh não cria nem mantém atualmente cópias de segurança separadas do banco de dados. O fornecedor do banco de dados pode manter cópias técnicas de recuperação da plataforma por até 7 dias. Os dados que permaneçam nessas cópias após a eliminação da conta não são utilizados pela FitMesh para o tratamento normal e expiram com o ciclo de backup do fornecedor"],
           ["Dados de cadastro beta", "mantidos até o lançamento público, depois anonimizados ou excluídos"],
+          ["Dados para revogar o acesso à Garmin (se você tinha conectado a Garmin diretamente à FitMesh)", "quando você pede a exclusão da conta, a FitMesh pede à Garmin que revogue o acesso da FitMesh aos seus dados da Garmin. Somente para concluir essa revogação, a FitMesh guarda o seu ID de usuário da Garmin e os tokens de acesso criptografados, separados do resto e sem nenhum vínculo com a sua conta FitMesh. Se a Garmin não responder, a FitMesh tenta de novo automaticamente por até 7 dias. Esses dados são excluídos assim que a revogação dá certo, ou assim que ela deixa de ser necessária ou de ser possível; ao fim dos 7 dias, são excluídos mesmo que a revogação não tenha dado certo. Base legal: art. 6(1)(b) do GDPR (execução do seu pedido de exclusão da conta)"],
         ]} />
       </Section>
 
@@ -1383,6 +1401,7 @@ function PrivacyFR() {
           ["Support", "diagnostiquer les problèmes techniques lorsque vous nous les signalez par e-mail"],
           ["Notifications", "envoyer des rappels configurables (par exemple, rappels de synchronisation) via Firebase Cloud Messaging"],
           ["Stabilité", "diagnostiquer les plantages et erreurs de l'application via Firebase Crashlytics"],
+          ["Révocation de l'accès à Garmin (si vous aviez connecté Garmin directement à FitMesh)", "finaliser la révocation de l'accès de FitMesh à vos données Garmin après votre demande de suppression du compte (détails à la section 7)"],
         ]} />
         <p className="text-text-primary font-medium">
           Nous ne vendons, ne partageons ni n'utilisons vos données à des fins publicitaires ou marketing.
@@ -1439,6 +1458,7 @@ function PrivacyFR() {
           ["E-mails de contact (confidentialité/support)", "conservés 24 mois pour assurer la continuité du support, puis supprimés"],
           ["Sauvegardes de la base de données", "FitMesh ne crée ni ne conserve actuellement de sauvegardes distinctes de la base de données. Le fournisseur de la base de données peut conserver des copies techniques de récupération de la plateforme pendant un maximum de 7 jours. Les données éventuellement restantes dans ces copies après la suppression du compte ne sont pas utilisées par FitMesh pour le traitement normal et expirent avec le cycle de sauvegarde du fournisseur"],
           ["Données d'inscription bêta", "conservées jusqu'au lancement public, puis anonymisées ou supprimées"],
+          ["Données pour la révocation de l'accès à Garmin (si vous aviez connecté Garmin directement à FitMesh)", "lorsque vous demandez la suppression de votre compte, FitMesh demande à Garmin de révoquer l'accès de FitMesh à vos données Garmin. Uniquement pour finaliser cette révocation, FitMesh conserve votre identifiant utilisateur Garmin et les jetons d'accès chiffrés, séparément et sans aucun lien avec votre compte FitMesh. Si Garmin ne répond pas, FitMesh réessaie automatiquement pendant 7 jours au maximum. Ces données sont supprimées dès que la révocation réussit, ou dès qu'elle n'est plus nécessaire ou plus possible; à la fin des 7 jours, elles sont supprimées même si la révocation n'a pas réussi. Base légale: art. 6(1)(b) du RGPD (exécution de votre demande de suppression du compte)"],
         ]} />
       </Section>
 
