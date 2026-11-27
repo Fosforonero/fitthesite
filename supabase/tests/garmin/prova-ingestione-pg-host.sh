@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# ============================================================================
+# Garmin: le due migrazioni e lib/garmin/ingestione/ingestione.pg.test.ts su un
+# PostgreSQL 17 USA-E-GETTA dell'host, senza Docker (27/11/2026).
+#
+# Stesso preambolo dei ruoli Supabase del gate di release
+# (supabase/tests/reset-pg17/00-preambolo-ruoli-supabase.sql) senza le due righe
+# `create extension pg_cron/pg_net` (le migrazioni Garmin non le usano), lo
+# stub minimo di public.privacy_consents (in produzione esiste), poi le due
+# migrazioni in --single-transaction. Solo socket Unix, nessuna porta TCP;
+# la cartella dei dati si cancella all'uscita.
+#
+# NON sostituisce il gate PG17 di release (129 migrazioni, PostgREST assente
+# anche li'): prova cio' che dipende da Postgres e dalle funzioni garmin_*.
+#
+# Uso: bash supabase/tests/garmin/prova-ingestione-pg-host.sh [filtro-vitest]
+# Esce con l'exit di vitest; 2 = SALTATO (manca psql 17), 3 = banco non pronto.
+# ============================================================================
+set -uo pipefail
+RADICE="$(cd "$(dirname "$0")/../../.." && pwd)"
+
+for b in initdb pg_ctl psql; do
+  command -v "$b" >/dev/null || { echo "SALTATO: $b non trovato nel PATH"; exit 2; }
+done
+case "$(psql --version)" in *" 17."*) ;; *) echo "SALTATO: serve psql 17 ($(psql --version))"; exit 2;; esac
+
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/garmin-pg.XXXXXX")"
+SOCK="$(mktemp -d /tmp/garsock.XXXXXX)"
+PGDATA="$TMP/dati"
+PORTA=$(( 55000 + RANDOM % 900 ))
+fine() {
+  pg_ctl -D "$PGDATA" -m immediate stop >/dev/null 2>&1
+  case "$TMP" in */garmin-pg.*) rm -rf -- "$TMP";; esac
+  case "$SOCK" in /tmp/garsock.*) rm -rf -- "$SOCK";; esac
+}
+trap fine EXIT
+
+initdb -D "$PGDATA" -U postgres -A trust --no-sync >"$TMP/initdb.log" 2>&1 || { cat "$TMP/initdb.log"; exit 3; }
+pg_ctl -D "$PGDATA" -l "$TMP/pg.log" -o "-k $SOCK -p $PORTA -c listen_addresses=''" -w start >/dev/null || { cat "$TMP/pg.log"; exit 3; }
+
+q() { psql -X -q -h "$SOCK" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
+
+grep -v -E '^create extension if not exists pg_(cron|net);' \
+  "$RADICE/supabase/tests/reset-pg17/00-preambolo-ruoli-supabase.sql" | q >"$TMP/preambolo.log" 2>&1 \
+  || { echo "preambolo FALLITO"; cat "$TMP/preambolo.log"; exit 3; }
+echo "preambolo ok"
+q -c "create table if not exists public.privacy_consents (user_id uuid primary key references auth.users(id) on delete cascade, data_deletion_requested_at timestamptz, data_deletion_completed_at timestamptz)" \
+  || { echo "stub privacy_consents FALLITO"; exit 3; }
+for m in 20261027100000_garmin_collegamento_diretto 20261027180000_garmin_ingestione; do
+  q --single-transaction -f "$RADICE/supabase/migrations/$m.sql" >"$TMP/$m.log" 2>&1 \
+    || { echo "$m FALLITA"; cat "$TMP/$m.log"; exit 3; }
+  echo "$m ok"
+done
+q -At -c "select 'tabelle_garmin_privato', count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='garmin_privato' and c.relkind='r'"
+
+cd "$RADICE" || exit 3
+GARMIN02_PG_HOST_SOCKET="$SOCK" GARMIN02_PG_HOST_PORT="$PORTA" \
+  ./node_modules/.bin/vitest run lib/garmin/ingestione/ingestione.pg.test.ts ${1:+-t "$1"}
+esito=$?
+echo "vitest exit $esito"
+exit "$esito"

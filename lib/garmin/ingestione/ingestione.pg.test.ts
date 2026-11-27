@@ -23,14 +23,23 @@ import { allenamento, consegnaDiProva, corpoPush, daily, SENTINELLE, sonno } fro
 import { eseguiFinoAEsaurimento, eseguiTurno, POLITICA_CONSERVAZIONE } from "./worker";
 
 const CONTAINER = process.env.GARMIN01_PG_CONTAINER ?? "";
-const ATTIVO = /^pg-garmin02-\d+$/.test(CONTAINER);
+// 27/11: in alternativa al container, un PostgreSQL 17 USA-E-GETTA dell'host
+// (solo socket Unix, nessuna porta TCP), preparato da
+// supabase/tests/garmin/prova-ingestione-pg-host.sh.
+const SOCKET_HOST = process.env.GARMIN02_PG_HOST_SOCKET ?? "";
+const PORTA_HOST = process.env.GARMIN02_PG_HOST_PORT ?? "";
+const SU_HOST = SOCKET_HOST.startsWith("/") && /^\d{4,5}$/.test(PORTA_HOST);
+const ATTIVO = /^pg-garmin02-\d+$/.test(CONTAINER) || SU_HOST;
 
 function psql(sql: string[], ruolo = "service_role"): Promise<string> {
-  const args = ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-At", "-q", "-v", "ON_ERROR_STOP=1"];
+  const base = ["-At", "-q", "-X", "-v", "ON_ERROR_STOP=1"];
+  const args = SU_HOST
+    ? ["-h", SOCKET_HOST, "-p", PORTA_HOST, "-U", "postgres", "-d", "postgres", ...base]
+    : ["exec", "-i", CONTAINER, "psql", "-U", "postgres", ...base];
   if (ruolo !== "postgres") args.push("-c", `set role ${ruolo}`);
   for (const s of sql) args.push("-c", s);
   return new Promise((ok, ko) => {
-    execFile("docker", args, { timeout: 30_000, maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
+    execFile(SU_HOST ? "psql" : "docker", args, { timeout: 30_000, maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) ko(new Error(String(stderr || err.message).trim()));
       else ok(stdout.trim());
     });
@@ -741,5 +750,103 @@ describe.skipIf(!ATTIVO)("payload malformati, voci non valide, conservazione", (
     expect(await json(`select count(*) from garmin_privato.voci where user_id = '${u}'`)).toBe(0);
     const [riga] = await leggi(u);
     expect([riga.dati.distanzaM, riga.alternative, riga.inConflitto]).toEqual([20, 0, true]);
+  });
+});
+
+// 27/11/2026 — dal «Connetti» ai primi dati che l'app legge, tutto sul deposito SQL.
+// Garmin finto al livello del trasporto (PKCE S256, client_id/secret nel corpo
+// come in OAuth2 PKCE 2.0 §2, rotazione del refresh); push con le forme di
+// Health API 2.1 §4 (dailies) e Activity API 2.1 §4.1/§6.1 (activities). Per i
+// collaudi senza orologio Activity API 2.1 §6.1 indica l'attivita' MANUALE su
+// connect.garmin.com/modern/activity/manual: deviceName «unknown», manual=true.
+describe.skipIf(!ATTIVO)("percorso completo: Connetti -> callback -> completa -> push -> worker -> /data", () => {
+  it("il tester collega, Garmin consegna un daily e un'attivita' manuale, l'app li legge; scollegato non legge piu'", async () => {
+    const h = await import("../http");
+    const tester = await nuovoUtente();
+    const altro = await nuovoUtente();
+    const gTester = nuovoGarmin();
+    const garmin = new GarminFinto();
+    garmin.utente(gTester);
+    const jwt: Record<string, string> = { "Bearer jwt-e2e-tester": tester, "Bearer jwt-e2e-altro": altro };
+    const deps: DipendenzeRoute = {
+      config: () => configFinta(),
+      disponibilita: () => ({ pubblica: false, tester: new Set([tester]) }),
+      credenzialiScollegamento: () => null,
+      autentica: async (req) => {
+        const a = req.headers.get("authorization");
+        if (!a) return { errore: "missing_bearer_token" };
+        return jwt[a] ? { userId: jwt[a] } : { errore: "invalid_or_expired_token" };
+      },
+      deposito: () => conn,
+      letturaDati: () => dep,
+      trasporto: garmin.trasporto,
+      ora: orologio.ora,
+      limita: () => true,
+    };
+    const req = (metodo: string, percorso: string, chi: string | null, corpo?: unknown) =>
+      new Request(`https://www.fitmesh.fit${percorso}`, {
+        method: metodo,
+        headers: chi ? { authorization: `Bearer jwt-e2e-${chi}` } : {},
+        body: corpo === undefined ? undefined : JSON.stringify(corpo),
+      });
+    const leggiJson = async (r: Response) => ({ status: r.status, j: (await r.json()) as Record<string, any> });
+
+    // 0. Stato: il tester vede «Connetti», l'altro account no.
+    const s0 = await leggiJson(await h.gestisciStato(req("GET", "/api/v1/garmin/connection", "tester"), deps));
+    expect(s0.j).toMatchObject({ disponibile: true, connessione: { stato: "non_collegato" } });
+    const sAltro = await leggiJson(await h.gestisciStato(req("GET", "/api/v1/garmin/connection", "altro"), deps));
+    expect(sAltro.j.disponibile).toBe(false);
+
+    // 1. Connetti -> authorize (finto) -> callback -> deep link -> completa.
+    const avvio = await leggiJson(await h.gestisciAvvio(req("POST", "/api/v1/garmin/connection/start", "tester", {}), deps));
+    expect(avvio.status).toBe(201);
+    const pagina = await h.gestisciCallbackGarmin(new Request(garmin.autorizza(avvio.j.authorizeUrl, gTester)), deps);
+    const link = /<a href="([^"]+)">/.exec(await pagina.text())?.[1].replace(/&amp;/g, "&") ?? "";
+    const deep = new URL(link);
+    expect(deep.searchParams.get("esito")).toBe("autorizzata");
+    const fine = await leggiJson(await h.gestisciCompletamento(
+      req("POST", "/api/v1/garmin/connection/complete", "tester", { ritorno: deep.searchParams.get("ritorno") }), deps));
+    expect(fine.status).toBe(200);
+    expect(fine.j.connessione).toMatchObject({ stato: "collegato", permessi: { health: true, activity: true }, primoDatoRicevutoIl: null });
+    expect(await json(`select count(*) from garmin_privato.connessioni where user_id = '${tester}' and stato = 'attiva'`)).toBe(1);
+
+    // 2. Prima del primo push: collegato, nessun dato.
+    const vuota = await leggiJson(await h.gestisciDati(req("GET", "/api/v1/garmin/data?dal=2026-10-20&al=2026-10-31", "tester"), deps));
+    expect(vuota.status).toBe(200);
+    expect(vuota.j.dati).toEqual([]);
+
+    // 3. Garmin consegna (push) un daily e un'attivita' manuale; il worker elabora.
+    orologio.avanza(3600);
+    expect((await consegna("dailies", [daily(gTester, { calendarDate: "2026-10-27", summaryId: "garmin-finto-daily-e2e",
+      startTimeInSeconds: Date.UTC(2026, 9, 26, 23, 0, 0) / 1000, steps: 6543 })])).status).toBe(200);
+    expect((await consegna("activities", [allenamento(gTester, { summaryId: "garmin-finto-manuale-e2e", activityType: "WALKING",
+      startTimeInSeconds: Date.UTC(2026, 9, 27, 11, 0, 0) / 1000, durationInSeconds: 1800, deviceName: "unknown", manual: true,
+      isWebUpload: false, distanceInMeters: 2400, steps: undefined, startingLatitudeInDegree: undefined,
+      startingLongitudeInDegree: undefined })])).status).toBe(200);
+    await tuttiITurni();
+
+    // 4. L'app legge: il daily (passi in Home) e l'allenamento manuale, senza identificativi Garmin.
+    const piena = await leggiJson(await h.gestisciDati(req("GET", "/api/v1/garmin/data?dal=2026-10-20&al=2026-10-31", "tester"), deps));
+    expect(piena.status).toBe(200);
+    expect(piena.j.connessione.primoDatoRicevutoIl).not.toBeNull();
+    const giornaliero = piena.j.dati.find((d: { tipo: string }) => d.tipo === "giornaliero");
+    const allen = piena.j.dati.find((d: { tipo: string }) => d.tipo === "allenamento");
+    expect(giornaliero?.dati.passi).toBe(6543);
+    expect(allen?.dati).toMatchObject({ tipoAttivita: "WALKING", durataS: 1800, manuale: true, dispositivo: null });
+    const testo = JSON.stringify(piena.j);
+    for (const s of [gTester, "garmin-finto-daily-e2e", "garmin-finto-manuale-e2e", ...garmin.segretiEmessi]) {
+      expect(testo).not.toContain(s);
+    }
+    // L'altro account non legge niente (fuori elenco).
+    expect((await h.gestisciDati(req("GET", "/api/v1/garmin/data?dal=2026-10-20&al=2026-10-31", "altro"), deps)).status)
+      .toBeGreaterThanOrEqual(400);
+
+    // 5. Disconnetti: DELETE registration su Garmin (obbligatoria, PKCE 2.0 §6), dati cancellati.
+    const via = await leggiJson(await h.gestisciScollegamento(req("DELETE", "/api/v1/garmin/connection", "tester", {}), deps));
+    expect(via.status).toBe(200);
+    expect(via.j.esitoRevoca).toBe("confermata");
+    expect(garmin.revocheRicevute).toBe(1);
+    const dopo = await leggiJson(await h.gestisciDati(req("GET", "/api/v1/garmin/data?dal=2026-10-20&al=2026-10-31", "tester"), deps));
+    expect(dopo.j.dati ?? []).toEqual([]);
   });
 });
