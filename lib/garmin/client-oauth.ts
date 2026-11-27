@@ -22,14 +22,71 @@ import { ErroreTrasporto, type TrasportoGarmin } from "./trasporto";
 
 export type CategoriaGuasto = "http" | "risposta_non_valida" | "timeout" | "rete";
 
+/**
+ * Codici di errore del token endpoint registrati da RFC 6749 §5.2
+ * (https://www.rfc-editor.org/rfc/rfc6749#section-5.2). Garmin non documenta i
+ * propri errori (OAuth2 PKCE 2.0, privata e pubblica: nessuna sezione sugli
+ * errori): si segue lo standard. Un altro valore diventa "altro", un corpo
+ * senza `error` stringa "illeggibile". Mai `error_description`.
+ */
+const CODICI_OAUTH = [
+  "invalid_request", "invalid_client", "invalid_grant", "unauthorized_client", "unsupported_grant_type",
+  "invalid_scope",
+] as const;
+export type CodiceOAuth = (typeof CODICI_OAUTH)[number] | "altro" | "illeggibile";
+
+export function codiceErroreOAuth(testo: string): CodiceOAuth {
+  let j: unknown;
+  try {
+    j = JSON.parse(testo);
+  } catch {
+    return "illeggibile";
+  }
+  const e = j && typeof j === "object" ? (j as { error?: unknown }).error : undefined;
+  if (typeof e !== "string") return "illeggibile";
+  return (CODICI_OAUTH as readonly string[]).includes(e) ? (e as CodiceOAuth) : "altro";
+}
+
 export class ErroreUpstream extends Error {
   constructor(
     public readonly categoria: CategoriaGuasto,
     public readonly status: number | null = null,
+    /** Solo per il token endpoint: il codice `error` normalizzato, mai la descrizione. */
+    public readonly codiceOAuth: CodiceOAuth | null = null,
   ) {
     super(`garmin_${categoria}`);
     this.name = "ErroreUpstream";
   }
+}
+
+/**
+ * Cosa vuol dire un rinnovo fallito (27/11/2026, revisione I1):
+ * - `refresh_rifiutato`: 400 con `error=invalid_grant` (RFC 6749 §5.2: «refresh
+ *   token is invalid, expired, revoked»). E' l'UNICO caso che autorizza a
+ *   revocare la connessione e distruggere i token;
+ * - `client_rifiutato`: 401 (§5.2: autenticazione del client fallita, «MUST
+ *   respond with an HTTP 401» se il client usa l'header Authorization) oppure
+ *   un 4xx con `invalid_client`, `unauthorized_client`, `invalid_request`,
+ *   `unsupported_grant_type`, `invalid_scope`: il problema e' la nostra
+ *   configurazione o la nostra richiesta, non il refresh dell'utente;
+ * - `transitorio`: tutto il resto (5xx, 429, rete, timeout, 4xx con corpo
+ *   illeggibile o codice sconosciuto, 200 incompleta, errori locali): non si
+ *   sa, quindi non si distrugge niente e si riprova.
+ */
+export type ClasseErroreRinnovo = "refresh_rifiutato" | "client_rifiutato" | "transitorio";
+
+const CODICI_DEL_CLIENT: ReadonlySet<CodiceOAuth> = new Set<CodiceOAuth>([
+  "invalid_client", "unauthorized_client", "invalid_request", "unsupported_grant_type", "invalid_scope",
+]);
+
+export function classificaErroreRinnovo(e: unknown): ClasseErroreRinnovo {
+  if (!(e instanceof ErroreUpstream) || e.categoria !== "http" || e.status === null) return "transitorio";
+  if (e.status === 401) return "client_rifiutato";
+  if (e.status === 400 && e.codiceOAuth === "invalid_grant") return "refresh_rifiutato";
+  if (e.status >= 400 && e.status < 500 && e.codiceOAuth !== null && CODICI_DEL_CLIENT.has(e.codiceOAuth)) {
+    return "client_rifiutato";
+  }
+  return "transitorio";
 }
 
 export type InsiemeToken = {
@@ -139,7 +196,7 @@ export async function rinnovaToken(
     t,
     richiestaToken(cred, { grant_type: "refresh_token", refresh_token: refreshToken }),
   );
-  if (r.status < 200 || r.status >= 300) throw new ErroreUpstream("http", r.status);
+  if (r.status < 200 || r.status >= 300) throw new ErroreUpstream("http", r.status, codiceErroreOAuth(r.testo));
   return validaRispostaToken(r.testo);
 }
 

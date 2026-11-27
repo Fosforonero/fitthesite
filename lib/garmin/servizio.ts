@@ -15,6 +15,7 @@ import {
   type GarminConfig,
 } from "./config";
 import {
+  classificaErroreRinnovo,
   ErroreUpstream,
   leggiPermessi,
   leggiUserId,
@@ -352,15 +353,17 @@ export async function accessTokenValido(
     nuovo = await rinnovaToken(d.trasporto, cred(d.config),
       decifra(chiave, chiaveId, "refresh", owner, acq.refreshCifrato));
   } catch (e) {
-    const rifiutato = e instanceof ErroreUpstream && e.categoria === "http" && (e.status === 400 || e.status === 401);
-    if (rifiutato) {
+    // Revisione I1 (27/11): solo 400 + invalid_grant (RFC 6749 §5.2) vuol dire
+    // «refresh morto». Un 401 o un errore del client NON tocca i token.
+    const classe = classificaErroreRinnovo(e);
+    if (classe === "refresh_rifiutato") {
       await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", d.ora());
-      logGarmin("rinnovo_rifiutato", { status: e.status });
+      logGarmin("rinnovo_rifiutato", { status: (e as ErroreUpstream).status, codice_oauth: "invalid_grant" });
       throw new ErroreGarmin("riautorizzazione_necessaria");
     }
     const errore = mappaUpstream(e, "risposta_garmin_non_valida", true);
     await d.deposito.rinnovoRilascia(owner, lease, false, errore.codice, d.ora());
-    logGarmin("rinnovo_fallito", { categoria: e instanceof ErroreUpstream ? e.categoria : "locale" });
+    logGarmin("rinnovo_fallito", { ...campiErrore(e), classe });
     throw errore;
   }
 
@@ -375,6 +378,12 @@ export async function accessTokenValido(
   return { access: nuovo.accessToken, generazione: t.generazione };
 }
 
+/** Campi di log di un errore di rinnovo: categoria, status e codice OAuth normalizzato. Mai corpi. */
+function campiErrore(e: unknown): Record<string, string | number | null> {
+  if (!(e instanceof ErroreUpstream)) return { categoria: "locale" };
+  return { categoria: e.categoria, status: e.status, codice_oauth: e.codiceOAuth };
+}
+
 // ── Rinnovo programmato (27/11/2026) ────────────────────────────────────────
 
 /**
@@ -384,14 +393,19 @@ export async function accessTokenValido(
  *   dalla soglia (un'altra esecuzione l'ha appena rinnovato): nessuna chiamata;
  * - `occupato`: un altro rinnovo (cron o route) ha la lease: nessuna chiamata;
  * - `non_attiva`: la connessione non e' piu' `attiva`: nessuna chiamata;
- * - `riautorizzazione`: refresh scaduto o rifiutato da Garmin (400/401, per
- *   esempio `invalid_grant`, RFC 6749 §5.2): connessione `revocata`, token
- *   distrutti, esce dall'elenco (nessun nuovo tentativo, nessun loop);
- * - `errore`: guasto transitorio (rete, 5xx, risposta non valida): resta
- *   attiva, la lease si rilascia, si riprova all'esecuzione successiva.
+ * - `riautorizzazione`: refresh gia' scaduto, oppure Garmin risponde 400 con
+ *   `error=invalid_grant` (RFC 6749 §5.2, l'UNICO rifiuto che lo dice morto):
+ *   connessione `revocata`, token distrutti, esce dall'elenco (nessun loop);
+ * - `rifiuto_client`: 401 o errore del client/della richiesta (RFC 6749 §5.2:
+ *   `invalid_client`, `unauthorized_client`, `invalid_request`, ...): resta
+ *   attiva coi suoi token, la lease si rilascia; e' la configurazione da
+ *   correggere (per esempio il client secret ruotato nel portale Garmin);
+ * - `errore`: guasto transitorio o non attribuibile (rete, timeout, 5xx, 429,
+ *   corpo illeggibile, risposta non valida): resta attiva coi suoi token, la
+ *   lease si rilascia, si riprova all'esecuzione successiva.
  */
 export type EsitoRinnovoProgrammato =
-  | "rinnovato" | "non_necessario" | "occupato" | "non_attiva" | "riautorizzazione" | "errore";
+  | "rinnovato" | "non_necessario" | "occupato" | "non_attiva" | "riautorizzazione" | "rifiuto_client" | "errore";
 
 /**
  * Rinnova il refresh token di `owner` se scade entro `sogliaS`, anche se
@@ -428,12 +442,14 @@ export async function rinnovaRefreshInScadenza(
     nuovo = await rinnovaToken(d.trasporto, cred(d.config),
       decifra(chiave, chiaveId, "refresh", owner, acq.refreshCifrato));
   } catch (e) {
-    if (e instanceof ErroreUpstream && e.categoria === "http" && (e.status === 400 || e.status === 401)) {
+    const classe = classificaErroreRinnovo(e);
+    if (classe === "refresh_rifiutato") {
       await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", d.ora());
       return "riautorizzazione";
     }
     await d.deposito.rinnovoRilascia(owner, lease, false, mappaUpstream(e, "risposta_garmin_non_valida", true).codice, d.ora());
-    return "errore";
+    logGarmin("rinnovo_programmato_fallito", { ...campiErrore(e), classe });
+    return classe === "client_rifiutato" ? "rifiuto_client" : "errore";
   }
   const oraNuovo = d.ora();
   const ok = await d.deposito.rinnovoConferma(owner, lease, acq.versioneToken,
@@ -443,7 +459,9 @@ export async function rinnovaRefreshInScadenza(
 
 export type ContiRinnovoProgrammato = {
   candidati: number; rinnovati: number; non_necessari: number; occupati: number;
-  non_attive: number; riautorizzazione: number; errori: number; rinviati: number;
+  non_attive: number; riautorizzazione: number; rifiuti_client: number; errori: number; rinviati: number;
+  /** Perche' il lotto si e' fermato prima della fine dell'elenco. */
+  interruzione: "nessuna" | "tempo" | "client_rifiutato";
 };
 
 /**
@@ -460,21 +478,37 @@ export async function rinnovaGarminInScadenza(
   const utenti = await d.deposito.rinnoviInScadenza(d.ora(), sogliaS, opz.limite ?? POLITICA.rinnoviPerCron);
   const c: ContiRinnovoProgrammato = {
     candidati: utenti.length, rinnovati: 0, non_necessari: 0, occupati: 0, non_attive: 0,
-    riautorizzazione: 0, errori: 0, rinviati: 0,
+    riautorizzazione: 0, rifiuti_client: 0, errori: 0, rinviati: 0, interruzione: "nessuna",
   };
-  const chiave: Record<EsitoRinnovoProgrammato, keyof ContiRinnovoProgrammato> = {
+  const chiave: Record<EsitoRinnovoProgrammato, Exclude<keyof ContiRinnovoProgrammato, "interruzione">> = {
     rinnovato: "rinnovati", non_necessario: "non_necessari", occupato: "occupati", non_attiva: "non_attive",
-    riautorizzazione: "riautorizzazione", errore: "errori",
+    riautorizzazione: "riautorizzazione", rifiuto_client: "rifiuti_client", errore: "errori",
   };
+  // Interruttore del lotto (revisione I1): con credenziali del client
+  // sbagliate ogni chiamata fallisce uguale. Al secondo rifiuto del client
+  // CONSECUTIVO (due utenti diversi) il cron smette di chiamare Garmin; un
+  // rifiuto isolato non ferma gli altri.
+  let rifiutiConsecutivi = 0;
   for (const u of utenti) {
+    if (c.interruzione !== "nessuna") {
+      c.rinviati += 1;
+      continue;
+    }
     if (adessoMs() - inizio > (opz.budgetMs ?? POLITICA.budgetRinnoviMs)) {
       c.rinviati += 1;
       continue;
     }
+    let esito: EsitoRinnovoProgrammato;
     try {
-      c[chiave[await rinnovaRefreshInScadenza(d, u, sogliaS)]] += 1;
+      esito = await rinnovaRefreshInScadenza(d, u, sogliaS);
     } catch {
-      c.errori += 1;
+      esito = "errore";
+    }
+    c[chiave[esito]] += 1;
+    rifiutiConsecutivi = esito === "rifiuto_client" ? rifiutiConsecutivi + 1 : 0;
+    if (rifiutiConsecutivi >= POLITICA.rifiutiClientPerFermare) {
+      c.interruzione = "client_rifiutato";
+      logGarmin("rinnovo_programmato_interrotto", { motivo: "credenziali_client_rifiutate", rifiuti: rifiutiConsecutivi });
     }
   }
   logGarmin("rinnovo_programmato", { ...c });

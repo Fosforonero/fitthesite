@@ -63,6 +63,13 @@ export const POLITICA = {
   rinnoviPerCron: 25,
   /** Dopo questo tempo il cron non inizia altri rinnovi (resta sotto maxDuration 60 s). */
   budgetRinnoviMs: 30_000,
+  /**
+   * 27/11/2026, revisione I1: rifiuti del CLIENT consecutivi (401,
+   * invalid_client, ...: RFC 6749 §5.2) dopo i quali il rinnovo programmato
+   * smette di chiamare Garmin in quella esecuzione. Due e non uno: una
+   * risposta anomala isolata non blocca il resto del lotto.
+   */
+  rifiutiClientPerFermare: 2,
 } as const;
 
 /**
