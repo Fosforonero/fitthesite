@@ -850,3 +850,87 @@ describe.skipIf(!ATTIVO)("percorso completo: Connetti -> callback -> completa ->
     expect(dopo.j.dati ?? []).toEqual([]);
   });
 });
+
+// 27/11/2026: rinnovo programmato (OAuth2 PKCE 2.0 §3) sul deposito SQL vero.
+describe.skipIf(!ATTIVO)("rinnovo programmato su SQL: elenco, lease fra connessioni separate, invalid_grant", () => {
+  const GIORNO = 86_400;
+  async function collegaVero(garmin: GarminFinto, u: string, g: string) {
+    const h = await import("../http");
+    const deps: DipendenzeRoute = {
+      config: () => configFinta(),
+      disponibilita: () => ({ pubblica: false, tester: new Set([u]) }),
+      credenzialiScollegamento: () => null,
+      autentica: async () => ({ userId: u }),
+      deposito: () => conn,
+      letturaDati: () => dep,
+      trasporto: garmin.trasporto,
+      ora: orologio.ora,
+      limita: () => true,
+    };
+    const r = (p: string, corpo: unknown) => new Request(`https://www.fitmesh.fit${p}`, {
+      method: "POST", headers: { authorization: "Bearer jwt-rinnovo" }, body: JSON.stringify(corpo),
+    });
+    const avvio = (await (await h.gestisciAvvio(r("/api/v1/garmin/connection/start", {}), deps)).json()) as { authorizeUrl: string };
+    const pagina = await h.gestisciCallbackGarmin(new Request(garmin.autorizza(avvio.authorizeUrl, g)), deps);
+    const link = new URL(/<a href="([^"]+)">/.exec(await pagina.text())?.[1].replace(/&amp;/g, "&") ?? "");
+    const fine = await h.gestisciCompletamento(r("/api/v1/garmin/connection/complete", { ritorno: link.searchParams.get("ritorno") }), deps);
+    expect(fine.status).toBe(200);
+  }
+  const servizio = async (garmin: GarminFinto) => {
+    const s = await import("../servizio");
+    const sd = {
+      config: configFinta() as import("../servizio").ConfigCompleta, deposito: conn, trasporto: garmin.trasporto,
+      ora: orologio.ora, casuale: () => "", uuid: () => crypto.randomUUID(),
+    };
+    return { s, sd };
+  };
+  const rinnovi = (garmin: GarminFinto) => garmin.richieste.filter((r) => (r.body ?? "").includes("grant_type=refresh_token")).length;
+
+  it("due esecuzioni concorrenti su connessioni psql separate: un solo rinnovo; poi fuori soglia", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    const garmin = new GarminFinto();
+    garmin.utente(g);
+    await collegaVero(garmin, u, g);
+    const prima = await json<{ v: number }>(`select json_build_object('v', versione_token) from garmin_privato.connessioni where user_id = '${u}'`);
+    orologio.avanza(80 * GIORNO);
+    garmin.ritardoTokenMs = 300;
+    const { s, sd } = await servizio(garmin);
+    const elenco = await conn.rinnoviInScadenza(orologio.ora(), 14 * GIORNO, 1000);
+    expect(elenco).toContain(u);
+    const [a, b] = await Promise.all([s.rinnovaRefreshInScadenza(sd, u, 14 * GIORNO), s.rinnovaRefreshInScadenza(sd, u, 14 * GIORNO)]);
+    expect([a, b].sort()).toEqual(["occupato", "rinnovato"]);
+    expect(rinnovi(garmin)).toBe(1);
+    const dopo = await json<{ v: number; stato: string; lease: boolean; giorni: number }>(`select json_build_object('v', versione_token,
+      'stato', stato, 'lease', lease_id is not null,
+      'giorni', round(extract(epoch from (refresh_scade_il - '${orologio.ora().toISOString()}'::timestamptz)) / 86400))
+      from garmin_privato.connessioni where user_id = '${u}'`);
+    expect(dopo).toEqual({ v: prima.v + 1, stato: "attiva", lease: false, giorni: 90 });
+    expect(await conn.rinnoviInScadenza(orologio.ora(), 14 * GIORNO, 1000)).not.toContain(u);
+    expect(await s.rinnovaRefreshInScadenza(sd, u, 14 * GIORNO)).toBe("non_necessario");
+    expect(rinnovi(garmin)).toBe(1);
+  });
+
+  it("invalid_grant: revocata senza token sul database, esce dall'elenco (nessun loop)", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    const garmin = new GarminFinto();
+    garmin.utente(g);
+    await collegaVero(garmin, u, g);
+    orologio.avanza(80 * GIORNO);
+    garmin.guasti.set("https://diauth.garmin.com/di-oauth2-service/oauth/token", [{ status: 400, corpo: '{"error":"invalid_grant"}' }]);
+    const { s, sd } = await servizio(garmin);
+    expect(await s.rinnovaRefreshInScadenza(sd, u, 14 * GIORNO)).toBe("riautorizzazione");
+    expect(await json(`select json_build_object('stato', stato, 'access', access_cifrato is null, 'refresh', refresh_cifrato is null,
+      'errore', ultimo_errore) from garmin_privato.connessioni where user_id = '${u}'`))
+      .toEqual({ stato: "revocata", access: true, refresh: true, errore: "riautorizzazione_necessaria" });
+    expect(await conn.rinnoviInScadenza(orologio.ora(), 14 * GIORNO, 1000)).not.toContain(u);
+    expect(rinnovi(garmin)).toBe(1);
+  });
+
+  it("la funzione dell'elenco e' eseguibile solo da service_role", async () => {
+    for (const ruolo of ["anon", "authenticated"]) {
+      await expect(psql([`select public.garmin_rinnovi_in_scadenza(now(), 1, 1)`], ruolo)).rejects.toThrow(/permission denied/);
+    }
+  });
+});

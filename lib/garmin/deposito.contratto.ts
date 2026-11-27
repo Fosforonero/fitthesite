@@ -142,6 +142,39 @@ export function contrattoDeposito(nome: string, crea: () => Promise<Banco>, salt
         .toMatchObject({ esito: "ok" });
     });
 
+    it("rinnovo programmato (27/11): elenca solo le ATTIVE con refresh entro la soglia (scaduti compresi), senza lease viva", async () => {
+      const b = await crea();
+      const soglia = 14 * 86400;
+      // Tutte collegate a T0: refresh a T0 + 7775998 s (circa 90 giorni).
+      const { u: dentro } = await collegato(b);
+      const { u: occupata } = await collegato(b);
+      const { u: revocata } = await collegato(b);
+      const { u: scollegando } = await collegato(b);
+      const fuori = await b.nuovoUtente();
+      // Collegata 30 giorni dopo: refresh ancora lontano alla data del controllo.
+      expect(await b.deposito.connAttiva(fuori, unico("garmin"), "0123456789abcdef", token(fuori, 30 * 86400),
+        [], piu(30 * 86400))).toMatchObject({ esito: "ok" });
+      const ora = piu(80 * 86400);
+      expect(await b.deposito.rinnovoAcquisisci(occupata, crypto.randomUUID(), ora, 60)).toMatchObject({ esito: "ok" });
+      const l = crypto.randomUUID();
+      await b.deposito.rinnovoAcquisisci(revocata, l, piu(10), 60);
+      expect(await b.deposito.rinnovoRilascia(revocata, l, true, "riautorizzazione_necessaria", piu(11))).toBe("ok");
+      expect(await b.deposito.scollegaInizia(scollegando, piu(12), 60)).toMatchObject({ esito: "ok" });
+
+      const elenco = await b.deposito.rinnoviInScadenza(ora, soglia, 1000);
+      expect(elenco).toContain(dentro);
+      expect(elenco).not.toContain(occupata);
+      expect(elenco).not.toContain(revocata);
+      expect(elenco).not.toContain(scollegando);
+      expect(elenco).not.toContain(fuori);
+      // Lease scaduta: torna in elenco. Refresh gia' scaduto: in elenco (va chiuso, senza chiamate).
+      expect(await b.deposito.rinnoviInScadenza(piu(80 * 86400 + 61), soglia, 1000)).toContain(occupata);
+      expect(await b.deposito.rinnoviInScadenza(piu(100 * 86400), soglia, 1000)).toContain(dentro);
+      // Prima della soglia: nessuno dei collegati a T0.
+      expect(await b.deposito.rinnoviInScadenza(piu(60 * 86400), soglia, 1000)).not.toContain(dentro);
+      expect(await b.deposito.rinnoviInScadenza(ora, soglia, 0)).toEqual([]);
+    });
+
     it("cancellazione account: elenca solo chi ha richiesto e ha una connessione non chiusa", async () => {
       const b = await crea();
       const { u: a } = await collegato(b);
