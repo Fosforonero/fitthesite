@@ -20,7 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { revocaGarminAllaRichiestaDiCancellazione } from "./cancellazione-sito";
 import { GARMIN_REGISTRATION_URL, GARMIN_TOKEN_URL, POLITICA, type GarminConfig } from "./config";
-import { gestisciCronRevoche } from "./cron";
+import { gestisciCronCancellazioni, gestisciCronRevoche } from "./cron";
 import { casuale43 } from "./cripto";
 import { DepositoMemoria } from "./deposito-memoria";
 import { gestisciScollegamento, type DipendenzeRoute } from "./http";
@@ -270,3 +270,53 @@ for (const flag of ["true", "false"] as const) {
     });
   });
 }
+
+// ── Dopo la rimozione: il cron giornaliero non lavora piu' le cancellazioni ──
+
+describe("cron giornaliero garmin-cancellazioni: solo il rinnovo programmato, niente cancellazioni", () => {
+  async function giornaliero(flag: string) {
+    const r = await gestisciCronCancellazioni(new Request("https://www.fitmesh.fit/api/cron/garmin-cancellazioni", {
+      headers: { authorization: `Bearer ${SEGRETO}` },
+    }), {
+      env: { ...CRED, GARMIN_DIRECT_ENABLED: flag }, creaAdmin: () => { throw new Error("deposito iniettato"); },
+      creaDeposito: () => deposito, trasporto, ora: orologio.ora, adessoMs: () => orologio.ora().getTime(),
+    });
+    return { status: r.status, j: (await r.json()) as Record<string, any> };
+  }
+
+  it.each(["true", "false"])("flag %s: una cancellazione in sospeso resta alla coda oraria (nessuna DELETE, token intatti)", async (flag) => {
+    await collegaA();
+    deposito.richiediCancellazione(UTENTE_A);
+    orologio.avanza(ORA);
+    const d = await giornaliero(flag);
+    expect(d.status).toBe(200);
+    expect(Object.keys(d.j)).toEqual(["rinnovi"]);
+    expect(deleteGarmin()).toBe(0);
+    expect(conn()?.stato).toBe("scollegamento_incerto");
+    expect(conn()?.refresh).not.toBeNull();
+    // Poi il cron orario fa il suo lavoro.
+    const r = await gestisciCronRevoche(new Request("https://www.fitmesh.fit/api/cron/garmin-revoche", {
+      headers: { authorization: `Bearer ${SEGRETO}` },
+    }), {
+      env: { ...CRED, GARMIN_DIRECT_ENABLED: flag }, creaAdmin: () => { throw new Error("deposito iniettato"); },
+      creaDeposito: () => deposito, trasporto, ora: orologio.ora, adessoMs: () => orologio.ora().getTime(),
+    });
+    expect(r.status).toBe(200);
+    expect(garmin.revocheRicevute).toBe(1);
+    expect(conn()?.stato).toBe("chiusa");
+  });
+
+  it("flag acceso: non legge nemmeno l'elenco delle cancellazioni (deposito SQL, rpc finta)", async () => {
+    const chiamate: string[] = [];
+    const rpc = vi.fn(async (fn: string) => {
+      chiamate.push(fn);
+      if (fn === "garmin_rinnovi_in_scadenza") return { data: { esito: "ok", utenti: [] }, error: null };
+      throw new Error(`rpc inattesa ${fn}`);
+    });
+    const r = await gestisciCronCancellazioni(new Request("https://www.fitmesh.fit/api/cron/garmin-cancellazioni", {
+      headers: { authorization: `Bearer ${SEGRETO}` },
+    }), { env: { ...CRED, GARMIN_DIRECT_ENABLED: "true" }, creaAdmin: () => ({ rpc }) });
+    expect(r.status).toBe(200);
+    expect(chiamate).toEqual(["garmin_rinnovi_in_scadenza"]);
+  });
+});
