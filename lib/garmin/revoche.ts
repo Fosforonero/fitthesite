@@ -31,7 +31,7 @@
  * l'ID della riga.
  */
 import { POLITICA, margineRinnovoS, type GarminConfig } from "./config";
-import { classificaErroreRinnovo, revocaRegistrazione, rinnovaToken, type InsiemeToken } from "./client-oauth";
+import { classificaErroreRinnovo, revocaRegistrazioneDettagliata, rinnovaToken, type InsiemeToken } from "./client-oauth";
 import { cifra, decifra } from "./cripto";
 import type {
   DepositoGarminCompleto, DepositoRevoche, EsitoChiusuraRevoca, NuoviToken, RevocaPresa, StatoCodaRevoche,
@@ -197,8 +197,12 @@ export async function tentaRevocaPendente(
     return rinvia("cifrato_illeggibile");
   }
 
-  if (access === null) {
-    if (p.refreshScadeIl.getTime() <= ora.getTime()) return chiudi("refresh_scaduto");
+  /**
+   * Rinnovo col refresh della RIGA: il refresh nuovo (PKCE 2.0 §3) si salva
+   * subito sulla riga. Restituisce l'access nuovo, o come chiudere/rinviare.
+   */
+  const rinnova = async (): Promise<string | EsitoTentativo> => {
+    if (p.refreshScadeIl.getTime() <= d.ora().getTime()) return chiudi("refresh_scaduto");
     if (cc.interruttore.aperto) return rimanda("client_rifiutato");
     if (!residuoCopre(cc.scadenza, 2)) return rimanda("tempo");
     let refresh: string;
@@ -233,15 +237,37 @@ export async function tentaRevocaPendente(
       salvato = "lease_persa";
     }
     if (salvato !== "ok") logGarmin("revoca_rinnovo_non_salvato");
-    access = nuovo.accessToken;
+    return nuovo.accessToken;
+  };
+
+  let rinnovato = false;
+  if (access === null) {
+    const n = await rinnova();
+    if (typeof n !== "string") return n;
+    access = n;
+    rinnovato = true;
   }
 
   if (!residuoCopre(cc.scadenza, 1)) return rimanda("tempo");
-  const r = await revocaRegistrazione(d.trasporto, access);
-  if (r === "confermata") return chiudi("confermata");
-  // 401/403/404: la registrazione non c'e' piu' o Garmin non accetta piu'
-  // questo accesso (consenso gia' ritirato in Garmin Connect).
-  if (r === "non_confermabile") return chiudi("gia_deregistrata");
+  let r = await revocaRegistrazioneDettagliata(d.trasporto, access);
+  // Revisione M4 (27/11 sera): Garmin NON documenta le risposte della DELETE
+  // registration (OAuth2 PKCE 2.0 §6 da' solo l'endpoint). Un 401 puo' voler
+  // dire «registrazione gia' tolta», ma anche «questo access non vale piu'»
+  // (per esempio invalidato da una rotazione il cui refresh non si e' potuto
+  // salvare). Se l'access non e' gia' stato rinnovato in questo tentativo: un
+  // rinnovo col refresh della riga e UN solo nuovo tentativo. Il 404 (e il
+  // 403) chiudono subito; un 401 dopo il ritentativo chiude come gia' assente.
+  if (r.status === 401 && !rinnovato) {
+    logGarmin("revoca_401_rinnovo");
+    const n = await rinnova();
+    if (typeof n !== "string") return n;
+    if (!residuoCopre(cc.scadenza, 1)) return rimanda("tempo");
+    r = await revocaRegistrazioneDettagliata(d.trasporto, n);
+  }
+  if (r.esito === "confermata") return chiudi("confermata");
+  // 401 (dopo il ritentativo)/403/404: la registrazione non c'e' piu' o Garmin
+  // non accetta piu' questo accesso (consenso gia' ritirato in Garmin Connect).
+  if (r.esito === "non_confermabile") return chiudi("gia_deregistrata");
   return rinvia("revoca_incerta");
 }
 

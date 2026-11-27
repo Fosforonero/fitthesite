@@ -259,13 +259,27 @@ export async function revocaRegistrazione(
   t: TrasportoGarmin,
   access: string,
 ): Promise<EsitoRevocaRemota> {
+  return (await revocaRegistrazioneDettagliata(t, access)).esito;
+}
+
+/**
+ * Come `revocaRegistrazione`, con lo status HTTP (null = nessuna risposta).
+ * 27/11 sera, revisione M4: la coda delle revoche distingue il 401 (l'access
+ * puo' essere stato invalidato) dal 404. Garmin non documenta le risposte di
+ * DELETE /registration: la classificazione 2xx / 401-403-404 / resto e' la
+ * nostra lettura, da verificare al collaudo.
+ */
+export async function revocaRegistrazioneDettagliata(
+  t: TrasportoGarmin,
+  access: string,
+): Promise<{ esito: EsitoRevocaRemota; status: number | null }> {
   let r;
   try {
     r = await chiama(t, { method: "DELETE", url: GARMIN_REGISTRATION_URL, headers: bearer(access) });
   } catch {
-    return "incerta";
+    return { esito: "incerta", status: null };
   }
-  if (r.status >= 200 && r.status < 300) return "confermata";
-  if (r.status === 401 || r.status === 403 || r.status === 404) return "non_confermabile";
-  return "incerta";
+  if (r.status >= 200 && r.status < 300) return { esito: "confermata", status: r.status };
+  if (r.status === 401 || r.status === 403 || r.status === 404) return { esito: "non_confermabile", status: r.status };
+  return { esito: "incerta", status: r.status };
 }
