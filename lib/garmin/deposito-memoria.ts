@@ -8,7 +8,10 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { DepositoGarmin, Lease, NuoviToken, RigaStato, StatoRiga, TokenCifrati } from "./deposito";
+import type {
+  DepositoGarmin, DepositoRevoche, EsitoChiusuraRevoca, Lease, NuoviToken, RevocaPresa, RigaStato, StatoCodaRevoche, StatoRiga,
+  TokenCifrati,
+} from "./deposito";
 
 type Tx = {
   id: string; owner: string; stateHash: string; verifier: string | null; codice: string | null;
@@ -27,7 +30,14 @@ type Conn = {
 const ATTIVI: ReadonlySet<StatoRiga> = new Set(["attiva", "scollegamento_in_corso", "scollegamento_incerto"]);
 const piu = (d: Date, s: number) => new Date(d.getTime() + s * 1000);
 
-export class DepositoMemoria implements DepositoGarmin {
+/** Riga della coda delle revoche: nessun campo dell'account FitMesh. */
+export type RigaRevoca = {
+  riga: string; garminUserId: string; access: string; refresh: string; chiaveId: string;
+  accessScadeIl: Date; accessDurataS: number; refreshScadeIl: Date; versione: number; scadeIl: Date;
+  tentativi: number; prossimoIl: Date; ultimoEsito: string | null; leaseId: string | null; leaseScadeIl: Date | null;
+};
+
+export class DepositoMemoria implements DepositoGarmin, DepositoRevoche {
   readonly tx: Tx[] = [];
   readonly conn = new Map<string, Conn>();
   /** Utenti con cancellazione account richiesta (simula privacy_consents). */
@@ -214,6 +224,119 @@ export class DepositoMemoria implements DepositoGarmin {
     return [...this.cancellazioniRichieste]
       .filter((u) => { const c = this.conn.get(u); return !!c && c.stato !== "chiusa"; })
       .slice(0, limite);
+  }
+
+  // ── Coda delle revoche (27/11/2026), stessa semantica della migrazione
+  // 20261127200000_garmin_revoche_pendenti.sql ──
+
+  readonly revoche = new Map<string, RigaRevoca>();
+  /** Conteggi per esito (simula garmin_privato.revoche_esiti, senza il giorno). */
+  readonly esiti = new Map<string, number>();
+
+  private conta(esito: string, n = 1) {
+    if (n > 0) this.esiti.set(esito, (this.esiti.get(esito) ?? 0) + n);
+  }
+
+  /** Simula il trigger su privacy_consents: richiesta registrata, connessione fuori da `attiva`. */
+  richiediCancellazione(owner: string) {
+    this.cancellazioniRichieste.add(owner);
+    this.chiudiAperte(owner, "annullata");
+    const c = this.conn.get(owner);
+    if (c?.stato === "attiva") { c.stato = "scollegamento_incerto"; c.ultimoErrore = "cancellazione_richiesta"; }
+  }
+
+  /** Simula la cascata da auth.users (delete_current_user, gdpr_process_deletions). */
+  cancellaUtente(owner: string) {
+    const c = this.conn.get(owner);
+    if (c?.refresh) this.conta("persa_in_cascata");
+    this.conn.delete(owner);
+    this.cancellazioniRichieste.delete(owner);
+    for (let i = this.tx.length - 1; i >= 0; i -= 1) if (this.tx[i].owner === owner) this.tx.splice(i, 1);
+  }
+
+  async revocaApri(owner: string, lease: string, versioneToken: number, riga: string, t: NuoviToken,
+    scadeIl: Date, ora: Date) {
+    const c = this.conn.get(owner);
+    if (!c || c.stato !== "scollegamento_in_corso" || c.leaseId !== lease || c.versioneToken !== versioneToken ||
+        !c.garminUserId) {
+      return "superata" as const;
+    }
+    this.revoche.set(riga, {
+      riga, garminUserId: c.garminUserId, access: t.accessCifrato, refresh: t.refreshCifrato, chiaveId: t.chiaveId,
+      accessScadeIl: t.accessScadeIl, accessDurataS: t.accessDurataS, refreshScadeIl: t.refreshScadeIl,
+      versione: 0, scadeIl, tentativi: 0, prossimoIl: ora, ultimoEsito: null, leaseId: null, leaseScadeIl: null,
+    });
+    Object.assign(c, { stato: "chiusa", generazione: c.generazione + 1, access: null, refresh: null,
+      leaseId: null, leaseScadeIl: null, ultimoErrore: "revoca_in_coda" });
+    return "ok" as const;
+  }
+
+  async revocaPrendi(riga: string | null, lease: string, ora: Date, leaseS: number): Promise<RevocaPresa | null> {
+    const r = [...this.revoche.values()]
+      .filter((v) => (riga === null || v.riga === riga) && v.prossimoIl <= ora && v.scadeIl > ora &&
+        (v.leaseId === null || (v.leaseScadeIl as Date) <= ora))
+      .sort((a, b) => a.prossimoIl.getTime() - b.prossimoIl.getTime() || (a.riga < b.riga ? -1 : 1))[0];
+    if (!r) return null;
+    r.leaseId = lease; r.leaseScadeIl = piu(ora, leaseS);
+    const superata = [...this.conn.values()].some((c) => c.garminUserId === r.garminUserId && c.stato === "attiva");
+    return {
+      riga: r.riga, accessCifrato: r.access, refreshCifrato: r.refresh, chiaveId: r.chiaveId,
+      accessScadeIl: r.accessScadeIl, accessDurataS: r.accessDurataS, refreshScadeIl: r.refreshScadeIl,
+      versione: r.versione, tentativi: r.tentativi, scadeIl: r.scadeIl, superata,
+    };
+  }
+
+  async revocaRinnovata(riga: string, lease: string, versione: number, t: NuoviToken, ora: Date) {
+    const r = this.revoche.get(riga);
+    if (!r || r.leaseId !== lease || r.versione !== versione || (r.leaseScadeIl as Date) <= ora) return "lease_persa" as const;
+    Object.assign(r, { access: t.accessCifrato, refresh: t.refreshCifrato, chiaveId: t.chiaveId,
+      accessScadeIl: t.accessScadeIl, accessDurataS: t.accessDurataS, refreshScadeIl: t.refreshScadeIl,
+      versione: r.versione + 1 });
+    return "ok" as const;
+  }
+
+  async revocaChiudi(riga: string, lease: string, esito: EsitoChiusuraRevoca) {
+    const r = this.revoche.get(riga);
+    if (!r || r.leaseId !== lease) return "lease_persa" as const;
+    this.revoche.delete(riga);
+    this.conta(esito);
+    return "ok" as const;
+  }
+
+  async revocaRinvia(riga: string, lease: string, errore: string, prossimoIl: Date, conta: boolean) {
+    const r = this.revoche.get(riga);
+    if (!r || r.leaseId !== lease) return "lease_persa" as const;
+    if (!/^[a-z_]{1,64}$/.test(errore)) throw new Error("codice_non_ammesso");
+    Object.assign(r, { tentativi: r.tentativi + (conta ? 1 : 0), prossimoIl, ultimoEsito: errore,
+      leaseId: null, leaseScadeIl: null });
+    return "ok" as const;
+  }
+
+  async revocheScadute(ora: Date) {
+    let n = 0;
+    for (const r of [...this.revoche.values()]) {
+      if (r.scadeIl <= ora && (r.leaseId === null || (r.leaseScadeIl as Date) <= ora)) { this.revoche.delete(r.riga); n += 1; }
+    }
+    this.conta("esaurita", n);
+    return n;
+  }
+
+  async revocheDeregistrate(garminUserIds: string[], _ora?: Date) {
+    let n = 0;
+    for (const r of [...this.revoche.values()]) {
+      if (garminUserIds.includes(r.garminUserId)) { this.revoche.delete(r.riga); n += 1; }
+    }
+    this.conta("deregistrazione_ricevuta", n);
+    return n;
+  }
+
+  async revocheStato(ora: Date): Promise<StatoCodaRevoche> {
+    const entro = piu(ora, 86_400);
+    return {
+      pendenti: this.revoche.size,
+      scadono_entro_24h: [...this.revoche.values()].filter((r) => r.scadeIl <= entro).length,
+      esiti_30_giorni: Object.fromEntries(this.esiti),
+    };
   }
 
   async rinnoviInScadenza(ora: Date, sogliaS: number, limite: number) {

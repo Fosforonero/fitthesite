@@ -34,7 +34,11 @@ export function challengeS256(verifier: string): string {
   return crypto.createHash("sha256").update(verifier, "ascii").digest("base64url");
 }
 
-export type ScopoCifrato = "verifier" | "codice" | "access" | "refresh";
+/**
+ * `revoca_access` / `revoca_refresh` (27/11/2026): token nella coda delle
+ * revoche, legati all'ID della RIGA e non all'account (che puo' non esistere piu').
+ */
+export type ScopoCifrato = "verifier" | "codice" | "access" | "refresh" | "revoca_access" | "revoca_refresh";
 
 function aad(scopo: ScopoCifrato, owner: string): Buffer {
   return Buffer.from(`garmin:${scopo}:${owner}`, "utf8");

@@ -95,6 +95,57 @@ export interface DepositoGarmin {
   rinnoviInScadenza(ora: Date, sogliaS: number, limite: number): Promise<string[]>;
 }
 
+// ── 27/11/2026: coda delle revoche alla cancellazione dell'account ─────────
+
+/** Come si e' conclusa una revoca pendente (la riga si cancella). */
+export type EsitoChiusuraRevoca =
+  | "confermata" | "gia_deregistrata" | "refresh_morto" | "refresh_scaduto" | "superata_nuovo_collegamento";
+
+/** Una riga della coda presa in carico. Nessun ID FitMesh: la riga non ne ha. */
+export type RevocaPresa = {
+  riga: string;
+  accessCifrato: string;
+  refreshCifrato: string;
+  chiaveId: string;
+  accessScadeIl: Date;
+  accessDurataS: number;
+  refreshScadeIl: Date;
+  versione: number;
+  tentativi: number;
+  scadeIl: Date;
+  /** L'account Garmin ha di nuovo una connessione attiva: niente DELETE. */
+  superata: boolean;
+};
+
+export type StatoCodaRevoche = {
+  pendenti: number;
+  scadono_entro_24h: number;
+  esiti_30_giorni: Record<string, number>;
+};
+
+/**
+ * Funzioni della migrazione 20261127200000_garmin_revoche_pendenti.sql. Le
+ * righe non portano l'account FitMesh: dopo `revocaApri` nessuna di queste
+ * funzioni riceve o restituisce un ID FitMesh.
+ */
+export interface DepositoRevoche {
+  /** Connessione `scollegamento_in_corso` con questa lease e versione -> riga in coda e connessione chiusa. */
+  revocaApri(owner: string, lease: string, versioneToken: number, riga: string, t: NuoviToken,
+    scadeIl: Date, ora: Date): Promise<"ok" | "superata">;
+  revocaPrendi(riga: string | null, lease: string, ora: Date, leaseS: number): Promise<RevocaPresa | null>;
+  revocaRinnovata(riga: string, lease: string, versione: number, t: NuoviToken, ora: Date): Promise<"ok" | "lease_persa">;
+  revocaChiudi(riga: string, lease: string, esito: EsitoChiusuraRevoca, ora: Date): Promise<"ok" | "lease_persa">;
+  revocaRinvia(riga: string, lease: string, errore: string, prossimoIl: Date, conta: boolean, ora: Date):
+    Promise<"ok" | "lease_persa">;
+  /** Cancella le righe scadute; restituisce quante. */
+  revocheScadute(ora: Date): Promise<number>;
+  /** Cancella le righe di questi utenti Garmin (deregistrazione ricevuta); restituisce quante. */
+  revocheDeregistrate(garminUserIds: string[], ora: Date): Promise<number>;
+  revocheStato(ora: Date): Promise<StatoCodaRevoche>;
+}
+
+export type DepositoGarminCompleto = DepositoGarmin & DepositoRevoche;
+
 export type EsecutoreRpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
 
 type J = Record<string, unknown>;
@@ -150,7 +201,7 @@ function statoRiga(v: unknown): StatoRiga {
   return v as StatoRiga;
 }
 
-export class DepositoSql implements DepositoGarmin {
+export class DepositoSql implements DepositoGarmin, DepositoRevoche {
   constructor(private readonly rpc: EsecutoreRpc) {}
 
   private async chiama(fn: string, args: Record<string, unknown>): Promise<J> {
@@ -337,6 +388,81 @@ export class DepositoSql implements DepositoGarmin {
     const u = j.utenti;
     if (!Array.isArray(u)) throw new Error("deposito_risposta_non_valida");
     return u.map(strObbl);
+  }
+
+  // ── Coda delle revoche (27/11/2026) ──
+
+  async revocaApri(owner: string, lease: string, versioneToken: number, riga: string, t: NuoviToken,
+    scadeIl: Date, ora: Date) {
+    const j = await this.chiama("garmin_revoca_apri", {
+      p_owner: owner, p_lease: lease, p_versione: versioneToken, p_riga: riga, ...argsToken(t),
+      p_scade_il: iso(scadeIl), p_ora: iso(ora),
+    });
+    return esito(j) === "ok" ? "ok" as const : "superata" as const;
+  }
+
+  async revocaPrendi(riga: string | null, lease: string, ora: Date, leaseS: number): Promise<RevocaPresa | null> {
+    const j = await this.chiama("garmin_revoca_prendi", {
+      p_riga: riga, p_lease: lease, p_ora: iso(ora), p_lease_s: leaseS,
+    });
+    const e = esito(j);
+    if (e === "nessuna") return null;
+    if (e !== "ok") throw new Error("deposito_esito_inatteso");
+    return {
+      riga: strObbl(j.riga),
+      accessCifrato: strObbl(j.access_cifrato),
+      refreshCifrato: strObbl(j.refresh_cifrato),
+      chiaveId: strObbl(j.chiave_id),
+      accessScadeIl: dataObbl(j.access_scade_il),
+      accessDurataS: num(j.access_durata_s),
+      refreshScadeIl: dataObbl(j.refresh_scade_il),
+      versione: num(j.versione_token),
+      tentativi: num(j.tentativi),
+      scadeIl: dataObbl(j.scade_il),
+      superata: j.superata === true,
+    };
+  }
+
+  async revocaRinnovata(riga: string, lease: string, versione: number, t: NuoviToken, ora: Date) {
+    const j = await this.chiama("garmin_revoca_rinnovata", {
+      p_riga: riga, p_lease: lease, p_versione: versione, ...argsToken(t), p_ora: iso(ora),
+    });
+    return esito(j) === "ok" ? "ok" as const : "lease_persa" as const;
+  }
+
+  async revocaChiudi(riga: string, lease: string, e: EsitoChiusuraRevoca, ora: Date) {
+    const j = await this.chiama("garmin_revoca_chiudi", { p_riga: riga, p_lease: lease, p_esito: e, p_ora: iso(ora) });
+    return esito(j) === "ok" ? "ok" as const : "lease_persa" as const;
+  }
+
+  async revocaRinvia(riga: string, lease: string, errore: string, prossimoIl: Date, conta: boolean, ora: Date) {
+    const j = await this.chiama("garmin_revoca_rinvia", {
+      p_riga: riga, p_lease: lease, p_errore: errore, p_prossimo: iso(prossimoIl), p_conta: conta, p_ora: iso(ora),
+    });
+    return esito(j) === "ok" ? "ok" as const : "lease_persa" as const;
+  }
+
+  async revocheScadute(ora: Date) {
+    const j = await this.chiama("garmin_revoche_scadute", { p_ora: iso(ora) });
+    if (esito(j) !== "ok") throw new Error("deposito_esito_inatteso");
+    return num(j.chiuse);
+  }
+
+  async revocheDeregistrate(garminUserIds: string[], ora: Date) {
+    const ids = garminUserIds.filter((g) => /^[A-Za-z0-9-]{1,128}$/.test(g));
+    if (ids.length === 0) return 0;
+    const j = await this.chiama("garmin_revoche_deregistrate", { p_garmin_ids: ids, p_ora: iso(ora) });
+    if (esito(j) !== "ok") throw new Error("deposito_esito_inatteso");
+    return num(j.chiuse);
+  }
+
+  async revocheStato(ora: Date): Promise<StatoCodaRevoche> {
+    const j = await this.chiama("garmin_revoche_stato", { p_ora: iso(ora) });
+    if (esito(j) !== "ok") throw new Error("deposito_esito_inatteso");
+    const e = j.esiti_30_giorni && typeof j.esiti_30_giorni === "object" ? j.esiti_30_giorni as Record<string, unknown> : {};
+    const esiti: Record<string, number> = {};
+    for (const [k, v] of Object.entries(e)) if (typeof v === "number") esiti[k] = v;
+    return { pendenti: num(j.pendenti), scadono_entro_24h: num(j.scadono_entro_24h), esiti_30_giorni: esiti };
   }
 }
 

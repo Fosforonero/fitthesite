@@ -62,7 +62,9 @@ function letterale(k: string, v: unknown): string {
   if (v === null || v === undefined) return "NULL";
   if (typeof v === "number") return String(v);
   if (typeof v === "boolean") return v ? "true" : "false";
-  if (Array.isArray(v)) return v.length ? `ARRAY[${v.map((x) => q(String(x))).join(",")}]::text[]` : "'{}'::text[]";
+  if ((k === "p_permessi" || k === "p_garmin_ids") && Array.isArray(v)) {
+    return v.length ? `ARRAY[${v.map((x) => q(String(x))).join(",")}]::text[]` : "'{}'::text[]";
+  }
   if (typeof v === "object") return `${q(JSON.stringify(v))}::jsonb`;
   return q(String(v));
 }

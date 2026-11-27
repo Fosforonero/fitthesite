@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
-# Garmin: le tre migrazioni (collegamento, ingestione, rinnovo programmato) e lib/garmin/ingestione/ingestione.pg.test.ts su un
+# Garmin: le quattro migrazioni (collegamento, ingestione, rinnovo programmato, revoche pendenti)
+# e lib/garmin/ingestione/ingestione.pg.test.ts + lib/garmin/revoche.pg.test.ts su un
 # PostgreSQL 17 USA-E-GETTA dell'host, senza Docker (27/11/2026).
 #
 # Stesso preambolo dei ruoli Supabase del gate di release
@@ -65,7 +66,7 @@ q -c "grant select, insert, update on public.privacy_consents to authenticated" 
   || { echo "stub profiles FALLITO"; exit 3; }
 q --single-transaction -f "$RADICE/supabase/migrations/20260616065134_gdpr_process_deletions_function.sql" >"$TMP/gdpr.log" 2>&1 \
   || { echo "gdpr_process_deletions FALLITA"; cat "$TMP/gdpr.log"; exit 3; }
-for m in 20261027100000_garmin_collegamento_diretto 20261027180000_garmin_ingestione 20261127120000_garmin_rinnovo_programmato; do
+for m in 20261027100000_garmin_collegamento_diretto 20261027180000_garmin_ingestione 20261127120000_garmin_rinnovo_programmato 20261127200000_garmin_revoche_pendenti; do
   q --single-transaction -f "$RADICE/supabase/migrations/$m.sql" >"$TMP/$m.log" 2>&1 \
     || { echo "$m FALLITA"; cat "$TMP/$m.log"; exit 3; }
   echo "$m ok"

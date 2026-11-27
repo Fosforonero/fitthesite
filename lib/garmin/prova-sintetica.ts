@@ -17,7 +17,7 @@ import {
   type GarminConfigCompleta,
 } from "./config";
 import { DepositoMemoria } from "./deposito-memoria";
-import type { DepositoGarmin } from "./deposito";
+import type { DepositoGarminCompleto } from "./deposito";
 import type { DipendenzeRoute } from "./http";
 import { ErroreTrasporto, type RichiestaGarmin, type RispostaGarmin } from "./trasporto";
 
@@ -191,7 +191,7 @@ export const JWT_B = "jwt-finto-utente-b";
 export const JWT_C = "jwt-finto-utente-c";
 
 /** Dipendenze di route con JWT finti: A, B e C validi (C fuori elenco), tutto il resto respinto. */
-export function dipendenzeFinte<D extends DepositoGarmin = DepositoMemoria>(o: {
+export function dipendenzeFinte<D extends DepositoGarminCompleto = DepositoMemoria>(o: {
   garmin: GarminFinto; deposito?: D; orologio?: Orologio; config?: GarminConfig;
   disponibilita?: () => DisponibilitaGarmin;
   /** 193 (24/11): credenziali per lo scollegamento a integrazione spenta; default = quelle finte. */

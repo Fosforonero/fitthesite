@@ -149,10 +149,13 @@ describe.skipIf(!ATTIVO)("cataloghi e ruoli reali del database isolato", () => {
                    where ((n.nspname='public' and p.proname like 'garmin\\_%') or n.nspname='garmin_privato') and has_function_privilege(r.nome, p.oid, 'EXECUTE')),
       'fn_public', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
                    where ((n.nspname='public' and p.proname like 'garmin\\_%') or n.nspname='garmin_privato') and a.grantee = 0),
-      'definer', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where ((n.nspname='public' and p.proname like 'garmin\\_%') or n.nspname='garmin_privato') and p.prosecdef),
+      'definer', (select coalesce(json_agg(p.proname order by p.proname), '[]'::json) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where ((n.nspname='public' and p.proname like 'garmin\\_%') or n.nspname='garmin_privato') and p.prosecdef),
       'trigger', (select count(*) from pg_trigger t where t.tgname='connessioni_revoca_dati_alla_chiusura' and not t.tgisinternal))`);
-    expect(c).toEqual({ tabelle: 6, rls: true, policy: 0, priv_tab: 0, priv_seq: 0, fn_ing: 6, fn_ing_service: 6,
-      fn_falle: 0, fn_public: 0, definer: 0, trigger: 1 });
+    // 27/11/2026 (20261127200000_garmin_revoche_pendenti): +2 tabelle (revoche_pendenti,
+    // revoche_esiti) e le DUE sole funzioni SECURITY DEFINER, entrambe funzioni
+    // trigger senza EXECUTE per nessun client (privacy_consents e cascata).
+    expect(c).toEqual({ tabelle: 8, rls: true, policy: 0, priv_tab: 0, priv_seq: 0, fn_ing: 6, fn_ing_service: 6,
+      fn_falle: 0, fn_public: 0, definer: ["conta_revoca_persa", "ferma_alla_richiesta_di_cancellazione"], trigger: 1 });
   });
 
   it("anon e authenticated: permesso negato ESEGUENDO funzioni e letture", async () => {
