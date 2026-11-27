@@ -77,12 +77,39 @@ function classifica(status: number): FallimentoPolar {
   return "rifiutato";
 }
 
+/** Un intero, o la coppia «breve, lunga» della documentazione AccessLink. */
+function coppiaDi(raw: string | null | undefined): [number, number] | null {
+  const m = /^\s*(\d+)\s*,\s*(\d+)\s*$/.exec(raw ?? "");
+  return m ? [Number.parseInt(m[1], 10), Number.parseInt(m[2], 10)] : null;
+}
+
+/**
+ * Attesa dopo un 429. Polar AccessLink v3, sezione «Rate limiting»
+ * (https://www.polar.com/accesslink-api/): RateLimit-Usage, RateLimit-Limit e
+ * RateLimit-Reset portano due interi separati da virgola, prima la finestra di
+ * 15 minuti e poi quella di 24 ore; Reset = secondi al rinnovo. Si aspetta la
+ * finestra esaurita; se Usage/Limit non dicono quale, la piu' lunga. Sempre
+ * entro ATTESA_MASSIMA_SEC. Retry-After, se c'e', resta la prima fonte.
+ */
 function attesaDa(res: RispostaLetta): number | undefined {
+  const limita = (n: number) => (Number.isFinite(n) && n > 0 ? Math.min(n, ATTESA_MASSIMA_SEC) : undefined);
   for (const header of ["retry-after", "ratelimit-reset"] as const) {
     const raw = res.headers.get(header)?.trim();
-    if (!raw || !/^\d+$/.test(raw)) continue;
-    const n = Number.parseInt(raw, 10);
-    if (Number.isFinite(n) && n > 0) return Math.min(n, ATTESA_MASSIMA_SEC);
+    if (raw && /^\d+$/.test(raw)) {
+      const n = limita(Number.parseInt(raw, 10));
+      if (n !== undefined) return n;
+      continue;
+    }
+    if (header !== "ratelimit-reset") continue;
+    const reset = coppiaDi(raw);
+    if (!reset) continue;
+    const uso = coppiaDi(res.headers.get("ratelimit-usage"));
+    const tetto = coppiaDi(res.headers.get("ratelimit-limit"));
+    let scelta: number;
+    if (uso && tetto && uso[1] >= tetto[1]) scelta = reset[1];
+    else if (uso && tetto && uso[0] >= tetto[0]) scelta = reset[0];
+    else scelta = Math.max(reset[0], reset[1]);
+    return limita(scelta);
   }
   return undefined;
 }
