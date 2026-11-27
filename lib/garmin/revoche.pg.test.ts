@@ -268,6 +268,21 @@ describe.skipIf(!ATTIVO)("coda: passaggio, cascata a 24 ore, Garmin che torna", 
     expect(prese.filter((p) => p !== null)).toHaveLength(1);
   });
 
+  it("una riga con la lease viva non si riprende; scaduta la lease si'", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    giu = true;
+    await revocaPerCancellazioneAccount(sd, u);
+    const riga = await sql1(`select id from garmin_privato.revoche_pendenti where garmin_user_id=${q(g)}`);
+    orologio.avanza(2 * 3600);
+    expect(await dep.revocaPrendi(riga, crypto.randomUUID(), orologio.ora(), 60)).not.toBeNull();
+    orologio.avanza(30);
+    expect(await dep.revocaPrendi(riga, crypto.randomUUID(), orologio.ora(), 60)).toBeNull();
+    orologio.avanza(31);
+    expect(await dep.revocaPrendi(riga, crypto.randomUUID(), orologio.ora(), 60)).not.toBeNull();
+  });
+
   it("lo stesso account Garmin collegato a un altro utente: la riga risulta superata", async () => {
     const [a, b] = [await nuovoUtente(), await nuovoUtente()];
     const g = nuovoGarmin();
