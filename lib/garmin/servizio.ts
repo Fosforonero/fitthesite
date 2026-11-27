@@ -609,6 +609,22 @@ export type ContiRinnovoProgrammato = {
  * ID, token o corpi). Chi non entra nel tempo e' `rinviato` al giorno dopo:
  * con la soglia di 14 giorni ci sono circa 14 esecuzioni prima dei 90.
  */
+/**
+ * Revisione R2 m1: il verso dell'elenco si alterna ogni giorno (UTC). Giorno
+ * pari: dal refresh piu' vicino alla scadenza; giorno dispari: al contrario.
+ * Il rifiuto non cambia `refresh_scade_il`, quindi con l'ordine fisso due
+ * utenti rifiutati per conto loro (non documentato da Garmin, non escluso) in
+ * testa all'elenco aprirebbero l'interruttore OGNI giorno e chi viene dopo
+ * non verrebbe mai rinnovato. Col verso alternato ogni riga e' davanti alle
+ * righe rifiutate almeno un giorno su due (circa 7 tentativi nei 14 giorni
+ * della soglia). Con le credenziali sbagliate per tutti l'interruttore si apre
+ * comunque dopo due chiamate, in tutti e due i versi.
+ */
+export function ordineDelGiorno<T>(elenco: readonly T[], ora: Date): T[] {
+  const giorno = Math.floor(ora.getTime() / 86_400_000);
+  return giorno % 2 === 0 ? [...elenco] : [...elenco].reverse();
+}
+
 export async function rinnovaGarminInScadenza(
   d: DipendenzeServizio,
   opz: { sogliaS?: number; limite?: number; scadenza?: ScadenzaCron } = {},
@@ -624,7 +640,9 @@ export async function rinnovaGarminInScadenza(
     logGarmin("rinnovo_programmato", { ...c });
     return c;
   }
-  const utenti = await d.deposito.rinnoviInScadenza(d.ora(), sogliaS, opz.limite ?? POLITICA.rinnoviPerCron);
+  const oraElenco = d.ora();
+  const elenco = await d.deposito.rinnoviInScadenza(oraElenco, sogliaS, opz.limite ?? POLITICA.rinnoviPerCron);
+  const utenti = ordineDelGiorno(elenco, oraElenco);
   c.candidati = utenti.length;
   const chiave: Record<EsitoRinnovoProgrammato, Exclude<keyof ContiRinnovoProgrammato, "interruzione">> = {
     rinnovato: "rinnovati", non_necessario: "non_necessari", occupato: "occupati", non_attiva: "non_attive",
