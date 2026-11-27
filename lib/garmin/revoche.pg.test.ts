@@ -1,0 +1,300 @@
+/**
+ * 193 (27/11/2026): coda delle revoche Garmin pendenti su Postgres ISOLATO.
+ *
+ * Gira solo sul PostgreSQL 17 usa-e-getta dell'host creato da
+ * supabase/tests/garmin/prova-ingestione-pg-host.sh (guardia stretta in
+ * ingestione/banco-pg-host.ts) o nel container `pg-garmin02-<n>`. Senza, la
+ * suite e' SALTATA: saltata non vuol dire provata. Le funzioni si chiamano via
+ * psql con `set role service_role`; il passaggio supabase-js -> PostgREST non
+ * e' nel banco. Il servizio e' quello vero, con il Garmin finto (nessuna rete).
+ *
+ * Il banco ha stub minimi di `public.privacy_consents` e `public.profiles` e la
+ * `gdpr_process_deletions` della migrazione 20260616065134 (24 ore). NON ha i
+ * lock della 20260825130300 (servono le tabelle billing): non cambiano la
+ * condizione delle 24 ore.
+ */
+import { execFile } from "node:child_process";
+import crypto from "node:crypto";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { GARMIN_REGISTRATION_URL } from "./config";
+import { casuale43 } from "./cripto";
+import { DepositoSql, type EsecutoreRpc } from "./deposito";
+import { bancoHostDichiarato, verificaIdentitaBancoHost } from "./ingestione/banco-pg-host";
+import { DepositoIngestioneSql } from "./ingestione/deposito-ingestione";
+import { daily } from "./ingestione/prova-ingestione";
+import { GarminFinto, Orologio, collegaDiretto, configFinta } from "./prova-sintetica";
+import { revocaPerCancellazioneAccount, svuotaRevochePendenti, type DipendenzeRevoca } from "./revoche";
+import type { ConfigCompleta } from "./servizio";
+import { ErroreTrasporto, type RichiestaGarmin } from "./trasporto";
+
+const CONTAINER = process.env.GARMIN01_PG_CONTAINER ?? "";
+const BANCO_HOST = bancoHostDichiarato(process.env);
+const ATTIVO = /^pg-garmin02-\d+$/.test(CONTAINER) || BANCO_HOST !== null;
+
+function psqlGrezzo(sql: string[], ruolo: string): Promise<string> {
+  const base = ["-At", "-q", "-X", "-v", "ON_ERROR_STOP=1"];
+  const args = BANCO_HOST
+    ? ["-h", BANCO_HOST.socket, "-p", BANCO_HOST.porta, "-U", "postgres", "-d", BANCO_HOST.db, ...base]
+    : ["exec", "-i", CONTAINER, "psql", "-U", "postgres", ...base];
+  if (ruolo !== "postgres") args.push("-c", `set role ${ruolo}`);
+  for (const s of sql) args.push("-c", s);
+  return new Promise((ok, ko) => {
+    execFile(BANCO_HOST ? "psql" : "docker", args, { timeout: 30_000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (err) ko(new Error(String(stderr || err.message).trim()));
+      else ok(stdout.trim());
+    });
+  });
+}
+
+let identita: Promise<void> | null = null;
+async function psql(sql: string[], ruolo = "service_role"): Promise<string> {
+  if (BANCO_HOST) {
+    identita ??= verificaIdentitaBancoHost(BANCO_HOST, (q) => psqlGrezzo([q], "postgres"));
+    await identita;
+  }
+  return psqlGrezzo(sql, ruolo);
+}
+
+const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
+function letterale(k: string, v: unknown): string {
+  if (v === null || v === undefined) return "NULL";
+  if (typeof v === "number") return String(v);
+  if (typeof v === "boolean") return v ? "true" : "false";
+  if (Array.isArray(v)) return v.length ? `ARRAY[${v.map((x) => q(String(x))).join(",")}]::text[]` : "'{}'::text[]";
+  if (typeof v === "object") return `${q(JSON.stringify(v))}::jsonb`;
+  return q(String(v));
+}
+const esecutore: EsecutoreRpc = async (fn, args) => {
+  if (!/^garmin_[a-z_]+$/.test(fn)) throw new Error("funzione non ammessa");
+  const lista = Object.entries(args).map(([k, v]) => `${k} => ${letterale(k, v)}`).join(", ");
+  const out = await psql([`select public.${fn}(${lista})::text`]);
+  return out === "" ? null : JSON.parse(out);
+};
+
+const dep = new DepositoSql(esecutore);
+const ingestione = new DepositoIngestioneSql(esecutore);
+const sql1 = (s: string) => psql([s], "postgres");
+const num = async (s: string) => Number(await sql1(s));
+
+let orologio: Orologio;
+let garmin: GarminFinto;
+let giu: boolean;
+let sd: DipendenzeRevoca;
+
+async function nuovoUtente(): Promise<string> {
+  const id = crypto.randomUUID();
+  await sql1(`insert into auth.users (id, aud, role, email) values ('${id}', 'authenticated', 'authenticated', 'revoche-${id}@esempio.invalid')`);
+  await sql1(`insert into public.profiles (id) values ('${id}')`);
+  return id;
+}
+const nuovoGarmin = () => `garmin-finto-${crypto.randomUUID()}`;
+const esito = (e: string) => num(`select coalesce(sum(conteggio), 0) from garmin_privato.revoche_esiti where esito = ${q(e)}`);
+const righeDi = (g: string) => num(`select count(*) from garmin_privato.revoche_pendenti where garmin_user_id = ${q(g)}`);
+
+beforeEach(() => {
+  orologio = new Orologio(new Date("2026-11-27T10:00:00.000Z"));
+  garmin = new GarminFinto();
+  giu = false;
+  sd = {
+    config: configFinta() as ConfigCompleta, deposito: dep, ora: orologio.ora, casuale: casuale43,
+    uuid: () => crypto.randomUUID(),
+    trasporto: async (r: RichiestaGarmin) => {
+      if (giu && r.url === GARMIN_REGISTRATION_URL) throw new ErroreTrasporto("timeout");
+      return garmin.trasporto(r);
+    },
+  };
+  for (const m of ["info", "log", "warn", "error"] as const) vi.spyOn(console, m).mockImplementation(() => {});
+});
+afterEach(() => { vi.restoreAllMocks(); });
+
+describe.skipIf(!ATTIVO)("coda delle revoche: privilegi", () => {
+  it("RLS attiva, nessuna policy, nessun privilegio ne' EXECUTE per anon/authenticated", async () => {
+    const r = JSON.parse(await sql1(`select json_build_object(
+      'rls', (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace
+              where n.nspname='garmin_privato' and c.relname in ('revoche_pendenti','revoche_esiti')),
+      'tabelle', (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
+              where n.nspname='garmin_privato' and c.relname in ('revoche_pendenti','revoche_esiti')),
+      'policy', (select count(*) from pg_policies where schemaname='garmin_privato' and tablename like 'revoche%'),
+      'tab_priv', (select count(*) from (values ('anon'),('authenticated')) r(n), pg_class c join pg_namespace s on s.oid=c.relnamespace
+              where s.nspname='garmin_privato' and c.relname like 'revoche%'
+                and has_table_privilege(r.n, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')),
+      'fun_priv', (select count(*) from (values ('anon'),('authenticated')) r(n), pg_proc p join pg_namespace s on s.oid=p.pronamespace
+              where ((s.nspname='public' and p.proname like 'garmin\\_revoc%')
+                     or (s.nspname='garmin_privato' and p.proname in ('ferma_alla_richiesta_di_cancellazione','conta_revoca_persa')))
+                and has_function_privilege(r.n, p.oid, 'EXECUTE')),
+      'fun_tot', (select count(*) from pg_proc p join pg_namespace s on s.oid=p.pronamespace
+              where (s.nspname='public' and p.proname like 'garmin\\_revoc%')
+                 or (s.nspname='garmin_privato' and p.proname in ('ferma_alla_richiesta_di_cancellazione','conta_revoca_persa'))),
+      'colonne', (select json_agg(column_name order by column_name) from information_schema.columns
+              where table_schema='garmin_privato' and table_name='revoche_pendenti'),
+      'fk', (select count(*) from pg_constraint where conrelid='garmin_privato.revoche_pendenti'::regclass and contype='f'))::text`));
+    expect(r).toMatchObject({ rls: true, tabelle: 2, policy: 0, tab_priv: 0, fun_priv: 0, fun_tot: 10, fk: 0 });
+    expect(r.colonne).toEqual([
+      "access_cifrato", "access_durata_s", "access_scade_il", "chiave_id", "garmin_user_id", "id", "lease_id",
+      "lease_scade_il", "prossimo_tentativo_il", "refresh_cifrato", "refresh_scade_il", "scade_il", "tentativi",
+      "ultimo_esito", "versione_token",
+    ]);
+    for (const ruolo of ["anon", "authenticated"]) {
+      await expect(psql(["select count(*) from garmin_privato.revoche_pendenti"], ruolo)).rejects.toThrow(/permission denied/);
+      await expect(psql([`select public.garmin_revoche_stato(p_ora => now())`], ruolo)).rejects.toThrow(/permission denied/);
+    }
+  });
+});
+
+describe.skipIf(!ATTIVO)("richiesta di cancellazione dal sito: stop immediato nel database", () => {
+  it("l'upsert di privacy_consents fatto da `authenticated` ferma subito la connessione: push scartato, niente rinnovo", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    expect((await dep.connLeggi(u, orologio.ora())).riga?.stato).toBe("attiva");
+    await psql([`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', now())
+      on conflict (user_id) do update set data_deletion_requested_at = excluded.data_deletion_requested_at`], "authenticated");
+    const riga = (await dep.connLeggi(u, orologio.ora())).riga;
+    expect(riga?.stato).toBe("scollegamento_incerto");
+    expect(riga?.ultimoErrore).toBe("cancellazione_richiesta");
+    const r = await ingestione.ricevi("dailies", crypto.randomBytes(32).toString("hex"), 10,
+      [{ garminUserId: g, corpo: daily(g) }], {}, orologio.ora());
+    expect(r.accodate).toBe(0);
+    expect(r.scartate).toEqual({ utente_non_collegato: 1 });
+    orologio.avanza(85 * 86_400);
+    expect(await dep.rinnoviInScadenza(orologio.ora(), 14 * 86_400, 1000)).not.toContain(u);
+  });
+
+  it("senza connessione Garmin la richiesta si scrive come prima", async () => {
+    const u = await nuovoUtente();
+    await psql([`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', now())`], "authenticated");
+    expect(await num(`select count(*) from public.privacy_consents where user_id='${u}' and data_deletion_requested_at is not null`)).toBe(1);
+  });
+});
+
+describe.skipIf(!ATTIVO)("coda: passaggio, cascata a 24 ore, Garmin che torna", () => {
+  it("Garmin giu': riga senza utente FitMesh, connessione chiusa; la cascata a 24 h non la tocca; Garmin torna e revoca", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    await sql1(`insert into public.privacy_consents (user_id, data_deletion_requested_at) values ('${u}', now() - interval '23 hours')`);
+    giu = true;
+    const r = await revocaPerCancellazioneAccount(sd, u);
+    expect(r.revocaGarmin.stato).toBe("in_corso");
+    expect(await righeDi(g)).toBe(1);
+    const c = await sql1(`select stato || ',' || (access_cifrato is null)::text || ',' || (refresh_cifrato is null)::text
+      from garmin_privato.connessioni where user_id='${u}'`);
+    expect(c).toBe("chiusa,true,true");
+
+    // Cascata: a 23 ore l'utente c'e' ancora, a 25 no; la riga resta.
+    const persePrima = await esito("persa_in_cascata");
+    await sql1("select public.gdpr_process_deletions()");
+    expect(await num(`select count(*) from auth.users where id='${u}'`)).toBe(1);
+    await sql1(`update public.privacy_consents set data_deletion_requested_at = now() - interval '25 hours' where user_id='${u}'`);
+    await sql1("select public.gdpr_process_deletions()");
+    expect(await num(`select count(*) from auth.users where id='${u}'`)).toBe(0);
+    expect(await num(`select count(*) from garmin_privato.connessioni where user_id='${u}'`)).toBe(0);
+    expect(await righeDi(g)).toBe(1);
+    expect(await esito("persa_in_cascata")).toBe(persePrima);
+
+    // Garmin torna dopo la cancellazione dell'account.
+    giu = false;
+    const confermatePrima = await esito("confermata");
+    orologio.avanza(3600);
+    const conti = await svuotaRevochePendenti(sd);
+    expect(conti.confermate).toBeGreaterThanOrEqual(1);
+    expect(garmin.revocheRicevute).toBe(1);
+    expect(await righeDi(g)).toBe(0);
+    expect(await esito("confermata")).toBe(confermatePrima + 1);
+
+    // Un push o una deregistrazione per quell'utente Garmin non crea nulla.
+    const push = await ingestione.ricevi("dailies", crypto.randomBytes(32).toString("hex"), 10,
+      [{ garminUserId: g, corpo: daily(g) }], {}, orologio.ora());
+    expect(push.scartate).toEqual({ utente_non_collegato: 1 });
+    const dereg = await ingestione.ricevi("deregistrations", crypto.randomBytes(32).toString("hex"), 10,
+      [{ garminUserId: g, corpo: { userId: g } }], {}, orologio.ora());
+    expect(dereg.accodate).toBe(0);
+    expect(await dep.revocheDeregistrate([g], orologio.ora())).toBe(0);
+    expect(await num(`select count(*) from garmin_privato.connessioni where garmin_user_id=${q(g)}`)).toBe(0);
+    expect(await num(`select count(*) from garmin_privato.voci v where not exists (select 1 from auth.users a where a.id = v.user_id)`)).toBe(0);
+  });
+
+  it("revoca riuscita al primo tentativo: nessuna riga, esito contato", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    const prima = await esito("confermata");
+    const r = await revocaPerCancellazioneAccount(sd, u);
+    expect(r.revocaGarmin.stato).toBe("completata");
+    expect(await righeDi(g)).toBe(0);
+    expect(await esito("confermata")).toBe(prima + 1);
+  });
+
+  it("la deregistrazione di Garmin chiude la riga pendente", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    giu = true;
+    await revocaPerCancellazioneAccount(sd, u);
+    const prima = await esito("deregistrazione_ricevuta");
+    expect(await dep.revocheDeregistrate([g, nuovoGarmin()], orologio.ora())).toBe(1);
+    expect(await righeDi(g)).toBe(0);
+    expect(await esito("deregistrazione_ricevuta")).toBe(prima + 1);
+  });
+
+  it("alla scadenza la riga si cancella ed e' contata come esaurita", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    giu = true;
+    await revocaPerCancellazioneAccount(sd, u);
+    const prima = await esito("esaurita");
+    orologio.avanza(6 * 86_400);
+    expect(await dep.revocheScadute(orologio.ora())).toBe(0);
+    orologio.avanza(86_400);
+    expect(await dep.revocheScadute(orologio.ora())).toBeGreaterThanOrEqual(1);
+    expect(await righeDi(g)).toBe(0);
+    expect(await esito("esaurita")).toBe(prima + 1);
+  });
+
+  it("due esecuzioni concorrenti: la stessa riga la prende una sola", async () => {
+    const u = await nuovoUtente();
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, u, g);
+    giu = true;
+    await revocaPerCancellazioneAccount(sd, u);
+    const riga = await sql1(`select id from garmin_privato.revoche_pendenti where garmin_user_id=${q(g)}`);
+    orologio.avanza(2 * 3600);
+    const prese = await Promise.all([1, 2].map(() => dep.revocaPrendi(riga, crypto.randomUUID(), orologio.ora(), 60)));
+    expect(prese.filter((p) => p !== null)).toHaveLength(1);
+  });
+
+  it("lo stesso account Garmin collegato a un altro utente: la riga risulta superata", async () => {
+    const [a, b] = [await nuovoUtente(), await nuovoUtente()];
+    const g = nuovoGarmin();
+    await collegaDiretto(sd, garmin, a, g);
+    giu = true;
+    await revocaPerCancellazioneAccount(sd, a);
+    await sql1(`delete from auth.users where id='${a}'`);
+    await collegaDiretto(sd, garmin, b, g);
+    const riga = await sql1(`select id from garmin_privato.revoche_pendenti where garmin_user_id=${q(g)}`);
+    orologio.avanza(2 * 3600);
+    const p = await dep.revocaPrendi(riga, crypto.randomUUID(), orologio.ora(), 60);
+    expect(p?.superata).toBe(true);
+  });
+
+  it("una connessione coi token cancellata in cascata senza passare dalla coda e' contata (persa_in_cascata)", async () => {
+    const u = await nuovoUtente();
+    await collegaDiretto(sd, garmin, u, nuovoGarmin());
+    const prima = await esito("persa_in_cascata");
+    await sql1(`delete from auth.users where id='${u}'`);
+    expect(await esito("persa_in_cascata")).toBe(prima + 1);
+  });
+
+  it("revoca_apri rifiuta una lease o una versione diverse e lascia la connessione com'era", async () => {
+    const u = await nuovoUtente();
+    await collegaDiretto(sd, garmin, u, nuovoGarmin());
+    await dep.scollegaInizia(u, orologio.ora(), 60);
+    const t = { accessCifrato: "v1.k1.a", refreshCifrato: "v1.k1.r", chiaveId: "k1", accessScadeIl: orologio.ora(),
+      accessDurataS: 86_400, refreshScadeIl: orologio.ora() };
+    expect(await dep.revocaApri(u, crypto.randomUUID(), 1, crypto.randomUUID(), t, orologio.ora(), orologio.ora())).toBe("superata");
+    expect((await dep.connLeggi(u, orologio.ora())).riga?.stato).toBe("scollegamento_in_corso");
+  });
+});

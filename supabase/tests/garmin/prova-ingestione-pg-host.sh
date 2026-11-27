@@ -57,6 +57,14 @@ grep -v -E '^create extension if not exists pg_(cron|net);' \
 echo "preambolo ok"
 q -c "create table if not exists public.privacy_consents (user_id uuid primary key references auth.users(id) on delete cascade, data_deletion_requested_at timestamptz, data_deletion_completed_at timestamptz)" \
   || { echo "stub privacy_consents FALLITO"; exit 3; }
+# 27/11 sera (revoche alla cancellazione): l'upsert della richiesta lo fa il
+# browser come `authenticated` (DeleteAccountSection.tsx); profiles minimo e la
+# gdpr_process_deletions della 20260616065134 (24 ore) per provare la cascata.
+q -c "grant select, insert, update on public.privacy_consents to authenticated" \
+  -c "create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade)" \
+  || { echo "stub profiles FALLITO"; exit 3; }
+q --single-transaction -f "$RADICE/supabase/migrations/20260616065134_gdpr_process_deletions_function.sql" >"$TMP/gdpr.log" 2>&1 \
+  || { echo "gdpr_process_deletions FALLITA"; cat "$TMP/gdpr.log"; exit 3; }
 for m in 20261027100000_garmin_collegamento_diretto 20261027180000_garmin_ingestione 20261127120000_garmin_rinnovo_programmato; do
   q --single-transaction -f "$RADICE/supabase/migrations/$m.sql" >"$TMP/$m.log" 2>&1 \
     || { echo "$m FALLITA"; cat "$TMP/$m.log"; exit 3; }
@@ -66,7 +74,7 @@ q -At -c "select 'tabelle_garmin_privato', count(*) from pg_class c join pg_name
 
 cd "$RADICE" || exit 3
 GARMIN02_PG_HOST_SOCKET="$SOCK" GARMIN02_PG_HOST_PORT="$PORTA" GARMIN02_PG_HOST_DB="$DB" GARMIN02_PG_HOST_MARCA="$MARCA" \
-  ./node_modules/.bin/vitest run lib/garmin/ingestione/ingestione.pg.test.ts ${1:+-t "$1"}
+  ./node_modules/.bin/vitest run lib/garmin/ingestione/ingestione.pg.test.ts lib/garmin/revoche.pg.test.ts ${1:+-t "$1"}
 esito=$?
 echo "vitest exit $esito"
 exit "$esito"
