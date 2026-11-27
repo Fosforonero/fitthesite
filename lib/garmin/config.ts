@@ -61,8 +61,21 @@ export const POLITICA = {
   sogliaRinnovoRefreshS: 14 * 86_400,
   /** Connessioni rinnovate al massimo per esecuzione del cron. */
   rinnoviPerCron: 25,
-  /** Dopo questo tempo il cron non inizia altri rinnovi (resta sotto maxDuration 60 s). */
-  budgetRinnoviMs: 30_000,
+  /**
+   * 27/11/2026, revisione I2: BUDGET UNICO di un'esecuzione del cron
+   * `garmin-cancellazioni` (cancellazioni + rinnovi), contato dall'inizio
+   * della richiesta. La route ha `maxDuration = 60`: Vercel termina la
+   * funzione oltre quel tempo e non ritenta il cron («Functions Limits» >
+   * «Max duration»; «Managing Cron Jobs» > «Cron job error handling»).
+   * 45 s lasciano 15 s per avvio, risposta e log.
+   */
+  budgetCronMs: 45_000,
+  /**
+   * Tempo riservato alle scritture nel database di un'operazione (lease,
+   * conferma del nuovo token, esito). Un'operazione che chiama Garmin N volte
+   * parte solo se il residuo del budget e' almeno N x `timeoutHttpMs` + questo.
+   */
+  margineSalvataggioMs: 5_000,
   /**
    * 27/11/2026, revisione I1: rifiuti del CLIENT consecutivi (401,
    * invalid_client, ...: RFC 6749 §5.2) dopo i quali il rinnovo programmato

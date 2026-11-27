@@ -387,6 +387,24 @@ function campiErrore(e: unknown): Record<string, string | number | null> {
 // ── Rinnovo programmato (27/11/2026) ────────────────────────────────────────
 
 /**
+ * Scadenza UNICA di un'esecuzione del cron (revisione I2, 27/11/2026):
+ * `fineMs` = inizio della richiesta + `POLITICA.budgetCronMs`, letta con
+ * `adessoMs` (monotono in produzione: `performance.now`). Vale per le
+ * cancellazioni e per i rinnovi della stessa esecuzione.
+ */
+export type ScadenzaCron = { adessoMs: () => number; fineMs: number };
+
+/**
+ * Il residuo copre `chiamate` chiamate a Garmin (ciascuna al massimo
+ * `timeoutHttpMs`, imposto dal trasporto reale) piu' le scritture?
+ * Senza scadenza (chiamate fuori dal cron): sempre si'.
+ */
+export function residuoCopre(s: ScadenzaCron | undefined, chiamate: number): boolean {
+  if (!s) return true;
+  return s.fineMs - s.adessoMs() >= chiamate * POLITICA.timeoutHttpMs + POLITICA.margineSalvataggioMs;
+}
+
+/**
  * Esito del rinnovo programmato di UNA connessione.
  * - `rinnovato`: nuovo access + refresh salvati insieme (rotazione, §3);
  * - `non_necessario`: con la lease in mano il refresh risulta gia' lontano
@@ -402,20 +420,32 @@ function campiErrore(e: unknown): Record<string, string | number | null> {
  *   correggere (per esempio il client secret ruotato nel portale Garmin);
  * - `errore`: guasto transitorio o non attribuibile (rete, timeout, 5xx, 429,
  *   corpo illeggibile, risposta non valida): resta attiva coi suoi token, la
- *   lease si rilascia, si riprova all'esecuzione successiva.
+ *   lease si rilascia, si riprova all'esecuzione successiva;
+ * - `rinviato`: con la lease in mano il residuo del budget non copre la
+ *   chiamata + il salvataggio: nessuna chiamata, lease rilasciata, domani;
+ * - `conferma_persa`: Garmin ha risposto 200 ma il salvataggio del nuovo
+ *   token non e' riuscito (lease persa o errore del database). Il refresh
+ *   nuovo e' perso; quello vecchio puo' non valere piu' (§3 non lo dice).
  */
 export type EsitoRinnovoProgrammato =
-  | "rinnovato" | "non_necessario" | "occupato" | "non_attiva" | "riautorizzazione" | "rifiuto_client" | "errore";
+  | "rinnovato" | "non_necessario" | "occupato" | "non_attiva" | "riautorizzazione" | "rifiuto_client" | "errore"
+  | "rinviato" | "conferma_persa";
 
 /**
  * Rinnova il refresh token di `owner` se scade entro `sogliaS`, anche se
  * l'access token e' ancora valido. Stessa lease di `accessTokenValido`:
  * mai due chiamate al token endpoint con lo stesso refresh token.
+ *
+ * Ordine garantito (revisione I2): il controllo del tempo sta SUBITO prima
+ * della chiamata al token endpoint (dopo la lease, che puo' essere lenta) e
+ * richiede timeout HTTP + margine di salvataggio. Dopo una risposta 200 NON
+ * c'e' nessun controllo di tempo ne' altra attesa prima di `rinnovoConferma`.
  */
 export async function rinnovaRefreshInScadenza(
   d: DipendenzeServizio,
   owner: string,
   sogliaS: number,
+  scadenza?: ScadenzaCron,
 ): Promise<EsitoRinnovoProgrammato> {
   const t = await d.deposito.tokenLeggi(owner);
   if (!t || t.stato !== "attiva") return "non_attiva";
@@ -435,6 +465,10 @@ export async function rinnovaRefreshInScadenza(
     await d.deposito.rinnovoRilascia(owner, lease, true, "riautorizzazione_necessaria", ora);
     return "riautorizzazione";
   }
+  if (!residuoCopre(scadenza, 1)) {
+    await d.deposito.rinnovoRilascia(owner, lease, false, null, d.ora());
+    return "rinviato";
+  }
 
   const { chiave, chiaveId } = d.config;
   let nuovo: InsiemeToken;
@@ -451,38 +485,59 @@ export async function rinnovaRefreshInScadenza(
     logGarmin("rinnovo_programmato_fallito", { ...campiErrore(e), classe });
     return classe === "client_rifiutato" ? "rifiuto_client" : "errore";
   }
+  // Da qui Garmin ha emesso un refresh NUOVO: si salva subito, senza guardare
+  // il budget (il tempo per farlo e' stato riservato prima della chiamata).
   const oraNuovo = d.ora();
-  const ok = await d.deposito.rinnovoConferma(owner, lease, acq.versioneToken,
-    preparaToken(d, owner, nuovo, oraNuovo), oraNuovo);
-  return ok === "ok" ? "rinnovato" : "errore";
+  let ok: "ok" | "lease_persa";
+  try {
+    ok = await d.deposito.rinnovoConferma(owner, lease, acq.versioneToken,
+      preparaToken(d, owner, nuovo, oraNuovo), oraNuovo);
+  } catch {
+    logGarmin("rinnovo_conferma_persa", { motivo: "errore_salvataggio", programmato: true });
+    return "conferma_persa";
+  }
+  if (ok !== "ok") {
+    logGarmin("rinnovo_conferma_persa", { motivo: "lease_persa", programmato: true });
+    return "conferma_persa";
+  }
+  return "rinnovato";
 }
 
 export type ContiRinnovoProgrammato = {
   candidati: number; rinnovati: number; non_necessari: number; occupati: number;
-  non_attive: number; riautorizzazione: number; rifiuti_client: number; errori: number; rinviati: number;
+  non_attive: number; riautorizzazione: number; rifiuti_client: number; errori: number;
+  conferme_perse: number; rinviati: number;
   /** Perche' il lotto si e' fermato prima della fine dell'elenco. */
   interruzione: "nessuna" | "tempo" | "client_rifiutato";
 };
 
 /**
- * Passo del cron giornaliero: rinnova chi ha il refresh in scadenza. Log e
- * risultato: solo conteggi (mai ID, token o corpi).
+ * Passo del cron giornaliero: rinnova chi ha il refresh in scadenza, dentro
+ * la `scadenza` unica dell'esecuzione. Log e risultato: solo conteggi (mai
+ * ID, token o corpi). Chi non entra nel tempo e' `rinviato` al giorno dopo:
+ * con la soglia di 14 giorni ci sono circa 14 esecuzioni prima dei 90.
  */
 export async function rinnovaGarminInScadenza(
   d: DipendenzeServizio,
-  opz: { sogliaS?: number; limite?: number; budgetMs?: number; adessoMs?: () => number } = {},
+  opz: { sogliaS?: number; limite?: number; scadenza?: ScadenzaCron } = {},
 ): Promise<ContiRinnovoProgrammato> {
   const sogliaS = opz.sogliaS ?? POLITICA.sogliaRinnovoRefreshS;
-  const adessoMs = opz.adessoMs ?? Date.now;
-  const inizio = adessoMs();
-  const utenti = await d.deposito.rinnoviInScadenza(d.ora(), sogliaS, opz.limite ?? POLITICA.rinnoviPerCron);
   const c: ContiRinnovoProgrammato = {
-    candidati: utenti.length, rinnovati: 0, non_necessari: 0, occupati: 0, non_attive: 0,
-    riautorizzazione: 0, rifiuti_client: 0, errori: 0, rinviati: 0, interruzione: "nessuna",
+    candidati: 0, rinnovati: 0, non_necessari: 0, occupati: 0, non_attive: 0,
+    riautorizzazione: 0, rifiuti_client: 0, errori: 0, conferme_perse: 0, rinviati: 0, interruzione: "nessuna",
   };
+  // Nessun residuo nemmeno per leggere l'elenco: niente database, niente Garmin.
+  if (!residuoCopre(opz.scadenza, 0)) {
+    c.interruzione = "tempo";
+    logGarmin("rinnovo_programmato", { ...c });
+    return c;
+  }
+  const utenti = await d.deposito.rinnoviInScadenza(d.ora(), sogliaS, opz.limite ?? POLITICA.rinnoviPerCron);
+  c.candidati = utenti.length;
   const chiave: Record<EsitoRinnovoProgrammato, Exclude<keyof ContiRinnovoProgrammato, "interruzione">> = {
     rinnovato: "rinnovati", non_necessario: "non_necessari", occupato: "occupati", non_attiva: "non_attive",
     riautorizzazione: "riautorizzazione", rifiuto_client: "rifiuti_client", errore: "errori",
+    rinviato: "rinviati", conferma_persa: "conferme_perse",
   };
   // Interruttore del lotto (revisione I1): con credenziali del client
   // sbagliate ogni chiamata fallisce uguale. Al secondo rifiuto del client
@@ -494,17 +549,19 @@ export async function rinnovaGarminInScadenza(
       c.rinviati += 1;
       continue;
     }
-    if (adessoMs() - inizio > (opz.budgetMs ?? POLITICA.budgetRinnoviMs)) {
+    if (!residuoCopre(opz.scadenza, 1)) {
+      c.interruzione = "tempo";
       c.rinviati += 1;
       continue;
     }
     let esito: EsitoRinnovoProgrammato;
     try {
-      esito = await rinnovaRefreshInScadenza(d, u, sogliaS);
+      esito = await rinnovaRefreshInScadenza(d, u, sogliaS, opz.scadenza);
     } catch {
       esito = "errore";
     }
     c[chiave[esito]] += 1;
+    if (esito === "rinviato") c.interruzione = "tempo";
     rifiutiConsecutivi = esito === "rifiuto_client" ? rifiutiConsecutivi + 1 : 0;
     if (rifiutiConsecutivi >= POLITICA.rifiutiClientPerFermare) {
       c.interruzione = "client_rifiutato";
@@ -657,10 +714,22 @@ export async function scollegaIntegrazioneSpenta(
  * Da agganciare a un cron PRIMA della scadenza delle 24 h di
  * gdpr_process_deletions (agganciamento = operazione esterna da approvare).
  */
-export async function revocaGarminPerCancellazioniInSospeso(d: DipendenzeServizio, limite = 50) {
-  const conteggi = { confermata: 0, non_confermabile: 0, incerta: 0, nessuna_connessione: 0, errori: 0 };
+export async function revocaGarminPerCancellazioniInSospeso(
+  d: DipendenzeServizio,
+  limite = 50,
+  scadenza?: ScadenzaCron,
+) {
+  const conteggi = { confermata: 0, non_confermabile: 0, incerta: 0, nessuna_connessione: 0, errori: 0, rinviati: 0 };
   const utenti = await d.deposito.cancellazioniDaRevocare(limite);
   for (const u of utenti) {
+    // Revisione I2: una cancellazione puo' chiamare Garmin due volte (rinnovo
+    // dell'access + DELETE registration). Parte solo se il residuo del budget
+    // le copre entrambe col salvataggio; altrimenti domani (la riga resta
+    // nell'elenco: nulla e' stato toccato).
+    if (!residuoCopre(scadenza, 2)) {
+      conteggi.rinviati += 1;
+      continue;
+    }
     try {
       const r = await scollega(d, u, "cancellazione_account");
       conteggi[r.esitoRevoca] += 1;

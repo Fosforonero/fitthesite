@@ -29,7 +29,7 @@
  */
 import crypto from "node:crypto";
 
-import { readGarminConfig } from "./config";
+import { POLITICA, readGarminConfig } from "./config";
 import { casuale43 } from "./cripto";
 import { DepositoSql, esecutoreSupabase } from "./deposito";
 import { depositoIngestioneProduzione } from "./webhook";
@@ -39,6 +39,7 @@ import { logGarmin } from "./registro";
 import type { DepositoGarmin } from "./deposito";
 import {
   revocaGarminPerCancellazioniInSospeso, rinnovaGarminInScadenza, type ContiRinnovoProgrammato, type DipendenzeServizio,
+  type ScadenzaCron,
 } from "./servizio";
 import { trasportoReale, type TrasportoGarmin } from "./trasporto";
 
@@ -114,11 +115,20 @@ export type DipendenzeCronCancellazioni = {
   creaAdmin: () => unknown;
   trasporto?: TrasportoGarmin;
   ora?: () => Date;
-  /** Solo test: deposito al posto di quello SQL costruito da `creaAdmin`. */
+  /**
+   * Orologio del budget in millisecondi. In produzione `performance.now()`
+   * (monotono: non salta se l'ora di sistema cambia); nei test un orologio finto.
+   */
+  adessoMs?: () => number;
+  /** Solo test, MAI in produzione (la route non lo passa): deposito al posto di quello SQL. */
   creaDeposito?: () => DepositoGarmin;
 };
 
 export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronCancellazioni): Promise<Response> {
+  // Revisione I2 (27/11): UNA scadenza per tutta la richiesta, presa per prima
+  // cosa. Cancellazioni e rinnovi la consumano in quest'ordine.
+  const adessoMs = d.adessoMs ?? (() => performance.now());
+  const scadenza: ScadenzaCron = { adessoMs, fineMs: adessoMs() + POLITICA.budgetCronMs };
   const env = d.env ?? process.env;
   if (!cronAutorizzato(req, env)) return json(401, { error: "unauthorized" });
   // Indipendente dal flag: si leggono le sole credenziali.
@@ -140,7 +150,7 @@ export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronC
   }
   let conti: Awaited<ReturnType<typeof revocaGarminPerCancellazioniInSospeso>>;
   try {
-    conti = await revocaGarminPerCancellazioniInSospeso(servizio);
+    conti = await revocaGarminPerCancellazioniInSospeso(servizio, undefined, scadenza);
   } catch {
     logGarmin("cron_cancellazioni", { esito: "errore_interno" });
     return json(500, { error: "errore_interno" });
@@ -150,7 +160,7 @@ export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronC
   let rinnovi: ContiRinnovoProgrammato | "spento" | "errore_interno" = "spento";
   if (readGarminConfig(env).enabled) {
     try {
-      rinnovi = await rinnovaGarminInScadenza(servizio);
+      rinnovi = await rinnovaGarminInScadenza(servizio, { scadenza });
     } catch {
       logGarmin("rinnovo_programmato", { esito: "errore_interno" });
       rinnovi = "errore_interno";
