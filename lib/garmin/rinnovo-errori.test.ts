@@ -140,7 +140,8 @@ describe("classificazione degli errori del rinnovo (RFC 6749 §5.2)", () => {
     ["503", 503, "", "transitorio"],
     ["429", 429, corpo({ error: "invalid_grant" }), "transitorio"],
     ["403", 403, "", "transitorio"],
-    ["200 con risposta incompleta", 200, corpo({ access_token: "a" }), "transitorio"],
+    // Revisione R2 m2: un 200 vuol dire refresh gia' emesso (OAuth2 PKCE 2.0 §3), quindi e' una conferma persa.
+    ["200 con risposta incompleta", 200, corpo({ access_token: "a" }), "conferma_persa"],
   ])("%s", async (_nome, status, testo, attesa) => {
     const e = await prova({ status, testo });
     expect(classificaErroreRinnovo(e)).toBe(attesa);
@@ -202,12 +203,16 @@ describe("rinnovo programmato: solo invalid_grant distrugge, il resto lascia la 
 
   it("un solo 401 isolato non ferma il lotto: gli altri si rinnovano", async () => {
     const utenti = await treConnessioniInScadenza();
-    const primo = istantanea(utenti[0]);
+    const prima = utenti.map(istantanea);
     garmin.guasti.set(GARMIN_TOKEN_URL, [oauth(401, "invalid_client")]);
     const j = (await (await cron()).json()) as Record<string, any>;
     expect(rinnoviChiesti()).toHaveLength(3);
     expect(j.rinnovi).toMatchObject({ candidati: 3, rinnovati: 2, rifiuti_client: 1, rinviati: 0, interruzione: "nessuna" });
-    expect(istantanea(utenti[0])).toEqual(primo);
+    // Revisione R2 m1: il verso dell'elenco cambia ogni giorno, quindi non si fissa QUALE utente prende il 401.
+    // Esattamente uno resta identico (token intatti), gli altri due sono rinnovati.
+    const dopo = utenti.map(istantanea);
+    expect(dopo.filter((x, i) => JSON.stringify(x) === JSON.stringify(prima[i]))).toHaveLength(1);
+    expect(dopo.filter((x) => x.versioneToken === 2)).toHaveLength(2);
   });
 
   it.each([
