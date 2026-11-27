@@ -8,7 +8,10 @@
 # `create extension pg_cron/pg_net` (le migrazioni Garmin non le usano), lo
 # stub minimo di public.privacy_consents (in produzione esiste), poi le tre
 # migrazioni in --single-transaction. Solo socket Unix, nessuna porta TCP;
-# la cartella dei dati si cancella all'uscita.
+# la cartella dei dati si cancella all'uscita. Il database e' dedicato
+# (garmin_banco_usa_e_getta) e porta nel commento una marca casuale: la suite
+# controlla socket, porta, database, marca, cartella dati e assenza di TCP
+# PRIMA di ogni scrittura, e con variabili generiche resta saltata.
 #
 # NON sostituisce il gate PG17 di release (129 migrazioni, PostgREST assente
 # anche li'): prova cio' che dipende da Postgres e dalle funzioni garmin_*.
@@ -28,6 +31,11 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/garmin-pg.XXXXXX")"
 SOCK="$(mktemp -d /tmp/garsock.XXXXXX)"
 PGDATA="$TMP/dati"
 PORTA=$(( 55000 + RANDOM % 900 ))
+# Database e marca dedicati: ingestione.pg.test.ts (banco-pg-host.ts) accetta
+# SOLO questo cluster, riconosciuto dalla marca nel commento del database.
+DB=garmin_banco_usa_e_getta
+MARCA="$(openssl rand -hex 16)"
+[[ "$MARCA" =~ ^[0-9a-f]{32}$ ]] || { echo "marca non generata"; exit 3; }
 fine() {
   pg_ctl -D "$PGDATA" -m immediate stop >/dev/null 2>&1
   case "$TMP" in */garmin-pg.*) rm -rf -- "$TMP";; esac
@@ -38,7 +46,10 @@ trap fine EXIT
 initdb -D "$PGDATA" -U postgres -A trust --no-sync >"$TMP/initdb.log" 2>&1 || { cat "$TMP/initdb.log"; exit 3; }
 pg_ctl -D "$PGDATA" -l "$TMP/pg.log" -o "-k $SOCK -p $PORTA -c listen_addresses=''" -w start >/dev/null || { cat "$TMP/pg.log"; exit 3; }
 
-q() { psql -X -q -h "$SOCK" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
+psql -X -q -h "$SOCK" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  -c "create database $DB" -c "comment on database $DB is 'prova-ingestione-pg-host.sh $MARCA'" \
+  || { echo "database dedicato FALLITO"; exit 3; }
+q() { psql -X -q -h "$SOCK" -p "$PORTA" -U postgres -d "$DB" -v ON_ERROR_STOP=1 "$@"; }
 
 grep -v -E '^create extension if not exists pg_(cron|net);' \
   "$RADICE/supabase/tests/reset-pg17/00-preambolo-ruoli-supabase.sql" | q >"$TMP/preambolo.log" 2>&1 \
@@ -54,7 +65,7 @@ done
 q -At -c "select 'tabelle_garmin_privato', count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='garmin_privato' and c.relkind='r'"
 
 cd "$RADICE" || exit 3
-GARMIN02_PG_HOST_SOCKET="$SOCK" GARMIN02_PG_HOST_PORT="$PORTA" \
+GARMIN02_PG_HOST_SOCKET="$SOCK" GARMIN02_PG_HOST_PORT="$PORTA" GARMIN02_PG_HOST_DB="$DB" GARMIN02_PG_HOST_MARCA="$MARCA" \
   ./node_modules/.bin/vitest run lib/garmin/ingestione/ingestione.pg.test.ts ${1:+-t "$1"}
 esito=$?
 echo "vitest exit $esito"

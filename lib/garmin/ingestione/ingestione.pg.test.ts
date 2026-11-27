@@ -2,8 +2,10 @@
  * GARMIN-02: percorso concreto su Postgres ISOLATO
  * (ricezione -> voce -> worker -> riepilogo -> lettura dell'app).
  *
- * Gira solo con GARMIN01_PG_CONTAINER = `pg-garmin02-<n>` (entrambe le
- * migrazioni applicate). Senza, la suite e' SALTATA: saltata non vuol dire
+ * Gira solo con GARMIN01_PG_CONTAINER = `pg-garmin02-<n>` (migrazioni Garmin
+ * applicate) o sul PostgreSQL usa-e-getta dell'host creato da
+ * supabase/tests/garmin/prova-ingestione-pg-host.sh (guardia stretta in
+ * banco-pg-host.ts). Senza, la suite e' SALTATA: saltata non vuol dire
  * provata. Le funzioni si chiamano via psql con `set role service_role`, come
  * in deposito.pg.test.ts; il passaggio supabase-js -> PostgREST non e' nel
  * banco. Ogni test usa utenti e ID Garmin nuovi; l'orologio e' sintetico.
@@ -17,33 +19,45 @@ import { configFinta, GarminFinto, Orologio } from "../prova-sintetica";
 import { DepositoSql, type EsecutoreRpc } from "../deposito";
 import type { DipendenzeRoute } from "../http";
 import { derivaConnessione } from "../servizio";
+import { bancoHostDichiarato, verificaIdentitaBancoHost } from "./banco-pg-host";
 import { DepositoIngestioneSql } from "./deposito-ingestione";
 import { normalizzaVoce, type TipoNotifica } from "./normalizza";
 import { allenamento, consegnaDiProva, corpoPush, daily, SENTINELLE, sonno } from "./prova-ingestione";
 import { eseguiFinoAEsaurimento, eseguiTurno, POLITICA_CONSERVAZIONE } from "./worker";
 
 const CONTAINER = process.env.GARMIN01_PG_CONTAINER ?? "";
-// 27/11: in alternativa al container, un PostgreSQL 17 USA-E-GETTA dell'host
-// (solo socket Unix, nessuna porta TCP), preparato da
-// supabase/tests/garmin/prova-ingestione-pg-host.sh.
-const SOCKET_HOST = process.env.GARMIN02_PG_HOST_SOCKET ?? "";
-const PORTA_HOST = process.env.GARMIN02_PG_HOST_PORT ?? "";
-const SU_HOST = SOCKET_HOST.startsWith("/") && /^\d{4,5}$/.test(PORTA_HOST);
+// 27/11: in alternativa al container, il PostgreSQL 17 USA-E-GETTA dell'host
+// creato da supabase/tests/garmin/prova-ingestione-pg-host.sh (solo socket
+// Unix, nessuna porta TCP). Guardia stretta (banco-pg-host.ts): socket
+// /tmp/garsock.XXXXXX, porta dello script, database dedicato e marca casuale;
+// prima di ogni query si verifica che il server raggiunto sia proprio quello.
+// Con variabili generiche (un socket qualunque) la suite resta SALTATA.
+const BANCO_HOST = bancoHostDichiarato(process.env);
+const SU_HOST = BANCO_HOST !== null;
 const ATTIVO = /^pg-garmin02-\d+$/.test(CONTAINER) || SU_HOST;
 
-function psql(sql: string[], ruolo = "service_role"): Promise<string> {
+function psqlGrezzo(sql: string[], ruolo: string): Promise<string> {
   const base = ["-At", "-q", "-X", "-v", "ON_ERROR_STOP=1"];
-  const args = SU_HOST
-    ? ["-h", SOCKET_HOST, "-p", PORTA_HOST, "-U", "postgres", "-d", "postgres", ...base]
+  const args = BANCO_HOST
+    ? ["-h", BANCO_HOST.socket, "-p", BANCO_HOST.porta, "-U", "postgres", "-d", BANCO_HOST.db, ...base]
     : ["exec", "-i", CONTAINER, "psql", "-U", "postgres", ...base];
   if (ruolo !== "postgres") args.push("-c", `set role ${ruolo}`);
   for (const s of sql) args.push("-c", s);
   return new Promise((ok, ko) => {
-    execFile(SU_HOST ? "psql" : "docker", args, { timeout: 30_000, maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
+    execFile(BANCO_HOST ? "psql" : "docker", args, { timeout: 30_000, maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) ko(new Error(String(stderr || err.message).trim()));
       else ok(stdout.trim());
     });
   });
+}
+
+let identita: Promise<void> | null = null;
+async function psql(sql: string[], ruolo = "service_role"): Promise<string> {
+  if (BANCO_HOST) {
+    identita ??= verificaIdentitaBancoHost(BANCO_HOST, (q) => psqlGrezzo([q], "postgres"));
+    await identita;
+  }
+  return psqlGrezzo(sql, ruolo);
 }
 
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
