@@ -24,9 +24,10 @@ import { gestisciCronCancellazioni, gestisciCronRevoche } from "./cron";
 import { casuale43 } from "./cripto";
 import { DepositoMemoria } from "./deposito-memoria";
 import { gestisciScollegamento, type DipendenzeRoute } from "./http";
+import { revocaPerCancellazioneAccount } from "./revoche";
 import {
   CHIAVE_FINTA, CLIENT_ID_FINTO, CLIENT_SECRET_FINTO, GARMIN_UTENTE_1, GarminFinto, JWT_A, Orologio, UTENTE_A,
-  collegaDiretto, configFinta, dipendenzeFinte, richiesta,
+  SENTINELLA_UPSTREAM, collegaDiretto, configFinta, dipendenzeFinte, richiesta, utenteSintetico,
 } from "./prova-sintetica";
 import type { ConfigCompleta, DipendenzeServizio } from "./servizio";
 import { ErroreTrasporto, type RichiestaGarmin, type RispostaGarmin } from "./trasporto";
@@ -318,5 +319,74 @@ describe("cron giornaliero garmin-cancellazioni: solo il rinnovo programmato, ni
     }), { env: { ...CRED, GARMIN_DIRECT_ENABLED: "true" }, creaAdmin: () => ({ rpc }) });
     expect(r.status).toBe(200);
     expect(chiamate).toEqual(["garmin_rinnovi_in_scadenza"]);
+  });
+});
+
+// ── Prove passate dal cron giornaliero alla coda (28/11/2026) ──────────────
+// Prima: rinnovo-errori «cancellazione nel cron con 401 sul rinnovo» e rinnovo-minori m4
+// «interruttore dei rifiuti del client nelle cancellazioni». Stessa proprieta', sulla coda.
+
+describe("rifiuti del client nella coda: token conservati, nessuna perdita, revoca quando il segreto e' giusto", () => {
+  async function righeConAccessScaduto(n: number) {
+    const utenti = Array.from({ length: n }, (_, i) => utenteSintetico(i + 1));
+    for (const [i, u] of utenti.entries()) {
+      await collegaDiretto(sd, garmin, u, `garmin-finto-subentro-${i}`);
+      garmin.guasti.set(GARMIN_REGISTRATION_URL, ["timeout"]);
+      const r = await revocaPerCancellazioneAccount({ ...sd, deposito }, u);
+      expect(r.revocaGarmin.stato).toBe("in_corso");
+      deposito.cancellaUtente(u);
+    }
+    expect(deposito.revoche.size).toBe(n);
+    orologio.avanza(GIORNO + ORA); // access scaduti: serve il rinnovo col refresh della riga
+    return utenti;
+  }
+  async function cronCon(env: Record<string, string>) {
+    const r = await gestisciCronRevoche(new Request("https://www.fitmesh.fit/api/cron/garmin-revoche", {
+      headers: { authorization: `Bearer ${SEGRETO}` },
+    }), {
+      env, creaAdmin: () => { throw new Error("deposito iniettato"); }, creaDeposito: () => deposito,
+      trasporto, ora: orologio.ora, adessoMs: () => orologio.ora().getTime(),
+    });
+    return { status: r.status, testo: await r.text() };
+  }
+  const rinnovi = () => garmin.richieste.filter((r) => r.url === GARMIN_TOKEN_URL && r.body?.includes("refresh_token")).length;
+  const refreshRighe = () => [...deposito.revoche.values()].map((x) => x.refresh).sort();
+
+  it.each(["true", "false"])("flag %s, segreto ruotato: due rifiuti, poi il lotto si ferma; righe e refresh intatti; poi revoca", async (flag) => {
+    await righeConAccessScaduto(3);
+    const prima = refreshRighe();
+    const [d0, r0] = [deleteGarmin(), rinnovi()];
+    const ruotato = await cronCon({ ...CRED, GARMIN_DIRECT_ENABLED: flag, GARMIN_CLIENT_SECRET: "segreto-ruotato-finto" });
+    expect(ruotato.status).toBe(200);
+    const j = JSON.parse(ruotato.testo) as Record<string, any>;
+    expect(j.interruzione).toBe("client_rifiutato");
+    expect(j.coda).toMatchObject({ prese: POLITICA.rifiutiClientPerFermare, rinviate: POLITICA.rifiutiClientPerFermare });
+    expect(rinnovi() - r0).toBe(POLITICA.rifiutiClientPerFermare);
+    expect(deleteGarmin() - d0).toBe(0);
+    expect(deposito.revoche.size).toBe(3);
+    expect(refreshRighe()).toEqual(prima);
+    expect(ruotato.testo).not.toContain(SENTINELLA_UPSTREAM);
+    // Segreto corretto. Le due rifiutate hanno contato un tentativo (il secondo): backoff di 2 ore.
+    orologio.avanza(2 * ORA);
+    const ok = await cronCon({ ...CRED, GARMIN_DIRECT_ENABLED: flag });
+    expect(ok.status).toBe(200);
+    expect(deposito.revoche.size).toBe(0);
+    expect(garmin.revocheRicevute).toBe(3);
+    expect(deposito.esiti.get("confermata")).toBe(3);
+    expect(deposito.esiti.get("refresh_morto")).toBeUndefined();
+  });
+
+  it("un solo rifiuto del client non ferma le altre righe; quella rifiutata resta e si revoca dopo", async () => {
+    await righeConAccessScaduto(3);
+    garmin.guasti.set(GARMIN_TOKEN_URL, [{ status: 401, corpo: JSON.stringify({ error: "invalid_client" }) }]);
+    const r = await cronCon({ ...CRED, GARMIN_DIRECT_ENABLED: "false" });
+    const j = JSON.parse(r.testo) as Record<string, any>;
+    expect(j.coda).toMatchObject({ prese: 3, confermate: 2, rinviate: 1 });
+    expect(j.interruzione).toBe("nessuna");
+    expect(deposito.revoche.size).toBe(1);
+    orologio.avanza(2 * ORA); // secondo tentativo contato: backoff di 2 ore
+    await cronCon({ ...CRED, GARMIN_DIRECT_ENABLED: "false" });
+    expect(deposito.revoche.size).toBe(0);
+    expect(garmin.revocheRicevute).toBe(3);
   });
 });

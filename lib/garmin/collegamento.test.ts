@@ -517,18 +517,20 @@ describe("scollegamento: confermato, incerto, non confermabile, cancellazione ac
     expect(sb.connessione.stato).toBe("collegato");
   });
 
-  it("cancellazioni in sospeso: revoca per chi e' collegato, conteggi senza identificativi", async () => {
-    const { revocaGarminPerCancellazioniInSospeso } = await import("./servizio");
+  it("cancellazioni in sospeso (coda oraria): revoca per chi e' collegato, conteggi senza identificativi", async () => {
+    // 28/11/2026: il passo del cron giornaliero e' tolto; lo fa accodaCancellazioniInSospeso.
+    const { accodaCancellazioniInSospeso } = await import("./revoche");
     await collega(JWT_A, GARMIN_UTENTE_1);
     await collega(JWT_B, GARMIN_UTENTE_2);
     deposito.cancellazioniRichieste.add(UTENTE_A);
     garmin.guasti.set(GARMIN_REGISTRATION_URL, []);
     const { configFinta } = await import("./prova-sintetica");
-    const conteggi = await revocaGarminPerCancellazioniInSospeso({
+    const conteggi = await accodaCancellazioniInSospeso({
       config: configFinta() as never, deposito, trasporto: garmin.trasporto, ora: orologio.ora,
       casuale: () => "x".repeat(43), uuid: () => crypto.randomUUID(),
     });
-    expect(conteggi).toMatchObject({ confermata: 1, incerta: 0, errori: 0 });
+    expect(conteggi).toMatchObject({ richieste: 1, completate: 1, in_coda: 0, errori: 0 });
+    expect(deposito.revoche.size).toBe(0);
     expect(deposito.conn.get(UTENTE_A)?.stato).toBe("chiusa");
     expect(deposito.conn.get("bbbbbbbb-0000-4000-8000-00000000000b")?.stato).toBe("attiva");
     nessunaFuga([JSON.stringify(conteggi)]);

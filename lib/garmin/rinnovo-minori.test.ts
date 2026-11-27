@@ -35,7 +35,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { classificaErroreRinnovo, ErroreUpstream, rinnovaToken } from "./client-oauth";
 import { gestisciCronCancellazioni } from "./cron";
-import { GARMIN_REGISTRATION_URL, GARMIN_TOKEN_URL, POLITICA } from "./config";
+import { GARMIN_TOKEN_URL } from "./config";
 import { casuale43, decifra } from "./cripto";
 import { DepositoMemoria } from "./deposito-memoria";
 import {
@@ -46,9 +46,6 @@ import { accessTokenValido, type ConfigCompleta, type DipendenzeServizio } from 
 import { trasportoReale, type RichiestaGarmin, type RispostaGarmin } from "./trasporto";
 
 const GIORNO = 86_400;
-const T = POLITICA.timeoutHttpMs;
-const S = POLITICA.margineSalvataggioMs;
-const B = POLITICA.budgetCronMs;
 const SEGRETO = "cron-segreto-finto-minori";
 const ENV_ON = {
   CRON_SECRET: SEGRETO,
@@ -57,10 +54,6 @@ const ENV_ON = {
   GARMIN_CLIENT_SECRET: CLIENT_SECRET_FINTO,
   GARMIN_TOKEN_ENC_KEY: CHIAVE_FINTA.toString("base64"),
 };
-/** Solo cancellazioni: a flag spento il cron non fa rinnovi programmati. */
-const ENV_CANC = { ...ENV_ON, GARMIN_DIRECT_ENABLED: undefined };
-/** Il segreto del client e' stato ruotato nel portale Garmin: il finto risponde 401 invalid_client. */
-const ENV_CANC_SEGRETO_RUOTATO = { ...ENV_CANC, GARMIN_CLIENT_SECRET: "segreto-ruotato-finto" };
 
 let garmin: GarminFinto;
 let deposito: DepositoMemoria;
@@ -125,7 +118,6 @@ async function cron(env: Record<string, string | undefined>) {
 
 const rinnoviChiesti = () =>
   garmin.richieste.filter((r) => r.url === GARMIN_TOKEN_URL && new URLSearchParams(r.body ?? "").get("grant_type") === "refresh_token");
-const deleteChieste = () => garmin.richieste.filter((r) => r.url === GARMIN_REGISTRATION_URL);
 const oauth = (status: number, error: string): RispostaGarmin =>
   ({ status, testo: JSON.stringify({ error, error_description: SENTINELLA_UPSTREAM }) });
 
@@ -199,90 +191,14 @@ describe("m2: un 200 del token endpoint con corpo interrotto o malformato e' una
     expect(testo).not.toContain(SENTINELLA_UPSTREAM);
   });
 
-  it("cancellazione nel cron: il 200 illeggibile sul rinnovo e' contato come conferma persa", async () => {
-    const [u] = await collegaInOrdine(1);
-    orologio.avanza(GIORNO);
-    deposito.cancellazioniRichieste.add(u);
-    garmin.guasti.set(GARMIN_TOKEN_URL, [{ status: 200, corpo: "" }]);
-    const { j } = await cron(ENV_CANC);
-    expect(j).toMatchObject({ incerta: 1, confermata: 0, conferme_perse: 1 });
-    expect(righe.join("\n")).toContain('"garmin":"rinnovo_conferma_persa"');
-    expect(deposito.conn.get(u)?.refresh).not.toBeNull();
-  });
 });
 
 // ── m3 ──────────────────────────────────────────────────────────────────────
 
-describe("m3: nella cancellazione il residuo si controlla subito prima di ogni chiamata a Garmin", () => {
-  it("lease ottenuta lentamente: il rinnovo non parte, nessuna chiamata, rinviata, token intatti, resta da revocare", async () => {
-    const [u] = await collegaInOrdine(1);
-    orologio.avanza(GIORNO);
-    deposito.cancellazioniRichieste.add(u);
-    const prima = istantanea(u);
-    const originale = deposito.rinnovoAcquisisci.bind(deposito);
-    // 45 s di budget: il controllo iniziale (2T + S = 35 s) passa; dopo una lease da 15 s ne restano 30.
-    vi.spyOn(deposito, "rinnovoAcquisisci").mockImplementationOnce(async (...a) => {
-      orologio.avanza(15);
-      return originale(...a);
-    });
-    const { j } = await cron(ENV_CANC);
-    expect(j).toMatchObject({ rinviati: 1, confermata: 0, incerta: 0 });
-    expect(rinnoviChiesti()).toHaveLength(0);
-    expect(deleteChieste()).toHaveLength(0);
-    expect({ ...istantanea(u), stato: undefined }).toEqual({ ...prima, stato: undefined });
-    expect(deposito.conn.get(u)?.leaseId).toBeNull();
-    expect(await deposito.cancellazioniDaRevocare(10)).toContain(u);
-  });
-
-  it("access ancora valido ma letture del database lente: la DELETE non parte se il residuo non copre una chiamata", async () => {
-    const [u] = await collegaInOrdine(1);
-    deposito.cancellazioniRichieste.add(u);
-    const originale = deposito.tokenLeggi.bind(deposito);
-    // Dopo 30 s di lettura restano 15 s, meno di T + S = 20 s.
-    vi.spyOn(deposito, "tokenLeggi").mockImplementationOnce(async (...a) => {
-      orologio.avanza(30);
-      return originale(...a);
-    });
-    const { j } = await cron(ENV_CANC);
-    expect(j).toMatchObject({ rinviati: 1, confermata: 0 });
-    expect(deleteChieste()).toHaveLength(0);
-    expect(deposito.conn.get(u)?.refresh).not.toBeNull();
-    expect(await deposito.cancellazioniDaRevocare(10)).toContain(u);
-  });
-
-  it("rinnovo riuscito ma salvataggio lento: il nuovo refresh e' salvato, la DELETE non parte; il giorno dopo e' confermata", async () => {
-    const [u] = await collegaInOrdine(1);
-    orologio.avanza(GIORNO);
-    deposito.cancellazioniRichieste.add(u);
-    const originale = deposito.rinnovoConferma.bind(deposito);
-    // Dopo il rinnovo (0 s) e un salvataggio da 26 s restano 19 s, meno di T + S.
-    vi.spyOn(deposito, "rinnovoConferma").mockImplementationOnce(async (...a) => {
-      orologio.avanza(26);
-      return originale(...a);
-    });
-    const { j } = await cron(ENV_CANC);
-    expect(j).toMatchObject({ rinviati: 1, confermata: 0 });
-    expect(rinnoviChiesti()).toHaveLength(1);
-    expect(deleteChieste()).toHaveLength(0);
-    expect(deposito.conn.get(u)?.versioneToken).toBe(2);
-    vi.mocked(deposito.rinnovoConferma).mockRestore();
-    const g2 = await cron(ENV_CANC);
-    expect(g2.j).toMatchObject({ confermata: 1, rinviati: 0 });
-    expect(garmin.revocheRicevute).toBe(1);
-  });
-
-  it("controllo della DELETE con residuo esattamente T + S: parte", async () => {
-    const [u] = await collegaInOrdine(1);
-    deposito.cancellazioniRichieste.add(u);
-    const originale = deposito.tokenLeggi.bind(deposito);
-    vi.spyOn(deposito, "tokenLeggi").mockImplementationOnce(async (...a) => {
-      orologio.avanza((B - T - S) / 1000);
-      return originale(...a);
-    });
-    const { j } = await cron(ENV_CANC);
-    expect(j).toMatchObject({ confermata: 1, rinviati: 0 });
-  });
-
+// 28/11/2026: le prove m3 sulle cancellazioni nel cron giornaliero sono tolte con il passo che
+// provavano. Nella coda oraria lo stesso controllo (residuo subito prima di rinnovo e DELETE) e'
+// provato in revoca-cancellazione.test.ts (budget, presa lenta) e r2 (m10, m15).
+describe("m3: conferma persa registrata anche fuori dal cron", () => {
   it("accessTokenValido: un'eccezione del salvataggio dopo il 200 e' registrata come rinnovo_conferma_persa", async () => {
     const [u] = await collegaInOrdine(1);
     orologio.avanza(GIORNO);
@@ -294,55 +210,10 @@ describe("m3: nella cancellazione il residuo si controlla subito prima di ogni c
     expect(log).not.toContain("db giu'");
   });
 
-  it("nel cron delle cancellazioni la stessa eccezione e' contata come conferma persa", async () => {
-    const [u] = await collegaInOrdine(1);
-    orologio.avanza(GIORNO);
-    deposito.cancellazioniRichieste.add(u);
-    vi.spyOn(deposito, "rinnovoConferma").mockRejectedValueOnce(new Error("db giu'"));
-    const { j } = await cron(ENV_CANC);
-    expect(j).toMatchObject({ incerta: 1, conferme_perse: 1 });
-  });
 });
 
-// ── m4 ──────────────────────────────────────────────────────────────────────
-
-describe("m4: interruttore dei rifiuti del client anche nelle cancellazioni", () => {
-  it.each([
-    ["la DELETE con access valido dopo l'interruzione", [0, 1, 4, 2, 3]],
-    ["la DELETE con access valido fra i due rifiuti (non azzera il conto)", [0, 4, 1, 2, 3]],
-  ])("segreto ruotato: due rifiuti consecutivi del token endpoint, poi nessuna chiamata al token endpoint; %s parte", async (_n, ordine) => {
-    const vecchi = await collegaInOrdine(4);
-    orologio.avanza(GIORNO); // access scaduto per i primi quattro
-    const [fresco] = await collegaInOrdine(1, 5); // access ancora valido
-    const tutti = [...vecchi, fresco];
-    for (const i of ordine) deposito.cancellazioniRichieste.add(tutti[i]);
-    const prima = vecchi.map((u) => deposito.conn.get(u)!.refresh);
-
-    const { j, testo } = await cron(ENV_CANC_SEGRETO_RUOTATO);
-    expect(rinnoviChiesti()).toHaveLength(POLITICA.rifiutiClientPerFermare);
-    expect(j).toMatchObject({ confermata: 1, incerta: 2, rifiuti_client: 2, fermate_client: 2, errori: 0 });
-    expect(garmin.revocheRicevute).toBe(1);
-    expect(vecchi.map((u) => deposito.conn.get(u)!.refresh)).toEqual(prima);
-    for (const u of vecchi) expect(await deposito.cancellazioniDaRevocare(10)).toContain(u);
-    expect(righe.join("\n")).toContain("credenziali_client_rifiutate");
-    expect(`${testo}\n${righe.join("\n")}`).not.toContain(SENTINELLA_UPSTREAM);
-
-    // Segreto corretto all'esecuzione dopo: le quattro rimaste sono revocate.
-    const g2 = await cron(ENV_CANC);
-    expect(g2.j).toMatchObject({ confermata: 4, fermate_client: 0, rifiuti_client: 0 });
-    expect(garmin.revocheRicevute).toBe(5);
-  });
-
-  it("un solo rifiuto del client fra le cancellazioni non ferma le altre", async () => {
-    const utenti = await collegaInOrdine(3);
-    orologio.avanza(GIORNO);
-    for (const u of utenti) deposito.cancellazioniRichieste.add(u);
-    garmin.guasti.set(GARMIN_TOKEN_URL, [{ status: 401, corpo: JSON.stringify({ error: "invalid_client" }) }]);
-    const { j } = await cron(ENV_CANC);
-    expect(j).toMatchObject({ confermata: 2, incerta: 1, rifiuti_client: 1, fermate_client: 0 });
-    expect(rinnoviChiesti()).toHaveLength(3);
-  });
-});
+// 28/11/2026: le prove m4 (interruttore dei rifiuti del client nelle cancellazioni del cron
+// giornaliero) sono passate alla coda oraria: revoca-subentro.test.ts, «rifiuti del client nella coda».
 
 // ── m1 ──────────────────────────────────────────────────────────────────────
 

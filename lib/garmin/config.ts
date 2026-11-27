@@ -63,7 +63,8 @@ export const POLITICA = {
   rinnoviPerCron: 25,
   /**
    * 27/11/2026, revisione I2: BUDGET UNICO di un'esecuzione del cron
-   * `garmin-cancellazioni` (cancellazioni + rinnovi), contato dall'inizio
+   * `garmin-cancellazioni` (dal 28/11/2026 solo rinnovi) e del cron orario
+   * `garmin-revoche` (coda delle cancellazioni), contato dall'inizio
    * della richiesta. La route ha `maxDuration = 60`: Vercel termina la
    * funzione oltre quel tempo e non ritenta il cron («Functions Limits» >
    * «Max duration»; «Managing Cron Jobs» > «Cron job error handling»).

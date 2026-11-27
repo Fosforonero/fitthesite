@@ -1,19 +1,18 @@
 /**
- * GET /api/cron/garmin-cancellazioni: revoca la registrazione Garmin degli
- * utenti con cancellazione dell'account richiesta, PRIMA che
- * gdpr_process_deletions cancelli auth.users (vedi
- * garmin_cancellazioni_da_revocare nella migrazione 20261027100000).
+ * GET /api/cron/garmin-cancellazioni: una volta al giorno alle 03:15 UTC
+ * (vercel.json). Dal 28/11/2026 fa SOLO il rinnovo programmato dei refresh
+ * token Garmin che scadono entro 14 giorni (OAuth2 PKCE 2.0 §3), e solo a
+ * GARMIN_DIRECT_ENABLED=true. Il nome del percorso e' rimasto quello di prima
+ * per non cambiare vercel.json.
  *
- * Auth: `Authorization: Bearer <CRON_SECRET>`; altrimenti 401.
- * NON dipende da GARMIN_DIRECT_ENABLED (come polar-revoche): servono solo
- * GARMIN_CLIENT_ID, GARMIN_CLIENT_SECRET, GARMIN_TOKEN_ENC_KEY e la service
- * role; se mancano, 503 `garmin_configurazione_incompleta` senza database ne'
- * rete. Registrato in vercel.json una volta al giorno alle 03:15 UTC (piano Pro;
- * runbook GARMIN-RUNBOOK-ATTIVAZIONE.md, limite delle 24 ore).
+ * Le cancellazioni dell'account NON passano piu' da qui: le fa la coda delle
+ * revoche, cron orario /api/cron/garmin-revoche (lib/garmin/revoche.ts), anche
+ * a integrazione spenta (decisione di Matteo, GARMIN-POLAR.md §8.11.3).
  *
- * 27/11/2026: dopo le revoche, SOLO a GARMIN_DIRECT_ENABLED=true, rinnova i
- * refresh token che scadono entro 14 giorni (OAuth2 PKCE 2.0 §3). Nessun cron
- * nuovo: stesso aggancio giornaliero.
+ * Auth: `Authorization: Bearer <CRON_SECRET>`; altrimenti 401. Senza
+ * GARMIN_CLIENT_ID, GARMIN_CLIENT_SECRET o GARMIN_TOKEN_ENC_KEY: 503
+ * `garmin_configurazione_incompleta`, senza database ne' rete. A flag spento:
+ * 200 `{ rinnovi: "spento" }`, senza database ne' rete.
  */
 import { gestisciCronCancellazioni } from "@/lib/garmin/cron";
 import { createAdminClient } from "@/lib/supabase/admin";

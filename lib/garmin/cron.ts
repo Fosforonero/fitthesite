@@ -8,18 +8,16 @@
  *    Finche' la ricezione pubblica e' spenta (`GARMIN_INGESTIONE_ENABLED`
  *    assente) o il verificatore di rete Garmin rifiuta il mittente, la coda
  *    e' vuota e il turno prende zero voci.
- *  - CANCELLAZIONI (`/api/cron/garmin-cancellazioni`): revoca la registrazione
- *    Garmin degli utenti che hanno chiesto la cancellazione dell'account
- *    PRIMA che `gdpr_process_deletions` cancelli auth.users (la cascata
- *    cancellerebbe i token e la revoca remota non sarebbe piu' possibile).
- *    Come per Polar NON dipende dal flag: le revoche vanno fatte anche dopo
- *    che il collegamento e' stato spento. Servono solo le credenziali.
- *    27/11/2026: DOPO le revoche, e SOLO a `GARMIN_DIRECT_ENABLED=true`, il
- *    rinnovo PROGRAMMATO dei refresh token in scadenza entro
- *    `POLITICA.sogliaRinnovoRefreshS` (OAuth2 PKCE 2.0 §3: il refresh scade
- *    dopo tre mesi). Senza, dopo 90 giorni senza chiamate il «Disconnetti» non
- *    potrebbe piu' fare il DELETE registration (§6). Stesso cron giornaliero:
- *    nessun cron nuovo in vercel.json.
+ *  - RINNOVO PROGRAMMATO (`/api/cron/garmin-cancellazioni`, una volta al
+ *    giorno; il nome del percorso e' rimasto quello di prima per non cambiare
+ *    vercel.json): SOLO a `GARMIN_DIRECT_ENABLED=true`, rinnova i refresh
+ *    token in scadenza entro `POLITICA.sogliaRinnovoRefreshS` (OAuth2 PKCE 2.0
+ *    §3: il refresh scade dopo tre mesi). Senza, dopo 90 giorni senza chiamate
+ *    il «Disconnetti» non potrebbe piu' fare il DELETE registration (§6).
+ *    28/11/2026 (decisione di Matteo, GARMIN-POLAR.md §8.11.3): questo cron
+ *    NON lavora piu' le cancellazioni dell'account. Le fa solo la coda delle
+ *    revoche (`/api/cron/garmin-revoche`, ogni ora, anche a flag spento; vedi
+ *    lib/garmin/revoche.ts e revoca-subentro.test.ts).
  *
  * Autorizzazione: `Authorization: Bearer <CRON_SECRET>` (come Vercel Cron),
  * confronto a tempo costante. Senza CRON_SECRET: 401, nient'altro.
@@ -42,8 +40,7 @@ import {
   type ContiCancellazioni, type ContiCoda, type DipendenzeRevoca,
 } from "./revoche";
 import {
-  revocaGarminPerCancellazioniInSospeso, rinnovaGarminInScadenza, type ContiRinnovoProgrammato, type DipendenzeServizio,
-  type ScadenzaCron,
+  rinnovaGarminInScadenza, type ContiRinnovoProgrammato, type DipendenzeServizio, type ScadenzaCron,
 } from "./servizio";
 import { trasportoReale, type TrasportoGarmin } from "./trasporto";
 
@@ -129,15 +126,16 @@ export type DipendenzeCronCancellazioni = {
 };
 
 export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronCancellazioni): Promise<Response> {
-  // Revisione I2 (27/11): UNA scadenza per tutta la richiesta, presa per prima
-  // cosa. Cancellazioni e rinnovi la consumano in quest'ordine.
+  // Revisione I2 (27/11): UNA scadenza per tutta la richiesta, presa per prima cosa.
   const adessoMs = d.adessoMs ?? (() => performance.now());
   const scadenza: ScadenzaCron = { adessoMs, fineMs: adessoMs() + POLITICA.budgetCronMs };
   const env = d.env ?? process.env;
   if (!cronAutorizzato(req, env)) return json(401, { error: "unauthorized" });
-  // Indipendente dal flag: si leggono le sole credenziali.
   const cfg = readGarminConfig({ ...env, GARMIN_DIRECT_ENABLED: "true" });
   if (!cfg.enabled || !cfg.completa) return json(503, { error: "garmin_configurazione_incompleta" });
+  // 28/11/2026: niente piu' cancellazioni qui (le fa la coda oraria). A flag
+  // spento nessun database e nessuna chiamata a Garmin.
+  if (!readGarminConfig(env).enabled) return json(200, { rinnovi: "spento" });
 
   let servizio: DipendenzeServizio;
   try {
@@ -152,25 +150,14 @@ export async function gestisciCronCancellazioni(req: Request, d: DipendenzeCronC
   } catch {
     return json(503, { error: "garmin_configurazione_incompleta" });
   }
-  let conti: Awaited<ReturnType<typeof revocaGarminPerCancellazioniInSospeso>>;
+  let rinnovi: ContiRinnovoProgrammato | "errore_interno";
   try {
-    conti = await revocaGarminPerCancellazioniInSospeso(servizio, undefined, scadenza);
+    rinnovi = await rinnovaGarminInScadenza(servizio, { scadenza });
   } catch {
-    logGarmin("cron_cancellazioni", { esito: "errore_interno" });
-    return json(500, { error: "errore_interno" });
+    logGarmin("rinnovo_programmato", { esito: "errore_interno" });
+    rinnovi = "errore_interno";
   }
-  // Rinnovo programmato: solo a collegamento acceso. A flag spento nessuna
-  // lettura dell'elenco e nessuna chiamata a Garmin.
-  let rinnovi: ContiRinnovoProgrammato | "spento" | "errore_interno" = "spento";
-  if (readGarminConfig(env).enabled) {
-    try {
-      rinnovi = await rinnovaGarminInScadenza(servizio, { scadenza });
-    } catch {
-      logGarmin("rinnovo_programmato", { esito: "errore_interno" });
-      rinnovi = "errore_interno";
-    }
-  }
-  return json(200, { ...conti, rinnovi });
+  return json(200, { rinnovi });
 }
 
 /** Fabbrica di produzione del deposito dell'ingestione per la route cron. */
@@ -194,9 +181,10 @@ export type DipendenzeCronRevoche = {
 };
 
 /**
- * GET /api/cron/garmin-revoche (ogni ora, separato dal giornaliero
- * `garmin-cancellazioni`). Come le cancellazioni NON dipende da
- * GARMIN_DIRECT_ENABLED: le revoche vanno fatte anche a collegamento spento.
+ * GET /api/cron/garmin-revoche (ogni ora). Dal 28/11/2026 e' l'UNICO cron che
+ * lavora le cancellazioni dell'account (il giornaliero `garmin-cancellazioni`
+ * fa solo il rinnovo programmato). NON dipende da GARMIN_DIRECT_ENABLED: le
+ * revoche vanno fatte anche a collegamento spento.
  * Fasi, dentro un budget unico di `POLITICA.budgetCronMs`, ciascuna protetta
  * (revisione M1, 27/11 sera: un errore in una fase non ferma le altre):
  *  1. SEMPRE, anche senza credenziali: righe scadute cancellate, avviso

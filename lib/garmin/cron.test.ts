@@ -145,24 +145,22 @@ describe("cron cancellazioni", () => {
     expect(fabbrica).not.toHaveBeenCalled();
   });
 
-  it("a flag SPENTO con credenziali: gira lo stesso (le revoche non dipendono dal flag)", async () => {
-    const rpc = vi.fn(async (fn: string) => {
-      if (fn === "garmin_cancellazioni_da_revocare") return { data: { esito: "ok", utenti: [] }, error: null };
-      throw new Error(`rpc inattesa ${fn}`);
-    });
+  it("a flag SPENTO con credenziali: 200, nessun client e nessuna rete (le cancellazioni le fa garmin-revoche)", async () => {
+    const fabbrica = vi.fn();
     const r = await gestisciCronCancellazioni(req(`Bearer ${SEGRETO}`), {
-      env: { ...ENV_ON, GARMIN_DIRECT_ENABLED: undefined }, creaAdmin: () => ({ rpc }),
+      env: { ...ENV_ON, GARMIN_DIRECT_ENABLED: undefined }, creaAdmin: fabbrica,
     });
     expect(r.status).toBe(200);
-    expect(await r.json()).toMatchObject({ confermata: 0, errori: 0 });
-    expect(rpc).toHaveBeenCalledWith("garmin_cancellazioni_da_revocare", { p_limite: 50 });
+    expect(await r.json()).toEqual({ rinnovi: "spento" });
+    expect(fabbrica).not.toHaveBeenCalled();
   });
 
-  it("errore del database: 500 con codice, nessun dettaglio", async () => {
+  it("errore del database nel rinnovo: 200 con codice, nessun dettaglio", async () => {
     const rpc = vi.fn(async () => ({ data: null, error: { message: "dettaglio-db-segreto" } }));
     const r = await gestisciCronCancellazioni(req(`Bearer ${SEGRETO}`), { env: ENV_ON, creaAdmin: () => ({ rpc }) });
-    expect(r.status).toBe(500);
+    expect(r.status).toBe(200);
     const testo = await r.text();
+    expect(JSON.parse(testo)).toEqual({ rinnovi: "errore_interno" });
     expect(testo).not.toContain("dettaglio-db-segreto");
     expect(log.join("\n")).not.toContain("dettaglio-db-segreto");
   });

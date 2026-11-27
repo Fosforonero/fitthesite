@@ -248,7 +248,9 @@ describe("rinnovo programmato: solo invalid_grant distrugge, il resto lascia la 
   });
 });
 
-describe("rinnovo su richiesta (verify), scollegamento e cancellazioni: stessa regola", () => {
+// 28/11/2026: la prova «cancellazione nel cron giornaliero con 401 sul rinnovo» e' passata alla coda
+// oraria (revoca-subentro.test.ts, «rifiuti del client nella coda»): il giornaliero non cancella piu'.
+describe("rinnovo su richiesta (verify) e scollegamento: stessa regola", () => {
   async function collegaConAccessScaduto() {
     await collegaDiretto(sd, garmin, UTENTE_A, GARMIN_UTENTE_1);
     orologio.avanza(GIORNO);
@@ -294,19 +296,6 @@ describe("rinnovo su richiesta (verify), scollegamento e cancellazioni: stessa r
     expect(garmin.richieste.filter((q) => q.url === GARMIN_REGISTRATION_URL)).toHaveLength(0);
     const di = (await (await gestisciScollegamento(richiesta("DELETE", P, JWT_A), deps)).json()) as Record<string, any>;
     expect(di).toMatchObject({ esitoRevoca: "confermata", connessione: { stato: "non_collegato" } });
-    expect(garmin.revocheRicevute).toBe(1);
-  });
-
-  it("cancellazione dell'account nel cron con 401 sul rinnovo: incerta, token conservati per il giorno dopo", async () => {
-    await collegaConAccessScaduto();
-    deposito.cancellazioniRichieste.add(UTENTE_A);
-    garmin.guasti.set(GARMIN_TOKEN_URL, [oauth(401, "invalid_client")]);
-    const j = (await (await cron({ ...ENV_ON, GARMIN_DIRECT_ENABLED: undefined })).json()) as Record<string, any>;
-    expect(j).toMatchObject({ incerta: 1, non_confermabile: 0, confermata: 0 });
-    expect(deposito.conn.get(UTENTE_A)?.refresh).not.toBeNull();
-    orologio.avanza(GIORNO);
-    const j2 = (await (await cron({ ...ENV_ON, GARMIN_DIRECT_ENABLED: undefined })).json()) as Record<string, any>;
-    expect(j2).toMatchObject({ confermata: 1 });
     expect(garmin.revocheRicevute).toBe(1);
   });
 

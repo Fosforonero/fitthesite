@@ -1,6 +1,8 @@
 /**
  * 193 (27/11/2026, revisione I2): un BUDGET UNICO per tutta l'esecuzione del
- * cron `garmin-cancellazioni` (cancellazioni + rinnovi), con orologio finto.
+ * cron `garmin-cancellazioni`, con orologio finto. Dal 28/11/2026 quel cron fa
+ * solo il rinnovo programmato: le cancellazioni (e il loro budget) stanno nella
+ * coda oraria `garmin-revoche` (revoca-cancellazione*.test.ts).
  *
  * Fonti:
  *  - Vercel «Managing Cron Jobs» (https://vercel.com/docs/cron-jobs/manage-cron-jobs,
@@ -31,7 +33,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { gestisciCronCancellazioni } from "./cron";
-import { GARMIN_REGISTRATION_URL, GARMIN_TOKEN_URL, POLITICA } from "./config";
+import { GARMIN_TOKEN_URL, POLITICA } from "./config";
 import { casuale43, decifra } from "./cripto";
 import { DepositoMemoria } from "./deposito-memoria";
 import {
@@ -156,42 +158,6 @@ describe("rinnovi: tanti utenti, il cron si ferma in tempo e riprende il giorno 
       expect(deposito.conn.get(u)).toMatchObject({ stato: "attiva", versioneToken: 2, leaseId: null });
     }
   });
-
-  it("cancellazioni lente (rinnovo 15 s + DELETE 15 s): poi nessun rinnovo parte, tutti rinviati e fatti il giorno dopo", async () => {
-    const utenti = await collegaMolti(4);
-    orologio.avanza(80 * GIORNO);
-    deposito.cancellazioniRichieste.add(utenti[0]);
-    costo = (r) => (r.url === GARMIN_TOKEN_URL || r.url === GARMIN_REGISTRATION_URL ? T : 0);
-    const g1 = await cron();
-    expect(g1.j).toMatchObject({ confermata: 1, rinviati: 0 });
-    expect(g1.j.rinnovi).toMatchObject({ candidati: 3, rinnovati: 0, rinviati: 3, interruzione: "tempo" });
-    expect(rinnoviChiesti()).toHaveLength(1); // solo quello della cancellazione
-    expect(g1.durataMs).toBeLessThanOrEqual(B);
-
-    orologio.avanza(GIORNO);
-    costo = (r) => (r.url === GARMIN_TOKEN_URL ? 1_000 : 0);
-    const g2 = await cron();
-    expect(g2.j.rinnovi).toMatchObject({ candidati: 3, rinnovati: 3, rinviati: 0, interruzione: "nessuna" });
-  });
-});
-
-describe("cancellazioni dentro lo stesso budget", () => {
-  it("DELETE da 8 s: parte solo se il residuo copre due chiamate + salvataggio, il resto il giorno dopo", async () => {
-    const utenti = await collegaMolti(4);
-    for (const u of utenti) deposito.cancellazioniRichieste.add(u);
-    costo = (r) => (r.url === GARMIN_REGISTRATION_URL ? 8_000 : 0);
-    // Access ancora valido: nessun rinnovo, una sola chiamata a testa. Inizi a 0 e 8 s
-    // (residuo 45 e 37 >= 35); a 16 s il residuo (29) non copre 2 T + S.
-    const g1 = await cron();
-    expect(g1.j).toMatchObject({ confermata: 2, rinviati: 2, errori: 0 });
-    expect(g1.durataMs).toBeLessThanOrEqual(B);
-    expect(garmin.revocheRicevute).toBe(2);
-
-    orologio.avanza(GIORNO);
-    const g2 = await cron();
-    expect(g2.j).toMatchObject({ confermata: 2, rinviati: 0 });
-    expect(garmin.revocheRicevute).toBe(4);
-  });
 });
 
 describe("rinnovo vicino al limite: non parte", () => {
@@ -252,18 +218,17 @@ describe("dopo una risposta 200 il nuovo refresh si salva SEMPRE", () => {
   });
 
   it("anche nel cron: rinnovo partito esattamente al limite e durato T, salvato prima della fine del budget", async () => {
-    const [chiede, resta] = await collegaMolti(2);
+    const [primo, secondo] = await collegaMolti(2);
     orologio.avanza(80 * GIORNO);
-    deposito.cancellazioniRichieste.add(chiede);
-    // Cancellazione: rinnovo T + DELETE (B - 2T - S) = residuo esattamente T + S per il rinnovo programmato.
-    const durataDelete = B - 2 * T - S;
-    costo = (r) => (r.url === GARMIN_TOKEN_URL ? T : r.url === GARMIN_REGISTRATION_URL ? durataDelete : 0);
+    // Il primo rinnovo dura B - T - S: al secondo resta esattamente T + S, e dura T.
+    let n = 0;
+    costo = (r) => (r.url === GARMIN_TOKEN_URL ? (n++ === 0 ? B - T - S : T) : 0);
     const g = await cron();
-    expect(g.j).toMatchObject({ confermata: 1 });
-    expect(g.j.rinnovi).toMatchObject({ candidati: 1, rinnovati: 1, conferme_perse: 0, rinviati: 0 });
+    expect(g.j.rinnovi).toMatchObject({ candidati: 2, rinnovati: 2, conferme_perse: 0, rinviati: 0 });
     expect(rinnoviChiesti()).toHaveLength(2);
     expect(g.durataMs).toBe(B - S);
-    expect(deposito.conn.get(resta)?.versioneToken).toBe(2);
+    expect(deposito.conn.get(primo)?.versioneToken).toBe(2);
+    expect(deposito.conn.get(secondo)?.versioneToken).toBe(2);
   });
 
   it("conferma persa dopo un 200 (lease scaduta): esito distinto, contato e registrato", async () => {

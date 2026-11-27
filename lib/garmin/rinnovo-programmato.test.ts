@@ -15,7 +15,8 @@
  * non puo' piu' fare il DELETE registration (§6): la registrazione resterebbe
  * attiva presso Garmin. Il rinnovo gira nel cron gia' esistente
  * `garmin-cancellazioni` (una volta al giorno), solo a GARMIN_DIRECT_ENABLED
- * acceso, e rinnova chi ha il refresh in scadenza entro la soglia.
+ * acceso, e rinnova chi ha il refresh in scadenza entro la soglia. Dal
+ * 28/11/2026 quel cron fa SOLO questo (le cancellazioni: coda oraria).
  *
  * Garmin finto, deposito in memoria, nessuna rete (fetch spento).
  */
@@ -217,14 +218,14 @@ describe("rinnovo programmato nel cron garmin-cancellazioni (OAuth2 PKCE 2.0 §3
     expect(rinnoviChiesti()).toHaveLength(1);
   });
 
-  it.each([undefined, "false", "1"])("flag GARMIN_DIRECT_ENABLED=%s: le cancellazioni girano, il rinnovo no (nessuna chiamata)", async (flag) => {
+  it.each([undefined, "false", "1"])("flag GARMIN_DIRECT_ENABLED=%s: nessun rinnovo, nessuna lettura, nessuna chiamata", async (flag) => {
     await collega();
     orologio.avanza(80 * GIORNO);
     const elenco = vi.spyOn(deposito, "rinnoviInScadenza");
     const r = await cron({ ...ENV_ON, GARMIN_DIRECT_ENABLED: flag });
     expect(r.status).toBe(200);
     const j = (await r.json()) as Record<string, any>;
-    expect(j).toMatchObject({ errori: 0, rinnovi: "spento" });
+    expect(j).toEqual({ rinnovi: "spento" });
     expect(elenco).not.toHaveBeenCalled();
     expect(rinnoviChiesti()).toHaveLength(0);
     expect(deposito.conn.get(UTENTE_A)?.versioneToken).toBe(1);
@@ -232,11 +233,10 @@ describe("rinnovo programmato nel cron garmin-cancellazioni (OAuth2 PKCE 2.0 §3
 });
 
 describe("cron garmin-cancellazioni con il deposito SQL (rpc finta)", () => {
-  it("flag acceso: chiede l'elenco con soglia e limite, dopo le cancellazioni", async () => {
+  it("flag acceso: chiede solo l'elenco dei rinnovi, con soglia e limite (niente cancellazioni)", async () => {
     const chiamate: string[] = [];
     const rpc = vi.fn(async (fn: string, args: Record<string, unknown>) => {
       chiamate.push(fn);
-      if (fn === "garmin_cancellazioni_da_revocare") return { data: { esito: "ok", utenti: [] }, error: null };
       if (fn === "garmin_rinnovi_in_scadenza") {
         expect(args).toMatchObject({ p_soglia_s: POLITICA.sogliaRinnovoRefreshS, p_limite: POLITICA.rinnoviPerCron });
         expect(typeof args.p_ora).toBe("string");
@@ -247,14 +247,11 @@ describe("cron garmin-cancellazioni con il deposito SQL (rpc finta)", () => {
     const r = await gestisciCronCancellazioni(cronReq(), { env: ENV_ON, creaAdmin: () => ({ rpc }) });
     expect(r.status).toBe(200);
     expect(((await r.json()) as Record<string, any>).rinnovi).toMatchObject({ candidati: 0 });
-    expect(chiamate).toEqual(["garmin_cancellazioni_da_revocare", "garmin_rinnovi_in_scadenza"]);
+    expect(chiamate).toEqual(["garmin_rinnovi_in_scadenza"]);
   });
 
-  it("errore del database nel solo rinnovo: le cancellazioni restano 200, il rinnovo dice errore senza dettagli", async () => {
-    const rpc = vi.fn(async (fn: string) => {
-      if (fn === "garmin_cancellazioni_da_revocare") return { data: { esito: "ok", utenti: [] }, error: null };
-      return { data: null, error: { message: "dettaglio-db-segreto" } };
-    });
+  it("errore del database nel rinnovo: 200, il rinnovo dice errore senza dettagli", async () => {
+    const rpc = vi.fn(async () => ({ data: null, error: { message: "dettaglio-db-segreto" } }));
     const r = await gestisciCronCancellazioni(cronReq(), { env: ENV_ON, creaAdmin: () => ({ rpc }) });
     expect(r.status).toBe(200);
     const testo = await r.text();
