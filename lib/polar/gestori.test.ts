@@ -712,6 +712,25 @@ describe("lettura degli esercizi", () => {
     }
   });
 
+  it("403 su GET /v3/exercises = consensi obbligatori non accettati in Polar Flow: motivo distinto, contratto con l'app invariato", async () => {
+    // Polar AccessLink v3 (https://www.polar.com/accesslink-api/), «Exercises» >
+    // «List exercises» > Responses: «403 Forbidden — User has not accepted all
+    // mandatory consents.»
+    const b = banco();
+    await collega(b);
+    b.polar.esercizi = { ok: false, tipo: "non_consentito" };
+    const r = await gestisciEsercizi(req("GET", "/x?da=2026-10-20&a=2026-11-03", "A"), b.d);
+    const j = (await r.json()) as any;
+    // L'app 193 (7b37d8a) classifica `categoria_non_consentita` come «permesso»
+    // e non conosce un codice nuovo su questa route: `error` non cambia.
+    expect(r.status).toBe(403);
+    expect(j).toMatchObject({ error: "categoria_non_consentita", riprovabile: false, motivo: "consensi_polar_mancanti" });
+    const riga = (await b.store.leggiConnessione(A))!;
+    expect(riga).toMatchObject({ stato: "collegato", ultimoErrore: "consensi_polar_mancanti" });
+    const stato = (await (await gestisciStato(req("GET", "/x", "A"), b.d)).json()) as any;
+    expect(stato.connessione.ultimoErrore).toBe("consensi_polar_mancanti");
+  });
+
   it("un 401 isolato non revoca; il secondo consecutivo si", async () => {
     const b = banco();
     await collega(b);
