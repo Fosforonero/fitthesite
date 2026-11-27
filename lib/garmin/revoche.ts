@@ -59,6 +59,13 @@ export const POLITICA_REVOCHE = {
   cancellazioniPerCron: 50,
   /** Guasti di Garmin DI FILA dopo i quali il lotto si ferma (Garmin giu': inutile insistere). */
   guastiPerFermare: 2,
+  /**
+   * Revisione M2: attesa massima della lease occupata da un rinnovo ordinario
+   * alla richiesta di cancellazione. Sotto il tetto di 10 s dell'app 193
+   * (`tettoRevocaGarmin`), che poi chiama `delete_current_user`.
+   */
+  attesaLeaseMs: 6_000,
+  passoAttesaLeaseMs: 500,
 } as const;
 
 /** Ritardo dopo il tentativo numero `tentativi` (1 = il primo). */
@@ -238,6 +245,25 @@ export async function tentaRevocaPendente(
   return rinvia("revoca_incerta");
 }
 
+/**
+ * Revisione M2 (27/11 sera): presa della lease del rinnovo con attesa. Se un
+ * rinnovo ordinario la tiene, si riprova ogni `passoAttesaLeaseMs` per al piu'
+ * `attesaLeaseMs` (dentro il tetto di 10 s dell'app) e, dal cron, solo finche'
+ * il budget copre anche rinnovo e DELETE. Cosi' i token si leggono dopo il
+ * salvataggio del rinnovo ordinario: il refresh ruotato non si perde.
+ */
+async function prendiLeaseAspettando(d: DipendenzeRevoca, owner: string, lease: string, cc: ControlloRevoche) {
+  const attendi = d.attendi ?? ((ms: number) => new Promise<void>((ok) => { setTimeout(ok, ms); }));
+  const passo = POLITICA_REVOCHE.passoAttesaLeaseMs;
+  let acq = await d.deposito.rinnovoAcquisisci(owner, lease, d.ora(), POLITICA.leaseRinnovoS);
+  for (let atteso = 0; acq.esito === "occupato" && atteso < POLITICA_REVOCHE.attesaLeaseMs; atteso += passo) {
+    if (!residuoCopre(cc.scadenza, 2)) break;
+    await attendi(passo);
+    acq = await d.deposito.rinnovoAcquisisci(owner, lease, d.ora(), POLITICA.leaseRinnovoS);
+  }
+  return acq;
+}
+
 export type EsitoRevocaCancellazione = {
   esitoRevoca: "confermata" | "non_confermabile" | "nessuna_connessione" | "in_coda" | "sospesa";
   revocaGarmin: RevocaGarmin;
@@ -275,15 +301,25 @@ export async function revocaPerCancellazioneAccount(
   }
   if (ini.esito === "gia_in_corso") throw new ErroreGarmin("scollegamento_gia_in_corso");
 
-  const ora = d.ora();
   const lease = d.uuid();
   const incerta = async (motivo: string): Promise<never> => {
     await d.deposito.scollegaEsito(owner, ini.generazione, "incerta", "revoca_remota_incerta", d.ora());
     logGarmin("revoca_cancellazione", { esito: "non_accodata", motivo });
     throw new ErroreGarmin("revoca_remota_incerta");
   };
-  const acq = await d.deposito.rinnovoAcquisisci(owner, lease, ora, POLITICA.leaseRinnovoS);
+  const acq = await prendiLeaseAspettando(d, owner, lease, cc);
+  if (acq.esito === "occupato") {
+    // Revisione M2 (27/11 sera): un rinnovo ordinario tiene ancora la lease.
+    // NON si azzera (scollegaEsito lo farebbe): quel rinnovo deve poter
+    // salvare il refresh ruotato da Garmin. La connessione resta
+    // `scollegamento_in_corso` coi token: dal sito il cron la riprende
+    // (dopo lo stallo di 60 s), dall'app la cascata la conta (`persa_in_cascata`).
+    logGarmin("revoca_cancellazione", { esito: "non_accodata", motivo: "lease_occupata" });
+    throw new ErroreGarmin("revoca_remota_incerta");
+  }
   if (acq.esito !== "ok") return incerta(acq.esito);
+  // I token si leggono qui, DOPO l'eventuale salvataggio del rinnovo ordinario.
+  const ora = d.ora();
 
   const scadeIl = scadenzaRevoca(ora, acq);
   if (scadeIl.getTime() <= ora.getTime()) {
