@@ -414,10 +414,12 @@ describe("rinnovo: margine, rotazione, concorrenza, rifiuto", () => {
     expect(garmin.richieste.filter((r) => (r.body ?? "").includes("grant_type=refresh_token"))).toHaveLength(1);
   });
 
-  it("refresh rifiutato: revocato; refresh scaduto: revocato senza chiamare Garmin", async () => {
+  it("refresh rifiutato (400 invalid_grant, RFC 6749 §5.2): revocato; refresh scaduto: revocato senza chiamare Garmin", async () => {
     await collega(JWT_A, GARMIN_UTENTE_1);
     orologio.avanza(86400);
-    garmin.guasti.set(GARMIN_TOKEN_URL, [{ status: 400, corpo: SENTINELLA_UPSTREAM }]);
+    garmin.guasti.set(GARMIN_TOKEN_URL, [{
+      status: 400, corpo: JSON.stringify({ error: "invalid_grant", error_description: SENTINELLA_UPSTREAM }),
+    }]);
     const v = await gestisciVerifica(richiesta("POST", `${P}/verify`, JWT_A, {}), deps);
     expect((await json(v)).error).toBe("riautorizzazione_necessaria");
     expect((await json(await gestisciStato(richiesta("GET", P, JWT_A), deps))).connessione.stato).toBe("revocato");

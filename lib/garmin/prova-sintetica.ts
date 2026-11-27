@@ -112,6 +112,15 @@ export class GarminFinto {
     return { status, testo: JSON.stringify({ errorMessage: SENTINELLA_UPSTREAM }) };
   }
 
+  /**
+   * Errore del token endpoint nella forma di RFC 6749 §5.2 (`error` +
+   * `error_description`). Garmin non documenta i propri errori: il finto segue
+   * lo standard, e la descrizione e' la sentinella (non deve mai uscire).
+   */
+  private erroreOAuth(status: number, codice: string): RispostaGarmin {
+    return { status, testo: JSON.stringify({ error: codice, error_description: SENTINELLA_UPSTREAM }) };
+  }
+
   private credenzialiOk(r: RichiestaGarmin, form: URLSearchParams): boolean {
     if (this.metodoAtteso === "basic") {
       const atteso = "Basic " + Buffer.from(`${CLIENT_ID_FINTO}:${CLIENT_SECRET_FINTO}`).toString("base64");
@@ -137,24 +146,27 @@ export class GarminFinto {
     if (r.url === GARMIN_TOKEN_URL && r.method === "POST") {
       if (this.ritardoTokenMs) await new Promise((ok) => setTimeout(ok, this.ritardoTokenMs));
       const form = new URLSearchParams(r.body ?? "");
-      if (!this.credenzialiOk(r, form)) return this.errore(401);
+      if (!this.credenzialiOk(r, form)) return this.erroreOAuth(401, "invalid_client");
       if (form.get("grant_type") === "authorization_code") {
         const c = this.codici.get(form.get("code") ?? "");
         const v = form.get("code_verifier") ?? "";
         const hash = crypto.createHash("sha256").update(v, "ascii").digest("base64url");
         if (!c || c.usato || hash !== c.challenge || form.get("redirect_uri") !== c.redirect) {
-          return this.errore(400);
+          return this.erroreOAuth(400, "invalid_grant");
         }
         c.usato = true;
         return this.emettiToken(c.utente);
       }
       if (form.get("grant_type") === "refresh_token") {
         const rt = this.refresh.get(form.get("refresh_token") ?? "");
-        if (!rt || !rt.valido || this.utenti.get(rt.utente)?.consensoRitirato) return this.errore(400);
-        rt.valido = false; // rotazione: il vecchio refresh non vale piu'
+        if (!rt || !rt.valido || this.utenti.get(rt.utente)?.consensoRitirato) return this.erroreOAuth(400, "invalid_grant");
+        // Rotazione nel caso peggiore: OAuth2 PKCE 2.0 §3 dice che a ogni
+        // rinnovo arriva un refresh NUOVO, non che il vecchio resti valido;
+        // RFC 6749 §6 permette di revocarlo. Il finto lo invalida.
+        rt.valido = false;
         return this.emettiToken(rt.utente);
       }
-      return this.errore(400);
+      return this.erroreOAuth(400, "unsupported_grant_type");
     }
     const utente = this.utenteDaBearer(r);
     const u = utente ? this.utenti.get(utente) : undefined;
@@ -224,4 +236,31 @@ export async function deepLinkDaPagina(res: Response): Promise<URL> {
   const m = /<a href="([^"]+)">/.exec(html);
   if (!m) throw new Error("pagina senza link");
   return new URL(m[1].replace(/&amp;/g, "&"));
+}
+
+/**
+ * 27/11/2026: collega `owner` all'utente Garmin finto `garminUser` passando
+ * dalle funzioni del servizio (avvio, consenso finto, callback, scambio),
+ * senza route ne' JWT: serve ai test del cron con molti utenti.
+ */
+export async function collegaDiretto(
+  sd: import("./servizio").DipendenzeServizio,
+  garmin: GarminFinto,
+  owner: string,
+  garminUser: string,
+): Promise<void> {
+  const s = await import("./servizio");
+  if (!garmin.utenti.has(garminUser)) garmin.utente(garminUser);
+  const { authorizeUrl } = await s.avviaCollegamento(sd, owner);
+  const cb = new URL(garmin.autorizza(authorizeUrl, garminUser));
+  const r = await s.gestisciCallback(sd, {
+    state: cb.searchParams.get("state"), code: cb.searchParams.get("code"), error: null,
+  });
+  if (r.esito !== "autorizzata" || !r.ritorno) throw new Error(`finto: callback ${r.esito}`);
+  await s.completaCollegamento(sd, owner, r.ritorno);
+}
+
+/** UUID sintetico e riconoscibile per l'utente FitMesh numero `i`. */
+export function utenteSintetico(i: number): string {
+  return `dddddddd-0000-4000-8000-${i.toString(16).padStart(12, "0")}`;
 }
