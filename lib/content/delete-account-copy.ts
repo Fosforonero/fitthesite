@@ -58,9 +58,8 @@
  * collegato direttamente. Fatti verificati nel codice del ramo:
  *  - stop: `scollegaInizia` (app) e il trigger su privacy_consents (sito,
  *    migrazione 20261127200000) tolgono la connessione da `attiva`: niente
- *    piu' importazioni (garmin_ing_ricevi/applica) ne' rinnovi ordinari
- *    (garmin_rinnovi_in_scadenza, verify, start); l'accesso si usa solo per
- *    la revoca (lib/garmin/revoche.ts);
+ *    piu' importazioni ne' rinnovi ordinari (rinnovo programmato, verify,
+ *    start); l'accesso si usa solo per la revoca (lib/garmin/revoche.ts);
  *  - richiesta a Garmin: route DELETE /api/v1/garmin/connection con
  *    `cancellazione_account` (app e pagina del sito) e cron orario
  *    garmin-revoche per le richieste dal sito non arrivate;
