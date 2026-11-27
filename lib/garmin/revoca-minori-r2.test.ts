@@ -107,7 +107,7 @@ async function revocaPersa(owner: string, garminId: string, jwt?: string) {
       richiesta("DELETE", "/api/v1/garmin/connection", jwt, { motivo: "cancellazione_account" }), depsRoute(() => null));
     expect(res.status).toBe(502);
   } else {
-    deposito.richiediCancellazione(owner); // trigger del sito; la chiamata del browser non arriva
+    deposito.richiediCancellazione(owner, orologio.ora()); // trigger del sito; la chiamata del browser non arriva
   }
   deposito.cancellaUtente(owner);
 }
@@ -165,7 +165,7 @@ describe("m5: il solo passaggio alla coda non chiede il budget di due chiamate a
     const utenti = Array.from({ length: 5 }, (_, i) => utenteSintetico(i + 1));
     for (const [i, u] of utenti.entries()) {
       await collegaDiretto(sd, garmin, u, `garmin-finto-m5-${i}`);
-      deposito.richiediCancellazione(u);
+      deposito.richiediCancellazione(u, orologio.ora());
     }
     deleteGiu = true;
     costoDeleteMs = POLITICA.timeoutHttpMs;
@@ -186,7 +186,7 @@ describe("m5: il solo passaggio alla coda non chiede il budget di due chiamate a
 
   it("guardia: residuo sotto il margine delle scritture = nessun passaggio, la richiesta resta per l'ora dopo", async () => {
     await collegaDiretto(sd, garmin, UTENTE_A, GARMIN_UTENTE_1);
-    deposito.richiediCancellazione(UTENTE_A);
+    deposito.richiediCancellazione(UTENTE_A, orologio.ora());
     const scadute = deposito.revocheScadute.bind(deposito);
     // La fase di pulizia consuma il budget fino a lasciare meno del margine delle scritture.
     deposito.revocheScadute = async (o) => {

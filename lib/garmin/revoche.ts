@@ -18,9 +18,12 @@
  *     anche se l'app chiama `delete_current_user` mentre la revoca e' in volo.
  *  3. PRIMO TENTATIVO subito, poi tentativi automatici dal cron orario
  *     `garmin-revoche` con backoff (1, 2, 4, 8, 16 ore, poi ogni 24) fino a una
- *     scadenza esplicita: 165 ore (7 giorni meno due cron orari e un margine:
- *     cosi' i dati di revoca si cancellano entro 7 giorni dalla richiesta,
- *     come dicono i testi pubblici), o prima se i token muoiono prima. Base:
+ *     scadenza esplicita: 165 ore DALLA REGISTRAZIONE DELLA RICHIESTA (7 giorni
+ *     meno due cron orari e un margine: cosi' i dati di revoca si cancellano
+ *     entro 7 giorni dalla registrazione della richiesta di cancellazione, come
+ *     dicono i testi pubblici; revisione R2: non dal passaggio alla coda), o
+ *     prima se i token muoiono prima. Richiesta gia' oltre le 165 ore quando la
+ *     coda la vede: un solo tentativo, nessun ritentativo. Base:
  *     la finestra in cui Garmin stesso ritenta le sue consegne
  *     [DOC Health API 2.1 §4 «Re-try logic»: «once per hour for up to 7 days»].
  *  4. CONCLUSIONE: riuscita (2xx), registrazione gia' assente (401/403/404),
@@ -68,6 +71,11 @@ export const POLITICA_REVOCHE = {
    * un'ora dopo la richiesta e la pulizia fino a un'ora dopo la scadenza: con
    * 7 giorni pieni la riga restava fino a 169 ore. Con 7 giorni meno 2 ore il
    * conto tornava solo al secondo (senza la durata dell'esecuzione e la lease).
+   * Revisione R2 (27/11 notte): la scadenza conta dalla REGISTRAZIONE della
+   * richiesta (privacy_consents.data_deletion_requested_at per sito ed email;
+   * per l'app la richiesta e' il passaggio stesso), non dal passaggio alla
+   * coda: cosi' regge anche se il passaggio ritarda (credenziali assenti, cron
+   * saltati, lotto pieno), fino alla cascata delle 24 ore.
    * Prova: lib/garmin/revoca-durata-guasti.test.ts.
    */
   durataMassimaS: 7 * 86_400 - 2 * 3_600 - 3_600,
@@ -103,14 +111,20 @@ export function ritardoDopo(tentativi: number): number {
   return Math.min(POLITICA_REVOCHE.primoRitardoS * 2 ** (n - 1), POLITICA_REVOCHE.ritardoMassimoS);
 }
 
+/** Ultimo istante utile dei token (refresh o access, il piu' lontano): dopo, la DELETE non si autentica piu'. */
+const tokenUtiliFino = (t: { refreshScadeIl: Date; accessScadeIl: Date }) =>
+  Math.max(t.refreshScadeIl.getTime(), t.accessScadeIl.getTime());
+
 /**
- * Scadenza della riga: `durataMassimaS` (165 ore), ma non oltre l'ultimo token utile (refresh o
- * access, il piu' lontano): dopo, la DELETE non si potrebbe piu' autenticare.
+ * Scadenza della riga: `durataMassimaS` (165 ore) dalla REGISTRAZIONE della
+ * richiesta (`richiestaIl`; se manca o e' nel futuro, `ora`: per l'app la
+ * richiesta e' adesso), ma non oltre l'ultimo token utile. Revisione R2
+ * (27/11 notte): prima contava da `ora`, cioe' dal passaggio alla coda.
  */
-export function scadenzaRevoca(ora: Date, t: { refreshScadeIl: Date; accessScadeIl: Date }): Date {
-  const massima = ora.getTime() + POLITICA_REVOCHE.durataMassimaS * 1000;
-  const token = Math.max(t.refreshScadeIl.getTime(), t.accessScadeIl.getTime());
-  return new Date(Math.min(massima, token));
+export function scadenzaRevoca(ora: Date, t: { refreshScadeIl: Date; accessScadeIl: Date }, richiestaIl?: Date): Date {
+  const inizio = Math.min(ora.getTime(), richiestaIl ? richiestaIl.getTime() : ora.getTime());
+  const massima = inizio + POLITICA_REVOCHE.durataMassimaS * 1000;
+  return new Date(Math.min(massima, tokenUtiliFino(t)));
 }
 
 function prossimoTentativo(ora: Date, tentativiDopo: number, scadeIl: Date): Date {
@@ -340,9 +354,11 @@ function daTentativo(t: EsitoTentativo): Pick<EsitoRevocaCancellazione, "esitoRe
  * Alla RICHIESTA di cancellazione dell'account (route DELETE con
  * `motivo: "cancellazione_account"`, cron per le richieste dal sito): stop,
  * passaggio alla coda, primo tentativo (`tentare` = false: solo passaggio).
+ * `richiestaIl`: ora di registrazione della richiesta (privacy_consents, sito
+ * ed email); senza, la richiesta e' adesso (app). La scadenza parte da li'.
  */
 export async function revocaPerCancellazioneAccount(
-  d: DipendenzeRevoca, owner: string, cc: ControlloRevoche = nuovoControllo(), tentare = true,
+  d: DipendenzeRevoca, owner: string, cc: ControlloRevoche = nuovoControllo(), tentare = true, richiestaIl?: Date,
 ): Promise<EsitoRevocaCancellazione> {
   const ini = await d.deposito.scollegaInizia(owner, d.ora(), POLITICA.stalloScollegamentoS);
   if (ini.esito === "nessuna_connessione") {
@@ -376,14 +392,23 @@ export async function revocaPerCancellazioneAccount(
   // I token si leggono qui, DOPO l'eventuale salvataggio del rinnovo ordinario.
   const ora = d.ora();
 
-  const scadeIl = scadenzaRevoca(ora, acq);
-  if (scadeIl.getTime() <= ora.getTime()) {
+  if (tokenUtiliFino(acq) <= ora.getTime()) {
     // Access e refresh entrambi scaduti: con le nostre credenziali non si
     // puo' piu' revocare. Si chiude senza chiamare Garmin.
     await d.deposito.scollegaEsito(owner, ini.generazione, "non_confermabile", "riautorizzazione_necessaria", d.ora());
     logGarmin("revoca_cancellazione", { esito: "token_scaduti" });
     return { esitoRevoca: "non_confermabile", revocaGarmin: { stato: "non_possibile", tentativiAutomaticiFinoAl: null },
       connessione: await leggiStato(d, owner) };
+  }
+  let scadeIl = scadenzaRevoca(ora, acq, richiestaIl);
+  if (scadeIl.getTime() <= ora.getTime()) {
+    // Revisione R2 (27/11 notte): richiesta gia' oltre la durata quando la
+    // coda la vede (cron e cascata fermi per giorni). Scelta: UN solo
+    // tentativo, adesso (Garmin chiede la DELETE registration, OAuth2 PKCE 2.0
+    // §6), nessun ritentativo: la riga vive solo il tempo della lease e la
+    // pulizia del cron dopo la cancella, revoca riuscita o no.
+    scadeIl = new Date(Math.min(ora.getTime() + POLITICA_REVOCHE.leaseS * 1000, tokenUtiliFino(acq)));
+    logGarmin("revoca_cancellazione", { esito: "oltre_la_durata" });
   }
 
   const riga = d.uuid();
@@ -511,7 +536,7 @@ export async function accodaCancellazioniInSospeso(
     if (cc.interruzione === "nessuna" && !residuoCopre(cc.scadenza, 2)) cc.interruzione = "tempo";
     if (!residuoCopre(cc.scadenza, cc.interruzione === "nessuna" ? 2 : 0)) break;
     try {
-      const r = await revocaPerCancellazioneAccount(d, u, cc, cc.interruzione === "nessuna");
+      const r = await revocaPerCancellazioneAccount(d, u.userId, cc, cc.interruzione === "nessuna", u.richiestaIl);
       const s = r.revocaGarmin.stato;
       if (s === "completata") c.completate += 1;
       else if (s === "non_necessaria") c.non_necessarie += 1;

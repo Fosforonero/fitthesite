@@ -40,8 +40,8 @@ export type RigaRevoca = {
 export class DepositoMemoria implements DepositoGarmin, DepositoRevoche {
   readonly tx: Tx[] = [];
   readonly conn = new Map<string, Conn>();
-  /** Utenti con cancellazione account richiesta (simula privacy_consents). */
-  readonly cancellazioniRichieste = new Set<string>();
+  /** Utenti con cancellazione account richiesta e ora della richiesta (simula privacy_consents.data_deletion_requested_at). */
+  readonly cancellazioniRichieste = new Map<string, Date>();
 
   private chiudiAperte(owner: string, stato: string) {
     for (const t of this.tx) {
@@ -222,8 +222,10 @@ export class DepositoMemoria implements DepositoGarmin, DepositoRevoche {
 
   async cancellazioniDaRevocare(limite: number) {
     return [...this.cancellazioniRichieste]
-      .filter((u) => { const c = this.conn.get(u); return !!c && c.stato !== "chiusa"; })
-      .slice(0, limite);
+      .filter(([u]) => { const c = this.conn.get(u); return !!c && c.stato !== "chiusa"; })
+      .sort((a, b) => a[1].getTime() - b[1].getTime())
+      .slice(0, limite)
+      .map(([userId, richiestaIl]) => ({ userId, richiestaIl }));
   }
 
   // ── Coda delle revoche (27/11/2026), stessa semantica della migrazione
@@ -237,9 +239,12 @@ export class DepositoMemoria implements DepositoGarmin, DepositoRevoche {
     if (n > 0) this.esiti.set(esito, (this.esiti.get(esito) ?? 0) + n);
   }
 
-  /** Simula il trigger su privacy_consents: richiesta registrata, connessione fuori da `attiva`. */
-  richiediCancellazione(owner: string) {
-    this.cancellazioniRichieste.add(owner);
+  /**
+   * Simula l'upsert del sito su privacy_consents (data_deletion_requested_at =
+   * `richiestaIl`) e il trigger: richiesta registrata, connessione fuori da `attiva`.
+   */
+  richiediCancellazione(owner: string, richiestaIl: Date) {
+    this.cancellazioniRichieste.set(owner, richiestaIl);
     this.chiudiAperte(owner, "annullata");
     const c = this.conn.get(owner);
     if (c?.stato === "attiva") { c.stato = "scollegamento_incerto"; c.ultimoErrore = "cancellazione_richiesta"; }

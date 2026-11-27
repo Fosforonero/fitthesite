@@ -647,6 +647,9 @@ $$;
 -- Utenti con cancellazione richiesta e connessione Garmin non chiusa: il
 -- backend deve revocare PRIMA che gdpr_process_deletions cancelli auth.users
 -- (la cascata cancellerebbe i token e la revoca non sarebbe piu' possibile).
+-- 193 (27/11/2026 notte, revisione R2): ogni voce porta anche l'ora della
+-- richiesta (`richiesta_il` = data_deletion_requested_at): la scadenza della
+-- coda delle revoche parte da li', non dal passaggio alla coda.
 create or replace function public.garmin_cancellazioni_da_revocare(p_limite integer)
 returns jsonb
 language plpgsql
@@ -657,7 +660,8 @@ as $$
 declare
   v jsonb;
 begin
-  select coalesce(jsonb_agg(x.user_id order by x.richiesta), '[]'::jsonb) into v
+  select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'richiesta_il', x.richiesta)
+                            order by x.richiesta), '[]'::jsonb) into v
     from (
       select c.user_id, pc.data_deletion_requested_at as richiesta
         from garmin_privato.connessioni c

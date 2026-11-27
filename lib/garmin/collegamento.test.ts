@@ -522,7 +522,7 @@ describe("scollegamento: confermato, incerto, non confermabile, cancellazione ac
     const { accodaCancellazioniInSospeso } = await import("./revoche");
     await collega(JWT_A, GARMIN_UTENTE_1);
     await collega(JWT_B, GARMIN_UTENTE_2);
-    deposito.cancellazioniRichieste.add(UTENTE_A);
+    deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
     garmin.guasti.set(GARMIN_REGISTRATION_URL, []);
     const { configFinta } = await import("./prova-sintetica");
     const conteggi = await accodaCancellazioniInSospeso({

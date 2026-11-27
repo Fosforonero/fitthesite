@@ -86,7 +86,12 @@ export interface DepositoGarmin {
     | { esito: "nessuna_connessione" } | { esito: "chiusa_senza_token" } | { esito: "gia_in_corso" }>;
   scollegaEsito(owner: string, generazione: number, esito: "confermata" | "non_confermabile" | "incerta",
     errore: string | null, ora: Date): Promise<"ok" | "superata">;
-  cancellazioniDaRevocare(limite: number): Promise<string[]>;
+  /**
+   * Utenti con la cancellazione dell'account richiesta (privacy_consents) e una
+   * connessione non chiusa, in ordine di richiesta. Revisione R2 (27/11 notte):
+   * con l'ora della richiesta, da cui parte la scadenza della coda.
+   */
+  cancellazioniDaRevocare(limite: number): Promise<{ userId: string; richiestaIl: Date }[]>;
   /**
    * 27/11: connessioni `attiva` con refresh che scade entro `sogliaS` da `ora`
    * (gia' scaduti compresi) e senza lease viva, le piu' vicine alla scadenza
@@ -382,7 +387,10 @@ export class DepositoSql implements DepositoGarmin, DepositoRevoche {
     const j = await this.chiama("garmin_cancellazioni_da_revocare", { p_limite: limite });
     const u = j.utenti;
     if (!Array.isArray(u)) throw new Error("deposito_risposta_non_valida");
-    return u.map(strObbl);
+    return u.map((v) => {
+      const o = obj(v);
+      return { userId: strObbl(o.user_id), richiestaIl: dataObbl(o.richiesta_il) };
+    });
   }
 
   async rinnoviInScadenza(ora: Date, sogliaS: number, limite: number) {

@@ -123,7 +123,7 @@ for (const flag of ["true", "false"] as const) {
   describe(`GARMIN_DIRECT_ENABLED=${flag}: (a) richiesta dal sito senza la chiamata del browser`, () => {
     it("Garmin su: il primo cron orario la passa alla coda e la revoca", async () => {
       await collegaA();
-      deposito.richiediCancellazione(UTENTE_A); // solo il trigger su privacy_consents
+      deposito.richiediCancellazione(UTENTE_A, orologio.ora()); // solo il trigger su privacy_consents
       expect(conn()?.stato).toBe("scollegamento_incerto");
       const [r] = await cronOrario(1);
       expect(r.status).toBe(200);
@@ -134,7 +134,7 @@ for (const flag of ["true", "false"] as const) {
     it("(c) Garmin giu' per 30 ore: in coda alla prima ora, la cascata a 24 ore non la perde, revoca quando Garmin torna", async () => {
       await collegaA();
       giuFinoMs = t0 + 30 * ORA * 1000;
-      deposito.richiediCancellazione(UTENTE_A);
+      deposito.richiediCancellazione(UTENTE_A, orologio.ora());
       const [primo] = await cronOrario(1);
       expect(primo.j.cancellazioni).toMatchObject({ richieste: 1, in_coda: 1 });
       expect(deposito.revoche.size).toBe(1);
@@ -154,7 +154,7 @@ for (const flag of ["true", "false"] as const) {
     it("(c) Garmin giu' per piu' di 7 giorni: la riga scade, si cancella con un avviso, nessuna chiamata dopo", async () => {
       await collegaA();
       giuFinoMs = t0 + 30 * GIORNO * 1000;
-      deposito.richiediCancellazione(UTENTE_A);
+      deposito.richiediCancellazione(UTENTE_A, orologio.ora());
       await cronOrario(1);
       deposito.cancellaUtente(UTENTE_A);
       const risposte = await cronOrario(7 * 24 + 2);
@@ -188,7 +188,7 @@ for (const flag of ["true", "false"] as const) {
 
     it("`scollegamento_incerto` lasciata da un tentativo vecchio (token sulla connessione): il cron la revoca", async () => {
       await collegaA();
-      deposito.cancellazioniRichieste.add(UTENTE_A);
+      deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
       const c = conn()!;
       c.stato = "scollegamento_incerto";
       c.ultimoErrore = "revoca_remota_incerta";
@@ -202,7 +202,7 @@ for (const flag of ["true", "false"] as const) {
 
     it("«sospesa» (richiesta dal sito senza credenziali): con le credenziali il cron la revoca", async () => {
       await collegaA();
-      deposito.richiediCancellazione(UTENTE_A);
+      deposito.richiediCancellazione(UTENTE_A, orologio.ora());
       const deps = depsRoute({ config: SPENTA, credenziali: () => null });
       const f = async (u: string, init: RequestInit) => gestisciScollegamento(
         new Request(new URL(u, "https://www.fitmesh.fit"), init), deps);
@@ -216,7 +216,7 @@ for (const flag of ["true", "false"] as const) {
 
     it("`scollegamento_in_corso` ferma (funzione morta prima del deploy, lease scaduta): il cron la riprende e la revoca", async () => {
       await collegaA();
-      deposito.cancellazioniRichieste.add(UTENTE_A);
+      deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
       const c = conn()!;
       c.stato = "scollegamento_in_corso";
       c.scollegamentoIniziatoIl = orologio.ora();
@@ -230,7 +230,7 @@ for (const flag of ["true", "false"] as const) {
 
     it("`scollegamento_in_corso` in volo (meno dello stallo): non si tocca, nessuna chiamata; l'ora dopo si revoca", async () => {
       await collegaA();
-      deposito.cancellazioniRichieste.add(UTENTE_A);
+      deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
       orologio.avanza(ORA);
       const c = conn()!;
       c.stato = "scollegamento_in_corso";
@@ -246,7 +246,7 @@ for (const flag of ["true", "false"] as const) {
 
     it("`revocata` (token gia' distrutti): chiusa senza chiamare Garmin, nessuna riga", async () => {
       await collegaA();
-      deposito.cancellazioniRichieste.add(UTENTE_A);
+      deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
       const c = conn()!;
       c.stato = "revocata";
       c.access = null;
@@ -287,7 +287,7 @@ describe("cron giornaliero garmin-cancellazioni: solo il rinnovo programmato, ni
 
   it.each(["true", "false"])("flag %s: una cancellazione in sospeso resta alla coda oraria (nessuna DELETE, token intatti)", async (flag) => {
     await collegaA();
-    deposito.richiediCancellazione(UTENTE_A);
+    deposito.richiediCancellazione(UTENTE_A, orologio.ora());
     orologio.avanza(ORA);
     const d = await giornaliero(flag);
     expect(d.status).toBe(200);

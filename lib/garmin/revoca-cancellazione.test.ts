@@ -174,7 +174,7 @@ describe("stop immediato alla richiesta", () => {
     await collegaA();
     orologio.avanza(80 * GIORNO); // refresh entro la soglia del rinnovo programmato
     expect(await deposito.rinnoviInScadenza(orologio.ora(), POLITICA.sogliaRinnovoRefreshS, 25)).toEqual([UTENTE_A]);
-    deposito.richiediCancellazione(UTENTE_A);
+    deposito.richiediCancellazione(UTENTE_A, orologio.ora());
     expect(deposito.conn.get(UTENTE_A)?.stato).not.toBe("attiva");
     expect(await deposito.rinnoviInScadenza(orologio.ora(), POLITICA.sogliaRinnovoRefreshS, 25)).toEqual([]);
     await expect(verificaPermessi(sd, UTENTE_A)).rejects.toMatchObject({ codice: "scollegamento_in_sospeso" });
@@ -367,8 +367,8 @@ describe("tentativi automatici dal cron dedicato", () => {
     await cancellaDallApp();
     for (const [u, g] of [[UTENTE_B, "garmin-finto-utente-2"], ["eeeeeeee-0000-4000-8000-00000000000e", "garmin-finto-utente-3"]]) {
       await collegaDiretto(sd, garmin, u, g);
-      deposito.cancellazioniRichieste.add(u);
-      deposito.richiediCancellazione(u);
+      deposito.cancellazioniRichieste.set(u, orologio.ora());
+      deposito.richiediCancellazione(u, orologio.ora());
     }
     istantiDelete = [];
     orologio.avanza(ORA);
@@ -383,8 +383,8 @@ describe("tentativi automatici dal cron dedicato", () => {
     giuFinoMs = t0 + ORA * 1000 / 2;
     await cancellaDallApp();
     await collegaDiretto(sd, garmin, UTENTE_B, "garmin-finto-utente-2");
-    deposito.cancellazioniRichieste.add(UTENTE_B);
-    deposito.richiediCancellazione(UTENTE_B);
+    deposito.cancellazioniRichieste.set(UTENTE_B, orologio.ora());
+    deposito.richiediCancellazione(UTENTE_B, orologio.ora());
     orologio.avanza(25 * ORA); // servono rinnovo + DELETE per entrambe
     costoMs = () => POLITICA.timeoutHttpMs;
     istantiDelete = []; // solo le DELETE di questa esecuzione
@@ -496,8 +496,8 @@ describe("cron garmin-revoche: cancelli e richieste dal sito", () => {
 
   it("richiesta dal sito non seguita dalla chiamata del browser: il cron orario prende la connessione e revoca", async () => {
     await collegaA();
-    deposito.cancellazioniRichieste.add(UTENTE_A);
-    deposito.richiediCancellazione(UTENTE_A);
+    deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
+    deposito.richiediCancellazione(UTENTE_A, orologio.ora());
     orologio.avanza(ORA);
     const r = await cron();
     expect(r.status).toBe(200);

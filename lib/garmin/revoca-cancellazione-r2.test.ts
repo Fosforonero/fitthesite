@@ -123,7 +123,7 @@ async function cancellaDallApp(o: OpzRoute = {}) {
 
 /** La pagina del sito: trigger su privacy_consents, poi la chiamata del browser alla stessa route. */
 async function cancellaDalSito(o: OpzRoute = {}) {
-  deposito.richiediCancellazione(UTENTE_A);
+  deposito.richiediCancellazione(UTENTE_A, orologio.ora());
   const deps = depsRoute(o);
   const f = async (u: string, init: RequestInit) => gestisciScollegamento(
     new Request(new URL(u, "https://www.fitmesh.fit"), init), deps);
@@ -362,7 +362,7 @@ describe("M2 richiesta mentre un rinnovo ordinario tiene la lease", () => {
     expect(deposito.revoche.size).toBe(0);
     expect(await ord.completa()).toBe("ok");
     // Sito: il cron, piu' tardi, la passa alla coda coi token salvati dal rinnovo.
-    deposito.cancellazioniRichieste.add(UTENTE_A);
+    deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
     await cronOrario(1);
     expect(garmin.revocheRicevute).toBe(1);
     expect(deposito.esiti.get("refresh_morto")).toBeUndefined();
@@ -371,7 +371,7 @@ describe("M2 richiesta mentre un rinnovo ordinario tiene la lease", () => {
   it("dal cron l'attesa della lease non parte se il residuo non copre piu' rinnovo e DELETE (mutante m10)", async () => {
     await collegaA();
     const ord = await rinnovoOrdinarioInVolo();
-    deposito.richiediCancellazione(UTENTE_A);
+    deposito.richiediCancellazione(UTENTE_A, orologio.ora());
     const inizia = deposito.scollegaInizia.bind(deposito);
     deposito.scollegaInizia = async (...a) => { orologio.avanza(11); return inizia(...a); }; // residuo 34 s < 35 s
     const attese: number[] = [];
@@ -383,7 +383,7 @@ describe("M2 richiesta mentre un rinnovo ordinario tiene la lease", () => {
     expect(await ord.completa()).toBe("ok");
     // L'ora dopo il cron la riprende coi token salvati dal rinnovo.
     deposito.scollegaInizia = inizia;
-    deposito.cancellazioniRichieste.add(UTENTE_A);
+    deposito.cancellazioniRichieste.set(UTENTE_A, orologio.ora());
     await cronOrario(1);
     expect(garmin.revocheRicevute).toBe(1);
     expect(deposito.esiti.get("refresh_morto")).toBeUndefined();
@@ -538,7 +538,7 @@ describe("M5 la route DELETE accetta il JWT di sessione del browser (stesso cont
   it.each([["acceso", configFinta()], ["spento", SPENTA]] as const)("flag %s: JWT firmato di sessione accettato, revoca fatta", async (_n, config) => {
     await collegaA();
     authFinto();
-    deposito.richiediCancellazione(UTENTE_A);
+    deposito.richiediCancellazione(UTENTE_A, orologio.ora());
     expect(await dalBrowser(firma(sessione()), config)).toBe("completata");
     expect(verifiche).toEqual(["ok"]);
     expect(garmin.revocheRicevute).toBe(1);
@@ -547,7 +547,7 @@ describe("M5 la route DELETE accetta il JWT di sessione del browser (stesso cont
   it("firma sbagliata o sessione scaduta: 401, nessuna chiamata a Garmin, connessione intatta", async () => {
     await collegaA();
     authFinto();
-    deposito.richiediCancellazione(UTENTE_A);
+    deposito.richiediCancellazione(UTENTE_A, orologio.ora());
     const prima = garmin.richieste.length;
     expect(await dalBrowser(firma(sessione(), "altro-segreto-non-valido-0000000000000000"), configFinta())).toBe("non_raggiunta");
     expect(await dalBrowser(firma(sessione(Math.floor(Date.now() / 1000) - 10)), configFinta())).toBe("non_raggiunta");
