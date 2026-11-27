@@ -401,6 +401,25 @@ describe("tentativi automatici dal cron dedicato", () => {
   });
 });
 
+describe("budget: il controllo sta subito prima di ogni chiamata", () => {
+  it("presa della riga lenta (16 s): nessuna chiamata al token endpoint, riga rimandata senza contare il tentativo", async () => {
+    await collegaA();
+    giuFinoMs = t0 + ORA * 1000 / 2;
+    await cancellaDallApp();
+    orologio.avanza(25 * ORA); // access scaduto: servono rinnovo + DELETE (2 x 15 s + 5 s)
+    const prendi = deposito.revocaPrendi.bind(deposito);
+    deposito.revocaPrendi = async (...a) => { orologio.avanza(16); return prendi(...a); };
+    const rinnoviPrima = garmin.richieste.filter((x) => x.url === GARMIN_TOKEN_URL).length;
+    const tentativiPrima = righe()[0].tentativi;
+    const r = await cron();
+    expect(r.status).toBe(200);
+    expect(garmin.richieste.filter((x) => x.url === GARMIN_TOKEN_URL).length).toBe(rinnoviPrima);
+    expect(righe()[0].tentativi).toBe(tentativiPrima);
+    expect(r.j.coda.non_tentate).toBe(1);
+    expect(r.j.interruzione).toBe("tempo");
+  });
+});
+
 describe("cancellazione dei dati FitMesh e Garmin che torna", () => {
   it("la cascata dell'account non tocca la coda, e Garmin che torna dopo revoca coi token della riga", async () => {
     await collegaA();
