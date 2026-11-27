@@ -132,7 +132,8 @@ describe.skipIf(!ATTIVO)("coda delle revoche: privilegi", () => {
       'colonne', (select json_agg(column_name order by column_name) from information_schema.columns
               where table_schema='garmin_privato' and table_name='revoche_pendenti'),
       'fk', (select count(*) from pg_constraint where conrelid='garmin_privato.revoche_pendenti'::regclass and contype='f'))::text`));
-    expect(r).toMatchObject({ rls: true, tabelle: 2, policy: 0, tab_priv: 0, fun_priv: 0, fun_tot: 10, fk: 0 });
+    // 28/11: +1 funzione (garmin_revoche_perse_da_segnalare).
+    expect(r).toMatchObject({ rls: true, tabelle: 2, policy: 0, tab_priv: 0, fun_priv: 0, fun_tot: 11, fk: 0 });
     expect(r.colonne).toEqual([
       "access_cifrato", "access_durata_s", "access_scade_il", "chiave_id", "garmin_user_id", "id", "lease_id",
       "lease_scade_il", "prossimo_tentativo_il", "refresh_cifrato", "refresh_scade_il", "scade_il", "tentativi",
@@ -303,6 +304,30 @@ describe.skipIf(!ATTIVO)("coda: passaggio, cascata a 24 ore, Garmin che torna", 
     const prima = await esito("persa_in_cascata");
     await sql1(`delete from auth.users where id='${u}'`);
     expect(await esito("persa_in_cascata")).toBe(prima + 1);
+  });
+
+  it("28/11 (m4b): garmin_revoche_perse_da_segnalare restituisce le perse nuove una volta sola, anche a cavallo della mezzanotte", async () => {
+    // Banco condiviso fra le prove: si azzera lo stato delle perse e delle segnalate.
+    await sql1("delete from garmin_privato.revoche_esiti where esito in ('persa_in_cascata', 'persa_segnalata')");
+    const ora = orologio.ora();
+    expect(await dep.revochePerseDaSegnalare(ora)).toBe(0);
+    const u = await nuovoUtente();
+    await collegaDiretto(sd, garmin, u, nuovoGarmin());
+    await sql1(`delete from auth.users where id='${u}'`);
+    const oggi = (await sql1("select (now() at time zone 'UTC')::date::text"));
+    expect(await dep.revochePerseDaSegnalare(new Date(`${oggi}T12:00:00.000Z`))).toBe(1);
+    expect(await dep.revochePerseDaSegnalare(new Date(`${oggi}T13:00:00.000Z`))).toBe(0);
+    // Il giorno dopo (mezzanotte passata): la persa di ieri non si ripete, una nuova di ieri si'.
+    const domani = new Date(new Date(`${oggi}T00:07:00.000Z`).getTime() + 86_400_000);
+    await sql1(`insert into garmin_privato.revoche_esiti (giorno, esito, conteggio) values ('${oggi}', 'persa_in_cascata', 1)
+      on conflict (giorno, esito) do update set conteggio = garmin_privato.revoche_esiti.conteggio + 1`);
+    expect(await dep.revochePerseDaSegnalare(domani)).toBe(1);
+    expect(await dep.revochePerseDaSegnalare(domani)).toBe(0);
+    // Lo stato non mostra il contatore interno delle segnalate.
+    expect(Object.keys((await dep.revocheStato(domani)).esiti_30_giorni)).not.toContain("persa_segnalata");
+    for (const ruolo of ["anon", "authenticated"]) {
+      await expect(psql([`select public.garmin_revoche_perse_da_segnalare(p_ora => now())`], ruolo)).rejects.toThrow(/permission denied/);
+    }
   });
 
   it("revoca_apri rifiuta una lease o una versione diverse e lascia la connessione com'era", async () => {
