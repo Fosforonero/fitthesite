@@ -52,6 +52,26 @@
  *    FitMesh sara' realmente operativo (post primo restore drill riuscito),
  *    questo testo va aggiornato a una retention reale fino a 30 giorni, mai
  *    prima.
+ *
+ * 27/11/2026 (193, revoca Garmin alla cancellazione, GARMIN-POLAR.md §8.11):
+ * tolta la frase «does not ... disconnect anything», inesatta per Garmin
+ * collegato direttamente. Fatti verificati nel codice del ramo:
+ *  - stop: `scollegaInizia` (app) e il trigger su privacy_consents (sito,
+ *    migrazione 20261127200000) tolgono la connessione da `attiva`: niente
+ *    piu' importazioni (garmin_ing_ricevi/applica) ne' rinnovi ordinari
+ *    (garmin_rinnovi_in_scadenza, verify, start); l'accesso si usa solo per
+ *    la revoca (lib/garmin/revoche.ts);
+ *  - richiesta a Garmin: route DELETE /api/v1/garmin/connection con
+ *    `cancellazione_account` (app e pagina del sito) e cron orario
+ *    garmin-revoche per le richieste dal sito non arrivate;
+ *  - tentativi automatici fino a 7 giorni (POLITICA_REVOCHE.durataMassimaS),
+ *    poi riga cancellata anche senza revoca (garmin_revoche_scadute); riga
+ *    cancellata subito a revoca riuscita; nessun legame con l'account;
+ *  - revoca da Garmin Connect: OAuth2 PKCE 2.0 §7 (deregistrazione).
+ * Formulazione condizionale («If you connected Garmin to FitMesh directly»):
+ * vera prima e dopo l'apertura pubblica di Garmin diretto. Fonte: en.
+ * Derivato: it. Controllo nativo: non fatto. Pubblicabile solo con la voce
+ * approvata da Matteo (SITE-WRITING 17).
  */
 
 export type DeleteAccountCopy = {
@@ -101,7 +121,7 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
       "How to permanently delete your FitMesh account and data, from the app or by email. No login required to start.",
     kicker: "Account & data",
     h1: "Delete your FitMesh account",
-    lastUpdated: "Last updated: July 14, 2026",
+    lastUpdated: "Last updated: November 27, 2026",
     intro:
       "FitMesh is an app published by Fosforonero (Fosforonero di Matteo Pizzi). This is the official account deletion page for FitMesh, reachable without installing or opening the app, as required by Google Play and the App Store.",
     toggleLabel: "Italiano",
@@ -131,14 +151,14 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
     ],
     whatKeptTitle: "What we keep, and why",
     whatKeptBody:
-      "A small amount of technical information survives in anonymized form: security and error logs, and an internal record that a deletion took place. Both have your identity stripped out as part of the deletion itself, so neither can be traced back to you afterwards. We keep them briefly for troubleshooting and fraud prevention, as described in our Privacy Policy.",
+      "A small amount of technical information survives in anonymized form: security and error logs, and an internal record that a deletion took place. Both have your identity stripped out as part of the deletion itself, so neither can be traced back to you afterwards. We keep them briefly for troubleshooting and fraud prevention, as described in our Privacy Policy. If you connected Garmin to FitMesh directly, we also keep, for up to 7 days, the data needed to complete the revocation of FitMesh's access at Garmin: see Data held by other services below.",
     backupsTitle: "Backups",
     backupsBody:
       "FitMesh does not currently create or retain separate database backups. Our database provider may retain platform recovery copies for up to 7 days under its current backup cycle. After account deletion, any data remaining in those copies is not used by FitMesh for normal processing and expires with the provider's backup cycle.",
     backupsLinkLabel: "Read our Privacy Policy",
     externalTitle: "Data held by other services",
     externalBody:
-      "FitMesh reads data from directly connected sources (such as Health Connect, Apple Health, Suunto, or a Colmi smart ring over Bluetooth) and indirect sources synced through Health Connect or Apple Health (such as Garmin or Samsung Health). Deleting your FitMesh account only deletes the copy stored inside FitMesh. It does not delete, change, or disconnect anything in those other services. If you also want your data removed there, you need to do that separately, directly with each provider.",
+      "FitMesh reads data from directly connected sources (such as Health Connect, Apple Health, Suunto, or a Colmi smart ring over Bluetooth) and indirect sources synced through Health Connect or Apple Health (such as Garmin or Samsung Health). Deleting your FitMesh account only deletes the copy stored inside FitMesh. It does not delete or change your data in those other services. If you connected Garmin to FitMesh directly (not through Health Connect or Apple Health), when you ask to delete your account FitMesh stops importing your Garmin data and stops the regular renewal of its Garmin access; from then on it uses that access only to ask Garmin to revoke it. If Garmin does not respond, FitMesh retries automatically for up to 7 days. The data kept for this (your Garmin user ID and the encrypted access tokens, with no link to your FitMesh account) is deleted as soon as the revocation succeeds, and at the end of the 7 days even if it has not succeeded. You can also revoke FitMesh's access yourself at any time in Garmin Connect. If you also want your data removed from those other services, you need to do that separately, directly with each provider.",
     purchasesTitle: "Subscriptions and purchases",
     purchasesBody:
       "If you subscribed or bought FitMesh Pro through Google Play or the App Store, deleting your FitMesh account does not cancel that subscription and does not issue a refund. Apple and Google handle billing on their own systems. To cancel a subscription or request a refund, use your Google Play or App Store account settings directly.",
@@ -173,7 +193,7 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
       "Come eliminare definitivamente il tuo account FitMesh e i tuoi dati, dall'app o via email. Nessun login richiesto per iniziare.",
     kicker: "Account e dati",
     h1: "Elimina il tuo account FitMesh",
-    lastUpdated: "Ultimo aggiornamento: 14 luglio 2026",
+    lastUpdated: "Ultimo aggiornamento: 27 novembre 2026",
     intro:
       "FitMesh e' un'app pubblicata da Fosforonero (Fosforonero di Matteo Pizzi). Questa e' la pagina ufficiale per la cancellazione dell'account FitMesh, raggiungibile senza installare o aprire l'app, come richiesto da Google Play e dall'App Store.",
     toggleLabel: "English",
@@ -203,14 +223,14 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
     ],
     whatKeptTitle: "Cosa conserviamo, e perche'",
     whatKeptBody:
-      "Una piccola quantita' di informazioni tecniche sopravvive in forma anonima: log di sicurezza e di errore, e un record interno che attesta che una cancellazione ha avuto luogo. In entrambi i casi la tua identita' viene rimossa come parte della cancellazione stessa, quindi nessuno dei due puo' essere ricollegato a te in seguito. Li conserviamo brevemente per motivi di troubleshooting e prevenzione frodi, come descritto nella nostra Privacy Policy.",
+      "Una piccola quantita' di informazioni tecniche sopravvive in forma anonima: log di sicurezza e di errore, e un record interno che attesta che una cancellazione ha avuto luogo. In entrambi i casi la tua identita' viene rimossa come parte della cancellazione stessa, quindi nessuno dei due puo' essere ricollegato a te in seguito. Li conserviamo brevemente per motivi di troubleshooting e prevenzione frodi, come descritto nella nostra Privacy Policy. Se avevi collegato Garmin direttamente a FitMesh, conserviamo anche, per al massimo 7 giorni, i dati che servono a completare la revoca dell'accesso di FitMesh presso Garmin: vedi Dati presenti in altri servizi qui sotto.",
     backupsTitle: "Copie di sicurezza",
     backupsBody:
       "FitMesh non crea né conserva attualmente backup separati del database. Il nostro fornitore del database può conservare copie tecniche di ripristino della piattaforma per un massimo di 7 giorni, secondo il ciclo di backup attuale. Dopo la cancellazione dell'account, eventuali dati residui presenti in tali copie non vengono utilizzati da FitMesh per il trattamento ordinario e vengono eliminati alla scadenza del ciclo del fornitore.",
     backupsLinkLabel: "Leggi la nostra Privacy Policy",
     externalTitle: "Dati presenti in altri servizi",
     externalBody:
-      "FitMesh legge i dati da connessioni dirette (come Health Connect, Apple Health, Suunto o un anello smart Colmi via Bluetooth) e da sorgenti indirette sincronizzate tramite Health Connect o Apple Health (come Garmin o Samsung Health). Eliminare il tuo account FitMesh cancella solo la copia conservata dentro FitMesh. Non elimina, modifica o scollega nulla in quegli altri servizi. Se vuoi che i tuoi dati vengano rimossi anche li', devi farlo separatamente, direttamente con ciascun fornitore.",
+      "FitMesh legge i dati da connessioni dirette (come Health Connect, Apple Health, Suunto o un anello smart Colmi via Bluetooth) e da sorgenti indirette sincronizzate tramite Health Connect o Apple Health (come Garmin o Samsung Health). Eliminare il tuo account FitMesh cancella solo la copia conservata dentro FitMesh. Non elimina e non modifica i tuoi dati in quegli altri servizi. Se avevi collegato Garmin direttamente a FitMesh (non tramite Health Connect o Apple Health), quando chiedi di eliminare l'account FitMesh smette di importare i tuoi dati Garmin e smette di rinnovare regolarmente il proprio accesso a Garmin; da quel momento usa quell'accesso solo per chiedere a Garmin di revocarlo. Se Garmin non risponde, FitMesh riprova in automatico per al massimo 7 giorni. I dati tenuti per questo (il tuo ID utente Garmin e i token di accesso cifrati, senza alcun legame con il tuo account FitMesh) vengono cancellati appena la revoca riesce e, alla fine dei 7 giorni, anche se non e' riuscita. Puoi anche revocare tu stesso l'accesso di FitMesh in qualsiasi momento da Garmin Connect. Se vuoi che i tuoi dati vengano rimossi anche da quegli altri servizi, devi farlo separatamente, direttamente con ciascun fornitore.",
     purchasesTitle: "Abbonamenti e acquisti",
     purchasesBody:
       "Se ti sei abbonato o hai acquistato FitMesh Pro tramite Google Play o l'App Store, eliminare il tuo account FitMesh non annulla quell'abbonamento e non genera un rimborso. Apple e Google gestiscono la fatturazione sui propri sistemi. Per annullare un abbonamento o richiedere un rimborso, usa direttamente le impostazioni del tuo account Google Play o App Store.",
