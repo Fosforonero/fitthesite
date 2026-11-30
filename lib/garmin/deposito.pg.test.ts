@@ -7,9 +7,15 @@
  * compreso) viene rifiutato. Senza la variabile la suite e' SALTATA, e saltata non vuol
  * dire provata.
  *
- * Le chiamate passano da psql dentro il container con `set role service_role`:
- * si prova lo stesso DepositoSql di produzione con un esecutore diverso da
- * supabase-js (PostgREST non e' nel banco).
+ * Dal 30/11/2026 gira anche sul PostgreSQL 17 usa-e-getta dell'host creato da
+ * supabase/tests/garmin/prova-ingestione-pg-host.sh, con la stessa guardia
+ * stretta di ingestione e revoche (ingestione/banco-pg-host.ts: dichiarazione
+ * sincrona, poi identita' del server PRIMA di ogni altra query). Cosi' un solo
+ * banco esegue tutte e tre le suite pg Garmin.
+ *
+ * Le chiamate passano da psql (nel container o sul socket del banco host) con
+ * `set role service_role`: si prova lo stesso DepositoSql di produzione con un
+ * esecutore diverso da supabase-js (PostgREST non e' nel banco).
  */
 import { execFile } from "node:child_process";
 
@@ -17,20 +23,34 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { contrattoDeposito } from "./deposito.contratto";
 import { DepositoSql, type EsecutoreRpc } from "./deposito";
+import { bancoHostDichiarato, verificaIdentitaBancoHost } from "./ingestione/banco-pg-host";
 
 const CONTAINER = process.env.GARMIN01_PG_CONTAINER ?? "";
-const ATTIVO = /^pg-garmin0[12]-\d+$/.test(CONTAINER);
+const BANCO_HOST = bancoHostDichiarato(process.env);
+const ATTIVO = /^pg-garmin0[12]-\d+$/.test(CONTAINER) || BANCO_HOST !== null;
 
-function psql(sql: string[], ruolo = "service_role"): Promise<string> {
-  const args = ["exec", "-i", CONTAINER, "psql", "-U", "postgres", "-At", "-q", "-v", "ON_ERROR_STOP=1"];
+function psqlGrezzo(sql: string[], ruolo: string): Promise<string> {
+  const base = ["-At", "-q", "-X", "-v", "ON_ERROR_STOP=1"];
+  const args = BANCO_HOST
+    ? ["-h", BANCO_HOST.socket, "-p", BANCO_HOST.porta, "-U", "postgres", "-d", BANCO_HOST.db, ...base]
+    : ["exec", "-i", CONTAINER, "psql", "-U", "postgres", ...base];
   if (ruolo !== "postgres") args.push("-c", `set role ${ruolo}`);
   for (const s of sql) args.push("-c", s);
   return new Promise((ok, ko) => {
-    execFile("docker", args, { timeout: 20_000 }, (err, stdout, stderr) => {
+    execFile(BANCO_HOST ? "psql" : "docker", args, { timeout: 20_000 }, (err, stdout, stderr) => {
       if (err) ko(new Error(String(stderr || err.message).trim()));
       else ok(stdout.trim());
     });
   });
+}
+
+let identita: Promise<void> | null = null;
+async function psql(sql: string[], ruolo = "service_role"): Promise<string> {
+  if (BANCO_HOST) {
+    identita ??= verificaIdentitaBancoHost(BANCO_HOST, (q) => psqlGrezzo([q], "postgres"));
+    await identita;
+  }
+  return psqlGrezzo(sql, ruolo);
 }
 
 function letterale(v: unknown): string {
@@ -47,6 +67,27 @@ const esecutorePsql: EsecutoreRpc = async (fn, args) => {
   const out = await psql([`select public.${fn}(${lista})::text`]);
   return out === "" ? null : JSON.parse(out);
 };
+
+/**
+ * Le funzioni public.garmin_* create dalle quattro migrazioni Garmin, in ordine alfabetico (30/11/2026: 30).
+ * Una migrazione che ne aggiunge o ne toglie una aggiorna QUESTO elenco, nominandola.
+ */
+const FUNZIONI_GARMIN_PUBLIC = [
+  // 20261027100000_garmin_collegamento_diretto (14)
+  "garmin_cancellazioni_da_revocare", "garmin_conn_attiva", "garmin_conn_leggi", "garmin_permessi_aggiorna",
+  "garmin_rinnovo_acquisisci", "garmin_rinnovo_conferma", "garmin_rinnovo_rilascia", "garmin_scollega_esito",
+  "garmin_scollega_inizia", "garmin_token_leggi", "garmin_tx_annulla", "garmin_tx_avvia", "garmin_tx_callback",
+  "garmin_tx_reclama",
+  // 20261027180000_garmin_ingestione (6)
+  "garmin_dati_leggi", "garmin_ing_applica", "garmin_ing_fallisci", "garmin_ing_prendi", "garmin_ing_pulisci",
+  "garmin_ing_ricevi",
+  // 20261127120000_garmin_rinnovo_programmato (1)
+  "garmin_rinnovi_in_scadenza",
+  // 20261127200000_garmin_revoche_pendenti (9)
+  "garmin_revoca_apri", "garmin_revoca_chiudi", "garmin_revoca_prendi", "garmin_revoca_rinnovata",
+  "garmin_revoca_rinvia", "garmin_revoche_deregistrate", "garmin_revoche_perse_da_segnalare",
+  "garmin_revoche_scadute", "garmin_revoche_stato",
+].sort();
 
 async function nuovoUtente(): Promise<string> {
   const id = crypto.randomUUID();
@@ -65,7 +106,10 @@ describe.skipIf(!ATTIVO)("deposito SQL su container isolato", () => {
   });
 
   it("cataloghi: RLS attiva senza policy, nessun privilegio per anon/authenticated", async () => {
+    // Elenco ESPLICITO delle funzioni public.garmin_* attese, per nome: una funzione aggiunta, tolta o
+    // sovraccaricata (stesso nome due volte in pg_proc) rende rosso il confronto e dice QUALE.
     const r = await psql([`select json_build_object(
+      'fn_nomi', (select coalesce(json_agg(p.proname::text order by p.proname), '[]'::json) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'garmin\\_%'),
       'rls', (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='garmin_privato' and c.relkind='r'),
       'policy', (select count(*) from pg_policies where schemaname='garmin_privato'),
       'usage_anon', has_schema_privilege('anon','garmin_privato','USAGE'),
@@ -79,11 +123,13 @@ describe.skipIf(!ATTIVO)("deposito SQL su container isolato", () => {
       'fn_definer', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'garmin\\_%' and p.prosecdef),
       'acl_public', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where n.nspname='public' and p.proname like 'garmin\\_%' and a.grantee = 0)
     )::text`], "postgres");
-    const c = JSON.parse(r);
+    const { fn_nomi: nomi, ...c } = JSON.parse(r);
+    expect(nomi).toEqual(FUNZIONI_GARMIN_PUBLIC);
     expect(c).toEqual({
       rls: true, policy: 0, usage_anon: false, usage_auth: false, tab_anon: 0, tab_auth: 0,
-      // 14 dell'Incremento A + 6 dell'Incremento B (20261027180000) + 1 del rinnovo programmato (20261127120000).
-      fn_totali: 21, fn_anon: 0, fn_auth: 0, fn_service: 21, fn_definer: 0, acl_public: 0,
+      // Tutte le funzioni dell'elenco: eseguibili SOLO da service_role, nessuna SECURITY DEFINER, nessun EXECUTE a PUBLIC.
+      fn_totali: FUNZIONI_GARMIN_PUBLIC.length, fn_anon: 0, fn_auth: 0, fn_service: FUNZIONI_GARMIN_PUBLIC.length,
+      fn_definer: 0, acl_public: 0,
     });
   });
 

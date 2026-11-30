@@ -1,8 +1,18 @@
 #!/usr/bin/env bash
 # ============================================================================
 # Garmin: le quattro migrazioni (collegamento, ingestione, rinnovo programmato, revoche pendenti)
-# e lib/garmin/ingestione/ingestione.pg.test.ts + lib/garmin/revoche.pg.test.ts su un
-# PostgreSQL 17 USA-E-GETTA dell'host, senza Docker (27/11/2026).
+# e le TRE suite pg Garmin (lib/garmin/deposito.pg.test.ts 14, lib/garmin/revoche.pg.test.ts 17,
+# lib/garmin/ingestione/ingestione.pg.test.ts 31 = 62 test) su un PostgreSQL 17 USA-E-GETTA
+# dell'host, senza Docker (27/11/2026; deposito incluso dal 30/11/2026).
+#
+# Le tre suite condividono il database: vitest le esegue UNA ALLA VOLTA
+# (--no-file-parallelism). In parallelo la cascata GDPR delle revoche
+# (gdpr_process_deletions, globale come in produzione) cancellerebbe gli utenti
+# che il contratto del deposito segna da cancellare mentre il deposito li usa.
+#
+# GARMIN_PG_HOST_CORSE=N (1-5, default 1): N corse consecutive di vitest sullo
+# STESSO cluster, senza ricrearlo, per provare che le suite non dipendono da un
+# database vuoto (la seconda corsa trova le righe della prima).
 #
 # Stesso preambolo dei ruoli Supabase del gate di release
 # (supabase/tests/reset-pg17/00-preambolo-ruoli-supabase.sql) senza le due righe
@@ -17,9 +27,9 @@
 # NON sostituisce il gate PG17 di release (129 migrazioni, PostgREST assente
 # anche li'): prova cio' che dipende da Postgres e dalle funzioni garmin_*.
 #
-# Uso: bash supabase/tests/garmin/prova-ingestione-pg-host.sh [filtro-vitest]
-# Esce con l'exit di vitest; 2 = SALTATO (manca psql 17), 3 = banco non pronto,
-# 4 = vitest verde ma i rollback falliscono o lasciano resti.
+# Uso: [GARMIN_PG_HOST_CORSE=2] bash supabase/tests/garmin/prova-ingestione-pg-host.sh [filtro-vitest]
+# Esce con il primo exit non nullo di vitest; 2 = SALTATO (manca psql 17), 3 = banco non pronto
+# o GARMIN_PG_HOST_CORSE non valida, 4 = vitest verde ma i rollback falliscono o lasciano resti.
 # ============================================================================
 set -uo pipefail
 RADICE="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -28,6 +38,8 @@ for b in initdb pg_ctl psql; do
   command -v "$b" >/dev/null || { echo "SALTATO: $b non trovato nel PATH"; exit 2; }
 done
 case "$(psql --version)" in *" 17."*) ;; *) echo "SALTATO: serve psql 17 ($(psql --version))"; exit 2;; esac
+CORSE="${GARMIN_PG_HOST_CORSE:-1}"
+[[ "$CORSE" =~ ^[1-5]$ ]] || { echo "GARMIN_PG_HOST_CORSE non valida: $CORSE (ammesse 1-5)"; exit 3; }
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/garmin-pg.XXXXXX")"
 SOCK="$(mktemp -d /tmp/garsock.XXXXXX)"
@@ -80,9 +92,16 @@ done
 q -At -c "select 'tabelle_garmin_privato', count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='garmin_privato' and c.relkind='r'"
 
 cd "$RADICE" || exit 3
-GARMIN02_PG_HOST_SOCKET="$SOCK" GARMIN02_PG_HOST_PORT="$PORTA" GARMIN02_PG_HOST_DB="$DB" GARMIN02_PG_HOST_MARCA="$MARCA" \
-  ./node_modules/.bin/vitest run lib/garmin/ingestione/ingestione.pg.test.ts lib/garmin/revoche.pg.test.ts ${1:+-t "$1"}
-esito=$?
+esito=0
+for corsa in $(seq 1 "$CORSE"); do
+  echo "== corsa $corsa di $CORSE sullo stesso cluster (porta $PORTA)"
+  GARMIN02_PG_HOST_SOCKET="$SOCK" GARMIN02_PG_HOST_PORT="$PORTA" GARMIN02_PG_HOST_DB="$DB" GARMIN02_PG_HOST_MARCA="$MARCA" \
+    ./node_modules/.bin/vitest run --no-file-parallelism lib/garmin/deposito.pg.test.ts \
+    lib/garmin/revoche.pg.test.ts lib/garmin/ingestione/ingestione.pg.test.ts ${1:+-t "$1"}
+  e=$?
+  echo "vitest corsa $corsa exit $e"
+  [ "$esito" -eq 0 ] && esito=$e
+done
 echo "vitest exit $esito"
 
 # Revisione R2 (27/11 notte, la 20261027100000 cambia la forma di

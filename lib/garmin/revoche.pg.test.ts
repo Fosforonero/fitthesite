@@ -12,13 +12,26 @@
  * `gdpr_process_deletions` della migrazione 20260616065134 (24 ore). NON ha i
  * lock della 20260825130300 (servono le tabelle billing): non cambiano la
  * condizione delle 24 ore.
+ *
+ * Isolamento (30/11/2026). Il banco puo' essere riusato (seconda corsa sullo
+ * stesso cluster) e condiviso con le suite del deposito e dell'ingestione, che
+ * lasciano le loro righe. gdpr_process_deletions e garmin_revoche_scadute
+ * lavorano su TUTTE le righe, come in produzione, e i contatori di
+ * revoche_esiti sono aggregati per giorno, senza utente. Quindi:
+ *  - ogni corsa ha una marca (CORSA) negli utenti e negli account Garmin finti;
+ *    prima delle prove si tolgono le righe lasciate da corse precedenti di
+ *    QUESTA suite, dopo le prove quelle della corsa;
+ *  - dove la funzione di prodotto tocca anche righe altrui, la prova conta le
+ *    righe altrui davvero sparite e attende ESATTAMENTE quelle, piu' (o meno)
+ *    la riga della prova: la proprieta' provata resta la stessa, solo limitata
+ *    alle righe della corsa. Le suite girano una alla volta nello script.
  */
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GARMIN_REGISTRATION_URL } from "./config";
 import { casuale43 } from "./cripto";
@@ -87,13 +100,67 @@ let garmin: GarminFinto;
 let giu: boolean;
 let sd: DipendenzeRevoca;
 
+/** Marca della corsa: 8 cifre esadecimali, negli utenti e negli account Garmin finti di questa suite. */
+const CORSA = crypto.randomBytes(4).toString("hex");
+const PREFISSO_EMAIL = "revoche-";
+const PREFISSO_GARMIN = "garmin-revoche-";
+
 async function nuovoUtente(): Promise<string> {
   const id = crypto.randomUUID();
-  await sql1(`insert into auth.users (id, aud, role, email) values ('${id}', 'authenticated', 'authenticated', 'revoche-${id}@esempio.invalid')`);
+  await sql1(`insert into auth.users (id, aud, role, email) values ('${id}', 'authenticated', 'authenticated', '${PREFISSO_EMAIL}${CORSA}-${id}@esempio.invalid')`);
   await sql1(`insert into public.profiles (id) values ('${id}')`);
   return id;
 }
-const nuovoGarmin = () => `garmin-finto-${crypto.randomUUID()}`;
+const nuovoGarmin = () => `${PREFISSO_GARMIN}${CORSA}-${crypto.randomUUID()}`;
+
+/**
+ * Toglie le righe di questa suite: con `marca` solo quelle della corsa, senza tutte (corse precedenti,
+ * anche interrotte). Gli utenti si cancellano come in produzione (cascata su profili, consensi e
+ * connessioni); i log di audit dei loro passi del runbook prima, perche' restano con user_id nullo.
+ */
+async function pulisciSuite(marca?: string): Promise<void> {
+  const email = `${PREFISSO_EMAIL}${marca ? `${marca}-` : ""}%@esempio.invalid`;
+  const garmin = `${PREFISSO_GARMIN}${marca ? `${marca}-` : ""}%`;
+  await psql([
+    `delete from garmin_privato.revoche_pendenti where garmin_user_id like ${q(garmin)}`,
+    `delete from public.audit_logs where user_id in (select id from auth.users where email like ${q(email)})`,
+    `delete from auth.users where email like ${q(email)}`,
+  ], "postgres");
+}
+
+/**
+ * La cascata GDPR e' globale: cancella tutti gli utenti con la richiesta oltre le 24 ore, anche quelli
+ * di altre suite o corse (il contratto del deposito segna cancellazioni del 27/10/2026). In UNA sessione:
+ * si fotografano le connessioni con token degli ALTRI utenti, si esegue la cascata, si leggono la crescita
+ * di persa_in_cascata e quante di quelle connessioni altrui sono sparite.
+ */
+async function cascataGdpr(u: string): Promise<{ crescita: number; perseAltrui: number }> {
+  const contatore = "(select coalesce(sum(conteggio), 0) from garmin_privato.revoche_esiti where esito = 'persa_in_cascata')";
+  const righe = (await psql([
+    `create temp table altrui_con_token as select user_id from garmin_privato.connessioni where refresh_cifrato is not null and user_id <> '${u}'`,
+    `create temp table perse_prima as select ${contatore} as n`,
+    "select public.gdpr_process_deletions()",
+    `select json_build_object('crescita', ${contatore} - (select n from perse_prima),
+      'perseAltrui', (select count(*) from altrui_con_token a where not exists (select 1 from garmin_privato.connessioni c where c.user_id = a.user_id)))::text`,
+  ], "postgres")).split("\n");
+  return JSON.parse(righe[righe.length - 1]);
+}
+
+/**
+ * garmin_revoche_scadute e' globale: oltre alla riga della prova puo' chiudere righe altrui. Si
+ * fotografano le righe altrui, si chiama il deposito e si conta quante di quelle sono sparite.
+ */
+async function scaduteDelDeposito(ora: Date, g: string): Promise<{ chiuse: number; altruiSparite: number }> {
+  const altrui = (await sql1(`select coalesce(string_agg(id::text, ','), '') from garmin_privato.revoche_pendenti where garmin_user_id <> ${q(g)}`))
+    .split(",").filter(Boolean);
+  const chiuse = await dep.revocheScadute(ora);
+  const altruiSparite = altrui.length === 0 ? 0 : await num(`select count(*) from unnest(array[${altrui.map(q).join(",")}]::uuid[]) x(id)
+    where not exists (select 1 from garmin_privato.revoche_pendenti p where p.id = x.id)`);
+  return { chiuse, altruiSparite };
+}
+
+beforeAll(async () => { if (ATTIVO) await pulisciSuite(); });
+afterAll(async () => { if (ATTIVO) await pulisciSuite(CORSA); });
 const esito = (e: string) => num(`select coalesce(sum(conteggio), 0) from garmin_privato.revoche_esiti where esito = ${q(e)}`);
 const righeDi = (g: string) => num(`select count(*) from garmin_privato.revoche_pendenti where garmin_user_id = ${q(g)}`);
 
@@ -188,16 +255,17 @@ describe.skipIf(!ATTIVO)("coda: passaggio, cascata a 24 ore, Garmin che torna", 
       from garmin_privato.connessioni where user_id='${u}'`);
     expect(c).toBe("chiusa,true,true");
 
-    // Cascata: a 23 ore l'utente c'e' ancora, a 25 no; la riga resta.
-    const persePrima = await esito("persa_in_cascata");
-    await sql1("select public.gdpr_process_deletions()");
+    // Cascata: a 23 ore l'utente c'e' ancora, a 25 no; la riga resta. persa_in_cascata cresce SOLO delle
+    // connessioni altrui con token sparite nella stessa cascata: quella della prova non e' contata.
+    const a23 = await cascataGdpr(u);
     expect(await num(`select count(*) from auth.users where id='${u}'`)).toBe(1);
+    expect(a23.crescita).toBe(a23.perseAltrui);
     await sql1(`update public.privacy_consents set data_deletion_requested_at = now() - interval '25 hours' where user_id='${u}'`);
-    await sql1("select public.gdpr_process_deletions()");
+    const a25 = await cascataGdpr(u);
     expect(await num(`select count(*) from auth.users where id='${u}'`)).toBe(0);
     expect(await num(`select count(*) from garmin_privato.connessioni where user_id='${u}'`)).toBe(0);
     expect(await righeDi(g)).toBe(1);
-    expect(await esito("persa_in_cascata")).toBe(persePrima);
+    expect(a25.crescita).toBe(a25.perseAltrui);
 
     // Garmin torna dopo la cancellazione dell'account.
     giu = false;
@@ -251,12 +319,17 @@ describe.skipIf(!ATTIVO)("coda: passaggio, cascata a 24 ore, Garmin che torna", 
     giu = true;
     await revocaPerCancellazioneAccount(sd, u);
     const prima = await esito("esaurita");
+    // A 6 giorni la riga della prova resta, e il deposito chiude solo righe altrui (di solito nessuna).
     orologio.avanza(6 * 86_400);
-    expect(await dep.revocheScadute(orologio.ora())).toBe(0);
+    const a6 = await scaduteDelDeposito(orologio.ora(), g);
+    expect(await righeDi(g)).toBe(1);
+    expect(a6.chiuse).toBe(a6.altruiSparite);
+    // A 7 giorni scade: chiusa e contata, una in piu' delle altrui.
     orologio.avanza(86_400);
-    expect(await dep.revocheScadute(orologio.ora())).toBeGreaterThanOrEqual(1);
+    const a7 = await scaduteDelDeposito(orologio.ora(), g);
     expect(await righeDi(g)).toBe(0);
-    expect(await esito("esaurita")).toBe(prima + 1);
+    expect(a7.chiuse).toBe(a7.altruiSparite + 1);
+    expect(await esito("esaurita")).toBe(prima + a6.chiuse + a7.chiuse);
   });
 
   it("due esecuzioni concorrenti: la stessa riga la prende una sola", async () => {
