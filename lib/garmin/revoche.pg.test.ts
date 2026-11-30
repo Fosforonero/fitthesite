@@ -31,7 +31,7 @@ import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GARMIN_REGISTRATION_URL } from "./config";
 import { casuale43 } from "./cripto";
@@ -159,8 +159,16 @@ async function scaduteDelDeposito(ora: Date, g: string): Promise<{ chiuse: numbe
   return { chiuse, altruiSparite };
 }
 
-beforeAll(async () => { if (ATTIVO) await pulisciSuite(); });
-afterAll(async () => { if (ATTIVO) await pulisciSuite(CORSA); });
+// La pulizia delle corse precedenti si fa una volta, prima della prima prova, in un beforeEach e non
+// in un beforeAll: se il banco dichiarato non risponde, ogni prova risulta FALLITA (un beforeAll
+// fallito le farebbe contare come saltate).
+let pulizia: Promise<void> | null = null;
+beforeEach(async () => {
+  if (!ATTIVO) return;
+  pulizia ??= pulisciSuite();
+  await pulizia;
+});
+afterAll(async () => { if (ATTIVO && pulizia) await pulisciSuite(CORSA); });
 const esito = (e: string) => num(`select coalesce(sum(conteggio), 0) from garmin_privato.revoche_esiti where esito = ${q(e)}`);
 const righeDi = (g: string) => num(`select count(*) from garmin_privato.revoche_pendenti where garmin_user_id = ${q(g)}`);
 
