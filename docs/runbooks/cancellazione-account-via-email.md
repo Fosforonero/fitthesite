@@ -74,6 +74,8 @@ cancellazione.
    - Nessuna riga: niente Garmin diretto, vai al passo 6.
    - Lo schema `garmin_privato` non esiste: le migrazioni Garmin non sono
      ancora in produzione, vai al passo 6.
+   - Stato ancora `attiva` dopo il passo 3: il trigger non è scattato e le
+     importazioni Garmin non sono ferme. Non andare avanti: fermati e chiedi a Matteo.
 
 5. **Aspetta il cron orario `garmin-revoche`** (`/api/cron/garmin-revoche`,
    al minuto 7 di ogni ora, `vercel.json`). Dopo la prima esecuzione rifai la
@@ -107,7 +109,8 @@ cancellazione.
 8. **Risposta all'utente.** Conferma la cancellazione. Se aveva Garmin
    diretto: FitMesh ha chiesto a Garmin di revocare l'accesso e, se Garmin non
    ha risposto, riprova in automatico; i dati per la revoca si cancellano
-   entro 7 giorni dal passo 3. Può controllare o revocare da sé in Garmin
+   entro 7 giorni dalla registrazione della richiesta di cancellazione
+   (il passo 3). Può controllare o revocare da sé in Garmin
    Connect.
 
 ## Mai
