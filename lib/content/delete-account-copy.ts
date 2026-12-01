@@ -81,6 +81,23 @@
  * vera prima e dopo l'apertura pubblica di Garmin diretto. Fonte: en.
  * Derivato: it. Controllo nativo: non fatto. Pubblicabile solo con la voce
  * approvata da Matteo (SITE-WRITING 17).
+ *
+ * 1/12/2026 (193, Polar AccessLink, T12 da approvare;
+ * .claude/stato-lavoro/193/integrazioni-dirette/polar-privacy-sito.md):
+ * whatKeptPolarBody ed externalPolarBody, paragrafi separati perche' Polar ha
+ * un'altra ancora dei giorni. Fatti verificati nel codice del ramo:
+ *  - app: DELETE /api/v1/polar/connection con `cancellazione_account` prima di
+ *    delete_current_user (app polar_collegamento.dart);
+ *  - sito ed email: nessuna chiamata a Polar fino alla cascata da auth.users
+ *    (gdpr_process_deletions o cancellazione dell'operatore); il trigger della
+ *    migrazione 20261110130000 accoda polar_revoche_pendenti (user_id + token e
+ *    ID Polar cifrati, nessun dato di salute);
+ *  - cron giornaliero polar-revoche (vercel.json); voce cancellata a revoca
+ *    riuscita o non piu' possibile (401/403/404) e comunque dal tetto
+ *    POLITICA_REVOCHE_POLAR (141 ore + un giorno di cron < 7 giorni dalla
+ *    cancellazione dell'account), lib/polar/revoche.ts.
+ * Fonte: en. Derivato: it. Controllo nativo: non fatto. Pubblicabile solo con
+ * la voce approvata da Matteo (SITE-WRITING 17).
  */
 
 export type DeleteAccountCopy = {
@@ -106,11 +123,15 @@ export type DeleteAccountCopy = {
   whatDeletedItems: string[];
   whatKeptTitle: string;
   whatKeptBody: string;
+  /** 1/12/2026 (T12, Polar): paragrafo a se', dopo whatKeptBody. */
+  whatKeptPolarBody: string;
   backupsTitle: string;
   backupsBody: string;
   backupsLinkLabel: string;
   externalTitle: string;
   externalBody: string;
+  /** 1/12/2026 (T12, Polar): paragrafo a se', dopo externalBody. */
+  externalPolarBody: string;
   purchasesTitle: string;
   purchasesBody: string;
   timelineTitle: string;
@@ -161,6 +182,8 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
     whatKeptTitle: "What we keep, and why",
     whatKeptBody:
       "A small amount of technical information survives in anonymized form: security and error logs, and an internal record that a deletion took place. Both have your identity stripped out as part of the deletion itself, so neither can be traced back to you afterwards. We keep them briefly for troubleshooting and fraud prevention, as described in our Privacy Policy. If you connected Garmin to FitMesh directly, we also keep the data needed to complete the revocation of FitMesh's access at Garmin, and delete it within 7 days from when your deletion request is registered: see Data held by other services below.",
+    whatKeptPolarBody:
+      "If you connected Polar to FitMesh directly and the revocation of FitMesh's access at Polar has not succeeded by the time your account is deleted, we also keep the internal identifier of the deleted account and the encrypted access data needed to complete it. This is not anonymized, and we delete it within 7 days from when your account is deleted: see Data held by other services below.",
     backupsTitle: "Backups",
     backupsBody:
       "FitMesh does not currently create or retain separate database backups. Our database provider may retain platform recovery copies for up to 7 days under its current backup cycle. After account deletion, any data remaining in those copies is not used by FitMesh for normal processing and expires with the provider's backup cycle.",
@@ -168,6 +191,8 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
     externalTitle: "Data held by other services",
     externalBody:
       "FitMesh reads data from directly connected sources (such as Health Connect, Apple Health, Suunto, or a Colmi smart ring over Bluetooth) and indirect sources synced through Health Connect or Apple Health (such as Garmin or Samsung Health). Deleting your FitMesh account only deletes the copy stored inside FitMesh. It does not delete or change your data in those other services. If you connected Garmin to FitMesh directly (not through Health Connect or Apple Health), once your deletion request is registered (right away from the app or the web dashboard; after we verify your identity if you ask by email), FitMesh stops importing your Garmin data and stops the regular renewal of its Garmin access; from then on it uses that access only to ask Garmin to revoke it. If Garmin does not respond, FitMesh retries automatically for up to 7 days from when your deletion request is registered. The data kept for this (your Garmin user ID and the encrypted access tokens) is stored separately from your FitMesh account, which is then deleted: while the account still exists, your Garmin user ID can link this data back to the account; once the account is deleted, it no longer can. This data is deleted as soon as the revocation succeeds or is no longer needed or possible, and in any case within 7 days from when your deletion request is registered, even if it has not succeeded. You can also revoke FitMesh's access yourself at any time in Garmin Connect. If you also want your data removed from those other services, you need to do that separately, directly with each provider.",
+    externalPolarBody:
+      "If you connected Polar to FitMesh directly, deleting your account from the app immediately tries to have Polar revoke FitMesh's access to your Polar data; from the website or by email, the revocation starts when the account is actually deleted. To close the access sooner, disconnect Polar in the app. If Polar does not respond, FitMesh retries once a day. The data kept for this (the internal identifier of the deleted account, and the encrypted Polar access token and user ID) contains no health data and is deleted as soon as the revocation succeeds or is no longer possible, and in any case within 7 days from when your account is deleted, even if it has not succeeded. You can also revoke FitMesh's access yourself at any time from your Polar account.",
     purchasesTitle: "Subscriptions and purchases",
     purchasesBody:
       "If you subscribed or bought FitMesh Pro through Google Play or the App Store, deleting your FitMesh account does not cancel that subscription and does not issue a refund. Apple and Google handle billing on their own systems. To cancel a subscription or request a refund, use your Google Play or App Store account settings directly.",
@@ -233,6 +258,8 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
     whatKeptTitle: "Cosa conserviamo, e perche'",
     whatKeptBody:
       "Una piccola quantita' di informazioni tecniche sopravvive in forma anonima: log di sicurezza e di errore, e un record interno che attesta che una cancellazione ha avuto luogo. In entrambi i casi la tua identita' viene rimossa come parte della cancellazione stessa, quindi nessuno dei due puo' essere ricollegato a te in seguito. Li conserviamo brevemente per motivi di troubleshooting e prevenzione frodi, come descritto nella nostra Privacy Policy. Se avevi collegato Garmin direttamente a FitMesh, conserviamo anche i dati che servono a completare la revoca dell'accesso di FitMesh presso Garmin e li cancelliamo entro 7 giorni dalla registrazione della richiesta di cancellazione: vedi Dati presenti in altri servizi qui sotto.",
+    whatKeptPolarBody:
+      "Se avevi collegato Polar direttamente a FitMesh e la revoca dell'accesso di FitMesh presso Polar non e' ancora riuscita quando l'account viene cancellato, conserviamo anche l'identificativo interno dell'account cancellato e i dati di accesso cifrati che servono a completarla. Questi dati non sono in forma anonima e li cancelliamo entro 7 giorni dalla cancellazione dell'account: vedi Dati presenti in altri servizi qui sotto.",
     backupsTitle: "Copie di sicurezza",
     backupsBody:
       "FitMesh non crea né conserva attualmente backup separati del database. Il nostro fornitore del database può conservare copie tecniche di ripristino della piattaforma per un massimo di 7 giorni, secondo il ciclo di backup attuale. Dopo la cancellazione dell'account, eventuali dati residui presenti in tali copie non vengono utilizzati da FitMesh per il trattamento ordinario e vengono eliminati alla scadenza del ciclo del fornitore.",
@@ -240,6 +267,8 @@ export const DELETE_ACCOUNT_COPY: { en: DeleteAccountCopy; it: DeleteAccountCopy
     externalTitle: "Dati presenti in altri servizi",
     externalBody:
       "FitMesh legge i dati da connessioni dirette (come Health Connect, Apple Health, Suunto o un anello smart Colmi via Bluetooth) e da sorgenti indirette sincronizzate tramite Health Connect o Apple Health (come Garmin o Samsung Health). Eliminare il tuo account FitMesh cancella solo la copia conservata dentro FitMesh. Non elimina e non modifica i tuoi dati in quegli altri servizi. Se avevi collegato Garmin direttamente a FitMesh (non tramite Health Connect o Apple Health), da quando la tua richiesta di cancellazione viene registrata (subito dall'app o dalla dashboard web; dopo la verifica della tua identita' se la chiedi via email) FitMesh smette di importare i tuoi dati Garmin e smette di rinnovare regolarmente il proprio accesso a Garmin; da allora usa quell'accesso solo per chiedere a Garmin di revocarlo. Se Garmin non risponde, FitMesh riprova in automatico per al massimo 7 giorni dalla registrazione della richiesta di cancellazione. I dati tenuti per questo (il tuo ID utente Garmin e i token di accesso cifrati) sono conservati separatamente dal tuo account FitMesh, che viene poi cancellato: finche' l'account esiste, l'ID utente Garmin permette di ricollegarli all'account; dopo la cancellazione dell'account non e' piu' possibile. Vengono cancellati appena la revoca riesce o non e' piu' necessaria o possibile e, in ogni caso, entro 7 giorni dalla registrazione della richiesta di cancellazione, anche se non e' riuscita. Puoi anche revocare tu stesso l'accesso di FitMesh in qualsiasi momento da Garmin Connect. Se vuoi che i tuoi dati vengano rimossi anche da quegli altri servizi, devi farlo separatamente, direttamente con ciascun fornitore.",
+    externalPolarBody:
+      "Se avevi collegato Polar direttamente a FitMesh, la cancellazione dall'app prova subito a far revocare da Polar l'accesso di FitMesh ai tuoi dati Polar; dal sito o via email la revoca parte quando l'account viene effettivamente cancellato. Per chiudere prima l'accesso, scollega Polar dall'app. Se Polar non risponde, FitMesh riprova una volta al giorno. I dati tenuti per questo (l'identificativo interno dell'account cancellato, il token di accesso e l'ID utente Polar cifrati) non contengono dati di salute e si cancellano appena la revoca riesce o non e' piu' possibile e, in ogni caso, entro 7 giorni dalla cancellazione dell'account, anche se non e' riuscita. Puoi anche revocare tu stesso l'accesso di FitMesh in qualsiasi momento dal tuo account Polar.",
     purchasesTitle: "Abbonamenti e acquisti",
     purchasesBody:
       "Se ti sei abbonato o hai acquistato FitMesh Pro tramite Google Play o l'App Store, eliminare il tuo account FitMesh non annulla quell'abbonamento e non genera un rimborso. Apple e Google gestiscono la fatturazione sui propri sistemi. Per annullare un abbonamento o richiedere un rimborso, usa direttamente le impostazioni del tuo account Google Play o App Store.",

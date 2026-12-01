@@ -97,6 +97,7 @@ export function DeleteAccountView({ consentLabels }: { consentLabels: Record<"en
 
         <Section title={t.whatKeptTitle}>
           <p>{t.whatKeptBody}</p>
+          <p>{t.whatKeptPolarBody}</p>
         </Section>
 
         <Section title={t.backupsTitle}>
@@ -111,6 +112,7 @@ export function DeleteAccountView({ consentLabels }: { consentLabels: Record<"en
 
         <Section title={t.externalTitle}>
           <p>{t.externalBody}</p>
+          <p>{t.externalPolarBody}</p>
         </Section>
 
         <Section title={t.purchasesTitle}>

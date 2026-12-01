@@ -5,6 +5,7 @@ import { LegalPage, Section, List, Callout } from "@/components/legal/LegalLayou
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { LegalJsonLd } from "@/components/seo/LegalJsonLd";
 import { TraderIdentity } from "@/components/legal/TraderIdentity";
+import { PRIVACY_POLAR } from "@/lib/content/privacy-polar-copy";
 
 const SITE_URL = "https://www.fitmesh.fit";
 /**
@@ -195,6 +196,9 @@ function PrivacyIT() {
           <strong>Huawei Health Service Kit (integrazione Android opzionale in sola lettura):</strong>{" "}
           quando colleghi Huawei Health su Android (versione 3.12.0), l'app richiede esclusivamente i quattro permessi di sola lettura <code>step.read</code> (passi), <code>activityrecord.read</code> (allenamenti), <code>heartrate.read</code> (frequenza cardiaca intraday) e <code>sleep.read</code> (sonno). Nessun permesso di scrittura, nessuna lettura delle calorie continue né della saturazione di ossigeno (SpO₂) è richiesta. I dati importati sono usati unicamente per la visualizzazione fitness personale (nessun fine medico, pubblicitario o di vendita) e vengono conservati solo localmente sul dispositivo (cloud salute disabilitato nella 3.12.0). Puoi scollegare Huawei Health in qualsiasi momento da Fonti in FitMesh Sync (cancellando i dati locali sincronizzati da Huawei) e revocare i consensi nelle impostazioni di Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>{PRIVACY_POLAR.it.s3Titolo}</strong>{" "}{PRIVACY_POLAR.it.s3}
+        </p>
       </Section>
 
       <Section title="4. Come utilizziamo i dati">
@@ -210,6 +214,7 @@ function PrivacyIT() {
           // (TRANSLATIONS 6): non fatto. Pubblicabile solo con la voce approvata da Matteo
           // (SITE-WRITING 17). Fatti nel codice: lib/garmin/revoche.ts, migrazione 20261127200000.
           ["Revoca dell'accesso Garmin (se avevi collegato Garmin direttamente a FitMesh)", "completare la revoca dell'accesso di FitMesh ai tuoi dati Garmin dopo la richiesta di cancellazione dell'account (dettagli nella sezione 7)"],
+          PRIVACY_POLAR.it.s4,
         ]} />
         <p className="text-text-primary font-medium">
           Non vendiamo, non condividiamo e non utilizziamo i tuoi dati per pubblicità o marketing.
@@ -249,6 +254,7 @@ function PrivacyIT() {
           ["Google Sign-In (Google LLC, USA)", "autenticazione opzionale tramite account Google. Trasferimento basato su SCC + DPF"],
           ["Firebase Installations (Google LLC, USA)", "identificativo tecnico dell'installazione, usato da Crashlytics e dalle notifiche. Il fornitore lo dichiara come dato diagnostico"],
           ["OpenStreetMap Foundation (Regno Unito)", "quando apri la mappa di un allenamento, l'app scarica i riquadri della mappa dai loro server: la richiesta rivela la zona che stai guardando. Il percorso registrato NON viene mai inviato: resta sul dispositivo"],
+          PRIVACY_POLAR.it.s6,
         ]} />
         <p>
           Prima di trasferire dati verso gli USA abbiamo valutato il rischio (Transfer Impact
@@ -279,6 +285,7 @@ function PrivacyIT() {
           // («dalla registrazione della richiesta di cancellazione»: la scadenza della coda parte
           // da li', anche per sito ed email); «smette di importare» come in /delete-account.
           ["Dati per la revoca dell'accesso Garmin (se avevi collegato Garmin direttamente a FitMesh)", `quando la tua richiesta di cancellazione dell'account viene registrata (subito dall'app o dal sito; dopo la verifica della tua identità se la chiedi via email), FitMesh smette di importare i tuoi dati Garmin e chiede a Garmin di revocare l'accesso di FitMesh a quei dati. Solo per completare questa revoca conserva l'ID utente Garmin e i token di accesso cifrati, separati dal tuo account FitMesh, che viene poi cancellato: finché l'account esiste, l'ID utente Garmin permette di ricollegare questi dati all'account; dopo la cancellazione dell'account non è più possibile. Se Garmin non risponde, FitMesh riprova in automatico per al massimo 7 giorni dalla registrazione della richiesta di cancellazione. Questi dati si cancellano appena la revoca riesce, oppure appena risulta non più necessaria o non più possibile; in ogni caso si cancellano entro 7 giorni dalla registrazione della richiesta di cancellazione, anche se la revoca non è riuscita. Base giuridica: ${BASE_GIURIDICA_REVOCA_GARMIN.it}`],
+          PRIVACY_POLAR.it.s7,
         ]} />
       </Section>
 
@@ -320,6 +327,7 @@ function PrivacyIT() {
           ["Opporsi", "opporti al trattamento per motivi legittimi"],
           ["Revocare il consenso", "disabilitare i permessi di accesso ai dati di salute in qualsiasi momento (la revoca non pregiudica la liceità del trattamento svolto prima della revoca)"],
         ]} />
+        <p><strong>{PRIVACY_POLAR.it.s10Titolo}</strong>{" "}{PRIVACY_POLAR.it.s10}</p>
         <p>
           Puoi esercitare in autonomia i diritti di portabilità (export dati) e di cancellazione
           direttamente dall'area utente. Per gli altri diritti, o se preferisci, scrivici a{" "}
@@ -349,6 +357,7 @@ function PrivacyIT() {
           ["Google LLC (Google Sign-In, opzionale)", "autenticazione OAuth (USA), DPA + SCC + DPF"],
           ["Google LLC (Google Play Billing)", "gestione acquisti in-app, soggetto a Google Play Terms"],
           ["Google Analytics 4 (solo sito web, opt-in)", "statistiche di utilizzo del sito, raccolte solo dopo il consenso esplicito nel banner dei cookie; la scelta si cambia da «Preferenze cookie»"],
+          PRIVACY_POLAR.it.s11,
         ]} />
         <p>
           Maggiori dettagli sui cookie del sito web nella nostra{" "}
@@ -453,6 +462,9 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           <strong>Huawei Health Service Kit (optional read-only Android integration):</strong>{" "}
           when you connect Huawei Health on Android (version 3.12.0), the app requests exclusively the four read-only permissions <code>step.read</code> (steps), <code>activityrecord.read</code> (workouts), <code>heartrate.read</code> (intraday heart rate), and <code>sleep.read</code> (sleep). No write permissions, no continuous calories, and no oxygen saturation (SpO₂) are requested. Imported metrics are used solely for personal fitness display inside FitMesh Sync (non-medical, never sold, never used for advertising) and are stored locally on your device only (remote health cloud sync is disabled in 3.12.0). You can disconnect Huawei Health at any time from Sources in FitMesh Sync (clearing local Huawei-synced data) and revoke consent in Huawei Health / HMS Core settings.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>{PRIVACY_POLAR.en.s3Titolo}</strong>{" "}{PRIVACY_POLAR.en.s3}
+        </p>
       </Section>
 
       <Section title="4. How we use the data">
@@ -464,6 +476,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Notifications", "deliver configurable reminders (e.g. sync nudges) via Firebase Cloud Messaging"],
           ["Stability", "diagnose app crashes and errors via Firebase Crashlytics"],
           ["Garmin access revocation (if you had connected Garmin to FitMesh directly)", "complete the revocation of FitMesh's access to your Garmin data after you ask to delete your account (details in section 7)"],
+          PRIVACY_POLAR.en.s4,
         ]} />
         <p className="text-text-primary font-medium">
           We never sell, share or use your data for advertising or marketing.
@@ -501,6 +514,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Google Sign-In (Google LLC, US)", "optional authentication via Google account. Transfer governed by SCC + DPF"],
           ["Firebase Installations (Google LLC, US)", "technical installation identifier used by Crashlytics and notifications. The provider declares it as diagnostic data"],
           ["OpenStreetMap Foundation (United Kingdom)", "when you open a workout map, the app downloads map tiles from their servers: the request reveals the area you are viewing. The recorded route is NEVER sent: it stays on the device"],
+          PRIVACY_POLAR.en.s6,
         ]} />
         <p>
           Before transferring data to the US we performed a Transfer Impact Assessment: data
@@ -518,6 +532,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Database backups", "FitMesh does not currently create or retain separate database backups. The database provider may retain platform recovery copies for up to 7 days. Any data remaining in those copies after account deletion is not used by FitMesh for normal processing and expires with the provider's backup cycle"],
           ["Beta signup data", "kept until public launch, then anonymized or deleted"],
           ["Garmin access revocation data (if you had connected Garmin to FitMesh directly)", `once your account deletion request is registered (right away from the app or the website; after we verify your identity if you ask by email), FitMesh stops importing your Garmin data and asks Garmin to revoke FitMesh's access to that data. Only to complete this revocation, FitMesh keeps your Garmin user ID and the encrypted access tokens, stored separately from your FitMesh account, which is then deleted: while the account still exists, your Garmin user ID can link this data back to the account; once the account is deleted, it no longer can. If Garmin does not respond, FitMesh retries automatically for up to 7 days from when your deletion request is registered. This data is deleted as soon as the revocation succeeds, or as soon as it is no longer needed or no longer possible; in any case it is deleted within 7 days from when your deletion request is registered, even if the revocation has not succeeded. Legal basis: ${BASE_GIURIDICA_REVOCA_GARMIN.en}`],
+          PRIVACY_POLAR.en.s7,
         ]} />
       </Section>
 
@@ -559,6 +574,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Object", "object to processing for legitimate reasons"],
           ["Withdraw consent", "disable health-data permissions at any time (withdrawal does not affect the lawfulness of processing before withdrawal)"],
         ]} />
+        <p><strong>{PRIVACY_POLAR.en.s10Titolo}</strong>{" "}{PRIVACY_POLAR.en.s10}</p>
         <p>
           You can exercise the portability (data export) and deletion rights yourself directly from
           the user area. For the other rights, or if you prefer, email us at{" "}
@@ -588,6 +604,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Google LLC (Google Sign-In, optional)", "OAuth authentication (US), DPA + SCC + DPF"],
           ["Google LLC (Google Play Billing)", "in-app purchase handling, subject to Google Play Terms"],
           ["Google Analytics 4 (website only, opt-in)", `website usage statistics, collected only after explicit consent in the cookie banner; you can change the choice from “${labels.preferences}”`],
+          PRIVACY_POLAR.en.s11,
         ]} />
         <p>
           More website-cookie details in our{" "}
@@ -690,6 +707,9 @@ function PrivacyES() {
           <strong>Huawei Health Service Kit (integración Android opcional de solo lectura):</strong>{" "}
           cuando conectas Huawei Health en Android (versión 3.12.0), la app solicita únicamente los cuatro permisos de solo lectura <code>step.read</code> (pasos), <code>activityrecord.read</code> (entrenamientos), <code>heartrate.read</code> (frecuencia cardíaca intradía) y <code>sleep.read</code> (sueño). No se solicitan permisos de escritura, calorías continuas ni saturación de oxígeno (SpO₂). Los datos importados se utilizan exclusivamente para mostrar tus métricas personales de fitness en FitMesh Sync (sin fines médicos, de venta ni publicitarios) y se almacenan solo localmente en tu dispositivo (la nube de salud está desactivada en la 3.12.0). Puedes desconectar Huawei Health en cualquier momento desde Fuentes en FitMesh Sync (eliminando los datos locales de Huawei) y revocar el acceso en los ajustes de Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>{PRIVACY_POLAR.es.s3Titolo}</strong>{" "}{PRIVACY_POLAR.es.s3}
+        </p>
       </Section>
 
       <Section title="4. Cómo utilizamos los datos">
@@ -701,6 +721,7 @@ function PrivacyES() {
           ["Notificaciones", "enviarte recordatorios configurables (p. ej., avisos de sincronización) mediante Firebase Cloud Messaging"],
           ["Estabilidad", "diagnosticar fallos y errores de la app mediante Firebase Crashlytics"],
           ["Revocación del acceso a Garmin (si habías conectado Garmin directamente a FitMesh)", "completar la revocación del acceso de FitMesh a tus datos de Garmin después de que solicites eliminar tu cuenta (detalles en la sección 7)"],
+          PRIVACY_POLAR.es.s4,
         ]} />
         <p className="text-text-primary font-medium">
           No vendemos, compartimos ni utilizamos tus datos con fines publicitarios o de marketing.
@@ -740,6 +761,7 @@ function PrivacyES() {
           ["Google Sign-In (Google LLC, EE. UU.)", "autenticación opcional mediante cuenta de Google. Transferencia basada en CCT + DPF"],
           ["Firebase Installations (Google LLC, EE. UU.)", "identificador técnico de la instalación, usado por Crashlytics y las notificaciones. El proveedor lo declara como dato de diagnóstico"],
           ["OpenStreetMap Foundation (Reino Unido)", "cuando abres el mapa de un entrenamiento, la app descarga los mosaicos del mapa de sus servidores: la solicitud revela la zona que estás viendo. La ruta registrada NUNCA se envía: permanece en el dispositivo"],
+          PRIVACY_POLAR.es.s6,
         ]} />
         <p>
           Antes de transferir datos a EE. UU. realizamos una Evaluación de Impacto de la
@@ -758,6 +780,7 @@ function PrivacyES() {
           ["Copias de seguridad de la base de datos", "FitMesh no crea ni conserva actualmente copias de seguridad de la base de datos independientes. El proveedor de la base de datos puede conservar copias técnicas de recuperación de la plataforma durante un máximo de 7 días. Los datos que puedan quedar en esas copias tras la eliminación de la cuenta no se utilizan para el tratamiento habitual y caducan con el ciclo de copias de seguridad del proveedor"],
           ["Datos de registro beta", "conservados hasta el lanzamiento público y, después, anonimizados o eliminados"],
           ["Datos para revocar el acceso a Garmin (si habías conectado Garmin directamente a FitMesh)", `cuando se registra tu solicitud de eliminación de la cuenta (enseguida desde la app o desde el sitio web; después de verificar tu identidad si la pides por correo electrónico), FitMesh deja de importar tus datos de Garmin y pide a Garmin que revoque el acceso de FitMesh a esos datos. Solo para completar esta revocación, FitMesh conserva tu ID de usuario de Garmin y los tokens de acceso cifrados, guardados por separado de tu cuenta de FitMesh, que después se elimina: mientras la cuenta existe, tu ID de usuario de Garmin permite volver a vincular estos datos con la cuenta; una vez eliminada la cuenta, ya no es posible. Si Garmin no responde, FitMesh lo vuelve a intentar automáticamente durante un máximo de 7 días desde el registro de tu solicitud de eliminación. Estos datos se eliminan en cuanto la revocación tiene éxito, o en cuanto deja de ser necesaria o de ser posible; en cualquier caso se eliminan en un plazo de 7 días desde el registro de tu solicitud de eliminación, aunque la revocación no haya tenido éxito. Base jurídica: ${BASE_GIURIDICA_REVOCA_GARMIN.es}`],
+          PRIVACY_POLAR.es.s7,
         ]} />
       </Section>
 
@@ -799,6 +822,7 @@ function PrivacyES() {
           ["Oponerte", "oponerte al tratamiento por motivos legítimos"],
           ["Retirar el consentimiento", "deshabilitar los permisos de acceso a los datos de salud en cualquier momento (la retirada no afecta a la licitud del tratamiento realizado antes de la misma)"],
         ]} />
+        <p><strong>{PRIVACY_POLAR.es.s10Titolo}</strong>{" "}{PRIVACY_POLAR.es.s10}</p>
         <p>
           Puedes ejercer por ti mismo los derechos de portabilidad (exportación de datos) y de
           supresión directamente desde el área de usuario. Para los demás derechos, o si lo
@@ -824,6 +848,7 @@ function PrivacyES() {
           ["Google LLC (Google Sign-In, opcional)", "autenticación OAuth (EE. UU.), DPA + CCT + DPF"],
           ["Google LLC (Google Play Billing)", "gestión de compras en la app, sujeto a los Términos de Google Play"],
           ["Google Analytics 4 (solo sitio web, opt-in)", "estadísticas de uso del sitio, que se recogen solo tras el consentimiento explícito en el banner de cookies; puedes cambiar la elección desde «Preferencias de cookies»"],
+          PRIVACY_POLAR.es.s11,
         ]} />
         <p>
           Más detalles sobre las cookies del sitio web en nuestra{" "}
@@ -932,6 +957,9 @@ function PrivacyDE() {
           <strong>Huawei Health Service Kit (optionale Android-Nur-Lese-Integration):</strong>{" "}
           wenn Sie Huawei Health auf Android (Version 3.12.0) verbinden, fordert die App ausschließlich die vier Nur-Lese-Berechtigungen <code>step.read</code> (Schritte), <code>activityrecord.read</code> (Trainings), <code>heartrate.read</code> (Intraday-Herzfrequenz) und <code>sleep.read</code> (Schlaf) an. Es werden keine Schreibrechte, keine kontinuierlichen Kalorien und keine Sauerstoffsättigung (SpO₂) angefordert. Die importierten Werte dienen ausschließlich Ihrer persönlichen Fitness-Anzeige in FitMesh Sync (kein medizinischer Zweck, kein Verkauf, keine Werbung) und bleiben lokal auf Ihrem Gerät gespeichert (Gesundheits-Cloud in 3.12.0 deaktiviert). Sie können Huawei Health jederzeit unter Quellen in FitMesh Sync trennen (wodurch lokale Huawei-Daten gelöscht werden) und die Einwilligung in den Einstellungen von Huawei Health / HMS Core widerrufen.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>{PRIVACY_POLAR.de.s3Titolo}</strong>{" "}{PRIVACY_POLAR.de.s3}
+        </p>
       </Section>
 
       <Section title="4. Verwendung der Daten">
@@ -943,6 +971,7 @@ function PrivacyDE() {
           ["Benachrichtigungen", "Versand konfigurierbarer Erinnerungen (z. B. Sync-Hinweise) über Firebase Cloud Messaging"],
           ["Stabilität", "App-Abstürze und Fehler über Firebase Crashlytics diagnostizieren"],
           ["Widerruf des Garmin-Zugriffs (falls Sie Garmin direkt mit FitMesh verbunden hatten)", "Abschluss des Widerrufs des Zugriffs von FitMesh auf Ihre Garmin-Daten, nachdem Sie die Löschung Ihres Kontos beantragt haben (Details in Abschnitt 7)"],
+          PRIVACY_POLAR.de.s4,
         ]} />
         <p className="text-text-primary font-medium">
           Wir verkaufen, teilen oder verwenden Ihre Daten nicht für Werbung oder Marketing.
@@ -982,6 +1011,7 @@ function PrivacyDE() {
           ["Google Sign-In (Google LLC, USA)", "optionale Authentifizierung über Google-Konto. Übermittlung auf Grundlage von SCC + DPF"],
           ["Firebase Installations (Google LLC, USA)", "technische Installationskennung, von Crashlytics und den Benachrichtigungen verwendet. Der Anbieter deklariert sie als Diagnosedaten"],
           ["OpenStreetMap Foundation (Vereinigtes Königreich)", "wenn du die Karte eines Trainings öffnest, lädt die App die Kartenkacheln von deren Servern: die Anfrage verrät den betrachteten Bereich. Die aufgezeichnete Route wird NIE gesendet: sie bleibt auf dem Gerät"],
+          PRIVACY_POLAR.de.s6,
         ]} />
         <p>
           Vor der Übermittlung von Daten in die USA haben wir eine Übertragungsfolgenabschätzung
@@ -1000,6 +1030,7 @@ function PrivacyDE() {
           ["Datenbank-Sicherungskopien", "FitMesh erstellt oder speichert derzeit keine eigenen Datenbank-Sicherungskopien. Der Datenbankanbieter kann technische Wiederherstellungskopien der Plattform bis zu 7 Tage lang aufbewahren. Verbleibende Daten in diesen Kopien werden nach der Kontolöschung nicht von FitMesh für die normale Verarbeitung genutzt und verfallen mit dem Sicherungszyklus des Anbieters"],
           ["Beta-Anmeldedaten", "bis zum öffentlichen Launch aufbewahrt, danach anonymisiert oder gelöscht"],
           ["Daten für den Widerruf des Garmin-Zugriffs (falls Sie Garmin direkt mit FitMesh verbunden hatten)", `sobald Ihr Antrag auf Löschung des Kontos erfasst ist (sofort über die App oder die Website; nach Prüfung Ihrer Identität, wenn Sie ihn per E-Mail stellen), beendet FitMesh den Import Ihrer Garmin-Daten und bittet Garmin, den Zugriff von FitMesh auf diese Daten zu widerrufen. Nur um diesen Widerruf abzuschließen, speichert FitMesh Ihre Garmin-Nutzer-ID und die verschlüsselten Zugriffstoken, getrennt von Ihrem FitMesh-Konto, das danach gelöscht wird: Solange das Konto besteht, lassen sich diese Daten über Ihre Garmin-Nutzer-ID wieder dem Konto zuordnen; nach der Löschung des Kontos ist das nicht mehr möglich. Antwortet Garmin nicht, versucht FitMesh es automatisch erneut, längstens bis 7 Tage nach der Erfassung Ihres Löschantrags. Diese Daten werden gelöscht, sobald der Widerruf erfolgreich ist oder sobald er nicht mehr nötig oder nicht mehr möglich ist; spätestens 7 Tage nach der Erfassung Ihres Löschantrags werden sie auch dann gelöscht, wenn der Widerruf nicht gelungen ist. Rechtsgrundlage: ${BASE_GIURIDICA_REVOCA_GARMIN.de}`],
+          PRIVACY_POLAR.de.s7,
         ]} />
       </Section>
 
@@ -1041,6 +1072,7 @@ function PrivacyDE() {
           ["Widerspruch", "der Verarbeitung aus legitimen Gründen zu widersprechen"],
           ["Widerruf der Einwilligung", "die Berechtigungen zum Zugriff auf Gesundheitsdaten jederzeit zu deaktivieren (der Widerruf berührt nicht die Rechtmäßigkeit der vor dem Widerruf erfolgten Verarbeitung)"],
         ]} />
+        <p><strong>{PRIVACY_POLAR.de.s10Titolo}</strong>{" "}{PRIVACY_POLAR.de.s10}</p>
         <p>
           Das Recht auf Datenübertragbarkeit (Datenexport) und auf Löschung können Sie direkt
           im Nutzerbereich selbst ausüben. Für die übrigen Rechte oder falls Sie es vorziehen,
@@ -1066,6 +1098,7 @@ function PrivacyDE() {
           ["Google LLC (Google Sign-In, optional)", "OAuth-Authentifizierung (USA), DPA + SCC + DPF"],
           ["Google LLC (Google Play Billing)", "Verwaltung von In-App-Käufen, unterliegt den Google Play-Nutzungsbedingungen"],
           ["Google Analytics 4 (nur Website, Opt-in)", "Nutzungsstatistiken der Website, die erst nach ausdrücklicher Einwilligung im Cookie-Banner erhoben werden; die Wahl lässt sich unter „Cookie-Einstellungen“ ändern"],
+          PRIVACY_POLAR.de.s11,
         ]} />
         <p>
           Weitere Details zu den Website-Cookies finden Sie in unserer{" "}
@@ -1175,6 +1208,9 @@ function PrivacyPT() {
           <strong>Huawei Health Service Kit (integração Android opcional somente leitura):</strong>{" "}
           ao conectar o Huawei Health no Android (versão 3.12.0), o app solicita exclusivamente as quatro permissões somente leitura <code>step.read</code> (passos), <code>activityrecord.read</code> (treinos), <code>heartrate.read</code> (frequência cardíaca intradia) e <code>sleep.read</code> (sono). Nenhuma permissão de escrita, calorias contínuas ou saturação de oxigênio (SpO₂) é solicitada. Os dados importados são usados apenas para exibição pessoal de fitness no FitMesh Sync (sem fins médicos, venda ou publicidade) e armazenados apenas localmente no seu dispositivo (nuvem de saúde desativada na 3.12.0). Você pode desconectar o Huawei Health a qualquer momento em Fontes no FitMesh Sync (removendo os dados locais da Huawei) e revogar as permissões nas configurações do Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>{PRIVACY_POLAR.pt.s3Titolo}</strong>{" "}{PRIVACY_POLAR.pt.s3}
+        </p>
       </Section>
 
       <Section title="4. Como usamos os dados">
@@ -1186,6 +1222,7 @@ function PrivacyPT() {
           ["Notificações", "enviar lembretes configuráveis (por exemplo, avisos de sincronização) via Firebase Cloud Messaging"],
           ["Estabilidade", "diagnosticar falhas e erros do app via Firebase Crashlytics"],
           ["Revogação do acesso à Garmin (se você tinha conectado a Garmin diretamente à FitMesh)", "concluir a revogação do acesso da FitMesh aos seus dados da Garmin depois que você pedir a exclusão da conta (detalhes na seção 7)"],
+          PRIVACY_POLAR.pt.s4,
         ]} />
         <p className="text-text-primary font-medium">
           Não vendemos, compartilhamos nem usamos seus dados para publicidade ou marketing.
@@ -1225,6 +1262,7 @@ function PrivacyPT() {
           ["Google Sign-In (Google LLC, EUA)", "autenticação opcional via conta Google. Transferência baseada em SCC + DPF"],
           ["Firebase Installations (Google LLC, EUA)", "identificador técnico da instalação, usado pelo Crashlytics e pelas notificações. O fornecedor declara-o como dado de diagnóstico"],
           ["OpenStreetMap Foundation (Reino Unido)", "quando abres o mapa de um treino, a app descarrega os mosaicos do mapa dos servidores deles: o pedido revela a zona que estás a ver. O percurso registado NUNCA é enviado: fica no dispositivo"],
+          PRIVACY_POLAR.pt.s6,
         ]} />
         <p>
           Antes de transferir dados para os EUA, realizamos uma Avaliação de Impacto da
@@ -1243,6 +1281,7 @@ function PrivacyPT() {
           ["Backups do banco de dados", "A FitMesh não cria nem mantém atualmente cópias de segurança separadas do banco de dados. O fornecedor do banco de dados pode manter cópias técnicas de recuperação da plataforma por até 7 dias. Os dados que permaneçam nessas cópias após a eliminação da conta não são utilizados pela FitMesh para o tratamento normal e expiram com o ciclo de backup do fornecedor"],
           ["Dados de cadastro beta", "mantidos até o lançamento público, depois anonimizados ou excluídos"],
           ["Dados para revogar o acesso à Garmin (se você tinha conectado a Garmin diretamente à FitMesh)", `quando o seu pedido de exclusão da conta é registrado (na hora pelo app ou pelo site; depois de verificarmos a sua identidade, se você pedir por e-mail), a FitMesh para de importar os seus dados da Garmin e pede à Garmin que revogue o acesso da FitMesh a esses dados. Somente para concluir essa revogação, a FitMesh guarda o seu ID de usuário da Garmin e os tokens de acesso criptografados, separados da sua conta FitMesh, que depois é excluída: enquanto a conta existe, o seu ID de usuário da Garmin permite vincular esses dados de novo à conta; depois da exclusão da conta, isso não é mais possível. Se a Garmin não responder, a FitMesh tenta de novo automaticamente por até 7 dias a partir do registro do seu pedido de exclusão. Esses dados são excluídos assim que a revogação dá certo, ou assim que ela deixa de ser necessária ou de ser possível; em qualquer caso, são excluídos em até 7 dias a partir do registro do seu pedido de exclusão, mesmo que a revogação não tenha dado certo. Base legal: ${BASE_GIURIDICA_REVOCA_GARMIN.pt}`],
+          PRIVACY_POLAR.pt.s7,
         ]} />
       </Section>
 
@@ -1284,6 +1323,7 @@ function PrivacyPT() {
           ["Oposição", "se opor ao tratamento por motivos legítimos"],
           ["Retirar o consentimento", "desativar as permissões de acesso a dados de saúde a qualquer momento (a retirada não afeta a licitude do tratamento realizado antes dela)"],
         ]} />
+        <p><strong>{PRIVACY_POLAR.pt.s10Titolo}</strong>{" "}{PRIVACY_POLAR.pt.s10}</p>
         <p>
           Você pode exercer por conta própria os direitos de portabilidade (exportação de dados)
           e exclusão diretamente na área do usuário. Para os demais direitos, ou se preferir,
@@ -1309,6 +1349,7 @@ function PrivacyPT() {
           ["Google LLC (Google Sign-In, opcional)", "autenticação OAuth (EUA), DPA + SCC + DPF"],
           ["Google LLC (Google Play Billing)", "gerenciamento de compras no app, sujeito aos Termos do Google Play"],
           ["Google Analytics 4 (somente site, opt-in)", "estatísticas de uso do site, coletadas somente após consentimento explícito no banner de cookies; a escolha pode ser alterada em “Preferências de cookies”"],
+          PRIVACY_POLAR.pt.s11,
         ]} />
         <p>
           Mais detalhes sobre os cookies do site em nossa{" "}
@@ -1417,6 +1458,9 @@ function PrivacyFR() {
           <strong>Huawei Health Service Kit (intégration Android optionnelle en lecture seule) :</strong>{" "}
           lorsque vous connectez Huawei Health sur Android (version 3.12.0), l'application demande exclusivement les quatre autorisations en lecture seule <code>step.read</code> (pas), <code>activityrecord.read</code> (séances d'entraînement), <code>heartrate.read</code> (fréquence cardiaque intrajournalière) et <code>sleep.read</code> (sommeil). Aucune autorisation d'écriture, de calories continues ni de saturation en oxygène (SpO₂) n'est demandée. Les données importées sont utilisées uniquement pour l'affichage fitness personnel dans FitMesh Sync (sans but médical, ni vente, ni publicité) et sont conservées uniquement localement sur votre appareil (le cloud santé est désactivé dans la 3.12.0). Vous pouvez déconnecter Huawei Health à tout moment depuis Sources dans FitMesh Sync (ce qui supprime les données locales Huawei) et révoquer l'accès dans les paramètres Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>{PRIVACY_POLAR.fr.s3Titolo}</strong>{" "}{PRIVACY_POLAR.fr.s3}
+        </p>
       </Section>
 
       <Section title="4. Utilisation des données">
@@ -1428,6 +1472,7 @@ function PrivacyFR() {
           ["Notifications", "envoyer des rappels configurables (par exemple, rappels de synchronisation) via Firebase Cloud Messaging"],
           ["Stabilité", "diagnostiquer les plantages et erreurs de l'application via Firebase Crashlytics"],
           ["Révocation de l'accès à Garmin (si vous aviez connecté Garmin directement à FitMesh)", "finaliser la révocation de l'accès de FitMesh à vos données Garmin après votre demande de suppression du compte (détails à la section 7)"],
+          PRIVACY_POLAR.fr.s4,
         ]} />
         <p className="text-text-primary font-medium">
           Nous ne vendons, ne partageons ni n'utilisons vos données à des fins publicitaires ou marketing.
@@ -1467,6 +1512,7 @@ function PrivacyFR() {
           ["Google Sign-In (Google LLC, États-Unis)", "authentification optionnelle via compte Google. Transfert encadré par CCT + DPF"],
           ["Firebase Installations (Google LLC, États-Unis)", "identifiant technique d'installation, utilisé par Crashlytics et les notifications. Le fournisseur le déclare comme donnée de diagnostic"],
           ["OpenStreetMap Foundation (Royaume-Uni)", "quand tu ouvres la carte d'une séance, l'app télécharge les tuiles depuis leurs serveurs : la requête révèle la zone que tu consultes. Le parcours enregistré n'est JAMAIS envoyé : il reste sur l'appareil"],
+          PRIVACY_POLAR.fr.s6,
         ]} />
         <p>
           Avant de transférer des données vers les États-Unis, nous avons réalisé une Évaluation
@@ -1485,6 +1531,7 @@ function PrivacyFR() {
           ["Sauvegardes de la base de données", "FitMesh ne crée ni ne conserve actuellement de sauvegardes distinctes de la base de données. Le fournisseur de la base de données peut conserver des copies techniques de récupération de la plateforme pendant un maximum de 7 jours. Les données éventuellement restantes dans ces copies après la suppression du compte ne sont pas utilisées par FitMesh pour le traitement normal et expirent avec le cycle de sauvegarde du fournisseur"],
           ["Données d'inscription bêta", "conservées jusqu'au lancement public, puis anonymisées ou supprimées"],
           ["Données pour la révocation de l'accès à Garmin (si vous aviez connecté Garmin directement à FitMesh)", `lorsque votre demande de suppression du compte est enregistrée (immédiatement depuis l'app ou le site web; après vérification de votre identité si vous la faites par e-mail), FitMesh cesse d'importer vos données Garmin et demande à Garmin de révoquer l'accès de FitMesh à ces données. Uniquement pour finaliser cette révocation, FitMesh conserve votre identifiant utilisateur Garmin et les jetons d'accès chiffrés, séparément de votre compte FitMesh, qui est ensuite supprimé: tant que le compte existe, votre identifiant utilisateur Garmin permet de relier à nouveau ces données au compte; une fois le compte supprimé, ce n'est plus possible. Si Garmin ne répond pas, FitMesh réessaie automatiquement pendant au maximum 7 jours à compter de l'enregistrement de votre demande de suppression. Ces données sont supprimées dès que la révocation réussit, ou dès qu'elle n'est plus nécessaire ou plus possible; dans tous les cas, elles sont supprimées dans un délai de 7 jours à compter de l'enregistrement de votre demande de suppression, même si la révocation n'a pas réussi. Base légale: ${BASE_GIURIDICA_REVOCA_GARMIN.fr}`],
+          PRIVACY_POLAR.fr.s7,
         ]} />
       </Section>
 
@@ -1526,6 +1573,7 @@ function PrivacyFR() {
           ["Opposition", "vous opposer au traitement pour des raisons légitimes"],
           ["Retrait du consentement", "désactiver les autorisations d'accès aux données de santé à tout moment (le retrait ne remet pas en cause la licéité du traitement effectué avant celui-ci)"],
         ]} />
+        <p><strong>{PRIVACY_POLAR.fr.s10Titolo}</strong>{" "}{PRIVACY_POLAR.fr.s10}</p>
         <p>
           Vous pouvez exercer vous-même les droits à la portabilité (export des données) et à
           l'effacement directement depuis l'espace utilisateur. Pour les autres droits, ou si vous
@@ -1551,6 +1599,7 @@ function PrivacyFR() {
           ["Google LLC (Google Sign-In, optionnel)", "authentification OAuth (États-Unis), DPA + CCT + DPF"],
           ["Google LLC (Google Play Billing)", "gestion des achats intégrés, soumis aux Conditions d'utilisation de Google Play"],
           ["Google Analytics 4 (site web uniquement, opt-in)", "statistiques d'utilisation du site, collectées uniquement après consentement explicite dans le bandeau des cookies ; le choix peut être modifié via « Paramètres des cookies »"],
+          PRIVACY_POLAR.fr.s11,
         ]} />
         <p>
           Plus de détails sur les cookies du site web dans notre{" "}
