@@ -129,4 +129,9 @@ export interface CodaRevoche {
   revocaChiusa(id: string): Promise<void>;
   /** Da riprovare: +1 tentativo, codice stabile dell'errore, mai testo di Polar. */
   revocaRinviata(voce: VoceRevoca, a: { adesso: Date; errore: string }): Promise<void>;
+  /**
+   * Tetto di durata (1/12/2026): cancella le voci create prima di `primaDi`,
+   * revocate o no. Restituisce quante ne ha cancellate.
+   */
+  cancellaRevocheScadute(primaDi: Date): Promise<number>;
 }

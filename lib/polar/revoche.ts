@@ -16,7 +16,13 @@
  *  - rete, limite, 5xx, risposta anomala: voce rinviata (+1 tentativo); su
  *    `limite` il giro si ferma;
  *  - testo cifrato che non si apre (chiave cambiata o configurata male): voce
- *    RINVIATA, mai cancellata: con la chiave giusta si potra' ancora revocare.
+ *    RINVIATA: con la chiave giusta si potra' ancora revocare, ma solo entro il
+ *    tetto di durata qui sotto.
+ *
+ * A fine giro (anche se il giro si e' fermato per il limite) si cancellano le
+ * voci piu' vecchie di POLITICA_REVOCHE_POLAR.durataMassimaS, revocate o no:
+ * `scadute` nei conti. Cosi' user_id e testi cifrati di un account cancellato
+ * non restano oltre i giorni dichiarati nell'informativa.
  *
  * Mai un token, un id Polar o un testo di Polar nei conti restituiti o nei log.
  */
@@ -30,9 +36,28 @@ export interface ContiRevoche {
   confermate: number;
   nonConfermabili: number;
   rinviate: number;
+  /** Voci cancellate dal tetto di durata, senza revoca confermata. */
+  scadute: number;
   /** true se il giro si e' fermato per il limite di richieste di Polar. */
   fermatoPerLimite: boolean;
 }
+
+/**
+ * Tetto di durata della coda (1/12/2026, CRITICO P4; polar.md §3 «coda senza
+ * tetto»). Una voce piu' vecchia di `durataMassimaS` si cancella a fine giro
+ * anche se la revoca non e' riuscita (dopo l'ultimo tentativo del giro, se il
+ * giro l'ha raggiunta). Il cron gira una volta al giorno (`vercel.json`,
+ * `30 3 * * *`): nel caso peggiore la voce compie la durata subito dopo un
+ * giro e si cancella al giro dopo, cioe' entro `durataMassimaS +
+ * intervalloCronS` = 141 + 24 = 165 ore, sotto i `giorniDichiarati` scritti
+ * nell'informativa (stessa cifra della coda Garmin), con 3 ore di margine per
+ * un cron in ritardo. Il test lo verifica leggendo `vercel.json`.
+ */
+export const POLITICA_REVOCHE_POLAR = {
+  giorniDichiarati: 7,
+  durataMassimaS: 141 * 3600,
+  intervalloCronS: 86_400,
+} as const;
 
 /** Al piu' tante voci per giro: il limite di Polar e' per client, non per utente. */
 export const REVOCHE_PER_GIRO = 50;
@@ -50,6 +75,7 @@ export async function svuotaRevoche(d: {
     confermate: 0,
     nonConfermabili: 0,
     rinviate: 0,
+    scadute: 0,
     fermatoPerLimite: false,
   };
   const portachiavi = { corrente: d.chiave, precedente: d.chiavePrecedente };
@@ -84,5 +110,8 @@ export async function svuotaRevoche(d: {
       break;
     }
   }
+  conti.scadute = await d.coda.cancellaRevocheScadute(
+    new Date(d.adesso().getTime() - POLITICA_REVOCHE_POLAR.durataMassimaS * 1000),
+  );
   return conti;
 }

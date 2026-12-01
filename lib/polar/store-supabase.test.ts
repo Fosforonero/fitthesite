@@ -19,6 +19,8 @@ function clienteFinto(righeTornate: unknown[]) {
       registro.push(r);
       const q = {
         update(corpo: unknown) { r.op = "update"; r.corpo = corpo; return q; },
+        delete() { r.op = "delete"; return q; },
+        lt(c: string, v: unknown) { r.filtri.push(["lt", c, v]); return q; },
         upsert(corpo: unknown) { r.op = "upsert"; r.corpo = corpo; return q; },
         eq(c: string, v: unknown) { r.filtri.push(["eq", c, v]); return q; },
         select(s: string) { r.select = s; return q; },
@@ -68,5 +70,22 @@ describe("StoreSupabase.aggiornaSeInvariata", () => {
     expect(c).toHaveProperty("token_cifrato", null);
     expect(c).toHaveProperty("stato", "non_collegato");
     expect(c).not.toHaveProperty("polar_user_id_cifrato");
+  });
+});
+
+describe("StoreSupabase.cancellaRevocheScadute (tetto di durata, 1/12)", () => {
+  it("una sola DELETE sulla coda, filtro creata_il < istante, RETURNING id; conta le righe tornate", async () => {
+    const { cliente, registro } = clienteFinto([{ id: "a" }, { id: "b" }]);
+    const s = new StoreSupabase(cliente);
+    const n = await s.cancellaRevocheScadute(new Date("2026-11-25T06:30:00Z"));
+    expect(n).toBe(2);
+    expect(registro).toHaveLength(1);
+    expect(registro[0]).toMatchObject({ tabella: "polar_revoche_pendenti", op: "delete", select: "id" });
+    expect(registro[0].filtri).toEqual([["lt", "creata_il", "2026-11-25T06:30:00.000Z"]]);
+  });
+
+  it("nessuna riga tornata: 0", async () => {
+    const { cliente } = clienteFinto([]);
+    expect(await new StoreSupabase(cliente).cancellaRevocheScadute(new Date())).toBe(0);
   });
 });

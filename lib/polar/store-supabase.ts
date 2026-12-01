@@ -361,4 +361,12 @@ export class StoreSupabase implements PolarStore, CodaRevoche {
         .eq("id", voce.id),
     );
   }
+
+  /** DELETE ... WHERE creata_il < $1 RETURNING id: tetto di durata della coda. */
+  async cancellaRevocheScadute(primaDi: Date): Promise<number> {
+    const d = await this.esegui<unknown[] | null>(
+      this.c.from("polar_revoche_pendenti").delete().lt("creata_il", iso(primaDi)).select("id"),
+    );
+    return Array.isArray(d) ? d.length : 0;
+  }
 }

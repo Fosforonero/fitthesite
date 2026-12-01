@@ -100,12 +100,22 @@ describe("cron delle revoche Polar: fail-closed sulla configurazione", () => {
   it("il flag del collegamento spento NON ferma le revoche (coda vuota: 200, zero chiamate)", async () => {
     vi.stubEnv("POLAR_DIRECT_ENABLED", "false");
     const vuoto = { data: [], error: null };
-    const q = { select: () => q, order: () => q, limit: () => Promise.resolve(vuoto) };
+    // 1/12: a fine giro anche la DELETE delle voci oltre il tetto di durata.
+    const filtri: Array<[string, string, unknown]> = [];
+    const q: Record<string, unknown> = {
+      select: () => q,
+      order: () => q,
+      limit: () => Promise.resolve(vuoto),
+      delete: () => { filtri.push(["delete", "", null]); return q; },
+      lt: (c: string, v: unknown) => { filtri.push(["lt", c, v]); return q; },
+      then: (ok: (v: typeof vuoto) => unknown) => Promise.resolve(vuoto).then(ok),
+    };
     creaAdmin.mockReturnValue({ from: () => q });
     const r = await GET(chiamata(`Bearer ${SEGRETO_CRON}`));
     expect(r.status).toBe(200);
-    expect(await r.json()).toMatchObject({ esaminate: 0 });
+    expect(await r.json()).toMatchObject({ esaminate: 0, scadute: 0 });
     expect(rete).not.toHaveBeenCalled();
+    expect(filtri.map(([op, c]) => `${op}:${c}`)).toEqual(["delete:", "lt:creata_il"]);
   });
 
   it("errore dell'archivio: 500 errore_interno, log solo con il codice", async () => {

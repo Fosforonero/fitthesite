@@ -51,7 +51,7 @@ export async function GET(req: Request): Promise<Response> {
     });
     console.log(
       `[polar] revoche: esaminate=${conti.esaminate} confermate=${conti.confermate} ` +
-        `non_confermabili=${conti.nonConfermabili} rinviate=${conti.rinviate}`,
+        `non_confermabili=${conti.nonConfermabili} rinviate=${conti.rinviate} scadute=${conti.scadute}`,
     );
     return json(200, { ...conti });
   } catch {

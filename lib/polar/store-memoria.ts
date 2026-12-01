@@ -28,7 +28,7 @@ export class StoreMemoria implements PolarStore, CodaRevoche {
   readonly connessioni = new Map<string, RigaConnessione>();
   readonly transazioni: Tx[] = [];
   /** Come la tabella polar_revoche_pendenti. */
-  readonly revoche: (VoceRevoca & { ultimoErrore: string | null; ultimoTentativoIl: Date | null })[] = [];
+  readonly revoche: (VoceRevoca & { ultimoErrore: string | null; ultimoTentativoIl: Date | null; creataIl: Date })[] = [];
   private prossimaRevoca = 1;
 
   async leggiConnessione(userId: string): Promise<RigaConnessione | null> {
@@ -76,6 +76,7 @@ export class StoreMemoria implements PolarStore, CodaRevoche {
       tentativi: 0,
       ultimoErrore: null,
       ultimoTentativoIl: null,
+      creataIl: new Date(),
     });
   }
   async revochePendenti(quante: number): Promise<VoceRevoca[]> {
@@ -97,6 +98,16 @@ export class StoreMemoria implements PolarStore, CodaRevoche {
     v.tentativi = voce.tentativi + 1;
     v.ultimoErrore = a.errore;
     v.ultimoTentativoIl = a.adesso;
+  }
+  async cancellaRevocheScadute(primaDi: Date): Promise<number> {
+    let n = 0;
+    for (let k = this.revoche.length - 1; k >= 0; k--) {
+      if (this.revoche[k].creataIl.getTime() < primaDi.getTime()) {
+        this.revoche.splice(k, 1);
+        n++;
+      }
+    }
+    return n;
   }
   async accountPolarUsatoDaAltri(accountRef: string, userId: string): Promise<boolean> {
     for (const r of this.connessioni.values()) {
