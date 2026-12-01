@@ -32,6 +32,7 @@ describe('Guida Connessione Salute Android (Support Health Connect)', () => {
     expect(metaIt.alternates?.languages).toEqual({
       it: 'https://www.fitmesh.fit/it/support/health-connect',
       en: 'https://www.fitmesh.fit/en/support/health-connect',
+      'x-default': 'https://www.fitmesh.fit/it/support/health-connect',
     });
     expect(metaIt.openGraph?.title).toBe(metaIt.title);
     expect(metaIt.openGraph?.description).toBe(metaIt.description);
@@ -50,6 +51,11 @@ describe('Guida Connessione Salute Android (Support Health Connect)', () => {
     const metaEn = await generateMetadata({ params: Promise.resolve({ locale: 'en' }) });
     expect(metaEn.title).toContain('Health Connect');
     expect(metaEn.alternates?.canonical).toBe('https://www.fitmesh.fit/en/support/health-connect');
+    expect(metaEn.alternates?.languages).toEqual({
+      it: 'https://www.fitmesh.fit/it/support/health-connect',
+      en: 'https://www.fitmesh.fit/en/support/health-connect',
+      'x-default': 'https://www.fitmesh.fit/it/support/health-connect',
+    });
     expect(metaEn.openGraph?.title).toBe(metaEn.title);
     expect(metaEn.openGraph?.description).toBe(metaEn.description);
     expect(metaEn.openGraph?.url).toBe('https://www.fitmesh.fit/en/support/health-connect');
