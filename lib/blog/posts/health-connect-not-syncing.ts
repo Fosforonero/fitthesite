@@ -347,6 +347,53 @@ export const post: BlogPost = {
     {
       type: "heading",
       level: 2,
+      locales: ["it", "en"],
+      text: {
+        it: "Samsung Health → Health Connect → app che legge: 3 controlli in ordine",
+        en: "Samsung Health → Health Connect → reader app: 3 checks in order",
+      },
+    },
+    {
+      type: "paragraph",
+      locales: ["it", "en"],
+      text: {
+        it: "Se i dati di Samsung Health non compaiono nell'app che legge da Health Connect (come FitMesh Sync o Google Health), segui il percorso in ordine: orologio → Samsung Health → Health Connect → app che legge. Un dato mancante in un passaggio non prova con certezza dove sia il guasto (ritardi di sincronizzazione, permessi o metriche non esportate possono sovrapporsi), ma controllare prima a monte evita di azzerare permessi che funzionano.",
+        en: "When Samsung Health data is missing from a reader app (such as FitMesh Sync or Google Health), check the chain in order: Watch → Samsung Health → Health Connect → reader app. A missing record at one step does not prove by itself where the fault lies (sync delays, permission scope, or unexported metrics can look similar), but checking upstream first avoids resetting working permissions.",
+      },
+    },
+    {
+      type: "list",
+      ordered: true,
+      locales: ["it", "en"],
+      items: {
+        it: [
+          "**Orologio → Samsung Health**: apri **Samsung Health** sul telefono e trascina verso il basso per aggiornare. Per risparmiare batteria, il Galaxy Watch aggiorna i dati soprattutto alla riconnessione o all'apertura dell'app (frequenza cardiaca continua e sonno possono arrivare in ritardo). Se oggi mancano ancora dati in Samsung Health, controlla Bluetooth e stato in Galaxy Wearable e attendi la fine del sync.",
+          "**Samsung Health → Health Connect**: apri **Samsung Health → Menu/Impostazioni → Health Connect** e verifica collegamento e permessi di scrittura per le metriche desiderate (Passi, Sonno, Frequenza cardiaca). Poi controlla **Health Connect → Dati e accesso** per verificare se compaiono record recenti scritti da **Samsung Health**; se mancano dopo un aggiornamento manuale, prova a disattivare e riattivare il collegamento (vedi **Fix 5**), tenendo conto che alcuni dati arrivano in ritardo o non vengono esportati.",
+          "**Health Connect → app che legge**: se in Health Connect vedi record recenti di **Samsung Health**, controlla **Health Connect → Autorizzazioni app → [app che legge]** e verifica i permessi di **Lettura** per le stesse metriche (oltre a eventuale accesso allo storico o in background). L'assenza nell'app può dipendere comunque anche da ritardi dell'app ricevente, filtri o tipi di dato non supportati. Per FitMesh Sync vedi la [guida Connessione Salute](/it/support/health-connect); per Google Health vedi [Google Health non si sincronizza](/it/blog/google-health-not-syncing).",
+        ],
+        en: [
+          "**Watch → Samsung Health**: open **Samsung Health** on your phone and pull down to refresh. To save battery, a Galaxy Watch syncs mainly on reconnection or when you open the app (continuous heart rate and sleep may arrive with a delay). If today's metrics are still missing inside Samsung Health, check Bluetooth and Galaxy Wearable connection status and let the watch sync complete.",
+          "**Samsung Health → Health Connect**: open **Samsung Health → Menu/Settings → Health Connect** and confirm the link and write permissions for the metrics you want (Steps, Sleep, Heart rate). Then check **Health Connect → Data and access** for recent records written by **Samsung Health**; if none appear after a manual refresh, toggle the link off and back on (see **Fix 5**), keeping in mind that some updates lag or are not exported.",
+          "**Health Connect → reader app**: if recent **Samsung Health** records appear inside Health Connect, open **Health Connect → App permissions → [reader app]** and check **Read** access for those same metrics (plus background or historical read access if offered). Missing data in the reader app can still stem from reader sync lag, filters, or unsupported metrics. For FitMesh Sync see the [Health Connect setup guide](/en/support/health-connect); for Google Health see [Google Health not syncing](/en/blog/google-health-not-syncing).",
+        ],
+      },
+    },
+    {
+      type: "callout",
+      variant: "info",
+      locales: ["it", "en"],
+      title: {
+        it: "Limiti da tenere presenti",
+        en: "Limits to keep in mind",
+      },
+      body: {
+        it: "Samsung Health non garantisce un intervallo fisso di scrittura e non esporta tutti i punteggi proprietari (come Energy Score). Per lo storico, la [documentazione Android Health Connect](https://developer.android.com/health-and-fitness/health-connect/aggregate-data?hl=en) chiarisce che per impostazione predefinita un'app legge fino a 30 giorni a ritroso dalla prima concessione del permesso all'app (non 30 giorni da oggi), salvo permesso esteso di lettura storica e solo per i record già scritti in Health Connect. Questo percorso usa il ponte locale Health Connect ed è distinto dall'SDK diretto Samsung Health.",
+        en: "Samsung Health does not guarantee a fixed write interval and does not export every proprietary score (such as Energy Score). For history, the [Android Health Connect documentation](https://developer.android.com/health-and-fitness/health-connect/aggregate-data?hl=en) specifies that by default an app can read up to 30 days prior to its first permission grant (when any permission was first granted to that app, not 30 days back from today), unless it also holds extended history access and only for records already written to Health Connect. This flow uses the local on-device Health Connect bridge and is separate from any direct Samsung Health SDK integration.",
+      },
+    },
+    {
+      type: "heading",
+      level: 2,
       text: {
         it: "Prima cosa: identifica il sintomo esatto",
         en: "First: identify the exact symptom",
