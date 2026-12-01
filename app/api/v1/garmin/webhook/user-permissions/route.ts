@@ -19,6 +19,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req?: Request): Promise<Response> {
+export async function POST(req: Request): Promise<Response> {
   return verificaRicezioneGarmin("userPermissionsChange", req, () => createAdminClient());
 }

@@ -12,6 +12,6 @@ import { rispostaErrore } from "@/lib/garmin/http";
 export const dynamic = "force-dynamic";
 
 // Il parametro c'e' solo per la firma Next.js: la richiesta non viene letta.
-export async function POST(_req?: Request): Promise<Response> {
+export async function POST(_req: Request): Promise<Response> {
   return rispostaErrore("endpoint_ritirato");
 }

@@ -88,7 +88,7 @@ describe("cancello pubblico: le tre route restano a 503 anche con il collegament
     vi.stubEnv("GARMIN_WEBHOOK_SECRET", "segreto-finto");
     const fetchFinto = vi.fn(async () => { throw new Error("nessuna rete"); });
     vi.stubGlobal("fetch", fetchFinto);
-    const moduli: Record<string, () => Promise<{ POST: (r?: Request) => Promise<Response> }>> = {
+    const moduli: Record<string, () => Promise<{ POST: (r: Request) => Promise<Response> }>> = {
       dailies: () => import("../../../app/api/v1/garmin/webhook/dailies/route"),
       sleeps: () => import("../../../app/api/v1/garmin/webhook/sleeps/route"),
       activities: () => import("../../../app/api/v1/garmin/webhook/activities/route"),
