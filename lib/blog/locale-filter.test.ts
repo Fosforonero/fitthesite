@@ -190,15 +190,16 @@ describe("Nessuna regressione sui post NON toccati da P1.3M (nessuno di loro usa
     for (const lc of ["es", "de", "pt", "fr", "pl", "tr", "nl", "ja", "ko"] as const) {
       expect(filterBlogContentForLocale(gh.body, lc).length, `google-health-google-fit/${lc}`).toBe(ghIt - 1);
     }
-    // Stessa regola per la guida generica: un solo blocco scoped it/en (il collegamento), nient'altro e nessuna FAQ scoped.
+    // Stessa regola per la guida generica: il collegamento google-health-not-syncing + i 4 blocchi Samsung Health -> Health Connect in it/en (5 blocchi scoped it/en, nessuna FAQ scoped).
     const hc = BLOG_POSTS.find((p) => p.slug === "health-connect-not-syncing")!;
     const hcScoped = hc.body.filter((b) => b.locales !== undefined);
-    expect(hcScoped.map((b) => b.locales)).toEqual([["it", "en"]]);
-    expect(JSON.stringify(hcScoped[0])).toContain("google-health-not-syncing");
+    expect(hcScoped.map((b) => b.locales)).toEqual([["it", "en"], ["it", "en"], ["it", "en"], ["it", "en"], ["it", "en"]]);
+    expect(hcScoped.some((b) => JSON.stringify(b).includes("google-health-not-syncing"))).toBe(true);
+    expect(hcScoped.some((b) => JSON.stringify(b).includes("Samsung Health → Health Connect"))).toBe(true);
     expect(hc.faq?.filter((q) => q.locales !== undefined) ?? []).toHaveLength(0);
     for (const lc of ["it", "en"] as const) expect(filterBlogContentForLocale(hc.body, lc).length, `health-connect-not-syncing/${lc}`).toBe(hc.body.length);
     for (const lc of ["es", "de", "pt", "fr", "pl", "tr", "nl", "ja", "ko"] as const) {
-      expect(filterBlogContentForLocale(hc.body, lc).length, `health-connect-not-syncing/${lc}`).toBe(hc.body.length - 1);
+      expect(filterBlogContentForLocale(hc.body, lc).length, `health-connect-not-syncing/${lc}`).toBe(hc.body.length - 5);
     }
   });
 

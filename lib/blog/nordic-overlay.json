@@ -9779,95 +9779,95 @@
       "sv": "De flesta problem med att Health Connect inte synkroniseras har en enkel orsak: saknade behörigheter eller batterioptimering som stänger av bakgrundssynkroniseringen. Den här guiden följer den rätta felsökningsordningen, från det vanligaste till det minst vanliga problemet, utan att du behöver installera om någonting.",
       "da": "De fleste problemer med Health Connect, der ikke synkroniseres, har en simpel årsag: manglende tilladelser eller batterioptimering, der forhindrer synkronisering i baggrunden. Denne vejledning følger den korrekte rækkefølge for fejlfinding, fra det mest til det mindst hyppige problem, uden at du behøver geninstallere noget."
     },
-    "body.1.text": {
+    "body.5.text": {
       "sv": "För det första: identifiera det exakta symptomet",
       "da": "Først: Find ud af, hvad det præcise symptom er"
     },
-    "body.3.text": {
+    "body.7.text": {
       "sv": "Lösning 1: Kontrollera behörigheterna i Health Connect",
       "da": "Løsning 1: Kontroller adgangsrettighederne i Health Connect"
     },
-    "body.5.text": {
+    "body.9.text": {
       "sv": "Lösning 2: Inaktivera batterioptimeringen för de berörda apparna",
       "da": "Løsning 2: Deaktiver batterioptimering for de pågældende apps"
     },
-    "body.6.text": {
+    "body.10.text": {
       "sv": "Android-systemets batterioptimering är den tysta mördaren av synkronisering i bakgrunden. När Android sätter en app i djupviloläge kan den varken läsa från eller skriva till Health Connect. Lösningen: undanta både källappen (Samsung Health, Garmin Connect) och den app som läser från optimeringen.",
       "da": "Android-batterioptimering er den stille dræber af synkronisering i baggrunden. Når Android sætter en app i dyb søvn, kan den hverken læse fra eller skrive til Health Connect. Løsningen: Undtag både kildeappen (Samsung Health, Garmin Connect) og den app, der læser dataene, fra optimeringen."
     },
-    "body.8.text": {
+    "body.12.text": {
       "sv": "Lösning 3: Tvinga synkronisering från källappen",
       "da": "Løsning 3: Tving synkronisering fra kildeappen"
     },
-    "body.9.text": {
+    "body.13.text": {
       "sv": "Den vanligaste flaskhalsen är synkroniseringen klocka → telefon: för att spara batteri hämtar Samsung Health bara ny data från Galaxy Watch i vissa situationer som Samsung dokumenterar — till exempel när klockan återansluter till telefonen, när du öppnar appen Samsung Health, eller när du gör en pull-to-refresh på appens startskärm. Även datatypen spelar roll: kontinuerlig puls skickas medvetet med fördröjning för att spara batteri (manuella mätningar synkroniseras direkt), och sömndata bearbetas först när klockan återansluter till telefonen, vilket kan innebära ytterligare fördröjning. När Samsung Health väl har datan skriver appen den vanligtvis ganska snabbt till Health Connect, men Samsung garanterar ingen exakt tidsram — om siffrorna verkar gamla, prova att öppna Samsung Health, göra en pull-to-refresh eller trycka på ’Synkronisera nu’ innan du misstänker ett fel. Garmin Connect skriver efter varje lyckad klocksynkronisering, enkelriktat till Health Connect (den läser aldrig därifrån). Fitbit är numera appen Google Health (sedan 19 maj 2026): synkroniseringen med Health Connect ställs in därifrån. Källa: [Samsung Developers — Accessing Samsung Health Data through Health Connect](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect), [Samsung Developers — Managing Sleep Data with Samsung Health and Health Connect](https://developer.samsung.com/health/blog/en/managing-sleep-data-with-samsung-health-and-health-connect), [Samsung Developers — Health Connect FAQ](https://developer.samsung.com/health/health-connect-faq.html) och [Google Health — övergången från Fitbit](https://support.google.com/googlehealth/answer/17068213), verifierade 2026-08-06.",
       "da": "Den mest almindelige flaskehals er synkroniseringen ur → telefon: for at spare batteri henter Samsung Health kun nye data fra Galaxy Watch i bestemte situationer, som Samsung dokumenterer — for eksempel når uret genopretter forbindelsen til telefonen, når du åbner appen Samsung Health, eller når du laver et pull-to-refresh på appens startskærm. Datatypen spiller også en rolle: kontinuerlig puls sendes bevidst med forsinkelse for at spare batteri (manuelle målinger synkroniseres med det samme), og søvndata behandles først, når uret genopretter forbindelsen til telefonen, hvilket kan give yderligere forsinkelse. Når Samsung Health først har dataen, skriver appen den normalt ret hurtigt til Health Connect, men Samsung garanterer ikke en præcis tidsramme — hvis tallene ser forældede ud, så prøv at åbne Samsung Health, lave et pull-to-refresh eller trykke på ’Synkroniser nu’, før du mistænker en fejl. Garmin Connect skriver efter hver vellykket ursynkronisering, envejs til Health Connect (den læser aldrig derfra). Fitbit er nu appen Google Health (siden 19. maj 2026): synkroniseringen med Health Connect indstilles derfra. Kilde: [Samsung Developers — Accessing Samsung Health Data through Health Connect](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect), [Samsung Developers — Managing Sleep Data with Samsung Health and Health Connect](https://developer.samsung.com/health/blog/en/managing-sleep-data-with-samsung-health-and-health-connect), [Samsung Developers — Health Connect FAQ](https://developer.samsung.com/health/health-connect-faq.html) og [Google Health — overgangen fra Fitbit](https://support.google.com/googlehealth/answer/17068213), verificeret 06-08-2026."
     },
-    "body.11.text": {
+    "body.15.text": {
       "sv": "Lösning 4: Rensa Health Connect-cachen",
       "da": "Løsning 4: Ryd Health Connect-cachen"
     },
-    "body.12.title": {
+    "body.16.title": {
       "sv": "Rensa cacheminnet ≠ radera data",
       "da": "Rydning af cache ≠ sletning af data"
     },
-    "body.12.body": {
+    "body.16.body": {
       "sv": "Health Connect Cachen består av tillfälliga filer. Om du rensar den raderas INTE dina hälsodata. Uppgifterna finns kvar i den interna databasen. Om du rensar hela ”Lagring” (inte cachen) går uppgifterna förlorade. Den här guiden gäller endast cachen.",
       "da": "Health Connect Cachen består af midlertidige filer. Når du rydder cachen, slettes dine sundhedsdata IKKE. Dataene forbliver i den interne database. Hvis du rydder hele »Storage« (ikke cachen), går dataene tabt. Denne vejledning omhandler udelukkende cachen."
     },
-    "body.14.text": {
+    "body.18.text": {
       "sv": "Lösning 5 (Samsung): direktanslutning Samsung Health → Health Connect",
       "da": "Løsning 5 (Samsung): direkte forbindelse Samsung Health → Health Connect"
     },
-    "body.15.text": {
+    "body.19.text": {
       "sv": "På Samsung-enheter autoriseras kopplingen Samsung Health → Health Connect separat från appens allmänna behörigheter (det är en egen koppling, inte bara en inställning för bakgrundssynkronisering). Om du misstänker att den är trasig tvingar en frånkoppling och återanslutning fram en ren handskakning:",
       "da": "På Samsung-enheder autoriseres forbindelsen Samsung Health → Health Connect separat fra appens generelle tilladelser (det er sin egen forbindelse, ikke bare en indstilling for baggrundssynkronisering). Hvis du har mistanke om, at den er brudt, gennemtvinger en afbrydelse og genoprettelse et rent nyt håndtryk:"
     },
-    "body.17.text": {
+    "body.21.text": {
       "sv": "Lösning 6: Uppdatera Health Connect till den senaste versionen",
       "da": "Løsning 6: Opdater Health Connect til den nyeste version"
     },
-    "body.18.text": {
+    "body.22.text": {
       "sv": "På Android 13 och tidigare uppdateras Health Connect via Play Store precis som vilken annan app som helst. Från och med Android 14 är det däremot en systemmodul (Google Play-systemuppdateringar), som uppdateras via Inställningar → System → Google Play-systemuppdatering: den visas inte i Play Stores uppdateringslista. En uppdatering löser vissa synkroniseringsproblem utan att du märker det.",
       "da": "På Android 13 og tidligere opdateres Health Connect via Play Store ligesom enhver anden app. Fra Android 14 er det derimod et systemmodul (Google Play-systemopdateringer), som opdateres via Indstillinger → System → Google Play-systemopdatering: det vises ikke i Play Stores opdateringsliste. En opdatering løser nogle synkroniseringsproblemer uden at man bemærker det."
     },
-    "body.20.text": {
+    "body.24.text": {
       "sv": "Lösning 7: Återkalla och bevilja alla behörigheter på nytt (fullständig återställning)",
       "da": "Løsning 7: Tilbagekald og tildel alle tilladelser på ny (fuld nulstilling)"
     },
-    "body.21.text": {
+    "body.25.text": {
       "sv": "Om ingen av de andra åtgärderna har fungerat kan problemet bero på att behörigheterna är skadade. Lösningen är att återställa anslutningen helt:",
       "da": "Hvis ingen af de andre løsninger har virket, kan problemet skyldes en beskadiget tilladelsesstatus. Løsningen er en fuldstændig nulstilling af forbindelsen:"
     },
-    "body.23.title": {
+    "body.27.title": {
       "sv": "Batterioptimeringen är den främsta orsaken, inte ett fel",
       "da": "Batterioptimering er den vigtigste årsag, ikke en fejl"
     },
-    "body.23.body": {
+    "body.27.body": {
       "sv": "Enligt vår erfarenhet av rapporter om synkroniseringsfel är batterioptimering en vanlig orsak: Android sätter appar i bakgrunden i djupviloläge, synkroniseringen avbryts och data verkar ”försvinna”. Det är varken ett Health Connect-fel eller ett problem med din klocka. Lösningen (att undanta appar från optimeringen) verkar trivial men löser problemet i många fall. Gör det innan du provar något annat.",
       "da": "Vores erfaring med rapporter om synkroniseringsfejl viser, at batterioptimering er en almindelig årsag: Android sætter baggrundsapps i dyb søvn, synkroniseringen stopper, og dataene ser ud til at »forsvinde«. Det er hverken en Health Connect-fejl eller et problem med dit ur. Løsningen (at undtage apps fra optimeringen) virker triviel, men løser problemet i mange tilfælde. Gør det, før du prøver noget andet."
     },
-    "body.24.text": {
+    "body.28.text": {
       "sv": "När problemet inte ligger i din telefon",
       "da": "Når problemet ikke ligger i din telefon"
     },
-    "body.25.text": {
+    "body.29.text": {
       "sv": "Om du har provat alla ovanstående lösningar och problemet kvarstår kan det bero på ett serveravbrott i källappen (Samsung Health, Garmin Connect) eller ett fel i just din Android-version. I så fall:",
       "da": "Hvis du har prøvet alle ovenstående løsninger, og problemet stadig opstår, kan det skyldes et serverrelateret nedbrud i kildeappen (Samsung Health, Garmin Connect) eller en fejl i netop din Android-version. I så fald:"
     },
-    "body.28.text": {
+    "body.32.text": {
       "sv": "Sammanfattningsvis",
       "da": "Sammenfattende"
     },
-    "body.30.title": {
+    "body.34.title": {
       "sv": "Vill du ha en mer stabil synkronisering?",
       "da": "Vil du have en mere robust synkronisering?"
     },
-    "body.30.body": {
+    "body.34.body": {
       "sv": "FitMesh Sync är utformat för att fungera även under mindre idealiska förhållanden: automatiska omförsök, tolerans för avbrott i anslutningen och en synlig logg i appen som visar vad som har synkroniserats och vad som inte har det. Om dina hälsodata är viktiga för dig är det värt att förvara dem på en plats som inte är beroende av ett enda moln.",
       "da": "FitMesh Sync er udviklet til at fungere selv under ikke-ideelle forhold: automatisk gentagelse, tolerance over for afbrydelser i forbindelsen og en synlig log i appen, så du kan se, hvad der er blevet synkroniseret, og hvad der ikke er. Hvis dine sundhedsdata er vigtige for dig, er det en god idé at opbevare dem et sted, der ikke er afhængigt af en enkelt cloud."
     },
-    "body.30.ctaLabel": {
+    "body.34.ctaLabel": {
       "sv": "Läs mer om FitMesh Sync →",
       "da": "Læs mere om FitMesh Sync →"
     },
@@ -9937,7 +9937,7 @@
         "Gendannelse af historiske data sker IKKE automatisk: det afhænger af kildeappen (nogle omskriver historikken, andre ikke) og af Health Connects tilladelse til historisk læsning, som uden udvidet tilladelse kun dækker de 30 dage før den første tilladelse blev givet, ikke et glidende 30-dages vindue fra i dag."
       ]
     },
-    "body.2.items": {
+    "body.6.items": {
       "sv": [
         "**Inga data har någonsin funnits**: läsappen har aldrig tagit emot data från Health Connect. Problem: behörigheter eller källappen är inte ansluten.",
         "**Data finns men är fördröjda (timmar/dagar)**: synkroniseringen sker inte i realtid. Problem: batterioptimering, bakgrundssynkronisering inaktiverad.",
@@ -9953,7 +9953,7 @@
         "**Historisk hul**: Der mangler data for en bestemt periode. Problem: Appen var ikke forbundet i den pågældende periode, eller den gik ned."
       ]
     },
-    "body.4.items": {
+    "body.8.items": {
       "sv": [
         "Öppna **Health Connect** (sök i appmenyn eller sök efter ”Health Connect” i inställningarna).",
         "Gå till **Appbehörigheter**.",
@@ -9969,7 +9969,7 @@
         "Hvis der mangler tilladelser, skal du aktivere → tildele."
       ]
     },
-    "body.7.items": {
+    "body.11.items": {
       "sv": [
         "**Inställningar** → **Batteri** → **Batterioptimering** (eller ”Energisparläge” på Samsung).",
         "Sök efter appen (Samsung Health, Garmin Connect eller någon annan berörd app).",
@@ -9983,7 +9983,7 @@
         "Gentag dette for hver app i synkroniseringskæden."
       ]
     },
-    "body.10.items": {
+    "body.14.items": {
       "sv": [
         "**Samsung Health**: Öppna appen och gå till huvudskärmen. Dra nedåt för att uppdatera. Gå sedan till Inställningar → Health Connect → kontrollera att ”Synkronisera med Health Connect” är aktiverat.",
         "**Garmin Anslut**: öppna appen. Garmin skickar information till HC efter varje synkronisering av klockan. Kontrollera att Garmin Anslut → Inställningar → Health Connect → Health Connect är aktiverat.",
@@ -9995,7 +9995,7 @@
         "**Fitbit**: Åbn appen → vent, indtil den er synkroniseret med enheden. Fitbit skriver til HC efter hver vellykket synkronisering."
       ]
     },
-    "body.13.items": {
+    "body.17.items": {
       "sv": [
         "**Inställningar** → **Appar** → leta reda på **Health Connect** (kan finnas under ”Alla appar”).",
         "Tryck på **Lagring och cache**.",
@@ -10009,7 +10009,7 @@
         "Åbn Health Connect igen, og lad det genstarte."
       ]
     },
-    "body.16.items": {
+    "body.20.items": {
       "sv": [
         "Öppna **Samsung Health** → tryck på de tre punkterna uppe till höger → **Inställningar**.",
         "Bläddra till **Health Connect** → tryck.",
@@ -10025,7 +10025,7 @@
         "Gå tilbage til Samsung Health hovedskærmen, og vent 1–2 minutter."
       ]
     },
-    "body.19.items": {
+    "body.23.items": {
       "sv": [
         "Öppna **Play Store** → tryck på din profilikon → **Hantera appar och enhet**.",
         "Sök efter **Health Connect** och uppdatera om det finns tillgängligt.",
@@ -10037,7 +10037,7 @@
         "Gør det samme for Samsung Health, Garmin Connect eller enhver anden app i din synkroniseringskæde."
       ]
     },
-    "body.22.items": {
+    "body.26.items": {
       "sv": [
         "I **Health Connect** → **Appbehörigheter** → leta reda på den aktuella appen.",
         "Tryck på appen → **Ta bort åtkomst**.",
@@ -10053,7 +10053,7 @@
         "Vent 5–10 minutter på den første synkronisering."
       ]
     },
-    "body.26.items": {
+    "body.30.items": {
       "sv": [
         "Sök på Reddit (r/GalaxyWatch, r/AndroidHealth) för att se om andra har samma problem: ofta framträder ett mönster.",
         "Kontrollera källappens statussida, om en sådan finns.",
@@ -10067,7 +10067,7 @@
         "Som en midlertidig løsning gemmes dataene lokalt i Health Connect: de går ikke tabt, men synkroniseres blot ikke med skyen."
       ]
     },
-    "body.29.items": {
+    "body.33.items": {
       "sv": [
         "De flesta synkroniseringsproblem löses genom tre åtgärder: kontrollera behörigheterna i Health Connect, inaktivera batterioptimeringen för de berörda apparna och tvinga fram öppning av källappen.",
         "På Samsung består den specifika lösningen i att koppla bort och återansluta pipelinen Samsung Health → Health Connect från inställningarna för Samsung Health.",

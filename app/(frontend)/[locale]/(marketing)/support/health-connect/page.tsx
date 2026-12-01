@@ -47,6 +47,7 @@ export async function generateMetadata(
       languages: {
         it: `${SITE_URL}/it/support/health-connect`,
         en: `${SITE_URL}/en/support/health-connect`,
+        "x-default": `${SITE_URL}/it/support/health-connect`,
       },
     },
     openGraph: {
