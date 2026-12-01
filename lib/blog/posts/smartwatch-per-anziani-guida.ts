@@ -6,6 +6,18 @@ export const post: BlogPost = {
   publishedAt: "2026-05-23",
   updatedAt: "2026-10-26",
   readMinutes: 10,
+  coverAlt: {
+    it: "Due persone anziane passeggiano insieme su un lungomare alberato con una donna che indossa uno smartwatch al polso",
+    es: "Dos personas mayores pasean juntas por un paseo marítimo arbolado mientras la mujer lleva un reloj inteligente en la muñeca",
+    de: "Zwei ältere Menschen spazieren gemeinsam auf einer baumbestandenen Strandpromenade, während die Frau eine Smartwatch am Handgelenk trägt",
+    pl: "Dwoje seniorów spaceruje razem zadrzewioną promenadą nad morzem, a kobieta ma na nadgarstku smartwatch",
+    tr: "İki yaşlı kişi ağaçlı sahil yolunda birlikte yürürken kadın bileğinde bir akıllı saat takıyor",
+    nl: "Twee ouderen wandelen samen over een met bomen omzoomde boulevard langs zee terwijl de vrouw een smartwatch om haar pols draagt",
+    ja: "木陰のある海沿いの遊歩道を一緒に歩くシニアの男女と、左腕にスマートウォッチを着けた女性",
+    ko: "바닷가 가로수 산책로를 함께 걷는 노인 부부와 왼쪽 손목에 스마트워치를 착용한 여성의 모습",
+    sv: "Två äldre personer promenerar tillsammans längs en trädkantad strandpromenad medan kvinnan bär en smartklocka på handleden",
+    da: "To ældre personer går sammen langs en træomkranset strandpromenade, mens kvinden bærer et smartwatch på håndleddet",
+  },
   tldr: {
     it: [
       "Il fattore decisivo non è la lista funzioni: è che il dispositivo venga indossato ogni giorno. Usabilità e batteria comoda battono qualsiasi feature avanzata.",

@@ -53,7 +53,9 @@ export type CoverType =
   | "androidToIphoneEditorial"
   | "appleHealthExportEditorial"
   | "smartwatchChoiceTrail"
-  | "watchDataComparison";
+  | "watchDataComparison"
+  | "activeOlderAdults"
+  | "olderAdultsCityWalk";
 
 export const COVER_W = 1200;
 export const COVER_H = 675;
@@ -160,6 +162,9 @@ export const COVER_FILE: Record<CoverType, string> = {
   smartwatchChoiceTrail: "smartwatch-data-choice-trail.webp",
   // 19/10/2026: cover dedicata per confronto Apple Watch vs Galaxy Watch
   watchDataComparison: "watch-data-comparison-20261017.webp",
+  // 27/10/2026: cover dedicate per i due articoli anziani dopo pubblicazione PR #120
+  activeOlderAdults: "active-older-adults-smartwatch.webp",
+  olderAdultsCityWalk: "older-adults-city-walk-smartwatch.webp",
 };
 
 /**
@@ -228,10 +233,10 @@ export const POST_COVER: Record<string, CoverType> = {
   // (P1.5B Fase A) e merita un'immagine propria invece di quella generica.
   "health-connect-not-syncing": "healthconnect",
   "how-to-export-apple-health-data": "appleHealthExportEditorial",
-  "smartwatch-per-anziani-guida": "compare",
+  "smartwatch-per-anziani-guida": "activeOlderAdults",
   "esportare-dati-garmin": "export",
   "sync-samsung-health-google-fit": "sync",
-  "best-smartwatch-for-elderly": "compare",
+  "best-smartwatch-for-elderly": "olderAdultsCityWalk",
   "come-funziona-health-connect": "sync",
   "hrv-cose-significato-valori": "hrvClimbing",
   "passi-non-si-sincronizzano-galaxy-watch": "galaxyWatchTroubleshooting",
