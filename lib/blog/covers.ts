@@ -17,6 +17,7 @@ export type CoverType =
   | "platform"
   | "news"
   | "fitmeshSync311"
+  | "fitmeshSync312"
   | "compare"
   | "dashboard"
   | "metrics"
@@ -53,7 +54,9 @@ export type CoverType =
   | "androidToIphoneEditorial"
   | "appleHealthExportEditorial"
   | "smartwatchChoiceTrail"
-  | "watchDataComparison";
+  | "watchDataComparison"
+  | "activeOlderAdults"
+  | "olderAdultsCityWalk";
 
 export const COVER_W = 1200;
 export const COVER_H = 675;
@@ -79,6 +82,7 @@ export const COVER_FILE: Record<CoverType, string> = {
   export: "data-sync.webp",
   news: "news.webp",
   fitmeshSync311: "fitmesh-sync-3-11-0-cover-v2.webp",
+  fitmeshSync312: "fitmesh-sync-3-12-0-cover.webp",
   // P1.3N-C: cover originale dedicata (watch -> hub dati), NON riusata da
   // altri post. Illustrazione FitMesh generata esternamente (2026-07-21):
   // smartwatch rugged generico, nessun logo Samsung, nessuna copia esatta
@@ -160,6 +164,9 @@ export const COVER_FILE: Record<CoverType, string> = {
   smartwatchChoiceTrail: "smartwatch-data-choice-trail.webp",
   // 19/10/2026: cover dedicata per confronto Apple Watch vs Galaxy Watch
   watchDataComparison: "watch-data-comparison-20261017.webp",
+  // 27/10/2026: cover dedicate per i due articoli anziani dopo pubblicazione PR #120
+  activeOlderAdults: "active-older-adults-smartwatch.webp",
+  olderAdultsCityWalk: "older-adults-city-walk-smartwatch.webp",
 };
 
 /**
@@ -228,10 +235,10 @@ export const POST_COVER: Record<string, CoverType> = {
   // (P1.5B Fase A) e merita un'immagine propria invece di quella generica.
   "health-connect-not-syncing": "healthconnect",
   "how-to-export-apple-health-data": "appleHealthExportEditorial",
-  "smartwatch-per-anziani-guida": "compare",
+  "smartwatch-per-anziani-guida": "activeOlderAdults",
   "esportare-dati-garmin": "export",
   "sync-samsung-health-google-fit": "sync",
-  "best-smartwatch-for-elderly": "compare",
+  "best-smartwatch-for-elderly": "olderAdultsCityWalk",
   "come-funziona-health-connect": "sync",
   "hrv-cose-significato-valori": "hrvClimbing",
   "passi-non-si-sincronizzano-galaxy-watch": "galaxyWatchTroubleshooting",
@@ -289,6 +296,7 @@ export const POST_COVER: Record<string, CoverType> = {
   // reale. Segnalato a Matteo come scelta di ripiego, non ideale.
   "novita-giorni-passati": "dashboard",
   "fitmesh-sync-3-11-0": "fitmeshSync311",
+  "fitmesh-sync-3-12-0": "fitmeshSync312",
   // SPRINT P1.21 (11/09/2026): cover dedicata consegnata da Matteo, vedi
   // commento su appleHealthConnected in COVER_FILE sopra.
   "nuova-apple-health-rende-inutili-altre-app": "appleHealthConnected",

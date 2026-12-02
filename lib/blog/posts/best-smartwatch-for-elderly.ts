@@ -6,6 +6,14 @@ export const post: BlogPost = {
   publishedAt: "2026-05-23",
   updatedAt: "2026-10-26",
   readMinutes: 11,
+  coverAlt: {
+    it: "Due persone anziane camminano lungo il sentiero di un parco cittadino con l'uomo che controlla lo smartwatch al polso",
+    en: "Two older adults walking along a tree-lined city park path as the man checks a smartwatch on his wrist",
+    es: "Dos personas mayores caminan por el sendero arbolado de un parque urbano mientras el hombre mira su reloj inteligente en la muñeca",
+    de: "Zwei ältere Menschen gehen auf einem baumbestandenen Parkweg in der Stadt, während der Mann auf seine Smartwatch am Handgelenk schaut",
+    sv: "Två äldre personer går längs en trädkantad stig i en stadspark medan mannen tittar på sin smartklocka på handleden",
+    da: "To ældre personer går ad en træomkranset sti i en bypark, mens manden ser på sit smartwatch på håndleddet",
+  },
   tldr: {
     it: [
       "Un dispositivo indossato ogni giorno supera sempre uno con più funzioni ma lasciato nel cassetto: semplicità e comfort vengono prima delle specifiche.",
