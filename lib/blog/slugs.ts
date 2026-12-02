@@ -945,6 +945,19 @@ export const BLOG_SLUGS: Record<string, SlugSet> = {
     ja: "apple-watch-galaxy-watch-fitmesh-data",
     ko: "apple-watch-galaxy-watch-fitmesh-data",
   },
+  // Release 3.12.0 (build 193): slug versionato identico in tutte le lingue.
+  "fitmesh-sync-3-12-0": {
+    en: "fitmesh-sync-3-12-0",
+    es: "fitmesh-sync-3-12-0",
+    de: "fitmesh-sync-3-12-0",
+    pt: "fitmesh-sync-3-12-0",
+    fr: "fitmesh-sync-3-12-0",
+    pl: "fitmesh-sync-3-12-0",
+    tr: "fitmesh-sync-3-12-0",
+    nl: "fitmesh-sync-3-12-0",
+    ja: "fitmesh-sync-3-12-0",
+    ko: "fitmesh-sync-3-12-0",
+  },
 };
 
 export const LANDING_SLUGS: Record<string, SlugSet> = {
