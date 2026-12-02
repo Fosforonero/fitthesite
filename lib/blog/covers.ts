@@ -17,6 +17,7 @@ export type CoverType =
   | "platform"
   | "news"
   | "fitmeshSync311"
+  | "fitmeshSync312"
   | "compare"
   | "dashboard"
   | "metrics"
@@ -81,6 +82,7 @@ export const COVER_FILE: Record<CoverType, string> = {
   export: "data-sync.webp",
   news: "news.webp",
   fitmeshSync311: "fitmesh-sync-3-11-0-cover-v2.webp",
+  fitmeshSync312: "fitmesh-sync-3-12-0-cover.webp",
   // P1.3N-C: cover originale dedicata (watch -> hub dati), NON riusata da
   // altri post. Illustrazione FitMesh generata esternamente (2026-07-21):
   // smartwatch rugged generico, nessun logo Samsung, nessuna copia esatta
@@ -294,6 +296,7 @@ export const POST_COVER: Record<string, CoverType> = {
   // reale. Segnalato a Matteo come scelta di ripiego, non ideale.
   "novita-giorni-passati": "dashboard",
   "fitmesh-sync-3-11-0": "fitmeshSync311",
+  "fitmesh-sync-3-12-0": "fitmeshSync312",
   // SPRINT P1.21 (11/09/2026): cover dedicata consegnata da Matteo, vedi
   // commento su appleHealthConnected in COVER_FILE sopra.
   "nuova-apple-health-rende-inutili-altre-app": "appleHealthConnected",
