@@ -791,6 +791,36 @@ describe("scollegamento", () => {
     expect(riga.polarUserIdCifrato).toBeNull();
   });
 
+  // 194 (3/12/2026, decisione 3 di Matteo: lo scollegamento ferma le nuove
+  // importazioni). Dopo un DELETE confermato ogni lettura degli esercizi
+  // risponde 409 non_collegato senza chiamare Polar e senza scrivere nulla.
+  // La lettura qui sotto e' ripetuta: il sync dell'app potrebbe riprovare.
+  it("dopo uno scollegamento confermato la lettura e' ferma: 409 non_collegato, nessuna chiamata a Polar", async () => {
+    const b = banco();
+    await collega(b);
+    b.polar.esercizi = { ok: true, dati: [ESERCIZIO] };
+    const s = (await (await gestisciScollega(req("DELETE", "/x", "A"), b.d)).json()) as any;
+    expect(s.esitoRevoca).toBe("confermata");
+    const chiamateDopoScollega = [...b.polar.chiamate];
+    const rigaDopoScollega = { ...(await b.store.leggiConnessione(A))! };
+    expect(rigaDopoScollega.stato).toBe("non_collegato");
+    for (const giro of [1, 2]) {
+      b.ora.t = new Date(b.ora.t.getTime() + 60_000);
+      const r = await gestisciEsercizi(req("GET", "/api/v1/polar/dati/esercizi?da=2026-10-20&a=2026-11-03", "A"), b.d);
+      const testo = await r.text();
+      const j = JSON.parse(testo);
+      expect(r.status, `giro ${giro}`).toBe(409);
+      expect(j.error, `giro ${giro}`).toBe("non_collegato");
+      expect(j.esercizi, `giro ${giro}`).toBeUndefined();
+      expect(testo).not.toContain(ESERCIZIO.id);
+      senzaSegreti(testo);
+    }
+    // Nessuna chiamata a Polar dopo lo scollegamento, nessuna scrittura sulla riga chiusa.
+    expect(b.polar.chiamate).toEqual(chiamateDopoScollega);
+    expect(b.polar.chiamate).not.toContain("esercizi");
+    expect(await b.store.leggiConnessione(A)).toEqual(rigaDopoScollega);
+  });
+
   it("Polar non accetta piu' le credenziali (401/403/404): non_confermabile, token cancellati", async () => {
     for (const tipo of ["non_autorizzato", "non_consentito", "non_trovato"] as const) {
       const b = banco();
