@@ -525,7 +525,11 @@ describe("informativa privacy: Polar in tutte le lingue", () => {
     expect(corpo).not.toMatch(/Garmin/);
     // Dopo M1: allenamenti solo sul telefono, anche dopo lo scollegamento; come
     // si tolgono oggi; la riga tecnica che resta sul server.
-    expect(corpo.startsWith(DOPO_M1[l].restaTelefono)).toBe(true);
+    // C-SITO 1: la voce apre con il richiamo alle versioni successive, poi la frase di M1.
+    const [richiamo, ...resto] = corpo.split(/(?<=\.)\s+/);
+    expect(richiamo).toContain(VERSIONI_SUCCESSIVE[l]);
+    const dopo = resto.join(" ");
+    expect(dopo.charAt(0).toLowerCase() + dopo.slice(1)).toMatch(new RegExp(`^${DOPO_M1[l].restaTelefono.charAt(0).toLowerCase()}${DOPO_M1[l].restaTelefono.slice(1)}`));
     expect(corpo).toContain(DOPO_M1[l].esciRimuovi);
     expect(corpo).toContain(DOPO_M1[l].rigaTecnica);
     // 194 (3/12): «Elimina dal telefono» in Fonti dati, e cosa non fa (03b7d022e).
@@ -599,7 +603,8 @@ describe("/delete-account: Polar (en, it)", () => {
     expect(t.externalPolarBody).toMatch(/once a day|una volta al giorno/);
     expect(t.externalPolarBody).toMatch(/from your Polar account|dal tuo account Polar/);
     // Dopo M1: gli allenamenti Polar sono solo sul telefono; sito ed email non lo toccano.
-    expect(t.externalPolarBody).toMatch(/^(Polar workouts are stored only on the phone|Gli allenamenti Polar sono salvati solo sul telefono)/);
+    // C-SITO 1: prima il richiamo alle versioni successive, poi la frase di M1.
+    expect(t.externalPolarBody).toMatch(/^(This paragraph describes the direct Polar connection in later versions of the app, not the version currently in the stores\. Polar workouts are stored only on the phone|Questo paragrafo descrive il collegamento diretto a Polar nelle versioni successive dell'app, non la versione oggi negli store\. Gli allenamenti Polar sono salvati solo sul telefono)/);
     expect(t.externalPolarBody).toMatch(/does not touch the phone|non tocca il telefono/);
     expect(t.externalPolarBody).not.toMatch(/like the other synced data|come gli altri dati sincronizzati/);
     // 194 (3/12): «Elimina dal telefono» e cosa non fa (03b7d022e), come la sezione 7 dell'informativa.
@@ -610,5 +615,81 @@ describe("/delete-account: Polar (en, it)", () => {
     // I paragrafi Garmin non parlano di Polar (le loro durate restano quelle della coda Garmin).
     expect(t.externalBody).not.toMatch(/Polar/);
     expect(t.whatKeptBody).not.toMatch(/Polar/);
+  });
+});
+
+/**
+ * 3/12/2026 sera (rilievo dei revisori, C-SITO 1): la voce Polar della sezione
+ * 6 distingue la versione oggi negli store (lo scambio del codice restituisce
+ * all'app token e ID utente Polar) dalle versioni successive; la sezione 3
+ * diceva invece senza distinguere «il token non arriva mai sul telefono», e
+ * sezione 3, sezione 7 e /delete-account descrivevano «Collega» ed «Elimina dal
+ * telefono» come se ci fossero in ogni versione. Regola generale: in ogni testo
+ * Polar una funzione che esiste solo nelle versioni successive compare DOPO il
+ * richiamo a quelle versioni, e la sezione 3 rimanda alla sezione 6 per la
+ * versione negli store.
+ */
+const VERSIONI_SUCCESSIVE: Record<Lingua, string> = {
+  it: "versioni successive dell'app",
+  en: "later versions of the app",
+  es: "versiones posteriores de la app",
+  de: "späteren Versionen der App",
+  pt: "versões seguintes do app",
+  fr: "versions suivantes de l'app",
+};
+const SEZIONE_6: Record<Lingua, string> = { it: "sezione 6", en: "section 6", es: "sección 6", de: "Abschnitt 6", pt: "seção 6", fr: "section 6" };
+/** Cio' che esiste solo nelle versioni successive (194): «Collega», «Elimina dal telefono», il token che resta sul server. */
+const SOLO_SUCCESSIVE: Record<Lingua, string[]> = {
+  it: ["«Collega»", "«Elimina dal telefono»", "il token non arriva mai sul telefono"],
+  en: ["“Connect”", "“Delete from phone”", "the token never reaches your phone"],
+  es: ["«Conectar»", "«Eliminar del teléfono»", "el token nunca llega a tu teléfono"],
+  de: ["„Verbinden“", "„Vom Telefon löschen“", "Das Token gelangt nie auf Ihr Telefon"],
+  pt: ["“Conectar”", "“Eliminar do telemóvel”", "o token nunca chega ao seu telefone"],
+  fr: ["«Connecter»", "«Supprimer du téléphone»", "le jeton n'arrive jamais sur votre téléphone"],
+};
+/** Ogni funzione «solo successive» presente nel testo viene dopo il richiamo; restituisce quante ne ha trovate. */
+function funzioniDopoIlRichiamo(testo: string, l: Lingua, dove: string): number {
+  let trovate = 0;
+  for (const f of SOLO_SUCCESSIVE[l]) {
+    const i = testo.indexOf(f);
+    if (i < 0) continue;
+    trovate += 1;
+    const r = testo.toLowerCase().indexOf(VERSIONI_SUCCESSIVE[l].toLowerCase());
+    expect(r, `${dove}: «${f}» senza richiamo alle versioni successive`).toBeGreaterThanOrEqual(0);
+    expect(r, `${dove}: «${f}» prima del richiamo alle versioni successive`).toBeLessThan(i);
+  }
+  return trovate;
+}
+
+describe("Polar: versione negli store e versioni successive (C-SITO 1)", () => {
+  it.each(LINGUE)("%s: «Collega», «Elimina dal telefono» e il token sul server solo dopo il richiamo alle versioni successive", (l) => {
+    const t = PRIVACY_POLAR[l];
+    const testi: Array<[string, string]> = [
+      ["s3", t.s3],
+      ...t.s3Voci.map(([, corpo], i): [string, string] => [`s3Voci[${i}]`, corpo]),
+      ["s4", t.s4[1]],
+      ["s6", t.s6[1]],
+      ["s7", t.s7[1]],
+      ["s10", t.s10],
+      ["s11", t.s11[1]],
+    ];
+    let trovate = 0;
+    for (const [nome, testo] of testi) trovate += funzioniDopoIlRichiamo(testo, l, `${l}.${nome}`);
+    // s3 («Collega»), s3Voci[2] (token), s7 («Elimina dal telefono», due volte la stessa funzione conta una).
+    expect(trovate).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(LINGUE)("%s: la sezione 3 e la voce del server rimandano alla sezione 6 per la versione negli store", (l) => {
+    const t = PRIVACY_POLAR[l];
+    expect(t.s3).toContain(SEZIONE_6[l]);
+    expect(t.s3).toContain(VERSIONI_SUCCESSIVE[l]);
+    expect(t.s3Voci[2][1]).toContain(SEZIONE_6[l]);
+    // La voce del server non contraddice la sezione 6: nella versione negli store il token torna all'app.
+    expect(t.s6[1]).toMatch(/token|Token|jeton/);
+  });
+
+  it.each([["en", "en"], ["it", "it"]] as const)("/delete-account %s: «Elimina dal telefono» solo dopo il richiamo alle versioni successive", (k, l) => {
+    const x = DELETE_ACCOUNT_COPY[k].externalPolarBody;
+    expect(funzioniDopoIlRichiamo(x, l, `delete-account.${k}`)).toBeGreaterThanOrEqual(1);
   });
 });
