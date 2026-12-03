@@ -282,6 +282,81 @@ const VIETATE: Record<Lingua, RegExp[]> = {
 };
 
 /**
+ * 194 (3/12/2026), «Elimina dal telefono» nell'app (88809d431, 0324a5aa0):
+ * pulsante in Fonti dati sulla riga Polar, offerto solo a Polar non attivo
+ * (scollegato o da ricollegare), con dati sul telefono e per il proprietario
+ * corrente (azione_elimina_dati_fonte.dart, polar_dedicata_riga.dart). Nomi
+ * del pulsante e della schermata dalle ARB dell'app nella stessa lingua
+ * (eliminaDatiFonteTelefono, fontiDatiTitolo).
+ *
+ * Esito di 03b7d022e (caratterizzazione, comportamento in sospeso; la
+ * decisione sui dati del server e' di Matteo): le righe Polar salvate nel
+ * cloud salute prima di M1 tornano sul telefono con un recupero completo e la
+ * schermata principale con la cache vuota le mostra leggendole dal server. Il
+ * testo dice che il pulsante toglie solo la copia del telefono, che non
+ * cancella nulla dal server e che quelle righe possono tornare: nessuna
+ * promessa di cancellazione definitiva, nessuna cancellazione dal server.
+ */
+const ELIMINA_TELEFONO: Record<Lingua, { pulsante: string; dove: string; soloCopia: string; nonServer: string; ritorno: string; schermata: string; sitoEmail: string }> = {
+  it: {
+    pulsante: "«Elimina dal telefono»",
+    dove: "«Elimina dal telefono» sulla riga Polar in Fonti dati",
+    soloCopia: "«Elimina dal telefono» toglie solo la copia del telefono",
+    nonServer: "non li cancella dal server",
+    ritorno: "possono tornare sul telefono con una sincronizzazione completa dal cloud",
+    schermata: "comparire nella schermata principale dell'app, letti dal server",
+    sitoEmail: "dal sito o via email non tocca il telefono",
+  },
+  en: {
+    pulsante: "“Delete from phone”",
+    dove: "“Delete from phone” on the Polar row in Data sources",
+    soloCopia: "“Delete from phone” removes only the copy on the phone",
+    nonServer: "it does not delete them from the server",
+    ritorno: "can come back to the phone with a full sync from the cloud",
+    schermata: "appear on the app's main screen, read from the server",
+    sitoEmail: "from the website or by email does not touch the phone",
+  },
+  es: {
+    pulsante: "«Eliminar del teléfono»",
+    dove: "«Eliminar del teléfono» en la fila de Polar en Fuentes de datos",
+    soloCopia: "«Eliminar del teléfono» quita solo la copia del teléfono",
+    nonServer: "no los borra del servidor",
+    ritorno: "pueden volver al teléfono con una sincronización completa desde la nube",
+    schermata: "aparecer en la pantalla principal de la app, leídos desde el servidor",
+    sitoEmail: "desde el sitio web o por correo electrónico no afecta al teléfono",
+  },
+  de: {
+    pulsante: "„Vom Telefon löschen“",
+    dove: "„Vom Telefon löschen“ in der Polar-Zeile unter Datenquellen",
+    soloCopia: "„Vom Telefon löschen“ entfernt nur die Kopie auf dem Telefon",
+    nonServer: "löscht es sie nicht vom Server",
+    ritorno: "können mit einer vollständigen Synchronisierung aus der Cloud wieder auf das Telefon kommen",
+    schermata: "auf dem Hauptbildschirm der App erscheinen, vom Server gelesen",
+    sitoEmail: "über die Website oder per E-Mail betrifft das Telefon nicht",
+  },
+  pt: {
+    pulsante: "“Eliminar do telemóvel”",
+    dove: "“Eliminar do telemóvel” na linha da Polar em Fontes de dados",
+    soloCopia: "“Eliminar do telemóvel” remove somente a cópia do telefone",
+    nonServer: "não os apaga do servidor",
+    ritorno: "podem voltar ao telefone com uma sincronização completa a partir da nuvem",
+    schermata: "aparecer na tela principal do app, lidos do servidor",
+    sitoEmail: "pelo site ou por e-mail não afeta o telefone",
+  },
+  fr: {
+    pulsante: "«Supprimer du téléphone»",
+    dove: "«Supprimer du téléphone» sur la ligne Polar dans Sources de données",
+    soloCopia: "«Supprimer du téléphone» supprime uniquement la copie du téléphone",
+    nonServer: "il ne les efface pas du serveur",
+    ritorno: "peuvent revenir sur le téléphone avec une synchronisation complète depuis le cloud",
+    schermata: "apparaître sur l'écran principal de l'app, lus depuis le serveur",
+    sitoEmail: "depuis le site ou par e-mail ne touche pas le téléphone",
+  },
+};
+/** Nessuna promessa di cancellazione definitiva o dal server legata al pulsante. */
+const PROMESSE_VIETATE = /definitiv|per sempre|permanent|forever|para siempre|endgültig|dauerhaft|für immer|pour toujours|définitiv/i;
+
+/**
  * Ogni frase (fino a «.» o «;») che nomina gli allenamenti e un luogo fuori dal
  * telefono (cloud, server, database, account) deve contenere una negazione:
  * «non vanno nel cloud», «li attraversa senza salvarli». Una frase che torni a
@@ -438,6 +513,12 @@ describe("informativa privacy: Polar in tutte le lingue", () => {
     expect(corpo.startsWith(DOPO_M1[l].restaTelefono)).toBe(true);
     expect(corpo).toContain(DOPO_M1[l].esciRimuovi);
     expect(corpo).toContain(DOPO_M1[l].rigaTecnica);
+    // 194 (3/12): «Elimina dal telefono» in Fonti dati, e cosa non fa (03b7d022e).
+    const e = ELIMINA_TELEFONO[l];
+    for (const f of [e.dove, e.soloCopia, e.nonServer, e.ritorno, e.schermata, e.sitoEmail]) expect(corpo, `${l}: ${f}`).toContain(f);
+    expect(corpo.indexOf(e.dove)).toBeLessThan(corpo.indexOf(DOPO_M1[l].esciRimuovi));
+    expect(corpo.indexOf(e.soloCopia)).toBeLessThan(corpo.indexOf(e.ritorno));
+    expect(corpo).not.toMatch(PROMESSE_VIETATE);
   });
 
   it.each(LINGUE)("%s: sezione 10, opposizione come paragrafo a se', con la stessa durata", (l) => {
@@ -506,6 +587,11 @@ describe("/delete-account: Polar (en, it)", () => {
     expect(t.externalPolarBody).toMatch(/^(Polar workouts are stored only on the phone|Gli allenamenti Polar sono salvati solo sul telefono)/);
     expect(t.externalPolarBody).toMatch(/does not touch the phone|non tocca il telefono/);
     expect(t.externalPolarBody).not.toMatch(/like the other synced data|come gli altri dati sincronizzati/);
+    // 194 (3/12): «Elimina dal telefono» e cosa non fa (03b7d022e), come la sezione 7 dell'informativa.
+    const e = ELIMINA_TELEFONO[l];
+    for (const f of [e.dove, e.soloCopia, e.nonServer, e.ritorno, e.schermata]) expect(t.externalPolarBody, `${l}: ${f}`).toContain(f);
+    expect(t.externalPolarBody).toContain(DOPO_M1[l].esciRimuovi);
+    expect(t.externalPolarBody).not.toMatch(PROMESSE_VIETATE);
     // I paragrafi Garmin non parlano di Polar (le loro durate restano quelle della coda Garmin).
     expect(t.externalBody).not.toMatch(/Polar/);
     expect(t.whatKeptBody).not.toMatch(/Polar/);
