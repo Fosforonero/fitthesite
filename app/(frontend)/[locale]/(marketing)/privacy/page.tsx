@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { LegalJsonLd } from "@/components/seo/LegalJsonLd";
 import { TraderIdentity } from "@/components/legal/TraderIdentity";
 import { PRIVACY_POLAR } from "@/lib/content/privacy-polar-copy";
-import { VERCEL_S6 } from "@/lib/content/privacy-vercel-copy";
+import { VERCEL_S6, VERCEL_S11 } from "@/lib/content/privacy-vercel-copy";
 
 const SITE_URL = "https://www.fitmesh.fit";
 /**
@@ -262,10 +262,9 @@ function PrivacyIT() {
         ]} />
         <p>
           Prima di trasferire dati verso gli USA abbiamo valutato il rischio (Transfer Impact
-          Assessment) considerando: i dati trasferiti sono limitati e non includono identificatori
-          biometrici puri; le SCC includono clausole di sospensione in caso di richieste da
-          autorità governative; i fornitori scelti aderiscono al Data Privacy Framework UE-USA
-          dove disponibile.
+          Assessment). Le SCC includono clausole di sospensione in caso di richieste da autorità
+          governative. Ogni garanzia indicata in questa sezione vale solo per i dati per cui è
+          indicata.
         </p>
       </Section>
 
@@ -354,7 +353,7 @@ function PrivacyIT() {
           ["Samsung Health Data SDK (Samsung Electronics)", "fonte dati Galaxy Watch, letti localmente"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "fonte dati Huawei Health su Android (sola lettura: step.read, activityrecord.read, heartrate.read, sleep.read), letti localmente sul dispositivo, non comunicati da noi a Huawei"],
           ["Supabase Inc.", "database PostgreSQL gestito + Auth (Francoforte, DE), DPA firmato"],
-          ["Vercel Inc.", "hosting API serverless (USA, edge globale), DPA firmato + SCC"],
+          VERCEL_S11.it,
           ["Resend, Inc.", "delivery email transazionali (USA), DPA + SCC"],
           ["Google LLC (Firebase Cloud Messaging)", "trasporto notifiche push (USA), DPA + SCC + DPF"],
           ["Google LLC (Firebase Crashlytics)", "diagnostica crash app (USA), DPA + SCC + DPF"],
@@ -524,10 +523,9 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           PRIVACY_POLAR.en.s6,
         ]} />
         <p>
-          Before transferring data to the US we performed a Transfer Impact Assessment: data
-          transferred is limited and does not include raw biometric identifiers; the SCC include
-          suspension clauses in case of government authority requests; chosen vendors adhere to
-          the EU-US Data Privacy Framework where available.
+          Before transferring data to the US we performed a Transfer Impact Assessment. The SCC
+          include suspension clauses in case of government authority requests. Each safeguard
+          stated in this section applies only to the data for which it is stated.
         </p>
       </Section>
 
@@ -604,7 +602,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Samsung Health Data SDK (Samsung Electronics)", "Galaxy Watch data source, read locally"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "Huawei Health data source on Android (read-only: step.read, activityrecord.read, heartrate.read, sleep.read), read locally on device, not sent back by us to Huawei"],
           ["Supabase Inc.", "managed PostgreSQL + Auth (Frankfurt, DE), DPA signed"],
-          ["Vercel Inc.", "serverless API hosting (US, global edge), DPA signed + SCC"],
+          VERCEL_S11.en,
           ["Resend, Inc.", "transactional email delivery (US), DPA + SCC"],
           ["Google LLC (Firebase Cloud Messaging)", "push notification transport (US), DPA + SCC + DPF"],
           ["Google LLC (Firebase Crashlytics)", "app crash diagnostics (US), DPA + SCC + DPF"],
@@ -775,10 +773,9 @@ function PrivacyES() {
         ]} />
         <p>
           Antes de transferir datos a EE. UU. realizamos una Evaluación de Impacto de la
-          Transferencia: los datos transferidos son limitados y no incluyen identificadores
-          biométricos puros; las CCT incluyen cláusulas de suspensión en caso de solicitudes de
-          autoridades gubernamentales; los proveedores elegidos se adhieren al Marco de Privacidad
-          de Datos UE-EE. UU. cuando está disponible.
+          Transferencia. Las CCT incluyen cláusulas de suspensión en caso de solicitudes de
+          autoridades gubernamentales. Cada garantía indicada en esta sección se aplica solo a los
+          datos para los que se indica.
         </p>
       </Section>
 
@@ -851,7 +848,7 @@ function PrivacyES() {
           ["Samsung Health Data SDK (Samsung Electronics)", "fuente de datos de Galaxy Watch, leídos localmente"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "fuente de datos Huawei Health en Android (solo lectura: step.read, activityrecord.read, heartrate.read, sleep.read), leídos localmente en el dispositivo, no enviados a Huawei por nosotros"],
           ["Supabase Inc.", "PostgreSQL gestionado + Auth (Fráncfort, DE), DPA firmado"],
-          ["Vercel Inc.", "alojamiento de API serverless (EE. UU., edge global), DPA firmado + CCT"],
+          VERCEL_S11.es,
           ["Resend, Inc.", "envío de correos transaccionales (EE. UU.), DPA + CCT"],
           ["Google LLC (Firebase Cloud Messaging)", "transporte de notificaciones push (EE. UU.), DPA + CCT + DPF"],
           ["Google LLC (Firebase Crashlytics)", "diagnóstico de fallos de la app (EE. UU.), DPA + CCT + DPF"],
@@ -1028,10 +1025,9 @@ function PrivacyDE() {
         ]} />
         <p>
           Vor der Übermittlung von Daten in die USA haben wir eine Übertragungsfolgenabschätzung
-          (Transfer Impact Assessment) durchgeführt: die übermittelten Daten sind begrenzt und
-          enthalten keine reinen biometrischen Identifikatoren; die SCC enthalten
-          Aussetzungsklauseln bei Anfragen staatlicher Behörden; die gewählten Anbieter halten das
-          EU-US Data Privacy Framework ein, soweit verfügbar.
+          (Transfer Impact Assessment) durchgeführt. Die SCC enthalten Aussetzungsklauseln bei
+          Anfragen staatlicher Behörden. Jede in diesem Abschnitt genannte Garantie gilt nur für
+          die Daten, für die sie genannt ist.
         </p>
       </Section>
 
@@ -1104,7 +1100,7 @@ function PrivacyDE() {
           ["Samsung Health Data SDK (Samsung Electronics)", "Galaxy Watch-Datenquelle, lokal gelesen"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "Huawei-Health-Datenquelle auf Android (nur Lesen: step.read, activityrecord.read, heartrate.read, sleep.read), lokal auf dem Gerät gelesen, von uns nicht an Huawei übermittelt"],
           ["Supabase Inc.", "verwaltetes PostgreSQL + Auth (Frankfurt, DE), DPA unterzeichnet"],
-          ["Vercel Inc.", "serverlose API-Hosting (USA, globale Edge), DPA unterzeichnet + SCC"],
+          VERCEL_S11.de,
           ["Resend, Inc.", "transaktionale E-Mail-Zustellung (USA), DPA + SCC"],
           ["Google LLC (Firebase Cloud Messaging)", "Push-Benachrichtigungstransport (USA), DPA + SCC + DPF"],
           ["Google LLC (Firebase Crashlytics)", "App-Absturzdiagnose (USA), DPA + SCC + DPF"],
@@ -1282,10 +1278,9 @@ function PrivacyPT() {
         ]} />
         <p>
           Antes de transferir dados para os EUA, realizamos uma Avaliação de Impacto da
-          Transferência: os dados transferidos são limitados e não incluem identificadores
-          biométricos puros; as SCC incluem cláusulas de suspensão em caso de solicitações de
-          autoridades governamentais; os fornecedores escolhidos aderem ao EU-US Data Privacy
-          Framework quando disponível.
+          Transferência. As SCC incluem cláusulas de suspensão em caso de solicitações de
+          autoridades governamentais. Cada garantia indicada nesta seção vale somente para os
+          dados para os quais é indicada.
         </p>
       </Section>
 
@@ -1358,7 +1353,7 @@ function PrivacyPT() {
           ["Samsung Health Data SDK (Samsung Electronics)", "fonte de dados da Galaxy Watch, lidos localmente"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "fonte de dados Huawei Health no Android (somente leitura: step.read, activityrecord.read, heartrate.read, sleep.read), lidos localmente no dispositivo, não enviados à Huawei por nós"],
           ["Supabase Inc.", "PostgreSQL gerenciado + Auth (Frankfurt, DE), DPA assinado"],
-          ["Vercel Inc.", "hospedagem de API serverless (EUA, edge global), DPA assinado + SCC"],
+          VERCEL_S11.pt,
           ["Resend, Inc.", "entrega de e-mails transacionais (EUA), DPA + SCC"],
           ["Google LLC (Firebase Cloud Messaging)", "transporte de notificações push (EUA), DPA + SCC + DPF"],
           ["Google LLC (Firebase Crashlytics)", "diagnóstico de falhas do app (EUA), DPA + SCC + DPF"],
@@ -1535,10 +1530,9 @@ function PrivacyFR() {
         ]} />
         <p>
           Avant de transférer des données vers les États-Unis, nous avons réalisé une Évaluation
-          d'Impact du Transfert: les données transférées sont limitées et n'incluent pas
-          d'identifiants biométriques bruts; les CCT comprennent des clauses de suspension en cas
-          de demandes d'autorités gouvernementales; les fournisseurs retenus adhèrent au Cadre de
-          protection des données UE-États-Unis lorsqu'il est disponible.
+          d'Impact du Transfert. Les CCT comprennent des clauses de suspension en cas de demandes
+          d'autorités gouvernementales. Chaque garantie indiquée dans cette section ne s'applique
+          qu'aux données pour lesquelles elle est indiquée.
         </p>
       </Section>
 
@@ -1611,7 +1605,7 @@ function PrivacyFR() {
           ["Samsung Health Data SDK (Samsung Electronics)", "source de données Galaxy Watch, lues localement"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "source de données Huawei Health sur Android (lecture seule : step.read, activityrecord.read, heartrate.read, sleep.read), lues localement sur l'appareil, non transmises à Huawei par nous"],
           ["Supabase Inc.", "PostgreSQL géré + Auth (Francfort, DE), DPA signé"],
-          ["Vercel Inc.", "hébergement API serverless (États-Unis, edge global), DPA signé + CCT"],
+          VERCEL_S11.fr,
           ["Resend, Inc.", "envoi d'e-mails transactionnels (États-Unis), DPA + CCT"],
           ["Google LLC (Firebase Cloud Messaging)", "transport des notifications push (États-Unis), DPA + CCT + DPF"],
           ["Google LLC (Firebase Crashlytics)", "diagnostic des plantages de l'application (États-Unis), DPA + CCT + DPF"],

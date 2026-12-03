@@ -31,7 +31,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { PRIVACY_POLAR } from "./privacy-polar-copy";
-import { VERCEL_S6 } from "./privacy-vercel-copy";
+import { VERCEL_S6, VERCEL_S11 } from "./privacy-vercel-copy";
 
 type Lingua = "it" | "en" | "es" | "de" | "pt" | "fr";
 const LINGUE: Lingua[] = ["it", "en", "es", "de", "pt", "fr"];
@@ -227,5 +227,61 @@ describe("sezione 6: voce Vercel nei flussi verificati", () => {
     const s5 = sezione(corpo(i), 5);
     expect(s5).not.toMatch(REGIONE_VECCHIA);
     expect(s5).toMatch(/Washington,? D\.C\./);
+  });
+});
+
+/**
+ * 3/12/2026 sera (rilievo dei revisori, C-SITO 2): fuori dalla voce VERCEL_S6
+ * la pagina dava ancora ai flussi FitMesh garanzie non documentate. La
+ * sezione 11 diceva «DPA firmato + SCC» per tutto l'hosting Vercel (il DPA e'
+ * quello pubblico del piano Pro, e lo Schedule 1 §6.1 esclude i dati sulla
+ * salute) con «edge globale»; il paragrafo sulla valutazione dei trasferimenti
+ * diceva che i dati trasferiti «non includono identificatori biometrici puri»
+ * e faceva del DPF un elemento della valutazione. Regola: la voce Vercel della
+ * sezione 11 viene dal modulo (VERCEL_S11), limita il DPA ai dati che non sono
+ * dati sulla salute e rimanda alla sezione 6; il paragrafo finale della sezione
+ * 6 non cita il DPF (in nessuna forma), non qualifica i dati trasferiti e dice
+ * che ogni garanzia vale solo per i dati per cui e' indicata.
+ */
+const DPF_QUALSIASI = /Data Privacy Framework|\bDPF\b|Marco de Privacidad|Cadre de protection des données|Datenschutzrahmen/i;
+const DATI_QUALIFICATI = /biometri|biométri|limitati|is limited|limitados|begrenzt|limitées/i;
+const EDGE = /edge glob|global edge|globale Edge|edge global/i;
+const SOLO_PER_I_DATI_INDICATI: Record<Lingua, string> = {
+  it: "Ogni garanzia indicata in questa sezione vale solo per i dati per cui è indicata",
+  en: "Each safeguard stated in this section applies only to the data for which it is stated",
+  es: "Cada garantía indicada en esta sección se aplica solo a los datos para los que se indica",
+  de: "Jede in diesem Abschnitt genannte Garantie gilt nur für die Daten, für die sie genannt ist",
+  pt: "Cada garantia indicada nesta seção vale somente para os dados para os quais é indicada",
+  fr: "Chaque garantie indiquée dans cette section ne s'applique qu'aux données pour lesquelles elle est indiquée",
+};
+const SEZIONE_6_RIMANDO: Record<Lingua, string> = { it: "sezione 6", en: "section 6", es: "sección 6", de: "Abschnitt 6", pt: "seção 6", fr: "section 6" };
+/** Il paragrafo dopo l'elenco della sezione 6 (valutazione dei trasferimenti). */
+const paragrafoFinale = (s6: string) => s6.slice(s6.lastIndexOf("]} />"));
+
+describe("sezioni 6 e 11: nessuna garanzia oltre a quelle documentate (C-SITO 2)", () => {
+  it.each(LINGUE.map((l, i) => [l, i] as const))("%s: il paragrafo sulla valutazione dei trasferimenti non cita il DPF e non qualifica i dati", (l, i) => {
+    const p = paragrafoFinale(sezione(corpo(i), 6));
+    expect(p).toMatch(/Transfer\s+Impact\s+Assessment|Evaluación\s+de\s+Impacto|Avaliação\s+de\s+Impacto|Évaluation\s+d'Impact/);
+    expect(p).not.toMatch(DPF_QUALSIASI);
+    expect(p).not.toMatch(DATI_QUALIFICATI);
+    expect(p.replace(/\s+/g, " ")).toContain(SOLO_PER_I_DATI_INDICATI[l]);
+  });
+
+  it.each(LINGUE.map((l, i) => [l, i] as const))("%s: la voce Vercel della sezione 11 viene dal modulo, senza «firmato» ne' «edge globale»", (l, i) => {
+    const s11 = sezione(corpo(i), 11);
+    expect(s11).not.toMatch(/\["Vercel/);
+    expect((s11.match(new RegExp(`VERCEL_S11\\.${l}(?!\\w)`, "g")) ?? []).length).toBe(1);
+    const [titolo, testo] = VERCEL_S11[l];
+    expect(titolo).toBe("Vercel Inc.");
+    expect(testo).not.toMatch(FIRMATO);
+    expect(testo).not.toMatch(EDGE);
+    expect(testo).not.toMatch(DPF_QUALSIASI);
+    expect(testo).toMatch(/Washington,? D\.C\./);
+    // Il DPA di Vercel solo per i dati che non sono dati sulla salute, e le garanzie nella sezione 6.
+    const conDpa = frasi(testo).filter((f) => /\bDPA\b/.test(f));
+    expect(conDpa).toHaveLength(1);
+    expect(conDpa[0].startsWith(SCC[l].limite), conDpa[0]).toBe(true);
+    expect(conDpa[0]).toContain(SEZIONE_6_RIMANDO[l]);
+    expect(conDpa[0]).not.toMatch(SALUTE);
   });
 });

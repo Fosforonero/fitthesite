@@ -54,3 +54,23 @@ export const VERCEL_S6: Record<"it" | "en" | "es" | "de" | "pt" | "fr", Voce> = 
   pt: ["Vercel (EUA)", "hospedagem do site e das funções de servidor da FitMesh, que rodam nos Estados Unidos (Washington, D.C.), e registro de requisições. Para os dados que não são dados de saúde, como os dados técnicos das requisições ao site e os dados da conexão com os serviços que você conecta à FitMesh (código de autorização, token de acesso, ID de usuário do serviço, identificador aleatório), a transferência se baseia nas Cláusulas Contratuais Padrão (SCC) aprovadas pela Comissão Europeia (Decisão 2021/914), incluídas no acordo de tratamento de dados (DPA) da Vercel. A Vercel Inc. também é certificada no âmbito do EU-US Data Privacy Framework. Se você conectar a Garmin diretamente à FitMesh, quando essa conexão estiver disponível na sua versão do app, os resumos que a Garmin envia (diários, sono e atividades) são recebidos e verificados pelas funções, salvos no banco de dados na UE e processados pelas mesmas funções, pelas quais passam de novo quando o app os lê. Para a Polar, veja o item Polar AccessLink abaixo"],
   fr: ["Vercel (États-Unis)", "hébergement du site et des fonctions serveur de FitMesh, qui s'exécutent aux États-Unis (Washington, D.C.), et journalisation des requêtes. Pour les données qui ne sont pas des données de santé, comme les données techniques des requêtes vers le site et les données de connexion des services que vous connectez à FitMesh (code d'autorisation, jeton d'accès, identifiant utilisateur du service, identifiant aléatoire), le transfert est encadré par les Clauses Contractuelles Types (CCT) approuvées par la Commission européenne (Décision 2021/914), incluses dans l'accord de traitement des données (DPA) de Vercel. Vercel Inc. est par ailleurs certifiée dans le cadre du Data Privacy Framework UE-États-Unis. Si vous connectez Garmin directement à FitMesh, lorsque cette connexion est disponible dans votre version de l'app, les résumés envoyés par Garmin (journaliers, sommeil et activités) sont reçus et vérifiés par les fonctions, enregistrés dans la base de données dans l'UE et traités par ces mêmes fonctions, par lesquelles ils repassent lorsque l'app les lit. Pour Polar, voir l'entrée Polar AccessLink ci-dessous"],
 };
+
+/**
+ * Voce «Vercel Inc.» della sezione 11 (responsabili del trattamento), sei
+ * lingue. 3/12/2026 sera (rilievo dei revisori, C-SITO 2): prima diceva «DPA
+ * firmato + SCC» per tutto l'hosting, con «edge globale». Il DPA e' quello
+ * pubblico del piano Pro, non uno firmato a parte, e lo Schedule 1 §6.1
+ * esclude le categorie particolari: la voce lo limita ai dati che non sono
+ * dati sulla salute (stessa formula di VERCEL_S6) e rimanda alla sezione 6
+ * per i trasferimenti. Le funzioni girano in iad1 (Washington D.C.).
+ * BLOCCANTE R2: quando l'accordo con Vercel per i dati salute sara'
+ * documentato, aggiornare anche questa voce insieme a VERCEL_S6.
+ */
+export const VERCEL_S11: Record<"it" | "en" | "es" | "de" | "pt" | "fr", Voce> = {
+  it: ["Vercel Inc.", "hosting del sito e delle funzioni server di FitMesh (USA, Washington D.C.). Per i dati che non sono dati sulla salute vale l'accordo sul trattamento dei dati (DPA) di Vercel, con le SCC descritte nella sezione 6"],
+  en: ["Vercel Inc.", "hosting of the website and of the FitMesh server functions (US, Washington, D.C.). For data that is not health data, Vercel's Data Processing Addendum (DPA) applies, with the SCC described in section 6"],
+  es: ["Vercel Inc.", "alojamiento del sitio web y de las funciones de servidor de FitMesh (EE. UU., Washington D.C.). Para los datos que no son datos de salud se aplica el acuerdo de tratamiento de datos (DPA) de Vercel, con las CCT descritas en la sección 6"],
+  de: ["Vercel Inc.", "Hosting der Website und der Serverfunktionen von FitMesh (USA, Washington, D.C.). Für Daten, die keine Gesundheitsdaten sind, gilt der Datenverarbeitungsvertrag (DPA) von Vercel mit den in Abschnitt 6 beschriebenen SCC"],
+  pt: ["Vercel Inc.", "hospedagem do site e das funções de servidor da FitMesh (EUA, Washington, D.C.). Para os dados que não são dados de saúde vale o acordo de tratamento de dados (DPA) da Vercel, com as SCC descritas na seção 6"],
+  fr: ["Vercel Inc.", "hébergement du site et des fonctions serveur de FitMesh (États-Unis, Washington, D.C.). Pour les données qui ne sont pas des données de santé, l'accord de traitement des données (DPA) de Vercel s'applique, avec les CCT décrites à la section 6"],
+};
