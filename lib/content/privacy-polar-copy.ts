@@ -87,6 +87,8 @@
  *    l'accordo con Vercel per i dati salute sara' documentato, aggiungere in
  *    s6 e nella voce SEE di s3Voci la garanzia che lo copre; fino ad allora
  *    Polar e Garmin diretti restano disattivati.
+ *    La stessa lacuna riguarda l'invio al cloud salute e il proxy Suunto:
+ *    vedi BLOCCANTE R2 in privacy-vercel-copy.ts.
  * 3/12/2026 sera (rilievo dei revisori, C-SITO 1): s6 distingue la versione
  * oggi negli store dalle successive, e sezioni 3 e 7 lo dicono: s3 apre con
  * il richiamo alle versioni successive e il rimando alla sezione 6, s3Voci[2]

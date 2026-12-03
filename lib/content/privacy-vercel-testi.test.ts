@@ -285,3 +285,48 @@ describe("sezioni 6 e 11: nessuna garanzia oltre a quelle documentate (C-SITO 2)
     expect(conDpa[0]).not.toMatch(SALUTE);
   });
 });
+
+/**
+ * 3/12/2026 sera (rilievo dei revisori, C-SITO 3): anche altri dati sulla
+ * salute passano dalle funzioni in iad1, e la sezione 6 non li descriveva.
+ *  - Invio al cloud salute: l'app fa POST /api/v1/sync (app
+ *    sync_repository.dart) e la route salva con upsert_fitness_metrics_v189
+ *    nel database in UE. La sezione 5 rimanda alla sezione 6 per Vercel.
+ *  - Suunto: l'app legge allenamenti e campioni giornalieri dal proxy
+ *    /api/v1/suunto/workouts e /api/v1/suunto/247samples (lib/api/
+ *    suunto-proxy.ts), che li inoltra senza scriverli nel database.
+ * Regola: la voce Vercel descrive i due flussi, senza attribuire garanzie
+ * (le SCC del DPA di Vercel valgono per i dati che non sono dati sulla
+ * salute; BLOCCANTE R2 nei commenti del modulo).
+ */
+const FLUSSI_SALUTE: Record<Lingua, { cloud: string; suunto: string }> = {
+  it: { cloud: "Quando l'app invia i dati salute al cloud di FitMesh (sezione 5), li invia alle funzioni, che li salvano nel database in UE", suunto: "Se hai collegato Suunto, i dati che l'app legge da Suunto passano dalle funzioni, senza esservi salvati" },
+  en: { cloud: "When the app sends health data to the FitMesh cloud (section 5), it sends it to the functions, which store it in the database in the EU", suunto: "If you have connected Suunto, the data the app reads from Suunto goes through the functions, without being saved there" },
+  es: { cloud: "Cuando la app envía los datos de salud a la nube de FitMesh (sección 5), los envía a las funciones, que los guardan en la base de datos en la UE", suunto: "Si has conectado Suunto, los datos que la app lee de Suunto pasan por las funciones, sin guardarse allí" },
+  de: { cloud: "Wenn die App Gesundheitsdaten an die FitMesh-Cloud sendet (Abschnitt 5), sendet sie sie an die Funktionen, die sie in der Datenbank in der EU speichern", suunto: "Wenn Sie Suunto verbunden haben, laufen die Daten, die die App von Suunto liest, über die Funktionen, ohne dort gespeichert zu werden" },
+  pt: { cloud: "Quando o app envia os dados de saúde para a nuvem da FitMesh (seção 5), envia-os às funções, que os salvam no banco de dados na UE", suunto: "Se você conectou a Suunto, os dados que o app lê da Suunto passam pelas funções, sem serem salvos lá" },
+  fr: { cloud: "Lorsque l'app envoie les données de santé vers le cloud de FitMesh (section 5), elle les envoie aux fonctions, qui les enregistrent dans la base de données dans l'UE", suunto: "Si vous avez connecté Suunto, les données que l'app lit chez Suunto passent par les fonctions, sans y être enregistrées" },
+};
+const leggi = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+
+describe("sezione 6: invio al cloud salute e proxy Suunto (C-SITO 3)", () => {
+  it("fatti: /api/v1/sync salva nel database, il proxy Suunto inoltra senza scrivere", () => {
+    expect(leggi("app/api/v1/sync/route.ts")).toContain('"upsert_fitness_metrics_v189"');
+    for (const r of ["app/api/v1/suunto/workouts/route.ts", "app/api/v1/suunto/247samples/[type]/route.ts"]) {
+      expect(leggi(r), r).toContain("proxySuuntoGet(");
+    }
+    const proxy = leggi("lib/api/suunto-proxy.ts");
+    expect(proxy).toMatch(/fetch\(/);
+    expect(proxy).not.toMatch(/\.from\(|\.rpc\(|insert|upsert|console\./);
+  });
+
+  it.each(LINGUE)("%s: la voce Vercel descrive i due flussi, senza garanzie", (l) => {
+    const [, testo] = VERCEL_S6[l];
+    const f = FLUSSI_SALUTE[l];
+    for (const atteso of [f.cloud, f.suunto]) {
+      const conFrase = frasi(testo).filter((x) => x.includes(atteso));
+      expect(conFrase, `${l}: ${atteso}`).toHaveLength(1);
+      expect(conFrase[0]).not.toMatch(GARANZIA);
+    }
+  });
+});
