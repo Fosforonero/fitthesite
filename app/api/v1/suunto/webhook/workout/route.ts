@@ -18,7 +18,9 @@ export async function POST(req: Request): Promise<Response> {
   const v = verifySuuntoWebhook(req, raw);
   if (v.ok) {
     // TODO: parse `raw` + fetch Suunto 247 Data API + upsert Supabase.
-    console.log("[suunto/webhook/workout] verified:", raw.slice(0, 200));
+    // 3/12/2026: solo esito e lunghezza. Il corpo puo' contenere dati sulla salute
+    // e identificativi: nessuna sua parte va nei log di Vercel.
+    console.log("[suunto/webhook/workout] verified, bytes:", Buffer.byteLength(raw, "utf8"));
   } else {
     console.warn("[suunto/webhook/workout] unverified webhook ignored:", v.reason);
   }
