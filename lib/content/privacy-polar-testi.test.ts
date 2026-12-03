@@ -353,6 +353,19 @@ const ELIMINA_TELEFONO: Record<Lingua, { pulsante: string; dove: string; soloCop
     sitoEmail: "depuis le site ou par e-mail ne touche pas le téléphone",
   },
 };
+/**
+ * 3/12/2026 pomeriggio (regola di Matteo): la voce «Trasferimenti fuori dallo
+ * SEE» rimanda alla sezione 6 e limita le garanzie ai dati del collegamento;
+ * agli allenamenti non ne attribuisce nessuna (privacy-vercel-testi.test.ts).
+ */
+const SEE_SOLO_COLLEGAMENTO: Record<Lingua, string> = {
+  it: "descritto nella sezione 6; le garanzie indicate lì valgono per i soli dati del collegamento",
+  en: "described in section 6; the safeguards stated there apply only to the connection data",
+  es: "descrito en la sección 6; las garantías indicadas allí se aplican solo a los datos de la conexión",
+  de: "beschrieben in Abschnitt 6; die dort genannten Garantien gelten nur für die Verbindungsdaten",
+  pt: "descrita na seção 6; as garantias indicadas lá valem somente para os dados da conexão",
+  fr: "décrit à la section 6; les garanties indiquées à cet endroit ne s'appliquent qu'aux données de connexion",
+};
 /** Nessuna promessa di cancellazione definitiva o dal server legata al pulsante. */
 const PROMESSE_VIETATE = /definitiv|per sempre|permanent|forever|para siempre|endgültig|dauerhaft|für immer|pour toujours|définitiv/i;
 
@@ -459,7 +472,9 @@ describe("informativa privacy: Polar in tutte le lingue", () => {
     expect(conservato).toContain(m.nonCloud);
     expect(conservato).toContain("Supabase");
     expect(see).toContain(m.usa);
-    expect(see).toMatch(/\b6$/);
+    // 3/12 pomeriggio: le garanzie della sezione 6 valgono per i soli dati del collegamento.
+    expect(see).toContain(SEE_SOLO_COLLEGAMENTO[l]);
+    expect(see).not.toMatch(/con le sue garanzie|with its safeguards|con sus garantías|mit ihren Garantien|com as suas garantias|avec ses garanties/);
     // Rimando all'informativa di Polar per i trattamenti che Polar fa per conto proprio.
     expect(polar).toContain(f.fonte);
     expect(polar.endsWith(INFORMATIVA_POLAR_URL)).toBe(true);

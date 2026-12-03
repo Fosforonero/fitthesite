@@ -12,8 +12,18 @@
  *    legge da /api/v1/garmin/data;
  *  - Polar: descritto nella voce PRIVACY_POLAR.s6 (gli allenamenti passano
  *    senza essere salvati): la voce Vercel ci rimanda e non lo ripete.
- * Garanzie: solo quelle gia' dichiarate (SCC 2021/914 e DPA). L'adesione di
- * Vercel al Data Privacy Framework non e' verificata: la voce non la afferma.
+ * Garanzie (3/12 pomeriggio, regola di Matteo): solo quelle documentate. Le
+ * SCC 2021/914 del DPA pubblico di Vercel (piano Pro) per i dati che non sono
+ * dati sulla salute; il DPA (Schedule 1 §6.1) esclude le categorie
+ * particolari, quindi nessuna garanzia per allenamenti Polar e riepiloghi
+ * Garmin. Il DPF (registro ufficiale, partecipante 6847, verificato da
+ * Matteo) solo come informazione sul fornitore. Polar nella versione negli
+ * store: scambio OAuth via Vercel, allenamenti letti dall'app.
+ *
+ * Il mutante 10-mutante-vercel-dpf del giro precedente («Vercel participates
+ * in the EU-US Data Privacy Framework») vietava il DPF in blocco; ora il DPF
+ * e' ammesso in una frase sola, che deve iniziare con la formula del
+ * fornitore e non contenere SCC, garanzie o basi del trasferimento.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -42,14 +52,74 @@ const sezione = (c: string, n: number) => {
   return c.slice(inizio, fine);
 };
 
-/** Garanzie gia' dichiarate dalla pagina, per lingua (SCC 2021/914 e DPA). */
-const GARANZIE: Record<Lingua, string[]> = {
-  it: ["Standard Contractual Clauses (SCC)", "decisione 2021/914", "Data Processing Addendum sottoscritto con Vercel"],
-  en: ["Standard Contractual Clauses (SCC)", "Decision 2021/914", "Data Processing Addendum signed with Vercel"],
-  es: ["Cláusulas Contractuales Tipo (CCT)", "Decisión 2021/914", "Addendum de Procesamiento de Datos firmado con Vercel"],
-  de: ["Standardvertragsklauseln (SCC, Beschluss 2021/914)", "mit Vercel unterzeichneten Datenverarbeitungsvertrags (DPA)"],
-  pt: ["Cláusulas Contratuais Padrão (SCC)", "Decisão 2021/914", "Adendo de Processamento de Dados assinado com a Vercel"],
-  fr: ["Clauses Contractuelles Types (CCT)", "Décision 2021/914", "Avenant sur le traitement des données signé avec Vercel"],
+/**
+ * 3/12/2026 pomeriggio (regola di Matteo per i testi): ai flussi FitMesh si
+ * attribuiscono solo le garanzie documentate. Le SCC 2021/914 del DPA di
+ * Vercel valgono per i dati che non sono dati sulla salute (il DPA, Schedule 1
+ * §6.1, esclude le categorie particolari): la frase che le cita e' limitata a
+ * quei dati e non nomina allenamenti, riepiloghi, Garmin o Polar. Il DPF e'
+ * un'informazione sul fornitore («Vercel Inc. e' certificata...»), mai la
+ * base o la garanzia di un trasferimento di FitMesh. Le frasi sui riepiloghi
+ * Garmin e sugli allenamenti Polar non citano nessuna garanzia.
+ */
+const SCC: Record<Lingua, { limite: string; clausole: string; dpa: string }> = {
+  it: { limite: "Per i dati che non sono dati sulla salute", clausole: "clausole contrattuali tipo (SCC) approvate dalla Commissione europea (decisione 2021/914)", dpa: "contenute nell'accordo sul trattamento dei dati (DPA) di Vercel" },
+  en: { limite: "For data that is not health data", clausole: "Standard Contractual Clauses (SCC) approved by the European Commission (Decision 2021/914)", dpa: "included in Vercel's Data Processing Addendum (DPA)" },
+  es: { limite: "Para los datos que no son datos de salud", clausole: "Cláusulas Contractuales Tipo (CCT) aprobadas por la Comisión Europea (Decisión 2021/914)", dpa: "incluidas en el acuerdo de tratamiento de datos (DPA) de Vercel" },
+  de: { limite: "Für Daten, die keine Gesundheitsdaten sind", clausole: "Standardvertragsklauseln (SCC, Beschluss 2021/914)", dpa: "die im Datenverarbeitungsvertrag (DPA) von Vercel enthalten sind" },
+  pt: { limite: "Para os dados que não são dados de saúde", clausole: "Cláusulas Contratuais Padrão (SCC) aprovadas pela Comissão Europeia (Decisão 2021/914)", dpa: "incluídas no acordo de tratamento de dados (DPA) da Vercel" },
+  fr: { limite: "Pour les données qui ne sont pas des données de santé", clausole: "Clauses Contractuelles Types (CCT) approuvées par la Commission européenne (Décision 2021/914)", dpa: "incluses dans l'accord de traitement des données (DPA) de Vercel" },
+};
+/** Il DPF come informazione sul fornitore, in una frase a se'. */
+const DPF_FORNITORE: Record<Lingua, string> = {
+  it: "Vercel Inc. è inoltre certificata nell'ambito del Data Privacy Framework UE-USA",
+  en: "Vercel Inc. is also certified under the EU-US Data Privacy Framework",
+  es: "Además, Vercel Inc. está certificada en el marco del Data Privacy Framework entre la UE y Estados Unidos",
+  de: "Vercel Inc. ist außerdem nach dem EU-US Data Privacy Framework zertifiziert",
+  pt: "A Vercel Inc. também é certificada no âmbito do EU-US Data Privacy Framework",
+  fr: "Vercel Inc. est par ailleurs certifiée dans le cadre du Data Privacy Framework UE-États-Unis",
+};
+/** Garmin diretto non e' in produzione: la frase vale solo quando c'e'. */
+const GARMIN_SE: Record<Lingua, string> = {
+  it: "quando questo collegamento è disponibile nella tua versione dell'app",
+  en: "when this connection is available in your version of the app",
+  es: "cuando esta conexión esté disponible en tu versión de la app",
+  de: "sobald diese Verbindung in Ihrer App-Version verfügbar ist",
+  pt: "quando essa conexão estiver disponível na sua versão do app",
+  fr: "lorsque cette connexion est disponible dans votre version de l'app",
+};
+/** Qualunque richiamo a una garanzia o a una base del trasferimento. */
+const GARANZIA = /\bSCC\b|\bCCT\b|2021\/914|\bDPA\b|Data Privacy Framework|\bDPF\b|garanzi|safeguard|garantía|Garantie|garantia|garantie|clausol|clause|cláusula|Klausel/i;
+/** Nella frase del DPF nessuna parola che ne faccia una base o una garanzia. */
+const DPF_COME_BASE = /\bSCC\b|\bCCT\b|2021\/914|garanzi|safeguard|garantía|Garantie|garantia|garantie|basat|based|basad|basea|base\b|Grundlage|encadr|trasferiment|transfer|übermittl|transfert/i;
+/** Dati sulla salute dei servizi collegati direttamente. */
+const SALUTE = /allenament|workout|entrenamiento|Training|treino|entraînement|riepilog|summar|resúmen|resumen|Zusammenfassung|resumo|résumé/i;
+const FIRMATO = /sottoscritt|signed|firmad|unterzeichn|assinad|signé/i;
+/** Frasi (fino a «.» o «;»), senza spezzare «Inc.» e «D.C.». */
+const frasi = (t: string) => t.split(/(?<=[.;])(?<!\b(?:Inc|D\.C)\.)\s+/);
+/**
+ * Polar nella versione oggi negli store (192): lo scambio OAuth passa da
+ * /api/v1/oauth/polar/exchange su Vercel (main a9461268: il codice entra, il
+ * token e l'ID utente Polar tornano all'app), gli allenamenti l'app li legge
+ * direttamente da Polar. In questo ramo la route e' ritirata (410): la
+ * versione successiva legge dal server (proxy /dati/esercizi).
+ */
+const POLAR_STORE: Record<Lingua, string[]> = {
+  it: ["Nella versione dell'app oggi negli store", "gli allenamenti l'app li legge poi direttamente da Polar"],
+  en: ["In the version of the app currently in the stores", "the app then reads the workouts directly from Polar"],
+  es: ["En la versión de la app que está hoy en las tiendas", "la app lee después los entrenamientos directamente de Polar"],
+  de: ["In der App-Version, die derzeit in den Stores ist", "die Trainingseinheiten liest die App dann direkt bei Polar"],
+  pt: ["Na versão do app que está hoje nas lojas", "o app lê depois os treinos diretamente da Polar"],
+  fr: ["Dans la version de l'app actuellement dans les stores", "l'app lit ensuite les entraînements directement chez Polar"],
+};
+/** L'unica frase della voce Polar che richiama le clausole: solo dati del collegamento. */
+const POLAR_COLLEGAMENTO: Record<Lingua, string> = {
+  it: "Per i dati del collegamento che passano da Vercel (codice di autorizzazione, token di accesso, ID utente Polar, identificativo casuale) valgono le clausole indicate sopra per Vercel",
+  en: "For the connection data that goes through Vercel (authorization code, access token, Polar user ID, random identifier), the clauses indicated above for Vercel apply",
+  es: "Para los datos de la conexión que pasan por Vercel (código de autorización, token de acceso, ID de usuario de Polar, identificador aleatorio) se aplican las cláusulas indicadas arriba para Vercel",
+  de: "Für die Verbindungsdaten, die über Vercel laufen (Autorisierungscode, Zugriffstoken, Polar-Nutzer-ID, Zufallskennung), gelten die oben für Vercel genannten Klauseln",
+  pt: "Para os dados da conexão que passam pela Vercel (código de autorização, token de acesso, ID de usuário da Polar, identificador aleatório) valem as cláusulas indicadas acima para a Vercel",
+  fr: "Pour les données de connexion qui passent par Vercel (code d'autorisation, jeton d'accès, identifiant utilisateur Polar, identifiant aléatoire), les clauses indiquées ci-dessus pour Vercel s'appliquent",
 };
 const ALLENAMENTI = /allenament|workout|entrenamiento|Training|treino|entraînement/i;
 const REGIONE_VECCHIA = /fra1|regione preferita|preferred region|región preferida|bevorzugte Region|região preferencial|région préférée/i;
@@ -90,15 +160,47 @@ describe("sezione 6: voce Vercel nei flussi verificati", () => {
     expect(sezione(c, 6)).not.toMatch(/\["Vercel/);
   });
 
-  it.each(LINGUE)("%s: Washington D.C., servizi diretti, garanzie gia' dichiarate, niente DPF", (l) => {
+  it.each(LINGUE)("%s: Washington D.C., servizi diretti, Garmin solo quando disponibile", (l) => {
     const [titolo, testo] = VERCEL_S6[l];
     expect(titolo).toMatch(/^Vercel \(/);
     expect(testo).toMatch(/Washington,? D\.C\./);
     expect(testo).toContain("Garmin");
+    expect(testo).toContain(GARMIN_SE[l]);
     expect(testo).toContain("Polar AccessLink");
-    for (const g of GARANZIE[l]) expect(testo, `${l}: ${g}`).toContain(g);
-    expect(testo).not.toMatch(/Data Privacy Framework|\bDPF\b/);
     expect(testo).not.toMatch(REGIONE_VECCHIA);
+    // Il DPA di Vercel e' quello pubblico del piano Pro: non uno firmato a parte.
+    expect(testo).not.toMatch(FIRMATO);
+  });
+
+  it.each(LINGUE)("%s: SCC 2021/914 solo per i dati che non sono dati sulla salute", (l) => {
+    const [, testo] = VERCEL_S6[l];
+    const conScc = frasi(testo).filter((f) => f.includes("2021/914"));
+    expect(conScc).toHaveLength(1);
+    const [f] = conScc;
+    expect(f.startsWith(SCC[l].limite), f).toBe(true);
+    expect(f).toContain(SCC[l].clausole);
+    expect(f).toContain(SCC[l].dpa);
+    // La frase delle clausole non copre allenamenti o riepiloghi, ne' un servizio per nome.
+    expect(f).not.toMatch(SALUTE);
+    expect(f).not.toMatch(/Garmin|Polar|Data Privacy Framework|\bDPF\b/);
+  });
+
+  it.each(LINGUE)("%s: DPF ammesso come informazione sul fornitore, mai come base o garanzia", (l) => {
+    const [, testo] = VERCEL_S6[l];
+    const conDpf = frasi(testo).filter((f) => /Data Privacy Framework|\bDPF\b/.test(f));
+    expect(conDpf).toHaveLength(1);
+    const [f] = conDpf;
+    expect(f.startsWith(DPF_FORNITORE[l]), f).toBe(true);
+    expect(f).not.toMatch(DPF_COME_BASE);
+    expect(f).not.toMatch(SALUTE);
+  });
+
+  it.each(LINGUE)("%s: nessuna garanzia attribuita ai riepiloghi Garmin e agli allenamenti Polar", (l) => {
+    const [, vercel] = VERCEL_S6[l];
+    const [, polar] = PRIVACY_POLAR[l].s6;
+    for (const f of [...frasi(vercel), ...frasi(polar)]) {
+      if (SALUTE.test(f) || /Garmin/.test(f)) expect(f).not.toMatch(GARANZIA);
+    }
   });
 
   it.each(LINGUE)("%s: la voce Vercel e quella Polar non si ripetono e non si contraddicono", (l) => {
@@ -107,9 +209,16 @@ describe("sezione 6: voce Vercel nei flussi verificati", () => {
     // Gli allenamenti Polar sono descritti solo nella voce Polar; la voce Vercel rimanda.
     expect(vercel).not.toMatch(ALLENAMENTI);
     expect(polar).toMatch(ALLENAMENTI);
-    // Le garanzie sono scritte per esteso solo nella voce Vercel; la voce Polar le richiama.
+    // Le clausole sono scritte per esteso solo nella voce Vercel; la voce Polar le
+    // richiama in una sola frase, per i soli dati del collegamento.
     expect(polar).not.toContain("2021/914");
-    expect(polar).toContain("SCC + DPA");
+    expect(polar).not.toContain("SCC + DPA");
+    expect(polar).not.toMatch(/Data Privacy Framework|\bDPF\b/);
+    const conGaranzia = frasi(polar).filter((f) => GARANZIA.test(f));
+    expect(conGaranzia).toHaveLength(1);
+    expect(conGaranzia[0].startsWith(POLAR_COLLEGAMENTO[l]), conGaranzia[0]).toBe(true);
+    // La versione oggi negli store: scambio del codice via Vercel, allenamenti letti dall'app.
+    for (const f of POLAR_STORE[l]) expect(polar, `${l}: ${f}`).toContain(f);
     // Stesso paese per le funzioni in entrambe.
     expect(polar).toMatch(/Stati Uniti|United States|Estados Unidos|USA|États-Unis/);
   });
