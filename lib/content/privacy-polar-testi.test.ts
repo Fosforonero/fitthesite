@@ -15,6 +15,16 @@
  *  - base giuridica della coda dopo la cancellazione dell'account: UNA
  *    costante per lingua, 6(1)(f) come la proposta per Garmin (T3);
  *  - servizio: 6(1)(b) e 9(2)(a), come la sezione 2 dell'informativa.
+ *
+ * 194 (3/12/2026), dopo M1 (app e1545fcaa: le righe polar_accesslink non
+ * vanno mai nel cloud salute, nemmeno col consenso cloud attivo):
+ *  - la sezione 3 si legge nelle stesse sezioni dell'informativa dell'app
+ *    (decisione di Matteo del 3/12 mattina): riceve, invia, passa dal server,
+ *    conservato e dove, trasferimenti fuori dallo SEE, rimando a Polar;
+ *  - nessuna frase puo' tornare a dire che gli allenamenti sono trattati come
+ *    gli altri dati sincronizzati (sezioni 5 e 7) o conservati nel cloud: la
+ *    frase vecchia e' vietata per lingua, e ogni frase che nomina allenamenti
+ *    e cloud, server, database o account deve contenere una negazione.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,7 +35,7 @@ import { mappaEsercizio } from "@/lib/polar/gestori";
 import { POLITICA_REVOCHE_POLAR } from "@/lib/polar/revoche";
 
 import { DELETE_ACCOUNT_COPY } from "./delete-account-copy";
-import { BASE_GIURIDICA_REVOCA_POLAR, PRIVACY_POLAR } from "./privacy-polar-copy";
+import { BASE_GIURIDICA_REVOCA_POLAR, INFORMATIVA_POLAR_URL, PRIVACY_POLAR, type TestiPolar } from "./privacy-polar-copy";
 
 const GIORNI = POLITICA_REVOCHE_POLAR.giorniDichiarati;
 /** [DA DECIDERE: Matteo] Stessa base scelta per la coda Garmin (T3). Se cambia, cambiano qui e le 6 stringhe. */
@@ -117,6 +127,185 @@ const FRASI: Record<Lingua, { campi: string[]; nonLegge: string; token: string; 
   },
 };
 
+
+/**
+ * 194 (3/12/2026): frasi della sezione 3 nelle sezioni dell'app e della
+ * conservazione dopo M1. I titoli delle sei voci sono fissi e in ordine.
+ */
+const DOPO_M1: Record<Lingua, {
+  titoli: string[];
+  collega: string;
+  cloudSeparato: string;
+  soloTelefono: string;
+  nonCloud: string;
+  passaggio: string;
+  usa: string;
+  s6Passaggio: string;
+  restaTelefono: string;
+  esciRimuovi: string;
+  rigaTecnica: string;
+}> = {
+  it: {
+    titoli: [
+      "Cosa FitMesh riceve da Polar e perché",
+      "Cosa FitMesh invia a Polar e perché",
+      "Cosa passa dal server di FitMesh",
+      "Cosa è conservato e dove",
+      "Trasferimenti fuori dallo SEE",
+      "Trattamenti di Polar per finalità proprie",
+    ],
+    collega: "toccando «Collega» autorizzi gli scambi descritti qui per Polar",
+    cloudSeparato: "Il cloud salute di FitMesh è una scelta separata: collegare Polar non lo attiva",
+    soloTelefono: "l'app li salva solo lì",
+    nonCloud: "Non vanno nel cloud salute di FitMesh, nemmeno se hai attivato l'invio dei dati salute al cloud",
+    passaggio: "li attraversa senza salvarli",
+    usa: "Stati Uniti (Washington D.C.)",
+    s6Passaggio: "anche gli allenamenti letti passano per Vercel, senza esservi salvati",
+    restaTelefono: "gli allenamenti Polar sono salvati solo sul telefono e lì restano anche dopo lo scollegamento",
+    esciRimuovi: "«Esci e rimuovi i miei dati da questo telefono»",
+    rigaTecnica: "resta sul server solo una riga tecnica senza dati di Polar",
+  },
+  en: {
+    titoli: [
+      "What FitMesh receives from Polar, and why",
+      "What FitMesh sends to Polar, and why",
+      "What goes through the FitMesh server",
+      "What is kept, and where",
+      "Transfers outside the EEA",
+      "Polar's processing for its own purposes",
+    ],
+    collega: "by tapping “Connect” you authorize the exchanges described here for Polar",
+    cloudSeparato: "The FitMesh health cloud is a separate choice: connecting Polar does not turn it on",
+    soloTelefono: "the app saves them only there",
+    nonCloud: "They do not go to the FitMesh health cloud, even if you have turned on sending health data to the cloud",
+    passaggio: "they go through it without being saved",
+    usa: "United States (Washington, D.C.)",
+    s6Passaggio: "the workouts read also go through Vercel, without being saved there",
+    restaTelefono: "Polar workouts are stored only on your phone and stay there after you disconnect",
+    esciRimuovi: "“Sign out and remove my data from this phone”",
+    rigaTecnica: "only a technical row with no Polar data stays on the server",
+  },
+  es: {
+    titoli: [
+      "Qué recibe FitMesh de Polar y para qué",
+      "Qué envía FitMesh a Polar y para qué",
+      "Qué pasa por el servidor de FitMesh",
+      "Qué se conserva y dónde",
+      "Transferencias fuera del EEE",
+      "Tratamientos de Polar para sus propios fines",
+    ],
+    collega: "al tocar «Conectar» autorizas los intercambios descritos aquí para Polar",
+    cloudSeparato: "La nube de salud de FitMesh es una elección aparte: conectar Polar no la activa",
+    soloTelefono: "la app los guarda solo allí",
+    nonCloud: "No van a la nube de salud de FitMesh, aunque hayas activado el envío de los datos de salud a la nube",
+    passaggio: "pasan por él sin guardarse",
+    usa: "Estados Unidos (Washington D.C.)",
+    s6Passaggio: "también los entrenamientos leídos pasan por Vercel, sin guardarse allí",
+    restaTelefono: "los entrenamientos de Polar se guardan solo en el teléfono y siguen allí después de la desconexión",
+    esciRimuovi: "«Cerrar sesión y quitar mis datos de este teléfono»",
+    rigaTecnica: "en el servidor solo queda una fila técnica sin datos de Polar",
+  },
+  de: {
+    titoli: [
+      "Was FitMesh von Polar erhält und wozu",
+      "Was FitMesh an Polar sendet und wozu",
+      "Was über den FitMesh-Server läuft",
+      "Was gespeichert wird und wo",
+      "Übermittlungen außerhalb des EWR",
+      "Verarbeitung durch Polar für eigene Zwecke",
+    ],
+    collega: "Mit „Verbinden“ erlauben Sie den hier für Polar beschriebenen Austausch",
+    cloudSeparato: "Die Gesundheits-Cloud von FitMesh ist eine separate Entscheidung: Die Verbindung mit Polar schaltet sie nicht ein",
+    soloTelefono: "Die App speichert sie nur dort",
+    nonCloud: "Sie gelangen nicht in die Gesundheits-Cloud von FitMesh, auch dann nicht, wenn Sie das Senden der Gesundheitsdaten an die Cloud eingeschaltet haben",
+    passaggio: "Sie laufen über ihn, ohne gespeichert zu werden",
+    usa: "USA (Washington, D.C.)",
+    s6Passaggio: "Auch die gelesenen Trainingseinheiten laufen über Vercel, ohne dort gespeichert zu werden",
+    restaTelefono: "Polar-Trainingseinheiten werden nur auf dem Telefon gespeichert und bleiben dort auch nach dem Trennen",
+    esciRimuovi: "„Abmelden und meine Daten von diesem Telefon entfernen“",
+    rigaTecnica: "bleibt auf dem Server nur eine technische Zeile ohne Polar-Daten",
+  },
+  pt: {
+    titoli: [
+      "O que a FitMesh recebe da Polar e para quê",
+      "O que a FitMesh envia à Polar e para quê",
+      "O que passa pelo servidor da FitMesh",
+      "O que é guardado e onde",
+      "Transferências para fora do EEE",
+      "Tratamentos da Polar para fins próprios",
+    ],
+    collega: "ao tocar em “Conectar” você autoriza as trocas descritas aqui para a Polar",
+    cloudSeparato: "A nuvem de saúde da FitMesh é uma escolha separada: conectar a Polar não a ativa",
+    soloTelefono: "o app os salva somente ali",
+    nonCloud: "Eles não vão para a nuvem de saúde da FitMesh, mesmo que você tenha ativado o envio dos dados de saúde para a nuvem",
+    passaggio: "eles passam pelo servidor sem serem salvos",
+    usa: "Estados Unidos (Washington, D.C.)",
+    s6Passaggio: "os treinos lidos também passam pela Vercel, sem serem salvos lá",
+    restaTelefono: "os treinos da Polar ficam salvos somente no telefone e continuam lá depois da desconexão",
+    esciRimuovi: "“Terminar sessão e remover os meus dados deste telefone”",
+    rigaTecnica: "fica no servidor somente uma linha técnica sem dados da Polar",
+  },
+  fr: {
+    titoli: [
+      "Ce que FitMesh reçoit de Polar, et pourquoi",
+      "Ce que FitMesh envoie à Polar, et pourquoi",
+      "Ce qui passe par le serveur FitMesh",
+      "Ce qui est conservé, et où",
+      "Transferts hors de l'EEE",
+      "Traitements de Polar pour ses propres finalités",
+    ],
+    collega: "en touchant «Connecter», vous autorisez les échanges décrits ici pour Polar",
+    cloudSeparato: "Le cloud santé de FitMesh est un choix séparé: connecter Polar ne l'active pas",
+    soloTelefono: "l'app les enregistre uniquement là",
+    nonCloud: "Ils ne vont pas dans le cloud santé de FitMesh, même si vous avez activé l'envoi des données de santé vers le cloud",
+    passaggio: "ils le traversent sans y être enregistrés",
+    usa: "États-Unis (Washington, D.C.)",
+    s6Passaggio: "les entraînements lus passent eux aussi par Vercel, sans y être enregistrés",
+    restaTelefono: "les entraînements Polar sont enregistrés uniquement sur le téléphone et y restent après la déconnexion",
+    esciRimuovi: "«Me déconnecter et supprimer mes données de ce téléphone»",
+    rigaTecnica: "il ne reste sur le serveur qu'une ligne technique sans données Polar",
+  },
+};
+
+/**
+ * Frasi false dopo M1, vietate per lingua: il trattamento «come gli altri dati
+ * sincronizzati» e il rimando alle sezioni 5 e 7 (backend e conservazione del
+ * cloud salute).
+ */
+const VIETATE: Record<Lingua, RegExp[]> = {
+  it: [/come gli altri dati sincronizzati/i, /sezioni 5 e 7/i],
+  en: [/like the other synced data/i, /sections 5 and 7/i],
+  es: [/como los demás datos sincronizados/i, /secciones 5 y 7/i],
+  de: [/wie die übrigen synchronisierten Daten/i, /Abschnitte 5 und 7/i],
+  pt: [/como os outros dados sincronizados/i, /seções 5 e 7/i],
+  fr: [/comme les autres données synchronisées/i, /sections 5 et 7/i],
+};
+
+/**
+ * Ogni frase (fino a «.» o «;») che nomina gli allenamenti e un luogo fuori dal
+ * telefono (cloud, server, database, account) deve contenere una negazione:
+ * «non vanno nel cloud», «li attraversa senza salvarli». Una frase che torni a
+ * dire «FitMesh conserva gli allenamenti nel cloud» fa rosso.
+ */
+const ALLENAMENTI_FUORI: Record<Lingua, { allenamenti: RegExp; luogo: RegExp; negazione: RegExp }> = {
+  it: { allenamenti: /allenament/i, luogo: /cloud|database|server|nel tuo account/i, negazione: /\bnon\b|nemmeno|senza|\bsolo\b/i },
+  en: { allenamenti: /workout/i, luogo: /cloud|database|server|in your account/i, negazione: /\bnot\b|\bnor\b|\bnever\b|without|\bonly\b/i },
+  es: { allenamenti: /entrenamiento/i, luogo: /nube|base de datos|servidor|en tu cuenta/i, negazione: /\bno\b|\bni\b|\bsin\b|\bsolo\b|nunca/i },
+  de: { allenamenti: /Training/i, luogo: /Cloud|Datenbank|Server|in Ihrem Konto/i, negazione: /\bnicht\b|\bkein|\bnie\b|\bohne\b|\bnur\b/i },
+  pt: { allenamenti: /treino/i, luogo: /nuvem|banco de dados|servidor|na sua conta/i, negazione: /não|\bnem\b|\bsem\b|somente|nunca/i },
+  fr: { allenamenti: /entraînement/i, luogo: /cloud|base de données|serveur|dans votre compte/i, negazione: /\bne\b|\bn'|\bni\b|\bsans\b|uniquement|jamais/i },
+};
+
+function frasiSenzaNegazione(testo: string, l: Lingua): string[] {
+  const r = ALLENAMENTI_FUORI[l];
+  return testo
+    .split(/(?<=[.;])\s+/)
+    .filter((f) => r.allenamenti.test(f) && r.luogo.test(f) && !r.negazione.test(f));
+}
+
+/** Tutto il blocco Polar della sezione 3: paragrafo e sei voci. */
+const blocco3 = (t: TestiPolar) => [t.s3, ...t.s3Voci.map(([titolo, corpo]) => `${titolo}: ${corpo}`)].join(" ");
+
 describe("testi Polar: legame con il codice", () => {
   it("i giorni dichiarati sono quelli della coda (7)", () => {
     expect(GIORNI).toBe(7);
@@ -164,16 +353,56 @@ describe("informativa privacy: Polar in tutte le lingue", () => {
   it.each(LINGUE)("%s: sezione 3, dati letti, fonte, base del servizio", (l) => {
     const t = PRIVACY_POLAR[l];
     const f = FRASI[l];
-    for (const c of f.campi) expect(t.s3, `${l}: ${c}`).toContain(c);
-    expect(t.s3).toContain(f.nonLegge);
-    expect(t.s3).toContain(f.token);
-    expect(t.s3).toContain(f.fonte);
-    expect(t.s3).toContain("Polar AccessLink");
-    // Servizio: 6(1)(b) e 9(2)(a); art. 14 perche' i dati arrivano da Polar.
+    const b = blocco3(t);
+    for (const c of f.campi) expect(b, `${l}: ${c}`).toContain(c);
+    expect(b).toContain(f.nonLegge);
+    expect(b).toContain(f.token);
+    expect(b).toContain(f.fonte);
+    expect(b).toContain("Polar AccessLink");
+    // Servizio: 6(1)(b) e 9(2)(a), nel paragrafo; art. 14 perche' i dati arrivano da Polar.
     expect(t.s3.match(BASE)).toEqual(["6(1)(b)", "9(2)(a)"]);
-    expect(t.s3).toMatch(/Art\. 14|art\. 14/);
-    expect(durate(t.s3, l)).toEqual([]);
-    expect(t.s3).not.toMatch(/Garmin/);
+    expect(b.match(BASE)).toEqual(["6(1)(b)", "9(2)(a)"]);
+    expect(b).toMatch(/Art\. 14|art\. 14/);
+    expect(durate(b, l)).toEqual([]);
+    expect(b).not.toMatch(/Garmin/);
+  });
+
+  it.each(LINGUE)("%s: sezione 3 nelle sezioni dell'informativa dell'app (decisione del 3/12)", (l) => {
+    const t = PRIVACY_POLAR[l];
+    const f = FRASI[l];
+    const m = DOPO_M1[l];
+    // Sei voci, nell'ordine dell'app: riceve, invia, server, conservato, SEE, Polar.
+    expect(t.s3Voci.map(([titolo]) => titolo)).toEqual(m.titoli);
+    const [riceve, invia, server, conservato, see, polar] = t.s3Voci.map(([, corpo]) => corpo);
+    for (const c of f.campi) expect(riceve, `${l}: ${c}`).toContain(c);
+    expect(riceve).toContain(f.nonLegge);
+    expect(invia).toContain("FitMesh");
+    expect(server).toContain("Vercel");
+    expect(server).toContain(f.token);
+    expect(server).toContain(m.passaggio);
+    expect(conservato).toContain(m.soloTelefono);
+    expect(conservato).toContain(m.nonCloud);
+    expect(conservato).toContain("Supabase");
+    expect(see).toContain(m.usa);
+    expect(see).toMatch(/\b6$/);
+    // Rimando all'informativa di Polar per i trattamenti che Polar fa per conto proprio.
+    expect(polar).toContain(f.fonte);
+    expect(polar.endsWith(INFORMATIVA_POLAR_URL)).toBe(true);
+    // «Collega» autorizza gli scambi per Polar; il cloud salute resta separato.
+    expect(t.s3).toContain(m.collega);
+    expect(t.s3).toContain(m.cloudSeparato);
+  });
+
+  it("il rimando all'informativa di Polar e' la pagina ufficiale verificata il 3/12", () => {
+    expect(INFORMATIVA_POLAR_URL).toBe("https://www.polar.com/en/legal/privacy-notice");
+  });
+
+  it.each(LINGUE)("%s: dopo M1 nessuna frase mette gli allenamenti nel cloud o li tratta come gli altri dati sincronizzati", (l) => {
+    const t = PRIVACY_POLAR[l];
+    for (const [nome, testo] of [["s3", blocco3(t)], ["s4", t.s4.join(" ")], ["s6", t.s6.join(" ")], ["s7", t.s7.join(" ")]] as const) {
+      for (const v of VIETATE[l]) expect(testo, `${l}.${nome}`).not.toMatch(v);
+      expect(frasiSenzaNegazione(testo, l), `${l}.${nome}`).toEqual([]);
+    }
   });
 
   it.each(LINGUE)("%s: sezioni 4, 6, 11 senza durate ne' basi; sezione 4 rimanda alle sezioni 3 e 7", (l) => {
@@ -187,6 +416,8 @@ describe("informativa privacy: Polar in tutte le lingue", () => {
     expect(t.s4[1]).toMatch(/\b3\b[^\d]+\b7\)$/);
     expect(t.s6[1]).toContain("Vercel");
     expect(t.s6[1]).toContain("Supabase");
+    // Dopo M1: anche gli allenamenti passano per Vercel, senza esservi salvati.
+    expect(t.s6[1]).toContain(DOPO_M1[l].s6Passaggio);
     expect(t.s11[1]).toContain("Polar AccessLink");
   });
 
@@ -202,6 +433,11 @@ describe("informativa privacy: Polar in tutte le lingue", () => {
     expect(corpo.endsWith(BASE_GIURIDICA_REVOCA_POLAR[l])).toBe(true);
     expect(corpo.slice(0, corpo.length - BASE_GIURIDICA_REVOCA_POLAR[l].length).match(BASE)).toBeNull();
     expect(corpo).not.toMatch(/Garmin/);
+    // Dopo M1: allenamenti solo sul telefono, anche dopo lo scollegamento; come
+    // si tolgono oggi; la riga tecnica che resta sul server.
+    expect(corpo.startsWith(DOPO_M1[l].restaTelefono)).toBe(true);
+    expect(corpo).toContain(DOPO_M1[l].esciRimuovi);
+    expect(corpo).toContain(DOPO_M1[l].rigaTecnica);
   });
 
   it.each(LINGUE)("%s: sezione 10, opposizione come paragrafo a se', con la stessa durata", (l) => {
@@ -235,7 +471,7 @@ describe("informativa privacy: Polar in tutte le lingue", () => {
     // «s3» non deve contare anche «s3Titolo»: il nome finisce dove finisce la parola.
     const conta = (testo: string, campo: string) => (testo.match(new RegExp(`PRIVACY_POLAR\\.${l}\\.${campo}(?!\\w)`, "g")) ?? []).length;
     const usi = (campo: string) => conta(c, campo);
-    const dove: Array<[string, number]> = [["s3Titolo", 3], ["s3", 3], ["s4", 4], ["s6", 6], ["s7", 7], ["s10Titolo", 10], ["s10", 10], ["s11", 11]];
+    const dove: Array<[string, number]> = [["s3Titolo", 3], ["s3", 3], ["s3Voci", 3], ["s4", 4], ["s6", 6], ["s7", 7], ["s10Titolo", 10], ["s10", 10], ["s11", 11]];
     for (const [campo, n] of dove) {
       expect(usi(campo), `${l}.${campo}`).toBe(1);
       expect(conta(sezione(c, n), campo), `${l}.${campo} in sezione ${n}`).toBe(1);
@@ -266,6 +502,10 @@ describe("/delete-account: Polar (en, it)", () => {
     expect(t.whatKeptPolarBody).toMatch(/not anonymized|non sono in forma anonima/);
     expect(t.externalPolarBody).toMatch(/once a day|una volta al giorno/);
     expect(t.externalPolarBody).toMatch(/from your Polar account|dal tuo account Polar/);
+    // Dopo M1: gli allenamenti Polar sono solo sul telefono; sito ed email non lo toccano.
+    expect(t.externalPolarBody).toMatch(/^(Polar workouts are stored only on the phone|Gli allenamenti Polar sono salvati solo sul telefono)/);
+    expect(t.externalPolarBody).toMatch(/does not touch the phone|non tocca il telefono/);
+    expect(t.externalPolarBody).not.toMatch(/like the other synced data|come gli altri dati sincronizzati/);
     // I paragrafi Garmin non parlano di Polar (le loro durate restano quelle della coda Garmin).
     expect(t.externalBody).not.toMatch(/Polar/);
     expect(t.whatKeptBody).not.toMatch(/Polar/);

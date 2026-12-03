@@ -199,6 +199,9 @@ function PrivacyIT() {
         <p className="text-sm text-text-muted mt-3">
           <strong>{PRIVACY_POLAR.it.s3Titolo}</strong>{" "}{PRIVACY_POLAR.it.s3}
         </p>
+        <div className="text-sm text-text-muted">
+          <List items={PRIVACY_POLAR.it.s3Voci} />
+        </div>
       </Section>
 
       <Section title="4. Come utilizziamo i dati">
@@ -465,6 +468,9 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
         <p className="text-sm text-text-muted mt-3">
           <strong>{PRIVACY_POLAR.en.s3Titolo}</strong>{" "}{PRIVACY_POLAR.en.s3}
         </p>
+        <div className="text-sm text-text-muted">
+          <List items={PRIVACY_POLAR.en.s3Voci} />
+        </div>
       </Section>
 
       <Section title="4. How we use the data">
@@ -710,6 +716,9 @@ function PrivacyES() {
         <p className="text-sm text-text-muted mt-3">
           <strong>{PRIVACY_POLAR.es.s3Titolo}</strong>{" "}{PRIVACY_POLAR.es.s3}
         </p>
+        <div className="text-sm text-text-muted">
+          <List items={PRIVACY_POLAR.es.s3Voci} />
+        </div>
       </Section>
 
       <Section title="4. Cómo utilizamos los datos">
@@ -960,6 +969,9 @@ function PrivacyDE() {
         <p className="text-sm text-text-muted mt-3">
           <strong>{PRIVACY_POLAR.de.s3Titolo}</strong>{" "}{PRIVACY_POLAR.de.s3}
         </p>
+        <div className="text-sm text-text-muted">
+          <List items={PRIVACY_POLAR.de.s3Voci} />
+        </div>
       </Section>
 
       <Section title="4. Verwendung der Daten">
@@ -1211,6 +1223,9 @@ function PrivacyPT() {
         <p className="text-sm text-text-muted mt-3">
           <strong>{PRIVACY_POLAR.pt.s3Titolo}</strong>{" "}{PRIVACY_POLAR.pt.s3}
         </p>
+        <div className="text-sm text-text-muted">
+          <List items={PRIVACY_POLAR.pt.s3Voci} />
+        </div>
       </Section>
 
       <Section title="4. Como usamos os dados">
@@ -1461,6 +1476,9 @@ function PrivacyFR() {
         <p className="text-sm text-text-muted mt-3">
           <strong>{PRIVACY_POLAR.fr.s3Titolo}</strong>{" "}{PRIVACY_POLAR.fr.s3}
         </p>
+        <div className="text-sm text-text-muted">
+          <List items={PRIVACY_POLAR.fr.s3Voci} />
+        </div>
       </Section>
 
       <Section title="4. Utilisation des données">
