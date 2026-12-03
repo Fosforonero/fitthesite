@@ -1,0 +1,49 @@
+-- REVIEW ONLY — DO NOT APPLY.
+-- Preparata il 15/09/2026, in attesa di approvazione esplicita di Matteo.
+-- Non eseguita su fitmesh (xcdyhkuyxukaifhhtadr). Vedi LEGGIMI.md.
+--
+-- Trovato il 15/09/2026 mentre si preparava la migration
+-- 20260915140000 (hourly_signups), non era l'oggetto di quella verifica:
+-- private._billing_reconciliation_summary() (creata 12/09/2026,
+-- migration 20260912122735) ha oggi proacl NULL — l'ACL di default di
+-- Postgres per una funzione nuova, cioè EXECUTE concesso a PUBLIC. Non
+-- fu mai revocato, a differenza di come questo stesso progetto tratta
+-- ogni altra funzione admin-only in public (vedi 20260901121244 su
+-- get_dashboard_snapshot_admin, o la revoca esplicita già presente nella
+-- migration gemella 20260915072358 per get_billing_reconciliation_admin).
+--
+-- Verificato — non solo osservato — che NON è una via di attacco reale
+-- oggi: anon/authenticated/service_role non hanno USAGE sullo schema
+-- private in produzione (has_schema_privilege, controllato il
+-- 15/09/2026), quindi nessuno dei tre arriva a vedere la funzione anche
+-- con EXECUTE concesso — il vero cancello è lo schema, non la funzione
+-- (stessa scoperta emersa nel test rigoroso di 20260915140000). Questa
+-- migration chiude comunque l'incoerenza di difesa in profondità, per
+-- coerenza con la convenzione già in uso nel resto del progetto.
+--
+-- Nessun chiamante legittimo dipende dall'EXECUTE a PUBLIC: le uniche
+-- due chiamanti sono get_dashboard_snapshot_admin e
+-- get_billing_reconciliation_admin, entrambe SECURITY DEFINER di
+-- proprietà di postgres — postgres è superuser, quindi non è comunque
+-- soggetto a controlli EXECUTE. Zero impatto su qualunque percorso oggi
+-- funzionante.
+--
+-- Rollback: NESSUNO operativo, per istruzione esplicita (review di
+-- Matteo). Riaprire EXECUTE a PUBLIC indebolirebbe di proposito una
+-- protezione appena chiusa; per questa correzione vale fix-forward, non
+-- rollback. Il testo del grant che lo annullerebbe è conservato solo come
+-- evidenza, esplicitamente etichettato "non è un rollback", in
+-- 20260915150000_billing_reconciliation_summary_revoke_public_EVIDENZA_non_e_un_rollback.sql
+-- — non nella cartella rollback/.
+
+-- CORREZIONE (16/09/2026, "GO FINALE", review di Matteo): la revoca
+-- copriva solo PUBLIC. Resa esplicita anche per anon/authenticated/
+-- service_role, stesso principio applicato alla migration gemella
+-- 20260915140000 (_hourly_signups_summary): nessuno dei tre ruoli reali
+-- ne' PUBLIC deve avere EXECUTE diretto — solo i due wrapper SECURITY
+-- DEFINER (get_dashboard_snapshot_admin, get_billing_reconciliation_admin),
+-- di proprieta' di postgres, la chiamano. Verificato con
+-- has_function_privilege per i tre ruoli reali + assenza dell'aclitem
+-- PUBLIC in test-revoke-public-15set/.
+revoke execute on function private._billing_reconciliation_summary()
+  from public, anon, authenticated, service_role;
