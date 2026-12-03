@@ -89,7 +89,9 @@ describe("route pubbliche: cancelli prima del corpo", () => {
     expect(creaAdmin).not.toHaveBeenCalled();
   });
 
-  it.each(NOMI)("%s col collegamento acceso ma ricezione spenta: 503 ingestione_non_attiva anche da rete Garmin", async (nome) => {
+  // 194 (3/12/2026 notte): a ricezione spenta si fermano i soli webhook dei dati salute; gli
+  // eventi d'account restano attivi (webhook-ingestione-spenta.test.ts).
+  it.each(NOMI.filter((n) => n !== "deregistrations" && n !== "user-permissions"))("%s col collegamento acceso ma ricezione spenta: 503 ingestione_non_attiva anche da rete Garmin", async (nome) => {
     abilita();
     const mod = await ROUTE[nome]();
     const req = richiesta(nome, { "x-forwarded-for": "204.77.162.10", "x-vercel-forwarded-for": "204.77.162.10" });

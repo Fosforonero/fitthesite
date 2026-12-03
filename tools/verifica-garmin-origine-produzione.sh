@@ -31,7 +31,10 @@
 # Esiti per ogni richiesta (solo codice HTTP e codice d'errore; mai corpi
 # o header della risposta):
 #   rifiuto atteso   401 mittente_non_valido       (flag e ricezione accesi)
-#                    503 ingestione_non_attiva     (ricezione spenta)
+#                    503 ingestione_non_attiva     (ricezione spenta, solo dailies,
+#                                                  sleeps, activities; dal 3/12/2026
+#                                                  deregistrations e user-permissions
+#                                                  restano attivi: 401 come «attiva»)
 #                    503 garmin_non_disponibile    (Garmin spento)
 #                    503 garmin_configurazione_incompleta
 #   ALLARME          2xx, oppure 400 (= il controllo d'origine e' PASSATO)
@@ -121,10 +124,15 @@ intestazioni() {
   esac
 }
 
-atteso_ok() { # $1 http, $2 codice
+atteso_ok() { # $1 http, $2 codice, $3 endpoint
   case "$ATTESO" in
     attiva) [ "$1" = "401" ] && [ "$2" = "mittente_non_valido" ] ;;
-    ingestione_spenta) [ "$1" = "503" ] && [ "$2" = "ingestione_non_attiva" ] ;;
+    ingestione_spenta)
+      # 194 (3/12/2026): a ricezione spenta gli eventi d'account passano dal verificatore.
+      case "$3" in
+        deregistrations|user-permissions) [ "$1" = "401" ] && [ "$2" = "mittente_non_valido" ] ;;
+        *) [ "$1" = "503" ] && [ "$2" = "ingestione_non_attiva" ] ;;
+      esac ;;
     spento) [ "$1" = "503" ] && [ "$2" = "garmin_non_disponibile" ] ;;
     qualunque_rifiuto)
       { [ "$1" = "401" ] && [ "$2" = "mittente_non_valido" ]; } ||
@@ -158,7 +166,7 @@ for ep in "${ENDPOINT[@]}"; do
     [ -z "$codice" ] && codice="-"
     if [ "${http:0:1}" = "2" ] || [ "$http" = "400" ]; then
       verdetto="ALLARME: controllo d'origine superato"; allarmi=$((allarmi+1))
-    elif atteso_ok "$http" "$codice"; then
+    elif atteso_ok "$http" "$codice" "$ep"; then
       verdetto="ok (rifiuto atteso)"; buoni=$((buoni+1))
     else
       verdetto="INATTESO"; inattesi=$((inattesi+1))
@@ -210,11 +218,14 @@ echo "  client_id_presente:true solo nel caso client_id_errato (client_id_uguale
 echo "  Mai \"esito\":\"ok\" in questa finestra: se compare, il controllo e' stato aggirato."
 echo "  header_assente o header_vercel_assente in produzione (503 invece di 401) vuol dire"
 echo "  che la piattaforma non ha impostato un header: fermarsi e capire perche'."
-echo "  Con la ricezione spenta: solo webhook_rifiutato motivo ingestione_non_attiva."
+echo "  Con la ricezione spenta: webhook_rifiutato motivo ingestione_non_attiva per dailies,"
+echo "  sleeps e activities; deregistrations e user-permissions come a ricezione accesa."
 
 if [ "$allarmi" -gt 0 ]; then
   echo; echo "ROSSO: $allarmi richieste hanno SUPERATO il controllo d'origine. Spegnere la ricezione"
-  echo "       (GARMIN_INGESTIONE_ENABLED diverso da true, Redeploy) e fermarsi."
+  echo "       (GARMIN_INGESTIONE_ENABLED diverso da true, Redeploy) e fermarsi. Se l'allarme"
+  echo "       e' su deregistrations o user-permissions, la ricezione spenta non basta:"
+  echo "       spegnere GARMIN_DIRECT_ENABLED."
   exit 1
 fi
 if [ "$inattesi" -gt 0 ]; then

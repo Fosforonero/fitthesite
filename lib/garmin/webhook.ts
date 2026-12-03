@@ -19,6 +19,15 @@
  *     complete -> verificatore. Il secondo interruttore e' separato per
  *     collaudare il collegamento senza ricevere dati.
  *
+ * 194 (3/12/2026 notte, decisione 2 di Matteo): `GARMIN_INGESTIONE_ENABLED`
+ * ferma SOLO i webhook dei dati salute (dailies, sleeps, activities: 503
+ * `ingestione_non_attiva` prima del corpo). Gli eventi d'account
+ * (deregistrations, userPermissionsChange) non portano dati salute
+ * (ingestione/normalizza.ts `normalizzaVoce`) e restano attivi con gli altri
+ * cancelli: durante il collaudo con i dati spenti una revoca o un permesso
+ * tolto in Garmin Connect arriva comunque. Elenco chiuso: un tipo nuovo e'
+ * fermato finche' non lo si aggiunge qui.
+ *
  * Il corpo NON viene letto prima della verifica: niente dati salute in
  * memoria, nei log o negli errori.
  */
@@ -38,6 +47,12 @@ export type TipoWebhookPubblico =
   | "userPermissionsChange";
 
 type ClientRpc = Parameters<typeof esecutoreSupabase>[0];
+
+/** 194: i soli webhook che restano attivi a ricezione spenta (nessun dato salute). */
+export const EVENTI_ACCOUNT_GARMIN: ReadonlySet<TipoWebhookPubblico> = new Set<TipoWebhookPubblico>([
+  "deregistrations",
+  "userPermissionsChange",
+]);
 
 /** Deposito SQL dell'ingestione sul client service_role passato dalla route. */
 export function depositoIngestioneProduzione(creaAdmin: () => unknown): DepositoIngestione {
@@ -75,7 +90,7 @@ export async function verificaRicezioneGarmin(
     logGarmin("webhook_rifiutato", { tipo: tipo.toLowerCase(), motivo: "ingestione_non_attiva" });
     return rispostaErrore("ingestione_non_attiva");
   }
-  if (!ricezioneGarminAbilitata()) {
+  if (!EVENTI_ACCOUNT_GARMIN.has(tipo) && !ricezioneGarminAbilitata()) {
     logGarmin("webhook_rifiutato", { tipo: tipo.toLowerCase(), motivo: "ingestione_non_attiva" });
     return rispostaErrore("ingestione_non_attiva");
   }
