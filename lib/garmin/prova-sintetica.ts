@@ -7,6 +7,8 @@
 import crypto from "node:crypto";
 
 import {
+  GARMIN_INFORMATIVA_HEADER,
+  GARMIN_INFORMATIVA_VERSIONE,
   GARMIN_PERMISSIONS_URL,
   GARMIN_REDIRECT_URI,
   GARMIN_REGISTRATION_URL,
@@ -222,8 +224,24 @@ export function dipendenzeFinte<D extends DepositoGarminCompleto = DepositoMemor
   return { deps, deposito, orologio, chiamate };
 }
 
+/**
+ * Richiesta dell'app di oggi (194): manda l'intestazione dell'informativa
+ * Garmin approvata (config.ts, GARMIN_INFORMATIVA_HEADER), come vuole il
+ * contratto. `extra` puo' sovrascriverla.
+ */
 export function richiesta(metodo: string, path: string, jwt?: string, corpo?: unknown, extra: Record<string, string> = {}) {
-  const headers: Record<string, string> = { ...extra };
+  return richiestaVecchiaApp(metodo, path, jwt, corpo, { [GARMIN_INFORMATIVA_HEADER]: GARMIN_INFORMATIVA_VERSIONE, ...extra });
+}
+
+/**
+ * Richiesta come la manda la 193 (tag v3.12.0+193, garmin_backend_bridge_http.dart):
+ * `authorization` e `x-fitmesh-garmin-contract: 1`, nessuna intestazione
+ * dell'informativa (salvo quelle passate in `extra`).
+ */
+export function richiestaVecchiaApp(
+  metodo: string, path: string, jwt?: string, corpo?: unknown, extra: Record<string, string> = {},
+) {
+  const headers: Record<string, string> = { "x-fitmesh-garmin-contract": "1", ...extra };
   if (jwt) headers.authorization = `Bearer ${jwt}`;
   return new Request(`https://www.fitmesh.fit${path}`, {
     method: metodo, headers, body: corpo === undefined ? undefined : JSON.stringify(corpo),

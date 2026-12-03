@@ -41,6 +41,10 @@ export const CODICI_ERRORE = {
   corpo_troppo_grande: { http: 413, riprovabile: false },
   ricevuta_non_persistita: { http: 503, riprovabile: true },
   intervallo_non_valido: { http: 400, riprovabile: false },
+  // 194 (3/12/2026 notte, aggiunta, stessa versione): POST /start da un'app
+  // che non manda l'intestazione dell'informativa Garmin approvata (la 193).
+  // La 193 non conosce il codice: lo legge come errore generico non riprovabile.
+  aggiorna_app: { http: 426, riprovabile: false },
   errore_interno: { http: 500, riprovabile: true },
 } as const;
 

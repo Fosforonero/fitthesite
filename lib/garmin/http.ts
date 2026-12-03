@@ -2,7 +2,7 @@
  * GARMIN-01: gestori HTTP delle route del contratto v1.
  *
  * Ordine fisso in ogni gestore: (1) flag, (2) versione del contratto,
- * (3) configurazione completa, (4) limite di frequenza, (5) JWT,
+ * (2-bis, solo POST /start, 194) informativa Garmin approvata, (3) configurazione completa, (4) limite di frequenza, (5) JWT,
  * (6) disponibilita' per l'account (193, scelta A: elenco tester o apertura
  * pubblica, decisa dal server), (7) logica.
  * A flag spento si esce al passo 1: nessuna verifica del JWT, nessuna
@@ -13,6 +13,8 @@
 import {
   GARMIN_CONTRACT_HEADER,
   GARMIN_CONTRACT_VERSION,
+  GARMIN_INFORMATIVA_HEADER,
+  GARMIN_INFORMATIVA_VERSIONE,
   type DisponibilitaGarmin,
   type GarminConfig,
   type GarminConfigCompleta,
@@ -117,6 +119,18 @@ type Preparato =
  */
 type Ammissione = "solo_ammessi" | "tutti";
 
+/**
+ * 194 (3/12/2026 notte, decisione 1 di Matteo): l'app ha mostrato
+ * l'informativa Garmin approvata? Lo dice SOLO l'intestazione
+ * `x-fitmesh-garmin-informativa` con la versione attesa (gli spazi attorno
+ * al valore li toglie gia' `Headers`). La 193 non la manda: niente nuovi collegamenti (POST /start 426
+ * `aggiorna_app`) e GET non le offre Garmin; GET e DELETE restano per vedere
+ * e scollegare una connessione esistente.
+ */
+export function informativaGarminAggiornata(req: Request): boolean {
+  return req.headers.get(GARMIN_INFORMATIVA_HEADER) === GARMIN_INFORMATIVA_VERSIONE;
+}
+
 const STATI_SENZA_CONNESSIONE: ReadonlySet<string> = new Set(["non_disponibile", "non_collegato", "in_corso"]);
 
 function errore(codice: CodiceErroreGarmin): { risposta: Response; codice: CodiceErroreGarmin } {
@@ -125,6 +139,7 @@ function errore(codice: CodiceErroreGarmin): { risposta: Response; codice: Codic
 
 async function prepara(
   req: Request, deps: DipendenzeRoute, limitare: boolean, ammissione: Ammissione = "solo_ammessi",
+  richiedeInformativa = false,
 ): Promise<Preparato> {
   const cfg = deps.config();
   if (!cfg.enabled) return errore("garmin_non_disponibile");
@@ -132,6 +147,8 @@ async function prepara(
   if (v !== null && v.trim() !== String(GARMIN_CONTRACT_VERSION)) {
     return errore("versione_contratto_non_supportata");
   }
+  // 194: prima del JWT, del deposito e di Garmin.
+  if (richiedeInformativa && !informativaGarminAggiornata(req)) return errore("aggiorna_app");
   if (!cfg.completa) return errore("garmin_configurazione_incompleta");
   if (limitare && deps.limita && !deps.limita(req)) {
     return errore("troppe_richieste");
@@ -279,9 +296,10 @@ export async function gestisciStato(req: Request, deps: DipendenzeRoute): Promis
   }
   return esegui(async () => {
     const connessione = await leggiStato(p.servizio, p.userId);
-    if (p.ammesso) return rispostaJson(200, { disponibile: true, connessione });
-    // Fuori elenco: la connessione si mostra solo se esiste (per poterla
-    // scollegare); altrimenti «non disponibile», come a flag spento.
+    // 194: Garmin si offre solo all'app con l'informativa approvata.
+    if (p.ammesso && informativaGarminAggiornata(req)) return rispostaJson(200, { disponibile: true, connessione });
+    // Fuori elenco, o app con la vecchia informativa: la connessione si mostra
+    // solo se esiste (per poterla scollegare); altrimenti «non disponibile».
     return rispostaJson(200, {
       disponibile: false,
       connessione: STATI_SENZA_CONNESSIONE.has(connessione.stato) ? CONNESSIONE_NON_DISPONIBILE : connessione,
@@ -291,7 +309,7 @@ export async function gestisciStato(req: Request, deps: DipendenzeRoute): Promis
 
 /** POST /api/v1/garmin/connection/start */
 export async function gestisciAvvio(req: Request, deps: DipendenzeRoute): Promise<Response> {
-  const p = await prepara(req, deps, true);
+  const p = await prepara(req, deps, true, "solo_ammessi", true);
   if ("risposta" in p) return p.risposta;
   return esegui(async () => rispostaJson(201, await avviaCollegamento(p.servizio, p.userId)),
     async () => ({ connessione: await leggiStato(p.servizio, p.userId) }));

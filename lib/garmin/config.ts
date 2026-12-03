@@ -12,6 +12,17 @@
 export const GARMIN_CONTRACT_VERSION = 1 as const;
 export const GARMIN_CONTRACT_HEADER = "x-fitmesh-garmin-contract";
 
+/**
+ * 194 (3/12/2026 notte, decisione 1 di Matteo): versione dell'informativa
+ * Garmin mostrata dall'app prima di «Connetti». La 193 (tag v3.12.0+193)
+ * mostra la vecchia e non manda l'intestazione: POST /start le risponde 426
+ * `aggiorna_app` e GET /connection non le offre il collegamento (lib/garmin/http.ts).
+ * Contratto con l'app: stato-lavoro/194/provider-6/garmin-sito/CONTRATTO-INFORMATIVA.md.
+ * Per pretendere un'informativa nuova si alza questo numero, insieme all'app.
+ */
+export const GARMIN_INFORMATIVA_HEADER = "x-fitmesh-garmin-informativa";
+export const GARMIN_INFORMATIVA_VERSIONE = "2";
+
 export const GARMIN_AUTHORIZE_URL = "https://connect.garmin.com/oauth2Confirm";
 export const GARMIN_TOKEN_URL =
   "https://diauth.garmin.com/di-oauth2-service/oauth/token";

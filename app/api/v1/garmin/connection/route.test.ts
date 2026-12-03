@@ -26,8 +26,14 @@ afterEach(() => {
 });
 
 const URL_BASE = "https://www.fitmesh.fit/api/v1/garmin/connection";
+// 194 (3/12/2026 notte): le richieste dei test sono quelle dell'app con l'informativa Garmin
+// approvata (lib/garmin/config.ts, GARMIN_INFORMATIVA_HEADER); la vecchia app e' in
+// lib/garmin/informativa-app.test.ts.
+const INFORMATIVA = { "x-fitmesh-garmin-informativa": "2" };
 const req = (m: string, path = "") =>
-  new Request(URL_BASE + path, { method: m, headers: { authorization: "Bearer jwt-finto" }, body: m === "GET" ? undefined : "{}" });
+  new Request(URL_BASE + path, {
+    method: m, headers: { authorization: "Bearer jwt-finto", ...INFORMATIVA }, body: m === "GET" ? undefined : "{}",
+  });
 /** 193 (24/11): GET e DELETE senza Authorization, come prima: zero chiamate. */
 const senzaJwt = (m: string) => new Request(URL_BASE, { method: m, body: m === "GET" ? undefined : "{}" });
 
@@ -141,7 +147,7 @@ describe("scelta A: account fuori elenco sui route.ts reali", () => {
   // Un indirizzo per caso: il limite di frequenza (in memoria, per IP) viene prima del JWT.
   let ip = 0;
   const reqIp = (m: string, path: string) => new Request(URL_BASE + path, {
-    method: m, body: "{}", headers: { authorization: "Bearer jwt-finto", "x-forwarded-for": `198.51.100.${++ip}` },
+    method: m, body: "{}", headers: { authorization: "Bearer jwt-finto", "x-forwarded-for": `198.51.100.${++ip}`, ...INFORMATIVA },
   });
 
   it.each([undefined, "", "aaaaaaaa-0000-4000-8000-00000000000a"])("elenco=%s: start/cancel/complete/verify/data 503 garmin_non_disponibile", async (tester) => {
