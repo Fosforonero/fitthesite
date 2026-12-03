@@ -27,6 +27,37 @@ const ADMIN_ALLOWLIST = new Set([
   // service_role serve per contare/incrementare righe cross-utente.
   "app/api/v1/posts/stats/route.ts",
   "app/api/v1/posts/stats/route.ts",
+  // GARMIN-01 (27/10/2026): token Garmin custoditi in uno schema non esposto
+  // (`garmin_privato`) e raggiungibili solo con service_role, perche' nemmeno
+  // il proprietario deve poterli leggere dalla Data API. Le route verificano
+  // il JWT PRIMA (requireUser in lib/garmin/dipendenze.ts) e agiscono solo
+  // sulla riga di quell'utente; la callback non ha JWT ed e' legata alla
+  // transazione dallo state monouso. A flag spento il client non viene creato.
+  "app/api/v1/garmin/connection/route.ts",
+  "app/api/v1/garmin/connection/start/route.ts",
+  "app/api/v1/garmin/connection/cancel/route.ts",
+  "app/api/v1/garmin/connection/complete/route.ts",
+  "app/api/v1/garmin/connection/verify/route.ts",
+  "app/api/v1/oauth/garmin/callback/route.ts",
+  // GARMIN-02 (27/10/2026): lettura dei dati Garmin ingeriti. Stesso schema
+  // non esposto e stessa regola: JWT verificato PRIMA, poi solo le righe di
+  // auth.uid(); a flag spento nessun client viene creato.
+  "app/api/v1/garmin/data/route.ts",
+  // 193 (23/11/2026): ricezione Garmin e lavori pianificati. Le cinque route
+  // webhook passano il client al nucleo, che lo crea SOLO dopo una verifica
+  // del mittente riuscita: con NESSUN_VERIFICATORE non viene mai creato
+  // (lib/garmin/ingestione/webhook-cablaggio.test.ts). I due cron verificano
+  // CRON_SECRET PRIMA di crearlo.
+  "app/api/v1/garmin/webhook/dailies/route.ts",
+  "app/api/v1/garmin/webhook/sleeps/route.ts",
+  "app/api/v1/garmin/webhook/activities/route.ts",
+  "app/api/v1/garmin/webhook/deregistrations/route.ts",
+  "app/api/v1/garmin/webhook/user-permissions/route.ts",
+  "app/api/cron/garmin-ingestione/route.ts",
+  "app/api/cron/garmin-cancellazioni/route.ts",
+  // 193 (27/11/2026): cron orario della coda delle revoche Garmin alla
+  // cancellazione dell'account. Verifica CRON_SECRET PRIMA di creare il client.
+  "app/api/cron/garmin-revoche/route.ts",
   // Le due route delle notifiche degli store (2026-08-25) erano qui. Sono
   // uscite dalla 190 il 31/08/2026 insieme a F5 e F6: un canale asincrono che
   // revoca un diritto senza che nessun percorso server prolunghi `active_until`
