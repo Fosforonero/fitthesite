@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { LegalJsonLd } from "@/components/seo/LegalJsonLd";
 import { TraderIdentity } from "@/components/legal/TraderIdentity";
 import { PRIVACY_POLAR } from "@/lib/content/privacy-polar-copy";
+import { VERCEL_S6 } from "@/lib/content/privacy-vercel-copy";
 
 const SITE_URL = "https://www.fitmesh.fit";
 /**
@@ -230,7 +231,7 @@ function PrivacyIT() {
           I dati sincronizzati vengono inviati al backend FitMesh Sync ospitato su:
         </p>
         <List items={[
-          ["Vercel Inc.", "hosting dell'API serverless fitmesh.fit (regione preferita: Europa fra1; alcuni edge function girano nella regione più vicina all'utente)"],
+          ["Vercel Inc.", "hosting del sito e dell'API serverless fitmesh.fit: le funzioni server girano negli Stati Uniti (Washington D.C.), vedi la sezione 6"],
           ["Supabase Inc.", "database PostgreSQL gestito + autenticazione + storage (progetto in regione EU, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -250,7 +251,7 @@ function PrivacyIT() {
           terzi (in particolare gli Stati Uniti):
         </p>
         <List items={[
-          ["Vercel (USA)", "edge runtime e logging delle richieste. Trasferimento basato su Standard Contractual Clauses (SCC) approvate dalla Commissione Europea (decisione 2021/914) e su Data Processing Addendum sottoscritto con Vercel"],
+          VERCEL_S6.it,
           ["Resend (USA)", "invio email transazionali (conferma signup beta, comunicazioni di supporto). Trasferimento basato su SCC + DPA"],
           ["Firebase Cloud Messaging (Google LLC, USA)", "trasporto delle notifiche push. Google aderisce alle SCC + Data Privacy Framework"],
           ["Firebase Crashlytics (Google LLC, USA)", "diagnostica crash e stabilità dell'app. Google aderisce alle SCC + Data Privacy Framework"],
@@ -493,7 +494,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
       <Section title="5. Where data is stored">
         <p>Synced data is sent to the FitMesh Sync backend hosted on:</p>
         <List items={[
-          ["Vercel Inc.", "serverless API for fitmesh.fit (preferred region: Europe fra1; some edge functions run closest to the user)"],
+          ["Vercel Inc.", "website and serverless API for fitmesh.fit: the server functions run in the United States (Washington, D.C.), see section 6"],
           ["Supabase Inc.", "managed PostgreSQL + auth + storage (EU region, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -513,7 +514,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           particular the United States):
         </p>
         <List items={[
-          ["Vercel (US)", "edge runtime and request logging. Transfer governed by Standard Contractual Clauses (SCC) approved by the European Commission (Decision 2021/914) and Data Processing Addendum signed with Vercel"],
+          VERCEL_S6.en,
           ["Resend (US)", "transactional email delivery (beta signup confirmation, support replies). Transfer governed by SCC + DPA"],
           ["Firebase Cloud Messaging (Google LLC, US)", "push notification transport. Google adheres to SCC + EU-US Data Privacy Framework"],
           ["Firebase Crashlytics (Google LLC, US)", "app crash and stability diagnostics. Google adheres to SCC + EU-US Data Privacy Framework"],
@@ -743,7 +744,7 @@ function PrivacyES() {
           Los datos sincronizados se envían al backend de FitMesh Sync alojado en:
         </p>
         <List items={[
-          ["Vercel Inc.", "alojamiento de la API serverless de fitmesh.fit (región preferida: Europa fra1; algunas funciones edge se ejecutan en la región más cercana al usuario)"],
+          ["Vercel Inc.", "alojamiento del sitio web y de la API serverless de fitmesh.fit: las funciones de servidor se ejecutan en Estados Unidos (Washington D.C.), consulta la sección 6"],
           ["Supabase Inc.", "base de datos PostgreSQL gestionada + autenticación + almacenamiento (proyecto en región UE, eu-central-1 Fráncfort)"],
         ]} />
         <p>
@@ -763,7 +764,7 @@ function PrivacyES() {
           transferencia a terceros países (en particular, Estados Unidos):
         </p>
         <List items={[
-          ["Vercel (EE. UU.)", "edge runtime y registro de solicitudes. Transferencia basada en las Cláusulas Contractuales Tipo (CCT) aprobadas por la Comisión Europea (Decisión 2021/914) y en el Addendum de Procesamiento de Datos firmado con Vercel"],
+          VERCEL_S6.es,
           ["Resend (EE. UU.)", "envío de correos transaccionales (confirmación de registro beta, comunicaciones de soporte). Transferencia basada en CCT + DPA"],
           ["Firebase Cloud Messaging (Google LLC, EE. UU.)", "transporte de notificaciones push. Google se adhiere a las CCT + Marco de Privacidad de Datos UE-EE. UU."],
           ["Firebase Crashlytics (Google LLC, EE. UU.)", "diagnóstico de fallos y estabilidad de la app. Google se adhiere a las CCT + Marco de Privacidad de Datos UE-EE. UU."],
@@ -996,7 +997,7 @@ function PrivacyDE() {
           Synchronisierte Daten werden an das FitMesh Sync-Backend gesendet, das gehostet wird bei:
         </p>
         <List items={[
-          ["Vercel Inc.", "Hosting der serverlosen API für fitmesh.fit (bevorzugte Region: Europa fra1; einige Edge-Funktionen laufen in der dem Nutzer nächstgelegenen Region)"],
+          ["Vercel Inc.", "Hosting der Website und der serverlosen API für fitmesh.fit: Die Serverfunktionen laufen in den USA (Washington, D.C.), siehe Abschnitt 6"],
           ["Supabase Inc.", "verwaltete PostgreSQL-Datenbank + Authentifizierung + Speicher (Projekt in EU-Region, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -1016,7 +1017,7 @@ function PrivacyDE() {
           Drittländer, insbesondere in die USA:
         </p>
         <List items={[
-          ["Vercel (USA)", "Edge-Runtime und Anfrage-Logging. Übermittlung auf Grundlage der von der Europäischen Kommission genehmigten Standardvertragsklauseln (SCC, Beschluss 2021/914) und eines mit Vercel unterzeichneten Datenverarbeitungsvertrags (DPA)"],
+          VERCEL_S6.de,
           ["Resend (USA)", "Versand transaktionaler E-Mails (Beta-Anmeldebestätigung, Support-Kommunikation). Übermittlung auf Grundlage von SCC + DPA"],
           ["Firebase Cloud Messaging (Google LLC, USA)", "Push-Benachrichtigungstransport. Google hält SCC und das EU-US Data Privacy Framework ein"],
           ["Firebase Crashlytics (Google LLC, USA)", "App-Absturz- und Stabilitätsdiagnose. Google hält SCC und das EU-US Data Privacy Framework ein"],
@@ -1250,7 +1251,7 @@ function PrivacyPT() {
           Os dados sincronizados são enviados ao backend do FitMesh Sync hospedado em:
         </p>
         <List items={[
-          ["Vercel Inc.", "hospedagem da API serverless de fitmesh.fit (região preferencial: Europa fra1; algumas funções edge são executadas na região mais próxima do usuário)"],
+          ["Vercel Inc.", "hospedagem do site e da API serverless de fitmesh.fit: as funções de servidor rodam nos Estados Unidos (Washington, D.C.), veja a seção 6"],
           ["Supabase Inc.", "banco de dados PostgreSQL gerenciado + autenticação + armazenamento (projeto na região da UE, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -1270,7 +1271,7 @@ function PrivacyPT() {
           para países terceiros, em especial os Estados Unidos:
         </p>
         <List items={[
-          ["Vercel (EUA)", "edge runtime e registro de requisições. Transferência baseada nas Cláusulas Contratuais Padrão (SCC) aprovadas pela Comissão Europeia (Decisão 2021/914) e no Adendo de Processamento de Dados assinado com a Vercel"],
+          VERCEL_S6.pt,
           ["Resend (EUA)", "envio de e-mails transacionais (confirmação de cadastro beta, comunicações de suporte). Transferência baseada em SCC + DPA"],
           ["Firebase Cloud Messaging (Google LLC, EUA)", "transporte de notificações push. O Google adere às SCC e ao EU-US Data Privacy Framework"],
           ["Firebase Crashlytics (Google LLC, EUA)", "diagnóstico de falhas e estabilidade do app. O Google adere às SCC e ao EU-US Data Privacy Framework"],
@@ -1503,7 +1504,7 @@ function PrivacyFR() {
           Les données synchronisées sont envoyées au backend FitMesh Sync hébergé sur:
         </p>
         <List items={[
-          ["Vercel Inc.", "hébergement de l'API serverless de fitmesh.fit (région préférée: Europe fra1; certaines fonctions edge s'exécutent dans la région la plus proche de l'utilisateur)"],
+          ["Vercel Inc.", "hébergement du site et de l'API serverless de fitmesh.fit: les fonctions serveur s'exécutent aux États-Unis (Washington, D.C.), voir la section 6"],
           ["Supabase Inc.", "base de données PostgreSQL gérée + authentification + stockage (projet en région UE, eu-central-1 Francfort)"],
         ]} />
         <p>
@@ -1523,7 +1524,7 @@ function PrivacyFR() {
           vers des pays tiers, notamment les États-Unis:
         </p>
         <List items={[
-          ["Vercel (États-Unis)", "edge runtime et journalisation des requêtes. Transfert encadré par les Clauses Contractuelles Types (CCT) approuvées par la Commission européenne (Décision 2021/914) et par l'Avenant sur le traitement des données signé avec Vercel"],
+          VERCEL_S6.fr,
           ["Resend (États-Unis)", "envoi d'e-mails transactionnels (confirmation d'inscription bêta, communications de support). Transfert encadré par CCT + DPA"],
           ["Firebase Cloud Messaging (Google LLC, États-Unis)", "transport des notifications push. Google adhère aux CCT et au Cadre de protection des données UE-États-Unis"],
           ["Firebase Crashlytics (Google LLC, États-Unis)", "diagnostic des plantages et de la stabilité de l'application. Google adhère aux CCT et au Cadre de protection des données UE-États-Unis"],
