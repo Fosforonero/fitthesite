@@ -958,6 +958,19 @@ export const BLOG_SLUGS: Record<string, SlugSet> = {
     ja: "fitmesh-sync-3-12-0",
     ko: "fitmesh-sync-3-12-0",
   },
+  // Development update build 194: slug versionato identico in tutte le lingue.
+  "fitmesh-sync-build-194": {
+    en: "fitmesh-sync-build-194",
+    es: "fitmesh-sync-build-194",
+    de: "fitmesh-sync-build-194",
+    pt: "fitmesh-sync-build-194",
+    fr: "fitmesh-sync-build-194",
+    pl: "fitmesh-sync-build-194",
+    tr: "fitmesh-sync-build-194",
+    nl: "fitmesh-sync-build-194",
+    ja: "fitmesh-sync-build-194",
+    ko: "fitmesh-sync-build-194",
+  },
 };
 
 export const LANDING_SLUGS: Record<string, SlugSet> = {
