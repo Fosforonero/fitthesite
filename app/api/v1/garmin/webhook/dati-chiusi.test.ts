@@ -57,14 +57,19 @@ function richiesta(nome: string, credenziale: "header" | "query" | "nessuna"): P
 
 const metodi = ["log", "info", "warn", "error", "debug"] as const;
 let spie: ReturnType<typeof vi.spyOn>[] = [];
+let scritture: ReturnType<typeof vi.spyOn>[] = [];
 
 function chiamateAiLog(): unknown[][] {
-  return spie.flatMap((s) => s.mock.calls);
+  return [...spie, ...scritture].flatMap((s) => s.mock.calls);
 }
 
 beforeEach(() => {
   vi.stubEnv("GARMIN_WEBHOOK_SECRET", SEGRETO);
   spie = metodi.map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+  // Anche i canali che non passano da console: nei log di Vercel finiscono pure loro.
+  scritture = [process.stdout, process.stderr].map((c) =>
+    vi.spyOn(c, "write").mockImplementation(() => true),
+  );
 });
 
 afterEach(() => {
@@ -91,6 +96,8 @@ describe("webhook dati Garmin chiusi in produzione", () => {
       const { req, corpoLetto } = richiesta(nome, "header");
       const res = await (POST as (r: Request) => Promise<Response> | Response)(req);
       expect(res.status).toBe(404);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(await res.text()).toBe("");
       expect(corpoLetto()).toBe(false);
       expect(chiamateAiLog()).toEqual([]);
     });
