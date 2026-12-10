@@ -69,3 +69,25 @@ export function homeMetaTitle(lc: Locale): string {
 export function homeMetaDescription(lc: Locale): string {
   return HOME_META_DESCRIPTIONS[lc];
 }
+
+/**
+ * Testo alternativo della card social della home (public/og/home-logo-v1.png):
+ * descrive il logo, nella lingua della pagina.
+ */
+export const HOME_OG_IMAGE_ALT: Record<Locale, string> = {
+  it: "Logo di FitMesh Sync: le lettere F e M in sfumatura dal verde al blu, con cinque barre sotto, su fondo blu notte",
+  en: "FitMesh Sync logo: the letters F and M shading from green to blue, with five bars below, on a midnight blue background",
+  es: "Logotipo de FitMesh Sync: las letras F y M en degradado de verde a azul, con cinco barras debajo, sobre fondo azul noche",
+  de: "Logo von FitMesh Sync: die Buchstaben F und M im Farbverlauf von Grün zu Blau, darunter fünf Balken, auf nachtblauem Hintergrund",
+  pt: "Logo do FitMesh Sync: as letras F e M em degradê do verde ao azul, com cinco barras abaixo, sobre fundo azul-noite",
+  fr: "Logo de FitMesh Sync : les lettres F et M en dégradé du vert au bleu, avec cinq barres en dessous, sur fond bleu nuit",
+  nl: "Logo van FitMesh Sync: de letters F en M in een verloop van groen naar blauw, met vijf balkjes eronder, op een nachtblauwe achtergrond",
+  ja: "FitMesh Sync のロゴ：緑から青へのグラデーションの F と M、その下に 5 本のバー、背景はミッドナイトブルー",
+  ko: "FitMesh Sync 로고: 초록에서 파랑으로 이어지는 그라데이션의 F와 M, 그 아래 막대 다섯 개, 짙은 남색 배경",
+  pl: "Logo FitMesh Sync: litery F i M w gradiencie od zieleni do błękitu, pod nimi pięć słupków, na granatowym tle",
+  tr: "FitMesh Sync logosu: yeşilden maviye geçişli F ve M harfleri, altında beş çubuk, gece mavisi zemin üzerinde",
+  sv: "FitMesh Syncs logotyp: bokstäverna F och M i en toning från grönt till blått, med fem staplar under, mot midnattsblå bakgrund",
+  da: "FitMesh Syncs logo: bogstaverne F og M i en overgang fra grøn til blå, med fem søjler nedenunder, på midnatsblå baggrund",
+  no: "FitMesh Sync-logoen: bokstavene F og M i en overgang fra grønt til blått, med fem søyler under, på midnattsblå bakgrunn",
+  fi: "FitMesh Sync -logo: F- ja M-kirjaimet liukuvärinä vihreästä siniseen, niiden alla viisi pylvästä, yönsinisellä taustalla",
+};
