@@ -2,12 +2,14 @@ import type { BlogPost } from "../types";
 
 // Source locales: it, en, de, fr, es, pt (pt-BR). Other locales fall back to en with noindex.
 // Release source: FitMesh Sync 3.12.0 (build 193, commit 2860ce88a).
-// Store check (2026-12-02): App Store & Google Play both currently serve 3.11.0; build 193 is not live yet.
+// Store check (2026-12-10): public listings show 3.12.0 on both stores (IT, US, GB, DE, FR, ES, BR, PT, MX).
+// The listings show no build number. The integration statuses in the body are still those of 2026-12-02.
+// updatedAt is the day this correction goes online (planned 2026-12-10): move it if the merge happens later.
 export const post: BlogPost = {
   slug: "fitmesh-sync-3-12-0",
   category: "news",
   publishedAt: "2026-12-02",
-  updatedAt: "2026-12-02",
+  updatedAt: "2026-12-10",
   organizationAuthor: true,
   declaredEnglishFallback: true,
   readMinutes: 5,
@@ -128,12 +130,12 @@ export const post: BlogPost = {
     {
       type: "paragraph",
       text: {
-        it: "Stato degli store al 2 dicembre 2026: la **3.12.0** (build 193) è stata inviata in revisione su [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) e sull'[App Store](https://apps.apple.com/app/id6779751708). Mentre scrivo, entrambe le schede mostrano ancora la **3.11.0** (build 192), quindi controlla il numero di versione prima di aggiornare.",
-        en: "Store status as of December 2, 2026: **3.12.0** (build 193) has been submitted for review on [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) and the [App Store](https://apps.apple.com/app/id6779751708). At the time of writing, both store listings still show **3.11.0** (build 192), so check the version number on each store before updating.",
-        de: "Store-Status am 2. Dezember 2026: **3.12.0** (Build 193) wurde zur Prüfung bei [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) und im [App Store](https://apps.apple.com/app/id6779751708) eingereicht. Zum Zeitpunkt dieses Artikels zeigen beide Stores noch **3.11.0** (Build 192), prüfe daher vor dem Update die angezeigte Version.",
-        fr: "État des boutiques au 2 décembre 2026 : la **3.12.0** (build 193) a été soumise pour examen sur [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) et l'[App Store](https://apps.apple.com/app/id6779751708). Au moment où j'écris ces lignes, les deux fiches affichent encore la **3.11.0** (build 192) ; vérifiez donc le numéro de version avant de mettre à jour.",
-        es: "Estado en las tiendas a 2 de diciembre de 2026: la **3.12.0** (build 193) ya se ha enviado a revisión en [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) y en la [App Store](https://apps.apple.com/app/id6779751708). En el momento de escribir estas líneas, ambas fichas muestran todavía la **3.11.0** (build 192), así que comprueba el número de versión antes de actualizar.",
-        pt: "Status nas lojas em 2 de dezembro de 2026: a **3.12.0** (build 193) foi enviada para revisão no [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) e na [App Store](https://apps.apple.com/app/id6779751708). No momento em que escrevo, ambas as páginas ainda exibem a **3.11.0** (build 192); confira o número da versão antes de atualizar.",
+        it: "Il 10 dicembre 2026, nei paesi che ho verificato, le schede di FitMesh Sync su [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) e sull'[App Store](https://apps.apple.com/app/id6779751708) mostravano la versione **3.12.0**.",
+        en: "On December 10, 2026, in the countries I checked, the FitMesh Sync listings on [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) and the [App Store](https://apps.apple.com/app/id6779751708) showed version **3.12.0**.",
+        de: "Am 10. Dezember 2026 zeigten die Einträge von FitMesh Sync bei [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) und im [App Store](https://apps.apple.com/app/id6779751708) in den von mir geprüften Ländern die Version **3.12.0**.",
+        fr: "Le 10 décembre 2026, dans les pays que j'ai vérifiés, les fiches de FitMesh Sync sur [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) et l'[App Store](https://apps.apple.com/app/id6779751708) affichaient la version **3.12.0**.",
+        es: "El 10 de diciembre de 2026, en los países que comprobé, las fichas de FitMesh Sync en [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) y en la [App Store](https://apps.apple.com/app/id6779751708) mostraban la versión **3.12.0**.",
+        pt: "Em 10 de dezembro de 2026, nos países que verifiquei, as páginas do FitMesh Sync no [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) e na [App Store](https://apps.apple.com/app/id6779751708) mostravam a versão **3.12.0**.",
       },
     },
     {
@@ -251,12 +253,12 @@ export const post: BlogPost = {
     {
       type: "paragraph",
       text: {
-        it: "FitMesh può leggere da Apple Salute le spinte registrate da Apple Watch in modalità Sedia a rotelle. Le tiene separate dai passi e puoi scegliere di mostrarle nella Home. Quando la 193 sarà disponibile, se vuoi aiutarci a verificare la funzione, attiva «Leggi spinte in carrozzina» in Fonti dati e confronta il totale di una giornata in FitMesh con quello dello stesso giorno in Apple Salute. Ci basta sapere se il conteggio coincide, differisce o manca, indicando solo i modelli di iPhone e Apple Watch, senza inviare i valori personali.",
-        en: "FitMesh can read wheelchair pushes recorded by Apple Watch in Wheelchair mode from Apple Health. It keeps them separate from steps, and you can choose to show them on the Home screen. Once build 193 is available, if you want to help us verify the feature, turn on \"Read wheelchair pushes\" in Data sources and compare a full day's total in FitMesh with the same day in Apple Health. Just let us know whether the count matches, differs, or is missing, sharing only your iPhone and Apple Watch models without sending personal measurements.",
-        de: "FitMesh kann über Apple Health die Rollstuhlschübe lesen, die eine Apple Watch im Rollstuhlmodus aufzeichnet. Sie werden getrennt von den Schritten geführt und lassen sich auf dem Startbildschirm einblenden. Sobald Build 193 verfügbar ist, kannst du uns beim Prüfen helfen: Aktiviere «Rollstuhlschübe lesen» unter Datenquellen und vergleiche die Tagessumme in FitMesh mit demselben Tag in Apple Health. Uns reicht die Rückmeldung, ob der Wert übereinstimmt, abweicht oder fehlt, zusammen mit dem iPhone- und Apple-Watch-Modell und ohne persönliche Messwerte zu senden.",
-        fr: "FitMesh peut lire dans Apple Santé les poussées enregistrées par l'Apple Watch en mode Fauteuil roulant. Elles restent séparées des pas et vous pouvez choisir de les afficher sur l'écran d'accueil. Dès que le build 193 sera disponible, si vous voulez nous aider à vérifier cette fonction, activez « Lire les poussées en fauteuil » dans Sources de données et comparez le total d'une journée dans FitMesh avec celui du même jour dans Apple Santé. Indiquez-nous simplement si le total coïncide, diffère ou manque, avec vos modèles d'iPhone et d'Apple Watch et sans envoyer vos valeurs personnelles.",
-        es: "FitMesh puede leer desde Apple Salud los impulsos registrados por el Apple Watch en modo Silla de ruedas. Los mantiene separados de los pasos y puedes elegir mostrarlos en la pantalla de Inicio. Cuando la 193 esté disponible, si quieres ayudarnos a comprobar la función, activa «Leer impulsos en silla» en Fuentes de datos y compara el total de un día en FitMesh con el del mismo día en Apple Salud. Basta con indicarnos si el recuento coincide, difiere o falta, junto con los modelos de iPhone y Apple Watch y sin enviar tus valores personales.",
-        pt: "O FitMesh pode ler no Apple Saúde os impulsos registrados pelo Apple Watch no modo Cadeira de rodas. Eles ficam separados dos passos e você pode escolher exibi-los na tela Início. Quando a 193 estiver disponível, se quiser nos ajudar a validar o recurso, ative «Ler impulsos em cadeira» em Fontes de dados e compare o total de um dia no FitMesh com o do mesmo dia no Apple Saúde. Basta informar se a contagem coincide, difere ou falta, enviando apenas os modelos de iPhone e Apple Watch, sem valores pessoais.",
+        it: "Se nella tua versione di FitMesh trovi «Leggi spinte in carrozzina» in Fonti dati, puoi provare la funzione sperimentale. È pensata per leggere da Apple Salute le spinte registrate da Apple Watch in modalità Sedia a rotelle, tenerle separate dai passi e, se vuoi, mostrarle nella Home. Per aiutarci a verificarla, attivala e confronta il totale di una giornata in FitMesh con quello dello stesso giorno in Apple Salute. Ci basta sapere se il conteggio coincide, differisce o manca, indicando solo i modelli di iPhone e Apple Watch, senza inviare i valori personali.",
+        en: "If your version of FitMesh shows \"Read wheelchair pushes\" in Data sources, you can try the experimental feature. It is designed to read the wheelchair pushes that Apple Watch records in Wheelchair mode from Apple Health, keep them separate from steps, and show them on the Home screen if you choose. To help us verify it, turn it on and compare a full day's total in FitMesh with the same day in Apple Health. Just let us know whether the count matches, differs, or is missing, sharing only your iPhone and Apple Watch models without sending personal measurements.",
+        de: "Wenn du in deiner Version von FitMesh unter Datenquellen «Rollstuhlschübe lesen» findest, kannst du die experimentelle Funktion ausprobieren. Sie soll aus Apple Health die Rollstuhlschübe lesen, die eine Apple Watch im Rollstuhlmodus aufzeichnet, sie getrennt von den Schritten führen und auf Wunsch auf dem Startbildschirm anzeigen. Wenn du uns beim Prüfen helfen willst, aktiviere sie und vergleiche die Tagessumme in FitMesh mit demselben Tag in Apple Health. Uns reicht die Rückmeldung, ob der Wert übereinstimmt, abweicht oder fehlt, zusammen mit dem iPhone- und Apple-Watch-Modell und ohne persönliche Messwerte zu senden.",
+        fr: "Si votre version de FitMesh affiche « Lire les poussées en fauteuil » dans Sources de données, vous pouvez essayer cette fonction expérimentale. Elle est conçue pour lire dans Apple Santé les poussées enregistrées par l'Apple Watch en mode Fauteuil roulant, les garder séparées des pas et, si vous le souhaitez, les afficher sur l'écran d'accueil. Pour nous aider à la vérifier, activez-la et comparez le total d'une journée dans FitMesh avec celui du même jour dans Apple Santé. Indiquez-nous simplement si le total coïncide, diffère ou manque, avec vos modèles d'iPhone et d'Apple Watch et sans envoyer vos valeurs personnelles.",
+        es: "Si en tu versión de FitMesh aparece «Leer impulsos en silla» en Fuentes de datos, puedes probar la función experimental. Está pensada para leer desde Apple Salud los impulsos registrados por el Apple Watch en modo Silla de ruedas, mantenerlos separados de los pasos y, si quieres, mostrarlos en la pantalla de Inicio. Para ayudarnos a comprobarla, actívala y compara el total de un día en FitMesh con el del mismo día en Apple Salud. Basta con indicarnos si el recuento coincide, difiere o falta, junto con los modelos de iPhone y Apple Watch y sin enviar tus valores personales.",
+        pt: "Se a sua versão do FitMesh mostrar «Ler impulsos em cadeira» em Fontes de dados, você pode testar o recurso experimental. Ele foi pensado para ler no Apple Saúde os impulsos registrados pelo Apple Watch no modo Cadeira de rodas, mantê-los separados dos passos e, se você quiser, exibi-los na tela Início. Para nos ajudar a validá-lo, ative-o e compare o total de um dia no FitMesh com o do mesmo dia no Apple Saúde. Basta informar se a contagem coincide, difere ou falta, enviando apenas os modelos de iPhone e Apple Watch, sem valores pessoais.",
       },
     },
     {
@@ -274,12 +276,12 @@ export const post: BlogPost = {
     {
       type: "paragraph",
       text: {
-        it: "Preferisco dirlo chiaro subito: avevo promesso più collegamenti diretti nella 193, e quella promessa è slittata. Piuttosto che mandare sugli store integrazioni che falliscono appena un utente reale tocca «Connetti», la 3.12.0 esce come versione di correzioni mentre ogni servizio completa il proprio collaudo.",
-        en: "Better to say it plainly up front: I promised more direct connections in build 193, and that promise slipped. Rather than shipping buttons that break as soon as a real user taps \"Connect\", 3.12.0 ships as a stability and fixes release while each provider finishes real-world validation.",
-        de: "Lieber gleich Klartext: Ich hatte für Build 193 mehr direkte Verbindungen versprochen, und dieses Versprechen hat sich verschoben. Bevor Integrationen live gehen, die beim ersten echten Tippen auf «Verbinden» scheitern, erscheint 3.12.0 als Stabilitäts- und Bugfix-Update.",
-        fr: "Autant le dire franchement : j'avais promis davantage de connexions directes dans le build 193, et cette promesse a glissé. Plutôt que de livrer des boutons qui échouent dès qu'un vrai utilisateur appuie sur « Connecter », la 3.12.0 sort comme une mise à jour de correctifs pendant que chaque intégration termine ses tests réels.",
-        es: "Prefiero decirlo claro desde el principio: prometí más conexiones directas en la 193 y esa promesa se ha retrasado. Antes que publicar botones que fallen en cuanto un usuario real pulsa «Conectar», la 3.12.0 sale centrada en correcciones mientras cada servicio supera sus pruebas reales.",
-        pt: "Prefiro falar direto: eu tinha prometido mais conexões diretas na 193, e essa promessa ficou para depois. Em vez de liberar integrações que falham quando um usuário real toca em «Conectar», a 3.12.0 sai focada em correções enquanto cada provedor fecha os testes reais.",
+        it: "Preferisco dirlo chiaro subito: avevo promesso più collegamenti diretti nella 193, e quella promessa è slittata. Piuttosto che mandare sugli store integrazioni che falliscono appena un utente reale tocca «Connetti», la 3.12.0 esce come versione di correzioni mentre ogni servizio completa il proprio collaudo. Gli stati qui sotto sono quelli del 2 dicembre 2026.",
+        en: "Better to say it plainly up front: I promised more direct connections in build 193, and that promise slipped. Rather than shipping buttons that break as soon as a real user taps \"Connect\", 3.12.0 ships as a stability and fixes release while each provider finishes real-world validation. The statuses below are those of December 2, 2026.",
+        de: "Lieber gleich Klartext: Ich hatte für Build 193 mehr direkte Verbindungen versprochen, und dieses Versprechen hat sich verschoben. Bevor Integrationen live gehen, die beim ersten echten Tippen auf «Verbinden» scheitern, erscheint 3.12.0 als Stabilitäts- und Bugfix-Update. Die folgenden Angaben entsprechen dem Stand vom 2. Dezember 2026.",
+        fr: "Autant le dire franchement : j'avais promis davantage de connexions directes dans le build 193, et cette promesse a glissé. Plutôt que de livrer des boutons qui échouent dès qu'un vrai utilisateur appuie sur « Connecter », la 3.12.0 sort comme une mise à jour de correctifs pendant que chaque intégration termine ses tests réels. Les états ci-dessous sont ceux du 2 décembre 2026.",
+        es: "Prefiero decirlo claro desde el principio: prometí más conexiones directas en la 193 y esa promesa se ha retrasado. Antes que publicar botones que fallen en cuanto un usuario real pulsa «Conectar», la 3.12.0 sale centrada en correcciones mientras cada servicio supera sus pruebas reales. Los estados que siguen son los del 2 de diciembre de 2026.",
+        pt: "Prefiro falar direto: eu tinha prometido mais conexões diretas na 193, e essa promessa ficou para depois. Em vez de liberar integrações que falham quando um usuário real toca em «Conectar», a 3.12.0 sai focada em correções enquanto cada provedor fecha os testes reais. Os status abaixo são os de 2 de dezembro de 2026.",
       },
     },
     {
@@ -365,55 +367,55 @@ export const post: BlogPost = {
           "Il primo sync dopo mezzanotte su anello Colmi non sovrascrive più passi e calorie di ieri: il sonno in ritardo usa una riga separata e le risposte multi-giorno non abbassano i totali già salvati.",
           "L'app riunisce le connessioni in «Fonti dati» con accesso diretto a «Compatibilità», migliora testo grande, arabo RTL, lettori di schermo, provenienza del sonno, distinzione tra zeri e dati mancanti, blocco del doppio invio, ripristino acquisti e stack di Crashlytics.",
           "Arrivano tre nuove lingue nell'interfaccia app: ungherese, rumeno e arabo.",
-          "Nuovi collegamenti diretti (Garmin, Polar, Suunto, Samsung, Huawei, Strava) e cloud salute tra telefoni restano in attesa dei rispettivi collaudi e approvazioni; Health Connect, Apple Salute e anelli Bluetooth compatibili restano operativi.",
-          "Al 2 dicembre 2026 la 3.12.0 (build 193) è in revisione su Google Play e App Store; le schede mostrano ancora la 3.11.0 fino al via libera.",
+          "Situazione al 2 dicembre 2026: nuovi collegamenti diretti (Garmin, Polar, Suunto, Samsung, Huawei, Strava) e cloud salute tra telefoni restano in attesa dei rispettivi collaudi e approvazioni; Health Connect, Apple Salute e anelli Bluetooth compatibili restano operativi.",
+          "Il 10 dicembre 2026, nei paesi che ho verificato, Google Play e App Store mostravano la versione 3.12.0.",
         ],
         en: [
           "The first sync after midnight on a Colmi ring no longer overwrites yesterday's steps and calories: late sleep goes into a separate row and multi-day replies cannot reduce already-saved totals.",
           "The app consolidates setup into \"Data sources\" with one-tap \"Compatibility\", and ships fixes for large text, Arabic RTL, screen readers, sleep provenance, missing data vs zeros, duplicate sign-up/login submits, purchase restoration, and Crashlytics stacks.",
           "Hungarian, Romanian, and Arabic arrive as new interface languages in the app.",
-          "New direct links (Garmin, Polar, Suunto, Samsung, Huawei, Strava) and phone-to-phone health cloud sync wait on real-account tests and reviews; Health Connect, Apple Health, and compatible Bluetooth rings remain active.",
-          "As of December 2, 2026, 3.12.0 (build 193) is in review on Google Play and the App Store, with both store listings still showing 3.11.0 until rollout.",
+          "As of December 2, 2026: new direct links (Garmin, Polar, Suunto, Samsung, Huawei, Strava) and phone-to-phone health cloud sync wait on real-account tests and reviews; Health Connect, Apple Health, and compatible Bluetooth rings remain active.",
+          "On December 10, 2026, Google Play and the App Store showed version 3.12.0 in the countries I checked.",
         ],
         de: [
           "Die erste Synchronisierung nach Mitternacht beim Colmi-Ring überschreibt Schritte und Kalorien von gestern nicht mehr: Verspäteter Schlaf erhält eine eigene Zeile und Mehrtagesantworten senken gespeicherte Summen nicht.",
           "Die App bündelt alles in «Datenquellen» mit direktem Weg zu «Kompatibilität» und bringt Verbesserungen für große Schrift, Arabisch (RTL), Screenreader, Schlaf-Herkunft, Nullwerte vs. fehlende Daten, Doppel-Absenden, Käufe und Crashlytics.",
           "Ungarisch, Rumänisch und Arabisch kommen als neue App-Sprachen hinzu.",
-          "Neue Direktverbindungen (Garmin, Polar, Suunto, Samsung, Huawei, Strava) und die Telefon-zu-Telefon-Cloud bleiben vorerst zurückgestellt; Health Connect, Apple Health und kompatible Bluetooth-Ringe laufen regulär.",
-          "Stand 2. Dezember 2026 befindet sich 3.12.0 (Build 193) bei Google Play und im App Store in Prüfung; beide Stores zeigen bis zur Freigabe noch 3.11.0.",
+          "Stand 2. Dezember 2026: Neue Direktverbindungen (Garmin, Polar, Suunto, Samsung, Huawei, Strava) und die Telefon-zu-Telefon-Cloud bleiben vorerst zurückgestellt; Health Connect, Apple Health und kompatible Bluetooth-Ringe laufen regulär.",
+          "Am 10. Dezember 2026 zeigten Google Play und der App Store in den von mir geprüften Ländern die Version 3.12.0.",
         ],
         fr: [
           "La première synchro après minuit sur bague Colmi n'écrase plus les pas et calories d'hier : le sommeil tardif va sur une ligne séparée et les réponses multi-jours ne réduisent plus les totaux enregistrés.",
           "L'app regroupe les réglages dans « Sources de données » avec accès direct à « Compatibilité », et corrige texte agrandi, arabe RTL, lecteurs d'écran, origine du sommeil, zéros vs absences, double envoi, restauration des achats et traces Crashlytics.",
           "Le hongrois, le roumain et l'arabe s'ajoutent aux langues de l'application.",
-          "Les nouvelles connexions directes (Garmin, Polar, Suunto, Samsung, Huawei, Strava) et le cloud entre téléphones attendent la fin des essais et validations ; Health Connect, Apple Santé et les bagues Bluetooth compatibles restent actifs.",
-          "Au 2 décembre 2026, la 3.12.0 (build 193) est en cours d'examen sur Google Play et l'App Store ; les deux fiches affichent encore la 3.11.0 en attendant le déploiement.",
+          "Situation au 2 décembre 2026 : les nouvelles connexions directes (Garmin, Polar, Suunto, Samsung, Huawei, Strava) et le cloud entre téléphones attendent la fin des essais et validations ; Health Connect, Apple Santé et les bagues Bluetooth compatibles restent actifs.",
+          "Le 10 décembre 2026, Google Play et l'App Store affichaient la version 3.12.0 dans les pays que j'ai vérifiés.",
         ],
         es: [
           "La primera sincronización tras medianoche en el anillo Colmi ya no sobrescribe los pasos y calorías de ayer: el sueño tardío usa una fila propia y las respuestas de varios días no bajan los totales guardados.",
           "La app unifica todo en «Fuentes de datos» con acceso rápido a «Compatibilidad» y mejora texto grande, árabe RTL, lectores de pantalla, origen del sueño, ceros frente a ausencias, doble envío, restauración de compras y trazas de Crashlytics.",
           "Húngaro, rumano y árabe se suman como nuevos idiomas de la interfaz.",
-          "Las nuevas conexiones directas (Garmin, Polar, Suunto, Samsung, Huawei, Strava) y la nube entre teléfonos siguen a la espera de pruebas y revisiones; Health Connect, Apple Salud y los anillos Bluetooth compatibles siguen activos.",
-          "A 2 de diciembre de 2026, la 3.12.0 (build 193) está en revisión en Google Play y App Store, y ambas fichas aún muestran la 3.11.0 hasta su aprobación.",
+          "Situación a 2 de diciembre de 2026: las nuevas conexiones directas (Garmin, Polar, Suunto, Samsung, Huawei, Strava) y la nube entre teléfonos siguen a la espera de pruebas y revisiones; Health Connect, Apple Salud y los anillos Bluetooth compatibles siguen activos.",
+          "El 10 de diciembre de 2026, Google Play y App Store mostraban la versión 3.12.0 en los países que comprobé.",
         ],
         pt: [
           "O primeiro sync após a meia-noite no anel Colmi não sobrescreve mais os passos e calorias de ontem: o sono atrasado vai para uma linha separada e respostas de vários dias não reduzem totais já salvos.",
           "O app reúne tudo em «Fontes de dados» com atalho para «Compatibilidade» e melhora texto grande, árabe RTL, leitores de tela, origem do sono, zeros vs ausências, envio duplo, restauração de compras e stack traces no Crashlytics.",
           "Húngaro, romeno e árabe chegam como novos idiomas na interface do app.",
-          "Novas conexões diretas (Garmin, Polar, Suunto, Samsung, Huawei, Strava) e a nuvem de saúde entre celulares aguardam testes e aprovações; Health Connect, Apple Saúde e anéis Bluetooth compatíveis seguem ativos.",
-          "Em 2 de dezembro de 2026, a 3.12.0 (build 193) está em revisão no Google Play e na App Store, com ambas as páginas ainda exibindo a 3.11.0 até a liberação.",
+          "Situação em 2 de dezembro de 2026: novas conexões diretas (Garmin, Polar, Suunto, Samsung, Huawei, Strava) e a nuvem de saúde entre celulares aguardam testes e aprovações; Health Connect, Apple Saúde e anéis Bluetooth compatíveis seguem ativos.",
+          "Em 10 de dezembro de 2026, o Google Play e a App Store mostravam a versão 3.12.0 nos países que verifiquei.",
         ],
       },
     },
     {
       type: "paragraph",
       text: {
-        it: "Quando la build 193 arriva sul tuo dispositivo, se noti ancora un'anomalia puoi scrivere a [hello@fitmesh.fit](mailto:hello@fitmesh.fit) o parlarne nella [community r/FitMesh su Reddit](https://www.reddit.com/r/FitMesh/). Indica il modello del dispositivo e la metrica interessata.",
-        en: "Once build 193 reaches your phone, if anything still looks off you can write to [hello@fitmesh.fit](mailto:hello@fitmesh.fit) or post in the [r/FitMesh community on Reddit](https://www.reddit.com/r/FitMesh/). Include your device model and the affected metric.",
-        de: "Sobald Build 193 auf deinem Gerät angekommen ist und dir noch etwas auffällt, schreib an [hello@fitmesh.fit](mailto:hello@fitmesh.fit) oder melde dich in der [r/FitMesh-Community auf Reddit](https://www.reddit.com/r/FitMesh/). Nenne das Gerätemodell und den betroffenen Messwert.",
-        fr: "Dès que le build 193 arrive sur votre téléphone, si quelque chose cloche encore, écrivez à [hello@fitmesh.fit](mailto:hello@fitmesh.fit) ou publiez un message dans la [communauté r/FitMesh sur Reddit](https://www.reddit.com/r/FitMesh/). Indiquez le modèle de votre appareil et la mesure concernée.",
-        es: "Cuando la build 193 llegue a tu teléfono, si algo sigue fallando puedes escribir a [hello@fitmesh.fit](mailto:hello@fitmesh.fit) o publicarlo en la [comunidad r/FitMesh en Reddit](https://www.reddit.com/r/FitMesh/). Indica el modelo de tu dispositivo y la métrica afectada.",
-        pt: "Assim que a build 193 chegar ao seu aparelho, se algo ainda parecer estranho escreva para [hello@fitmesh.fit](mailto:hello@fitmesh.fit) ou publicar na [comunidade r/FitMesh no Reddit](https://www.reddit.com/r/FitMesh/). Informe o modelo do dispositivo e a métrica afetada.",
+        it: "Se dopo l'aggiornamento alla 3.12.0 noti ancora un'anomalia puoi scrivere a [hello@fitmesh.fit](mailto:hello@fitmesh.fit) o parlarne nella [community r/FitMesh su Reddit](https://www.reddit.com/r/FitMesh/). Indica il modello del dispositivo e la metrica interessata.",
+        en: "If anything still looks off after updating to 3.12.0, you can write to [hello@fitmesh.fit](mailto:hello@fitmesh.fit) or post in the [r/FitMesh community on Reddit](https://www.reddit.com/r/FitMesh/). Include your device model and the affected metric.",
+        de: "Fällt dir nach dem Update auf 3.12.0 noch etwas auf, schreib an [hello@fitmesh.fit](mailto:hello@fitmesh.fit) oder melde dich in der [r/FitMesh-Community auf Reddit](https://www.reddit.com/r/FitMesh/). Nenne das Gerätemodell und den betroffenen Messwert.",
+        fr: "Si quelque chose cloche encore après la mise à jour vers la 3.12.0, écrivez à [hello@fitmesh.fit](mailto:hello@fitmesh.fit) ou publiez un message dans la [communauté r/FitMesh sur Reddit](https://www.reddit.com/r/FitMesh/). Indiquez le modèle de votre appareil et la mesure concernée.",
+        es: "Si algo sigue fallando después de actualizar a la 3.12.0, puedes escribir a [hello@fitmesh.fit](mailto:hello@fitmesh.fit) o publicarlo en la [comunidad r/FitMesh en Reddit](https://www.reddit.com/r/FitMesh/). Indica el modelo de tu dispositivo y la métrica afectada.",
+        pt: "Se algo ainda parecer estranho depois de atualizar para a 3.12.0, escreva para [hello@fitmesh.fit](mailto:hello@fitmesh.fit) ou publique na [comunidade r/FitMesh no Reddit](https://www.reddit.com/r/FitMesh/). Informe o modelo do dispositivo e a métrica afetada.",
       },
     },
   ],
