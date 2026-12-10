@@ -1,22 +1,19 @@
 /**
- * POST /api/v1/garmin/webhook/sleeps
+ * POST /api/v1/garmin/webhook/sleeps: CHIUSO (404).
  *
- * SCAFFOLD: Garmin Health API "ping" per i sleep summaries (durata + fasi).
- * Risponde sempre 200. Data-processing SOLO dentro `if (v.ok)`. Configurare
- * GARMIN_WEBHOOK_SECRET quando si collega Garmin.
+ * Correzione di produzione del 10/12/2026, separata dalla 194. Lo stub
+ * precedente leggeva il corpo e, con GARMIN_WEBHOOK_SECRET impostato e una
+ * credenziale valida, ne scriveva i primi 200 caratteri nei log di Vercel.
+ * I dati Garmin (riepiloghi, sonno, allenamenti) non passano da Vercel: questa
+ * route risponde 404 subito, come nella Fase 1 della 194.
+ *
+ * Il gestore non ha parametri: il corpo della richiesta non e' raggiungibile.
+ * Nessun log, nessun database, nessuna variabile d'ambiente. La route resta
+ * esplicita perche' senza di lei il percorso finirebbe nella route di Payload
+ * `app/(payload)/api/[...slug]`. Guardia: ../dati-chiusi.test.ts.
  */
-import { verifyGarminWebhook } from "@/lib/api/garmin-webhook";
-
 export const dynamic = "force-dynamic";
 
-export async function POST(req: Request): Promise<Response> {
-  const raw = await req.text();
-  const v = verifyGarminWebhook(req, raw);
-  if (v.ok) {
-    // TODO(garmin): parse `raw` + fetch Health API sleep summary + upsert fitness_metrics.
-    console.log("[garmin/webhook/sleeps] verified:", raw.slice(0, 200));
-  } else {
-    console.warn("[garmin/webhook/sleeps] unverified webhook ignored:", v.reason);
-  }
-  return new Response(null, { status: 200 });
+export function POST(): Response {
+  return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
 }
