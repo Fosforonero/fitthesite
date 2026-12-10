@@ -254,7 +254,7 @@ export const post: BlogPost = {
       type: "paragraph",
       text: {
         it: "Se nella tua versione di FitMesh trovi «Leggi spinte in carrozzina» in Fonti dati, puoi provare la funzione sperimentale. È pensata per leggere da Apple Salute le spinte registrate da Apple Watch in modalità Sedia a rotelle, tenerle separate dai passi e, se vuoi, mostrarle nella Home. Per aiutarci a verificarla, attivala e confronta il totale di una giornata in FitMesh con quello dello stesso giorno in Apple Salute. Ci basta sapere se il conteggio coincide, differisce o manca, indicando solo i modelli di iPhone e Apple Watch, senza inviare i valori personali.",
-        en: "If your version of FitMesh shows \"Read wheelchair pushes\" in Data sources, you can try the experimental feature. It is designed to read the wheelchair pushes that Apple Watch records in Wheelchair mode from Apple Health, keep them separate from steps, and show them on the Home screen if you choose. To help us verify it, turn it on and compare a full day's total in FitMesh with the same day in Apple Health. Just let us know whether the count matches, differs, or is missing, sharing only your iPhone and Apple Watch models without sending personal measurements.",
+        en: "If your version of FitMesh shows \"Read wheelchair pushes\" in Data sources, you can try the experimental feature. It is designed to read from Apple Health the wheelchair pushes that Apple Watch records in Wheelchair mode, keep them separate from steps, and show them on the Home screen if you choose. To help us verify it, turn it on and compare a full day's total in FitMesh with the same day in Apple Health. Just let us know whether the count matches, differs, or is missing, sharing only your iPhone and Apple Watch models without sending personal measurements.",
         de: "Wenn du in deiner Version von FitMesh unter Datenquellen «Rollstuhlschübe lesen» findest, kannst du die experimentelle Funktion ausprobieren. Sie soll aus Apple Health die Rollstuhlschübe lesen, die eine Apple Watch im Rollstuhlmodus aufzeichnet, sie getrennt von den Schritten führen und auf Wunsch auf dem Startbildschirm anzeigen. Wenn du uns beim Prüfen helfen willst, aktiviere sie und vergleiche die Tagessumme in FitMesh mit demselben Tag in Apple Health. Uns reicht die Rückmeldung, ob der Wert übereinstimmt, abweicht oder fehlt, zusammen mit dem iPhone- und Apple-Watch-Modell und ohne persönliche Messwerte zu senden.",
         fr: "Si votre version de FitMesh affiche « Lire les poussées en fauteuil » dans Sources de données, vous pouvez essayer cette fonction expérimentale. Elle est conçue pour lire dans Apple Santé les poussées enregistrées par l'Apple Watch en mode Fauteuil roulant, les garder séparées des pas et, si vous le souhaitez, les afficher sur l'écran d'accueil. Pour nous aider à la vérifier, activez-la et comparez le total d'une journée dans FitMesh avec celui du même jour dans Apple Santé. Indiquez-nous simplement si le total coïncide, diffère ou manque, avec vos modèles d'iPhone et d'Apple Watch et sans envoyer vos valeurs personnelles.",
         es: "Si en tu versión de FitMesh aparece «Leer impulsos en silla» en Fuentes de datos, puedes probar la función experimental. Está pensada para leer desde Apple Salud los impulsos registrados por el Apple Watch en modo Silla de ruedas, mantenerlos separados de los pasos y, si quieres, mostrarlos en la pantalla de Inicio. Para ayudarnos a comprobarla, actívala y compara el total de un día en FitMesh con el del mismo día en Apple Salud. Basta con indicarnos si el recuento coincide, difiere o falta, junto con los modelos de iPhone y Apple Watch y sin enviar tus valores personales.",
@@ -292,7 +292,7 @@ export const post: BlogPost = {
           "**Suunto:** deve ripassare dalla prova completa dal collegamento alla prima importazione. I nuovi collegamenti restano sospesi.",
           "**Samsung e Huawei:** richiedono prove sui dispositivi reali; inoltre per Huawei la pratica di abilitazione è ancora in revisione.",
           "**Strava:** stiamo preparando la richiesta di aumento capacità; i nuovi collegamenti restano chiusi.",
-          "**Cosa resta disponibile oggi:** Health Connect su Android, Apple Salute su iPhone e gli anelli Bluetooth compatibili continuano a funzionare regolarmente. Puoi approfondire nella [guida a Health Connect](/it/blog/come-funziona-health-connect) e nella [guida anelli smart su Apple Salute](/it/blog/dati-anello-smart-apple-salute).",
+          "**Cosa resta disponibile:** Health Connect su Android, Apple Salute su iPhone e gli anelli Bluetooth compatibili continuano a funzionare regolarmente. Puoi approfondire nella [guida a Health Connect](/it/blog/come-funziona-health-connect) e nella [guida anelli smart su Apple Salute](/it/blog/dati-anello-smart-apple-salute).",
           "**Cloud salute tra telefoni:** resta sospeso e non è attivo nella 193.",
         ],
         en: [
@@ -300,7 +300,7 @@ export const post: BlogPost = {
           "**Suunto:** must go back through end-to-end verification from linking all the way to the first import. New connections stay paused.",
           "**Samsung and Huawei:** require testing on physical devices, and for Huawei our developer application is still under review.",
           "**Strava:** we are preparing the capacity-increase request; new connections remain closed.",
-          "**Available right now:** Health Connect on Android, Apple Health on iPhone, and compatible Bluetooth smart rings remain open and working. See our [Health Connect guide](/en/blog/how-does-health-connect-work) and [smart ring data on Apple Health guide](/en/blog/smart-ring-data-apple-health).",
+          "**Still available:** Health Connect on Android, Apple Health on iPhone, and compatible Bluetooth smart rings remain open and working. See our [Health Connect guide](/en/blog/how-does-health-connect-work) and [smart ring data on Apple Health guide](/en/blog/smart-ring-data-apple-health).",
           "**Phone-to-phone health cloud sync:** remains paused and is not active in build 193.",
         ],
         de: [
@@ -308,7 +308,7 @@ export const post: BlogPost = {
           "**Suunto:** Muss den kompletten Weg von der Verknüpfung bis zum ersten Import erneut bestehen. Neue Verbindungen bleiben pausiert.",
           "**Samsung und Huawei:** Erfordern Tests auf echten Geräten; bei Huawei befindet sich die Freigabe zudem noch in Prüfung.",
           "**Strava:** Wir bereiten den Antrag auf Kapazitätserhöhung vor; neue Verbindungen bleiben geschlossen.",
-          "**Heute verfügbar:** Health Connect unter Android, Apple Health auf dem iPhone und kompatible Bluetooth-Smart-Rings bleiben regulär nutzbar. Details stehen in der [Health Connect Anleitung](/de/blog/wie-funktioniert-health-connect) und bei [Smart-Ring-Daten in Apple Health](/de/blog/smart-ring-daten-apple-health).",
+          "**Weiterhin verfügbar:** Health Connect unter Android, Apple Health auf dem iPhone und kompatible Bluetooth-Smart-Rings bleiben regulär nutzbar. Details stehen in der [Health Connect Anleitung](/de/blog/wie-funktioniert-health-connect) und bei [Smart-Ring-Daten in Apple Health](/de/blog/smart-ring-daten-apple-health).",
           "**Gesundheits-Cloud zwischen Telefonen:** Bleibt vorerst ausgesetzt und ist in 193 nicht aktiv.",
         ],
         fr: [
@@ -316,7 +316,7 @@ export const post: BlogPost = {
           "**Suunto :** doit repasser le parcours complet de la connexion jusqu'au premier import. Les nouvelles connexions restent en pause.",
           "**Samsung et Huawei :** exigent des tests sur appareils réels ; pour Huawei, le dossier reste également en cours d'examen.",
           "**Strava :** nous préparons la demande d'augmentation de capacité ; les nouvelles connexions restent fermées.",
-          "**Toujours disponible aujourd'hui :** Health Connect sur Android, Apple Santé sur iPhone et les bagues Bluetooth compatibles restent ouverts. Consultez le [guide Health Connect](/fr/blog/comment-fonctionne-health-connect) et le [guide bague connectée avec Apple Santé](/fr/blog/bague-connectee-donnees-sante-apple).",
+          "**Toujours disponible :** Health Connect sur Android, Apple Santé sur iPhone et les bagues Bluetooth compatibles restent ouverts. Consultez le [guide Health Connect](/fr/blog/comment-fonctionne-health-connect) et le [guide bague connectée avec Apple Santé](/fr/blog/bague-connectee-donnees-sante-apple).",
           "**Cloud santé entre téléphones :** reste suspendu et désactivé dans le build 193.",
         ],
         es: [
@@ -324,7 +324,7 @@ export const post: BlogPost = {
           "**Suunto:** debe volver a pasar la prueba completa desde la conexión hasta la primera importación. Se mantienen pausadas las nuevas conexiones.",
           "**Samsung y Huawei:** requieren pruebas en dispositivos reales, y en el caso de Huawei la solicitud sigue en revisión.",
           "**Strava:** estamos preparando la solicitud de ampliación de capacidad; sigue cerrada a nuevas conexiones.",
-          "**Disponible ahora mismo:** Health Connect en Android, Apple Salud en iPhone y los anillos Bluetooth compatibles siguen funcionando con normalidad. Consulta nuestra [guía de Health Connect](/es/blog/como-funciona-health-connect) y la [guía de anillos inteligentes en Apple Salud](/es/blog/anillo-inteligente-datos-apple-salud).",
+          "**Sigue disponible:** Health Connect en Android, Apple Salud en iPhone y los anillos Bluetooth compatibles siguen funcionando con normalidad. Consulta nuestra [guía de Health Connect](/es/blog/como-funciona-health-connect) y la [guía de anillos inteligentes en Apple Salud](/es/blog/anillo-inteligente-datos-apple-salud).",
           "**Nube de salud entre teléfonos:** permanece suspendida y apagada en la build 193.",
         ],
         pt: [
@@ -332,7 +332,7 @@ export const post: BlogPost = {
           "**Suunto:** precisa passar novamente pelo fluxo completo da conexão até a primeira importação. Novas conexões seguem pausadas.",
           "**Samsung e Huawei:** exigem testes em aparelhos reais e, no caso da Huawei, a solicitação segue em revisão.",
           "**Strava:** estamos preparando o pedido de aumento de capacidade; novas conexões continuam fechadas.",
-          "**O que segue disponível hoje:** Health Connect no Android, Apple Saúde no iPhone e os anéis Bluetooth compatíveis continuam ativos. Veja o [guia do Health Connect](/pt/blog/como-funciona-health-connect) e o [guia do anel inteligente no Apple Saúde](/pt/blog/anel-inteligente-dados-apple-saude).",
+          "**O que segue disponível:** Health Connect no Android, Apple Saúde no iPhone e os anéis Bluetooth compatíveis continuam ativos. Veja o [guia do Health Connect](/pt/blog/como-funciona-health-connect) e o [guia do anel inteligente no Apple Saúde](/pt/blog/anel-inteligente-dados-apple-saude).",
           "**Nuvem de saúde entre celulares:** continua suspensa e desativada na build 193.",
         ],
       },
