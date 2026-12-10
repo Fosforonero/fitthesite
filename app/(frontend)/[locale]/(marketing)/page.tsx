@@ -21,7 +21,7 @@ import Testimonials from "@/components/Testimonials";
 import { SITE_URL } from "@/lib/product-facts";
 import { visibleFeatureCards } from "@/lib/feature-status";
 import { schemaLanguage } from "@/lib/seo/schema-language";
-import { HOME_META_TITLES, HOME_META_DESCRIPTIONS, homeMetaDescription, homeMetaTitle } from "@/lib/content/home-meta";
+import { HOME_META_TITLES, HOME_META_DESCRIPTIONS, HOME_OG_IMAGE_ALT, homeMetaDescription, homeMetaTitle } from "@/lib/content/home-meta";
 
 /**
  * Below-the-fold marketing copy on this page (How it works, Integrations
@@ -51,6 +51,17 @@ export async function generateMetadata({
   const lc = (locales as readonly string[]).includes(locale) ? (locale as Locale) : "it";
   const titles = HOME_META_TITLES;
   const descriptions = HOME_META_DESCRIPTIONS;
+  // Card social solo della home. Dichiarata qui, `images` prevale sul file
+  // opengraph-image.tsx di questa cartella, che resta per le altre pagine.
+  const socialImages = [
+    {
+      url: `${SITE_URL}/og/home-logo-v1.png`,
+      width: 1200,
+      height: 630,
+      type: "image/png",
+      alt: HOME_OG_IMAGE_ALT[lc],
+    },
+  ];
 
   return {
     title: titles[lc],
@@ -67,11 +78,13 @@ export async function generateMetadata({
       description: descriptions[lc],
       locale: ogLocale[lc],
       alternateLocale: locales.filter((l) => l !== lc).map((l) => ogLocale[l]),
+      images: socialImages,
     },
     twitter: {
       card: "summary_large_image",
       title: "FitMesh Sync",
       description: descriptions[lc],
+      images: socialImages,
     },
     robots: COMPLETE_BODY_LOCALES.includes(lc) ? undefined : { index: false, follow: false },
   };
