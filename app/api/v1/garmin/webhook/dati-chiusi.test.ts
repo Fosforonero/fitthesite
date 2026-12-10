@@ -57,7 +57,8 @@ function richiesta(nome: string, credenziale: "header" | "query" | "nessuna"): P
 
 const metodi = ["log", "info", "warn", "error", "debug"] as const;
 let spie: ReturnType<typeof vi.spyOn>[] = [];
-let scritture: ReturnType<typeof vi.spyOn>[] = [];
+// Solo le chiamate registrate: le firme di write() non entrano nel tipo generico delle spie.
+let scritture: { mock: { calls: unknown[][] } }[] = [];
 
 function chiamateAiLog(): unknown[][] {
   return [...spie, ...scritture].flatMap((s) => s.mock.calls);
