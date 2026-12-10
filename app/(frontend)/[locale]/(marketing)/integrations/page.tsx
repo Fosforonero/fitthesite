@@ -154,6 +154,8 @@ export default async function IntegrationsHub({
   const roadmapCount = visibleProviders.filter((p) =>
     p.status.startsWith("roadmap"),
   ).length;
+  // A zero non si annuncia nulla in arrivo: né la frase né la tessera.
+  const hasRoadmap = roadmapCount > 0;
 
   // CollectionPage JSON-LD listing every integration
   const collectionLd = {
@@ -234,15 +236,15 @@ export default async function IntegrationsHub({
         </h1>
         <p className="mt-7 text-lg text-text-secondary max-w-2xl leading-relaxed">
           {t(
-            `FitMesh Sync supporta nativamente ${liveCount} sorgenti via Health Connect e ne aggiungerà altre ${roadmapCount} via OAuth ufficiale. Lista completa con stato aggiornato.`,
-            `FitMesh Sync natively supports ${liveCount} sources via Health Connect and ${roadmapCount} more are coming via official OAuth. Complete list with current status.`,
-            `FitMesh Sync es compatible de forma nativa con ${liveCount} fuentes a través de Health Connect y añadirá ${roadmapCount} más por OAuth oficial. Lista completa con el estado actual.`,
-            `FitMesh Sync unterstützt nativ ${liveCount} Quellen über Health Connect und ${roadmapCount} weitere kommen per offizieller OAuth-Anbindung. Vollständige Liste mit aktuellem Status.`,
-            `FitMesh Sync é compatível nativamente com ${liveCount} fontes via Health Connect e mais ${roadmapCount} chegarão via OAuth oficial. Lista completa com o status atual.`,
-            `FitMesh Sync prend en charge nativement ${liveCount} sources via Health Connect et ${roadmapCount} autres sont en cours d'intégration via OAuth officiel. Liste complète avec le statut actuel.`,
-            `FitMesh Sync ondersteunt native ${liveCount} bronnen via Health Connect en ${roadmapCount} meer komen via officiële OAuth. Volledige lijst met actuele status.`,
-            `FitMesh SyncはHealth Connect経由で${liveCount}のソースをネイティブにサポートし、公式OAuth経由でさらに${roadmapCount}を追加予定です。最新ステータス付きの完全リスト。`,
-            `FitMesh Sync는 Health Connect를 통해 ${liveCount}개 소스를 기본 지원하며 공식 OAuth를 통해 ${roadmapCount}개가 추가될 예정입니다. 현재 상태가 포함된 전체 목록.`,
+            `FitMesh Sync supporta nativamente ${liveCount} sorgenti via Health Connect${hasRoadmap ? ` e ne aggiungerà altre ${roadmapCount} via OAuth ufficiale` : ""}. Lista completa con stato aggiornato.`,
+            `FitMesh Sync natively supports ${liveCount} sources via Health Connect${hasRoadmap ? ` and ${roadmapCount} more are coming via official OAuth` : ""}. Complete list with current status.`,
+            `FitMesh Sync es compatible de forma nativa con ${liveCount} fuentes a través de Health Connect${hasRoadmap ? ` y añadirá ${roadmapCount} más por OAuth oficial` : ""}. Lista completa con el estado actual.`,
+            `FitMesh Sync unterstützt nativ ${liveCount} Quellen über Health Connect${hasRoadmap ? ` und ${roadmapCount} weitere kommen per offizieller OAuth-Anbindung` : ""}. Vollständige Liste mit aktuellem Status.`,
+            `FitMesh Sync é compatível nativamente com ${liveCount} fontes via Health Connect${hasRoadmap ? ` e mais ${roadmapCount} chegarão via OAuth oficial` : ""}. Lista completa com o status atual.`,
+            `FitMesh Sync prend en charge nativement ${liveCount} sources via Health Connect${hasRoadmap ? ` et ${roadmapCount} autres sont en cours d'intégration via OAuth officiel` : ""}. Liste complète avec le statut actuel.`,
+            `FitMesh Sync ondersteunt native ${liveCount} bronnen via Health Connect${hasRoadmap ? ` en ${roadmapCount} meer komen via officiële OAuth` : ""}. Volledige lijst met actuele status.`,
+            `FitMesh SyncはHealth Connect経由で${liveCount}のソースをネイティブにサポート${hasRoadmap ? `し、公式OAuth経由でさらに${roadmapCount}を追加予定です` : "しています"}。最新ステータス付きの完全リスト。`,
+            `FitMesh Sync는 Health Connect를 통해 ${liveCount}개 소스를 기본 지원${hasRoadmap ? `하며 공식 OAuth를 통해 ${roadmapCount}개가 추가될 예정입니다` : "합니다"}. 현재 상태가 포함된 전체 목록.`,
           )}
         </p>
 
@@ -256,14 +258,16 @@ export default async function IntegrationsHub({
               {t("Live oggi", "Live today", "Disponibles hoy", "Jetzt live", "Disponíveis hoje", "Disponibles aujourd'hui", "Nu live", "現在利用可能", "지금 이용 가능")}
             </p>
           </li>
-          <li>
-            <p className="font-display text-3xl font-semibold text-text-primary tracking-tightest">
-              {roadmapCount}+
-            </p>
-            <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-text-muted leading-tight">
-              {t("In roadmap", "In roadmap", "En hoja de ruta", "In der Roadmap", "No roadmap", "Dans la feuille de route", "In de roadmap", "ロードマップ予定", "로드맵 예정")}
-            </p>
-          </li>
+          {hasRoadmap && (
+            <li>
+              <p className="font-display text-3xl font-semibold text-text-primary tracking-tightest">
+                {roadmapCount}+
+              </p>
+              <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-text-muted leading-tight">
+                {t("In roadmap", "In roadmap", "En hoja de ruta", "In der Roadmap", "No roadmap", "Dans la feuille de route", "In de roadmap", "ロードマップ予定", "로드맵 예정")}
+              </p>
+            </li>
+          )}
           <li>
             <p className="font-display text-3xl font-semibold text-text-primary tracking-tightest">
               {PROVIDERS.length}
