@@ -60,6 +60,7 @@ export function walkLanding(lp: LandingPage): Entry[] {
     if (node) out.push({ path, kind: "list", node });
   };
 
+  if (lp.seoTitle) loc("seoTitle", lp.seoTitle);
   loc("hero.kicker", lp.hero.kicker);
   loc("hero.title", lp.hero.title);
   loc("hero.subtitle", lp.hero.subtitle);

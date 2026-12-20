@@ -4,69 +4,66 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
+import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
+import { localizedLandingSlug } from "@/lib/blog/slug-i18n";
+import {
+  PRICING_LOCALES,
+  PRICING_PAGE_COPY,
+  isPricingLocale,
+  type PricingLocale,
+} from "@/lib/content/pricing-page-copy";
 import { ogLocale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/product-facts";
 import { schemaLanguage } from "@/lib/seo/schema-language";
 
 export const dynamic = "force-static";
 
-const SUPPORTED_LOCALES = ["it", "en"] as const;
-type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
-
 export function generateStaticParams() {
-  return [{ locale: "it" }, { locale: "en" }];
+  return PRICING_LOCALES.map((locale) => ({ locale }));
 }
 
-function getPricingMeta(lc: SupportedLocale) {
-  const isIt = lc === "it";
-  const title = isIt
-    ? "Prezzi FitMesh: acquisto unico e abbonamento"
-    : "FitMesh Pricing: One-Time Purchase and Subscription";
-
-  const description = isIt
-    ? "FitMesh: prova gratuita di 14 giorni, poi acquisto unico a vita su iPhone e Android. Su Android anche abbonamento semestrale. Prezzi negli store."
-    : "FitMesh: 14-day free trial, then a one-time lifetime purchase on iPhone and Android. Android also offers a 6-month subscription. See store prices.";
-
-  return { title, description };
+function pricingAlternates(): Record<string, string> {
+  const langs: Record<string, string> = {};
+  for (const lc of PRICING_LOCALES) {
+    langs[lc] = `${SITE_URL}/${lc}/pricing`;
+  }
+  langs["x-default"] = `${SITE_URL}/it/pricing`;
+  return langs;
 }
 
-export async function generateMetadata(
-  { params }: { params: Promise<{ locale: string }> },
-): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
   const { locale } = await params;
-  if (!SUPPORTED_LOCALES.includes(locale as SupportedLocale)) {
+  if (!isPricingLocale(locale)) {
     notFound();
   }
-  const lc = locale as SupportedLocale;
-
-  const { title, description } = getPricingMeta(lc);
-
+  const lc: PricingLocale = locale;
+  const copy = PRICING_PAGE_COPY[lc];
   const canonicalUrl = `${SITE_URL}/${lc}/pricing`;
 
   return {
-    title,
-    description,
+    title: copy.metaTitle,
+    description: copy.metaDescription,
     alternates: {
       canonical: canonicalUrl,
-      languages: {
-        it: `${SITE_URL}/it/pricing`,
-        en: `${SITE_URL}/en/pricing`,
-        "x-default": `${SITE_URL}/it/pricing`,
-      },
+      languages: pricingAlternates(),
     },
     openGraph: {
       type: "website",
       url: canonicalUrl,
-      title,
-      description,
+      title: copy.metaTitle,
+      description: copy.metaDescription,
       siteName: "FitMesh Sync",
       locale: ogLocale[lc],
-      alternateLocale: [ogLocale[lc === "it" ? "en" : "it"]],
+      alternateLocale: PRICING_LOCALES.filter((l) => l !== lc).map((l) => ogLocale[l]),
     },
     twitter: {
       card: "summary",
-      title,
-      description,
+      title: copy.metaTitle,
+      description: copy.metaDescription,
     },
   };
 }
@@ -77,77 +74,25 @@ export default async function PricingPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!SUPPORTED_LOCALES.includes(locale as SupportedLocale)) {
+  if (!isPricingLocale(locale)) {
     notFound();
   }
-  const lc = locale as SupportedLocale;
+  const lc: PricingLocale = locale;
+  const copy = PRICING_PAGE_COPY[lc];
 
-  const isIt = lc === "it";
-  const { description } = getPricingMeta(lc);
+  // /support/health-connect e /support/primo-sync sono indicizzate solo in it/en.
+  const supportLocale = lc === "it" ? "it" : "en";
+  const trialLandingHref = `/${lc}/lp/${localizedLandingSlug("prova-fitmesh-pro", lc)}`;
 
   const breadcrumbsItems = [
-    { name: isIt ? "Prezzi" : "Pricing", path: `/${lc}/pricing` },
+    { name: copy.breadcrumb, path: `/${lc}/pricing` },
   ];
-
-  const faqs = isIt
-    ? [
-        {
-          q: "Posso provare FitMesh prima di pagare?",
-          a: "Sì. Scaricare l'app è gratuito e include 14 giorni di prova Pro: per continuare a sincronizzare dopo la prova serve l'acquisto a vita (su Android puoi scegliere anche l'abbonamento semestrale). Nessun addebito durante la prova. La prova riguarda solo l'app.",
-        },
-        {
-          q: "Cosa succede quando finiscono i 14 giorni di prova?",
-          a: "Al termine della prova gratuita la sincronizzazione si ferma finché non scegli un'opzione. I dati già sincronizzati restano nel tuo account. Anche a prova scaduta, dall'app puoi uscire dall'account o avviarne la cancellazione (Impostazioni > Cancella account, oppure dalla schermata di sblocco). La cancellazione non richiede un acquisto.",
-        },
-        {
-          q: "Quali opzioni di acquisto ci sono su iPhone?",
-          a: "Su iPhone è disponibile esclusivamente l'acquisto unico a vita (Lifetime) tramite Apple App Store. Non esiste alcun abbonamento ricorrente per iPhone.",
-        },
-        {
-          q: "Quali opzioni di acquisto ci sono su Android?",
-          a: "Su Android puoi scegliere tra l'acquisto unico a vita (Lifetime) oppure l'abbonamento semestrale (6 mesi con rinnovo automatico), entrambi gestiti in modo sicuro tramite Google Play.",
-        },
-        {
-          q: "Perché il prezzo esatto è quello mostrato dallo store?",
-          a: "FitMesh distribuisce l'app a livello globale tramite Google Play e Apple App Store. I prezzi effettivi, le imposte locali e la conversione valutaria sono calcolati direttamente dallo store del tuo paese e visualizzati in totale trasparenza prima della conferma.",
-        },
-        {
-          q: "Chi ha ricevuto lo stato Founder deve pagare?",
-          a: "No. Agli account a cui è stato effettivamente assegnato il beneficio Founder durante la fase iniziale viene mantenuto l'accesso a vita a FitMesh Pro senza costi aggiuntivi. Il programma Founder è chiuso e non è offerto a nuovi utenti.",
-        },
-      ]
-    : [
-        {
-          q: "Can I try FitMesh before purchasing?",
-          a: "Yes. Downloading the app is free and includes a 14-day Pro trial: continuing to sync after the trial requires a lifetime purchase (on Android you can also choose the 6-month subscription). You won't be charged during the trial. The trial covers the app only.",
-        },
-        {
-          q: "What happens when the 14-day trial ends?",
-          a: "When the free trial ends, syncing pauses until you choose an option. Data already synced stays in your account. Even after the trial ends, the app lets you sign out or start deleting your account. Deletion does not require a purchase.",
-        },
-        {
-          q: "What purchase options are available on iPhone?",
-          a: "On iPhone, FitMesh Pro is available exclusively as a one-time lifetime purchase via Apple App Store. There is no recurring subscription on iOS.",
-        },
-        {
-          q: "What purchase options are available on Android?",
-          a: "On Android, you can choose between a one-time lifetime purchase or a 6-month auto-renewing subscription, both securely processed by Google Play.",
-        },
-        {
-          q: "Why are exact prices determined by your local store?",
-          a: "FitMesh is available globally through Google Play and Apple App Store. Local taxes, regional currency conversion, and applicable tier pricing are applied directly by your platform store in your country before purchase confirmation.",
-        },
-        {
-          q: "Do accounts with Founder status need to pay?",
-          a: "No. Accounts to which the Founder benefit was actually granted during the early phase retain their lifetime FitMesh Pro access at no extra charge. The Founder program is closed and is not available for new users.",
-        },
-      ];
 
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     inLanguage: schemaLanguage(lc),
-    mainEntity: faqs.map((f) => ({
+    mainEntity: copy.faqs.map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: {
@@ -160,9 +105,9 @@ export default async function PricingPage({
   const webPageJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: isIt ? "Prezzi di FitMesh" : "FitMesh pricing",
+    name: copy.h1,
     url: `${SITE_URL}/${lc}/pricing`,
-    description,
+    description: copy.metaDescription,
     inLanguage: schemaLanguage(lc),
     isPartOf: {
       "@type": "WebSite",
@@ -182,28 +127,26 @@ export default async function PricingPage({
         {/* Hero Section */}
         <header className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-brand-aqua/10 text-brand-aqua border border-brand-aqua/20 mb-4">
-            <span>{isIt ? "Trasparenza Commerciale" : "Transparent Pricing"}</span>
+            <span>{copy.badge}</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-text-primary mb-3">
-            {isIt ? "Prezzi di FitMesh" : "FitMesh pricing"}
+            {copy.h1}
           </h1>
           <p className="text-xl font-medium text-brand-aqua mb-4">
-            {isIt ? "L'app si scarica gratis" : "The app is free to download"}
+            {copy.subtitle}
           </p>
           <p className="text-lg text-text-secondary leading-relaxed mb-6">
-            {isIt
-              ? "Inizia con 14 giorni di prova Pro per sincronizzare i tuoi dati salute e fitness. Nessun addebito durante la prova. La prova riguarda solo l'app. Per continuare a sincronizzare scegli l'opzione più adatta al tuo telefono sullo store ufficiale."
-              : "Start with a 14-day Pro trial to sync your health and fitness data. You won't be charged during the trial. The trial covers the app only. To continue syncing after the trial, choose the option that fits your phone best on the official store."}
+            {copy.intro}
           </p>
           <div className="flex justify-center">
-            <StoreButtonsRow locale={lc} />
+            <StoreButtonsRow locale={lc} ctaLocation={CTA_PLACEMENTS.pricingHero} />
           </div>
         </header>
 
         {/* Pricing Cards */}
-        <section aria-labelledby="plans-heading" className="mb-20">
+        <section aria-labelledby="plans-heading" className="mb-16">
           <h2 id="plans-heading" className="sr-only">
-            {isIt ? "Opzioni di acquisto per piattaforma" : "Purchase options by platform"}
+            {copy.plansHeadingSr}
           </h2>
           <div className="grid md:grid-cols-2 gap-8 items-stretch">
             {/* Card Android */}
@@ -212,65 +155,53 @@ export default async function PricingPage({
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-sm font-semibold tracking-wider uppercase text-emerald-400">
-                    Android
+                    {copy.androidBadge}
                   </span>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/5 text-text-muted border border-white/10">
-                    Google Play
+                    {copy.androidStore}
                   </span>
                 </div>
                 <h3 className="text-2xl font-bold text-text-primary mb-2">
-                  {isIt ? "FitMesh Pro per Android" : "FitMesh Pro for Android"}
+                  {copy.androidHeading}
                 </h3>
                 <p className="text-sm text-text-secondary mb-6">
-                  {isIt
-                    ? "Acquisto unico a vita oppure abbonamento semestrale flessibile."
-                    : "One-time lifetime purchase or flexible 6-month subscription."}
+                  {copy.androidSub}
                 </p>
 
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] mb-6">
                   <div className="text-xs text-text-muted uppercase tracking-wider mb-1">
-                    {isIt ? "Tariffe e Valuta" : "Rates and Currency"}
+                    {copy.androidRateLabel}
                   </div>
                   <div className="text-base font-semibold text-text-primary">
-                    {isIt
-                      ? "Prezzo indicato da Google Play"
-                      : "Price set by Google Play"}
+                    {copy.androidRateValue}
                   </div>
                   <p className="text-xs text-text-secondary mt-1">
-                    {isIt
-                      ? "Visualizzato nell'app prima della conferma, nella valuta locale del tuo paese."
-                      : "Displayed in the app before confirmation, in your country's local currency."}
+                    {copy.androidRateNote}
                   </p>
                 </div>
 
                 <ul className="space-y-3 text-sm text-text-secondary mb-8">
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "14 giorni di prova Pro inclusi" : "14-day Pro trial included"}</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "Scelta tra acquisto a vita o abbonamento semestrale" : "Choice between lifetime unlock or 6-month subscription"}</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "Sincronizzazione tramite Connessione Salute (Health Connect)" : "Sync via Health Connect"}</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "Disdici quando vuoi da Google Play." : "Cancel anytime in Google Play."}</span>
-                  </li>
+                  {copy.androidFeatures.map((feat, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div>
+                <StoreButtonsRow
+                  locale={lc}
+                  platforms={["android"]}
+                  ctaLocation={CTA_PLACEMENTS.pricingAndroidCard}
+                  className="justify-center mb-4"
+                />
                 <Link
-                  href={`/${lc}/support/health-connect`}
+                  href={`/${supportLocale}/support/health-connect`}
                   className="block text-center text-xs text-text-muted hover:text-text-primary transition underline underline-offset-4"
                 >
-                  {isIt
-                    ? "Consulta la guida di configurazione Health Connect →"
-                    : "View the Health Connect setup guide →"}
+                  {copy.androidSupportLink}
                 </Link>
               </div>
             </div>
@@ -281,115 +212,156 @@ export default async function PricingPage({
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-sm font-semibold tracking-wider uppercase text-brand-aqua">
-                    iPhone (iOS)
+                    {copy.iosBadge}
                   </span>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-brand-aqua/10 text-brand-aqua border border-brand-aqua/20">
-                    App Store
+                    {copy.iosStore}
                   </span>
                 </div>
                 <h3 className="text-2xl font-bold text-text-primary mb-2">
-                  {isIt ? "FitMesh Pro per iPhone" : "FitMesh Pro for iPhone"}
+                  {copy.iosHeading}
                 </h3>
                 <p className="text-sm text-text-secondary mb-6">
-                  {isIt
-                    ? "Solo acquisto unico a vita. Nessun abbonamento ricorrente."
-                    : "One-time lifetime purchase only. No recurring subscription."}
+                  {copy.iosSub}
                 </p>
 
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] mb-6">
                   <div className="text-xs text-text-muted uppercase tracking-wider mb-1">
-                    {isIt ? "Tariffe e Valuta" : "Rates and Currency"}
+                    {copy.iosRateLabel}
                   </div>
                   <div className="text-base font-semibold text-text-primary">
-                    {isIt
-                      ? "Prezzo indicato da Apple App Store"
-                      : "Price set by Apple App Store"}
+                    {copy.iosRateValue}
                   </div>
                   <p className="text-xs text-text-secondary mt-1">
-                    {isIt
-                      ? "Visualizzato nell'app prima della conferma, nella valuta locale del tuo account Apple."
-                      : "Displayed in the app before confirmation, in your Apple account local currency."}
+                    {copy.iosRateNote}
                   </p>
                 </div>
 
                 <ul className="space-y-3 text-sm text-text-secondary mb-8">
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "14 giorni di prova Pro inclusi" : "14-day Pro trial included"}</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "Sblocco a vita con acquisto una tantum (nessun rinnovo)" : "Lifetime unlock with single payment (no recurring fee)"}</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "Sincronizzazione tramite Apple Salute (HealthKit)" : "Synchronization with Apple Health (HealthKit)"}</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
-                    <span>{isIt ? "Nessun abbonamento da gestire o disdire" : "No subscription to manage or cancel"}</span>
-                  </li>
+                  {copy.iosFeatures.map((feat, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <span className="text-brand-aqua font-bold" aria-hidden="true">✓</span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div>
+                <StoreButtonsRow
+                  locale={lc}
+                  platforms={["ios"]}
+                  ctaLocation={CTA_PLACEMENTS.pricingIosCard}
+                  className="justify-center mb-4"
+                />
                 <Link
-                  href={`/${lc}/support/primo-sync`}
+                  href={`/${supportLocale}/support/primo-sync`}
                   className="block text-center text-xs text-text-muted hover:text-text-primary transition underline underline-offset-4"
                 >
-                  {isIt
-                    ? "Inizia con la guida al primo sync →"
-                    : "Get started with the first sync guide →"}
+                  {copy.iosSupportLink}
                 </Link>
               </div>
             </div>
           </div>
 
           <div className="mt-6 text-center text-xs text-text-muted">
-            <p>
-              {isIt
-                ? "Il prezzo finale, con le imposte applicabili, è quello mostrato dallo store."
-                : "The final price, with any applicable taxes, is the one shown by the store."}
+            <p>{copy.taxNote}</p>
+          </div>
+        </section>
+
+        {/* Funnel 3-step: Download -> Trial 14gg -> Pro */}
+        <section aria-labelledby="how-it-works-heading" className="mb-16">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <h2 id="how-it-works-heading" className="text-2xl font-bold text-text-primary mb-2">
+              {copy.howItWorksHeading}
+            </h2>
+            <p className="text-sm text-text-secondary">
+              {copy.howItWorksSub}
             </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-5">
+            {copy.howItWorksSteps.map((s) => (
+              <div
+                key={s.step}
+                className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6"
+              >
+                <span className="inline-block text-xs font-mono font-semibold text-brand-aqua mb-2">
+                  {s.step}
+                </span>
+                <h3 className="text-base font-semibold text-text-primary mb-2">
+                  {s.title}
+                </h3>
+                <p className="text-sm text-text-secondary leading-relaxed">
+                  {s.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Quick Comparison Table */}
+        <section aria-labelledby="comparison-heading" className="mb-16">
+          <h2 id="comparison-heading" className="text-2xl font-bold text-text-primary text-center mb-6">
+            {copy.comparisonHeading}
+          </h2>
+          <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-white/[0.02]">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-white/[0.08]">
+                  {copy.comparisonHeaders.map((h, i) => (
+                    <th
+                      key={i}
+                      className="py-3.5 px-4 font-semibold text-text-primary whitespace-nowrap"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {copy.comparisonRows.map((row, idx) => (
+                  <tr key={idx} className="border-b border-white/[0.05] last:border-b-0">
+                    <th scope="row" className="py-3.5 px-4 font-medium text-text-primary align-top">
+                      {row.label}
+                    </th>
+                    <td className="py-3.5 px-4 text-text-secondary align-top">{row.trial}</td>
+                    <td className="py-3.5 px-4 text-text-secondary align-top">{row.sub6m}</td>
+                    <td className="py-3.5 px-4 text-text-secondary align-top">{row.lifetime}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
         {/* Product Truth & Commitments Banner */}
-        <section aria-labelledby="guarantees-heading" className="rounded-2xl border border-white/[0.08] bg-white/[0.015] p-8 mb-20">
+        <section aria-labelledby="guarantees-heading" className="rounded-2xl border border-white/[0.08] bg-white/[0.015] p-8 mb-16">
           <h2 id="guarantees-heading" className="text-xl font-bold text-text-primary mb-4">
-            {isIt ? "Cosa è incluso" : "What's included"}
+            {copy.includedHeading}
           </h2>
           <div className="grid sm:grid-cols-2 gap-6 text-sm text-text-secondary">
             <div>
               <h3 className="font-semibold text-text-primary mb-1">
-                {isIt ? "Nessun vincolo a fine prova" : "No lock-in after trial"}
+                {copy.noLockInTitle}
               </h3>
-              <p className="leading-relaxed">
-                {isIt
-                  ? "Al termine dei 14 giorni la sincronizzazione si ferma finché non scegli un'opzione, senza alcun addebito a sorpresa. I dati già sincronizzati restano nel tuo account. Anche a prova scaduta, dall'app puoi uscire dall'account o avviarne la cancellazione (Impostazioni > Cancella account, oppure dalla schermata di sblocco). La cancellazione non richiede un acquisto."
-                  : "When the 14 days end, syncing pauses until you choose an option, with no surprise charges. Data already synced stays in your account. Even after the trial ends, the app lets you sign out or start deleting your account. Deletion does not require a purchase."}
-              </p>
+              <p className="leading-relaxed">{copy.noLockInBody}</p>
             </div>
             <div>
               <h3 className="font-semibold text-text-primary mb-1">
-                {isIt ? "Applicazione mobile e privacy" : "Mobile application and privacy"}
+                {copy.privacyTitle}
               </h3>
-              <p className="leading-relaxed">
-                {isIt
-                  ? "I dati sanitari risiedono nell'archivio salute locale del dispositivo (Connessione Salute o Apple Salute). L'app sincronizza con il tuo account FitMesh solo le metriche che hai scelto di collegare. Non vendiamo i tuoi dati sanitari e non inseriamo annunci pubblicitari o tracker commerciali."
-                  : "Health data resides in your device's local health storage (Health Connect or Apple Health). The app syncs to your FitMesh account only the metrics you choose to connect. We never sell your health metrics and include zero ads or commercial trackers."}
-              </p>
+              <p className="leading-relaxed">{copy.privacyBody}</p>
             </div>
           </div>
         </section>
 
         {/* FAQs */}
-        <section aria-labelledby="faq-heading" className="mb-20">
+        <section aria-labelledby="faq-heading" className="mb-16">
           <h2 id="faq-heading" className="text-2xl font-bold text-text-primary text-center mb-10">
-            {isIt ? "Domande frequenti sui prezzi" : "Frequently Asked Questions"}
+            {copy.faqsHeading}
           </h2>
           <div className="space-y-6 max-w-3xl mx-auto">
-            {faqs.map((faq, idx) => (
+            {copy.faqs.map((faq, idx) => (
               <div key={idx} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-6">
                 <h3 className="font-semibold text-text-primary text-base mb-2">
                   {faq.q}
@@ -402,26 +374,47 @@ export default async function PricingPage({
           </div>
         </section>
 
+        {/* Bottom Conversion Callout */}
+        <section className="rounded-2xl border border-brand-aqua/25 bg-gradient-to-br from-brand-aqua/10 to-brand-green/5 p-8 text-center mb-16">
+          <h2 className="text-2xl font-bold text-text-primary mb-3">
+            {copy.bottomCtaHeading}
+          </h2>
+          <p className="text-sm sm:text-base text-text-secondary max-w-xl mx-auto mb-6 leading-relaxed">
+            {copy.bottomCtaBody}
+          </p>
+          <div className="flex justify-center mb-4">
+            <StoreButtonsRow
+              locale={lc}
+              ctaLocation={CTA_PLACEMENTS.pricingFinalCta}
+              className="justify-center"
+            />
+          </div>
+          <Link
+            href={trialLandingHref}
+            className="text-xs text-brand-aqua hover:underline underline-offset-4"
+          >
+            {copy.bottomCtaSecondary}
+          </Link>
+        </section>
+
         {/* Contact and Support Hub Link */}
         <footer className="text-center py-8 border-t border-white/[0.06]">
           <p className="text-sm text-text-muted mb-4">
-            {isIt
-              ? "Hai altre domande sulla configurazione o sui pagamenti?"
-              : "Have more questions about setup or payments?"}
+            {copy.footerPrompt}
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm font-medium">
             <Link
               href={`/${lc}/support`}
               className="text-brand-aqua hover:underline underline-offset-4"
             >
-              {isIt ? "Centro Supporto" : "Support Center"}
+              {copy.footerSupport}
             </Link>
             <span className="text-white/20" aria-hidden="true">•</span>
             <Link
-              href={`/${lc}/support/primo-sync`}
+              href={`/${supportLocale}/support/primo-sync`}
               className="text-brand-aqua hover:underline underline-offset-4"
             >
-              {isIt ? "Guida Primo Sync" : "First Sync Guide"}
+              {copy.footerFirstSync}
             </Link>
             <span className="text-white/20" aria-hidden="true">•</span>
             <a

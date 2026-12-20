@@ -87,6 +87,14 @@ export const CTA_PLACEMENTS = {
   // una dimensione propria, non va duplicata nel placement).
   blogEditorialAfterSolution: "blog_editorial_after_solution",
   blogEditorialArticleEnd: "blog_editorial_article_end",
+  // Lotto 2 (Fase 1): funnel /pricing, landing /lp e banner trial a fine articolo.
+  pricingHero: "pricing_hero",
+  pricingAndroidCard: "pricing_android_card",
+  pricingIosCard: "pricing_ios_card",
+  pricingFinalCta: "pricing_final_cta",
+  lpHero: "lp_hero",
+  lpFinalCta: "lp_final_cta",
+  blogBottomTrial: "blog_bottom_trial",
 } as const;
 
 export type CtaPlacement = (typeof CTA_PLACEMENTS)[keyof typeof CTA_PLACEMENTS];

@@ -3,6 +3,7 @@ import Logo from "./Logo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import MobileMenu from "./MobileMenu";
 import { CTA_IDS, CTA_PLACEMENTS } from "@/lib/analytics/cta";
+import { PRICING_NAV_LABEL, resolvePricingLocale } from "@/lib/content/pricing-page-copy";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { resolveLabsLocale } from "@/lib/labs/locale-redirect";
 
@@ -62,6 +63,12 @@ export default function Header({
             className="px-3 py-1.5 rounded-pill text-text-secondary hover:text-text-primary hover:bg-white/5 transition hidden md:inline-block"
           >
             {INTEGRATIONS_LABEL[locale] ?? "Integrations"}
+          </Link>
+          <Link
+            href={`/${resolvePricingLocale(locale)}/pricing`}
+            className="px-3 py-1.5 rounded-pill text-text-secondary hover:text-text-primary hover:bg-white/5 transition hidden md:inline-block"
+          >
+            {PRICING_NAV_LABEL[locale]}
           </Link>
           <Link
             href={`/${locale}/roadmap`}

@@ -6,36 +6,69 @@ import type { BlogPost } from "../types";
  * ma server USA), Gadgetbridge (open-source, zero cloud, no dashboard web).
  * Riconosce i vantaggi reali di ciascuna (Gadgetbridge in particolare è una
  * scelta legittima per chi vuole zero cloud) invece di spingere FitMesh come
- * unica opzione valida. it/en; gli altri locali si aggiungono dopo.
+ * unica opzione valida. Localizzato nelle 7 locale target: it, en, de, ja, fr, es, ko.
  */
 export const post: BlogPost = {
   slug: "fitmesh-vs-alternative-sync",
   category: "comparisons",
   publishedAt: "2026-07-04",
-  updatedAt: "2026-07-04",
+  updatedAt: "2026-12-20",
   readMinutes: 9,
   hero: {
-    kicker: { it: "Confronto", en: "Comparison" },
+    kicker: {
+      it: "Confronto",
+      en: "Comparison",
+      de: "Vergleich",
+      ja: "比較",
+      fr: "Comparatif",
+      es: "Comparativa",
+      ko: "비교",
+    },
     title: {
       it: "FitMesh Sync vs le alternative: come si confronta con Health Sync, FitnessSyncer e Gadgetbridge",
       en: "FitMesh Sync vs the alternatives: how it compares to Health Sync, FitnessSyncer and Gadgetbridge",
+      de: "FitMesh Sync vs. Alternativen: Vergleich mit Health Sync, FitnessSyncer und Gadgetbridge",
+      ja: "FitMesh Syncと代替アプリの比較: Health Sync・FitnessSyncer・Gadgetbridgeとの違い",
+      fr: "FitMesh Sync face aux alternatives : comparatif avec Health Sync, FitnessSyncer et Gadgetbridge",
+      es: "FitMesh Sync frente a las alternativas: comparativa con Health Sync, FitnessSyncer y Gadgetbridge",
+      ko: "FitMesh Sync vs 대안 앱: Health Sync, FitnessSyncer, Gadgetbridge 비교",
     },
     subtitle: {
       it: "Non esiste un'unica app giusta per unire i dati di anelli e smartwatch: esistono strade diverse, con compromessi diversi tra dashboard, privacy e prezzo. Ecco un confronto onesto tra FitMesh Sync e tre alternative reali, cosa fa bene ciascuna e quando una di loro è davvero la scelta migliore per te, non solo per noi.",
       en: "There's no single 'right' app for merging ring and smartwatch data: there are different paths, with different trade-offs between dashboard, privacy and price. Here's an honest comparison between FitMesh Sync and three real alternatives, what each one genuinely does well, and when one of them is actually the better choice for you, not just for us.",
+      de: "Es gibt nicht die eine richtige App, um Ring- und Smartwatch-Daten zusammenzuführen: Es gibt verschiedene Wege mit unterschiedlichen Kompromissen bei Dashboard, Datenschutz und Preis. Hier ist ein ehrlicher Vergleich zwischen FitMesh Sync und drei echten Alternativen, was jede gut macht und wann eine davon tatsächlich besser zu dir passt.",
+      ja: "スマートリングやスマートウォッチのデータをまとめる「唯一の正解」アプリはありません。ダッシュボード、プライバシー、価格のバランスが異なる複数の道があります。ここではFitMesh Syncと3つの代表的な代替アプリを率直に比較し、それぞれが向いているケースを整理します。",
+      fr: "Il n'existe pas une seule bonne application pour réunir les données de bagues et de montres connectées : il existe plusieurs approches avec des compromis différents entre tableau de bord, confidentialité et prix. Voici un comparatif honnête entre FitMesh Sync et trois alternatives réelles, leurs points forts et les cas où l'une d'elles est réellement mieux adaptée.",
+      es: "No existe una única app correcta para unir los datos de anillos y relojes inteligentes: existen caminos distintos con diferentes equilibrios entre panel, privacidad y precio. Aquí tienes una comparativa honesta entre FitMesh Sync y tres alternativas reales, qué hace bien cada una y cuándo te conviene elegir otra opción.",
+      ko: "스마트링과 스마트워치 데이터를 합치는 단 하나의 정답 앱은 없습니다. 대시보드, 개인정보 보호, 가격 사이의 균형이 서로 다른 여러 길이 있습니다. 여기서는 FitMesh Sync와 세 가지 실제 대안 앱을 솔직하게 비교하고, 각 앱이 실제로 더 나은 선택이 되는 상황을 정리합니다.",
     },
   },
   seoTitle: {
     it: "FitMesh Sync vs Health Sync e alternative (2026)",
     en: "FitMesh Sync vs Health Sync & Alternatives (2026)",
+    de: "FitMesh vs. Health Sync & Alternativen (2026)",
+    ja: "FitMesh vs Health Sync・代替アプリ比較 (2026)",
+    fr: "FitMesh vs Health Sync et alternatives (2026)",
+    es: "FitMesh vs Health Sync y alternativas (2026)",
+    ko: "FitMesh vs Health Sync 및 대안 비교 (2026)",
   },
   metaDescription: {
     it: "FitMesh Sync a confronto con Health Sync, FitnessSyncer e Gadgetbridge: dashboard, dove vivono i dati, prezzo e open source. Confronto onesto, senza spin.",
     en: "FitMesh Sync compared to Health Sync, FitnessSyncer and Gadgetbridge: dashboard, where the data lives, pricing and open source. An honest comparison, no spin.",
+    de: "FitMesh Sync im Vergleich mit Health Sync, FitnessSyncer und Gadgetbridge: Dashboard, Datenstandort, Preis und Open Source. Ehrlich und ohne Marketing-Sprech.",
+    ja: "FitMesh SyncをHealth Sync、FitnessSyncer、Gadgetbridgeと比較。ダッシュボード、データ保存場所、料金、オープンソース対応を率直に解説。",
+    fr: "FitMesh Sync comparé à Health Sync, FitnessSyncer et Gadgetbridge : tableau de bord, localisation des données, tarifs et open source. Comparatif honnête.",
+    es: "FitMesh Sync frente a Health Sync, FitnessSyncer y Gadgetbridge: panel, dónde viven los datos, precio y código abierto. Comparativa honesta y directa.",
+    ko: "FitMesh Sync를 Health Sync, FitnessSyncer, Gadgetbridge와 비교합니다. 대시보드, 데이터 저장 위치, 가격, 오픈소스 여부를 솔직하게 정리했습니다.",
   },
   primaryKeyword: {
     it: "fitmesh sync vs alternative",
     en: "fitmesh sync vs alternatives",
+    de: "fitmesh sync alternativen vergleich",
+    ja: "fitmesh sync 比較",
+    fr: "fitmesh sync alternatives",
+    es: "fitmesh sync alternativas",
+    ko: "fitmesh sync 비교",
   },
   secondaryKeywords: {
     it: [
@@ -56,6 +89,51 @@ export const post: BlogPost = {
       "best alternative to health sync",
       "smartwatch ring data sync",
     ],
+    de: [
+      "health sync alternative",
+      "fitnesssyncer alternative",
+      "gadgetbridge alternative",
+      "wearable daten zusammenführen app",
+      "fitness daten dashboard",
+      "beste alternative zu health sync",
+      "smartwatch ring daten synchronisieren",
+    ],
+    ja: [
+      "health sync 代替",
+      "fitnesssyncer 代替",
+      "gadgetbridge 代替",
+      "ウェアラブル データ 統合 アプリ",
+      "フィットネス データ ダッシュボード",
+      "health sync おすすめ 代替",
+      "スマートウォッチ スマートリング 同期",
+    ],
+    fr: [
+      "alternative health sync",
+      "alternative fitnesssyncer",
+      "alternative gadgetbridge",
+      "application fusionner données wearable",
+      "tableau de bord données fitness",
+      "meilleure alternative à health sync",
+      "synchroniser montre et bague connectée",
+    ],
+    es: [
+      "alternativa health sync",
+      "alternativa fitnesssyncer",
+      "alternativa gadgetbridge",
+      "app para unir datos wearable",
+      "panel datos fitness",
+      "mejor alternativa a health sync",
+      "sincronizar datos smartwatch anillo",
+    ],
+    ko: [
+      "health sync 대안",
+      "fitnesssyncer 대안",
+      "gadgetbridge 대안",
+      "웨어러블 데이터 통합 앱",
+      "피트니스 데이터 대시보드",
+      "health sync 최고의 대안",
+      "스마트워치 스마트링 데이터 동기화",
+    ],
   },
   tldr: {
     it: [
@@ -72,6 +150,41 @@ export const post: BlogPost = {
       "FitMesh Sync sits in the middle ground: data in the app, a direct price instead of ads or data sales. The personal web dashboard is not yet available.",
       "There's no one-size-fits-all answer here: if you want zero cloud no matter what, Gadgetbridge remains the more honest choice, even by our own admission.",
     ],
+    de: [
+      "Health Sync ist ein reiner Übersetzer zwischen Plattformen (Garmin, Fitbit, Samsung Health, Google Fit und mehr): kein eigenes Dashboard, Verarbeitung auf dem Smartphone, günstiger Einmalkauf.",
+      "FitnessSyncer bietet ein echtes Multi-Quellen-Web-Dashboard, speichert die Daten jedoch auf Servern in den USA statt in der EU.",
+      "Gadgetbridge ist Open Source, kostenlos und sendet bauartbedingt keine Daten ins Internet (keine Internet-Berechtigung): die konsequenteste Wahl für Null Cloud, allerdings ohne Web-Dashboard.",
+      "FitMesh Sync liegt dazwischen: Daten in der App, direkter Preis statt Werbung oder Datenverkauf. Das persönliche Web-Dashboard ist noch nicht verfügbar.",
+      "Es gibt keine Universallösung: Wer um jeden Preis null Cloud will, fährt mit Gadgetbridge am konsequentesten.",
+    ],
+    ja: [
+      "Health Syncはプラットフォーム間の純粋な橋渡しアプリ（Garmin、Fitbit、Samsung Health、Google Fitなど）で、独自ダッシュボードはなく端末上で処理されます。",
+      "FitnessSyncerは複数ソース対応の本格的なWebダッシュボードを持ちますが、データはEUではなく米国のサーバーに保存されます。",
+      "Gadgetbridgeはオープンソースかつ無料で、設計上インターネット権限を持たずデータを一切送信しません。Webダッシュボードはありませんが、ゼロクラウドを重視するなら最も一貫した選択です。",
+      "FitMesh Syncはその中間に位置します。データはアプリ内で表示され、広告やデータ販売ではなく直接課金で運営されています。個人用Webダッシュボードはまだ未提供です。",
+      "万人に最適な1つはありません。どうしてもゼロクラウドを徹底したいなら、Gadgetbridgeが最も誠実な選択肢です。",
+    ],
+    fr: [
+      "Health Sync est un traducteur pur entre plateformes (Garmin, Fitbit, Samsung Health, Google Fit, etc.) : sans tableau de bord propre, traitement sur le téléphone, achat unique abordable.",
+      "FitnessSyncer propose un vrai tableau de bord web multi-sources, mais les données sont stockées sur des serveurs aux États-Unis, hors UE.",
+      "Gadgetbridge est open source, gratuit et n'envoie jamais de données en ligne par conception (aucune permission Internet) : le choix le plus cohérent pour zéro cloud, sans tableau de bord web.",
+      "FitMesh Sync se situe entre les deux : données dans l'app, prix direct plutôt que publicité ou revente de données. Le tableau de bord web personnel n'est pas encore disponible.",
+      "Il n'existe pas de réponse universelle : si vous voulez zéro cloud à tout prix, Gadgetbridge reste l'option la plus honnête.",
+    ],
+    es: [
+      "Health Sync es un traductor puro entre plataformas (Garmin, Fitbit, Samsung Health, Google Fit y más): sin panel propio, procesamiento en el teléfono y compra única económica.",
+      "FitnessSyncer tiene un verdadero panel web multifuente, pero los datos se almacenan en servidores de Estados Unidos, no de la UE.",
+      "Gadgetbridge es de código abierto, gratuito y por diseño nunca envía datos a Internet (sin permiso de red): la opción más coherente si quieres cero nube, sin panel web.",
+      "FitMesh Sync ocupa el espacio intermedio: datos en la app, precio directo en lugar de anuncios o venta de datos. El panel web personal aún no está disponible.",
+      "No hay una respuesta única: si buscas cero nube a toda costa, Gadgetbridge sigue siendo la opción más honesta.",
+    ],
+    ko: [
+      "Health Sync는 플랫폼 간 순수 번역기(Garmin, Fitbit, Samsung Health, Google Fit 등)로 자체 대시보드 없이 휴대폰에서 처리하며 저렴한 1회 구매가 장점입니다.",
+      "FitnessSyncer는 멀티 소스 웹 대시보드를 갖추고 있지만 데이터가 EU가 아닌 미국 서버에 저장됩니다.",
+      "Gadgetbridge는 오픈소스 무료 앱이며 설계상 인터넷 권한을 요구하지 않아 데이터를 온라인으로 보내지 않습니다. 웹 대시보드는 없지만 제로 클라우드를 원한다면 가장 일관된 선택입니다.",
+      "FitMesh Sync는 그 중간 영역입니다. 앱에서 데이터를 확인하며 광고나 데이터 판매 대신 직접 요금으로 운영됩니다. 개인 웹 대시보드는 아직 제공되지 않습니다.",
+      "모든 사람에게 맞는 단 하나의 답은 없습니다. 무조건 제로 클라우드를 원한다면 Gadgetbridge가 가장 정직한 선택입니다.",
+    ],
   },
   body: [
     {
@@ -79,15 +192,33 @@ export const post: BlogPost = {
       text: {
         it: "Se stai cercando un modo per portare i dati del tuo anello smart o del tuo smartwatch in un unico posto, probabilmente hai già incrociato almeno uno di questi tre nomi: Health Sync, FitnessSyncer, Gadgetbridge. Sono tre progetti seri, con filosofie molto diverse tra loro, e nessuno dei tre è \"sbagliato\". Questo articolo li mette a confronto con FitMesh Sync su quattro assi concreti: cosa fanno davvero, dove vivono i tuoi dati, quanto costano, e se il codice è aperto o chiuso. L'obiettivo non è convincerti che FitMesh sia l'unica opzione sensata, ma aiutarti a capire quale spazio occupa ciascuna, incluso il nostro.",
         en: "If you're looking for a way to bring your smart ring or smartwatch data into one place, you've probably already come across at least one of these three names: Health Sync, FitnessSyncer, Gadgetbridge. All three are serious projects, with quite different philosophies, and none of them is \"wrong\". This article compares them to FitMesh Sync on four concrete axes: what they actually do, where your data lives, what they cost, and whether the code is open or closed. The goal isn't to convince you FitMesh is the only sensible option, but to help you understand which space each one occupies, ours included.",
+        de: "Wenn du die Daten deines Smart Rings oder deiner Smartwatch an einem Ort bündeln willst, bist du vermutlich schon über einen dieser drei Namen gestolpert: Health Sync, FitnessSyncer oder Gadgetbridge. Alle drei sind seriöse Projekte mit sehr unterschiedlichen Philosophien. Dieser Artikel vergleicht sie mit FitMesh Sync anhand von vier konkreten Kriterien: Was sie tatsächlich tun, wo deine Daten liegen, was sie kosten und ob der Code offen oder geschlossen ist.",
+        ja: "スマートリングやスマートウォッチのデータを1か所にまとめたいと考えているなら、Health Sync、FitnessSyncer、Gadgetbridgeの名前をすでに目にしたかもしれません。いずれも真剣に開発されているプロジェクトですが、設計思想が大きく異なります。本記事ではFitMesh Syncとこれら3つを「できること」「データの保存先」「料金」「オープンソースかどうか」の4軸で比較します。",
+        fr: "Si vous cherchez à réunir les données de votre bague connectée ou de votre montre au même endroit, vous avez sans doute déjà croisé Health Sync, FitnessSyncer ou Gadgetbridge. Ce sont trois projets sérieux aux philosophies très différentes. Cet article les compare à FitMesh Sync selon quatre axes concrets : leur fonction réelle, le lieu de stockage des données, leur prix et l'ouverture du code.",
+        es: "Si buscas una forma de reunir los datos de tu anillo inteligente o reloj en un solo lugar, probablemente ya hayas visto estos tres nombres: Health Sync, FitnessSyncer y Gadgetbridge. Son tres proyectos serios con filosofías muy distintas. Este artículo los compara con FitMesh Sync en cuatro ejes concretos: qué hacen realmente, dónde viven tus datos, cuánto cuestan y si el código es abierto o cerrado.",
+        ko: "스마트링이나 스마트워치 데이터를 한곳에 모으려 한다면 Health Sync, FitnessSyncer, Gadgetbridge 중 하나는 이미 들어보셨을 것입니다. 세 앱 모두 진지한 프로젝트이며 철학이 뚜렷하게 다릅니다. 이 글에서는 실제 기능, 데이터 저장 위치, 비용, 오픈소스 여부라는 네 가지 기준으로 FitMesh Sync와 비교합니다.",
       },
     },
     {
       type: "callout",
       variant: "info",
-      title: { it: "Risposta rapida", en: "Quick answer" },
+      title: {
+        it: "Risposta rapida",
+        en: "Quick answer",
+        de: "Kurzantwort",
+        ja: "結論を先に",
+        fr: "Réponse rapide",
+        es: "Respuesta rápida",
+        ko: "요약 답변",
+      },
       body: {
         it: "Health Sync traduce dati tra app senza dashboard propria. FitnessSyncer ha una dashboard web ma i dati vivono negli Stati Uniti. Gadgetbridge non manda mai nulla online, ma non ha una dashboard web. FitMesh Sync mostra i dati nell'app, con un prezzo diretto invece di pubblicità o vendita dati. La dashboard web personale non è ancora disponibile.",
         en: "Health Sync translates data between apps with no dashboard of its own. FitnessSyncer has a web dashboard, but the data lives in the United States. Gadgetbridge never sends anything online, but has no web dashboard. FitMesh Sync shows data in the app, with a direct price instead of ads or data sales. The personal web dashboard is not yet available.",
+        de: "Health Sync überträgt Daten zwischen Apps ohne eigenes Dashboard. FitnessSyncer bietet ein Web-Dashboard, speichert Daten aber in den USA. Gadgetbridge sendet nichts ins Internet, hat aber kein Web-Dashboard. FitMesh Sync zeigt Daten in der App, finanziert durch einen direkten Preis statt Werbung oder Datenverkauf. Das persönliche Web-Dashboard ist noch nicht verfügbar.",
+        ja: "Health Syncは独自ダッシュボードを持たないデータ転送アプリです。FitnessSyncerにはWebダッシュボードがありますが、データは米国に保存されます。Gadgetbridgeは一切オンライン送信しませんが、Webダッシュボードはありません。FitMesh Syncは広告やデータ販売に頼らない直接課金で、アプリ内にデータを表示します。個人用Webダッシュボードはまだ未提供です。",
+        fr: "Health Sync transfère les données entre apps sans tableau de bord propre. FitnessSyncer propose un tableau de bord web, mais les données sont hébergées aux États-Unis. Gadgetbridge n'envoie rien en ligne mais n'a pas de tableau de bord web. FitMesh Sync affiche les données dans l'app avec un prix direct plutôt que de la publicité ou la revente de données. Le tableau de bord web personnel n'est pas encore disponible.",
+        es: "Health Sync traduce datos entre apps sin panel propio. FitnessSyncer tiene panel web, pero los datos residen en Estados Unidos. Gadgetbridge nunca envía nada a Internet, pero no tiene panel web. FitMesh Sync muestra los datos en la app con un precio directo en lugar de anuncios o venta de datos. El panel web personal aún no está disponible.",
+        ko: "Health Sync는 자체 대시보드 없이 앱 간 데이터를 옮깁니다. FitnessSyncer는 웹 대시보드가 있지만 데이터가 미국에 저장됩니다. Gadgetbridge는 온라인으로 아무것도 보내지 않지만 웹 대시보드가 없습니다. FitMesh Sync는 광고나 데이터 판매 대신 직접 요금으로 앱 안에서 데이터를 보여줍니다. 개인 웹 대시보드는 아직 제공되지 않습니다.",
       },
     },
     {
@@ -96,6 +227,11 @@ export const post: BlogPost = {
       text: {
         it: "Health Sync: il traduttore puro tra piattaforme",
         en: "Health Sync: the pure translator between platforms",
+        de: "Health Sync: der reine Übersetzer zwischen Plattformen",
+        ja: "Health Sync: プラットフォーム間の純粋な橋渡し",
+        fr: "Health Sync : le traducteur pur entre plateformes",
+        es: "Health Sync: el traductor puro entre plataformas",
+        ko: "Health Sync: 플랫폼 간 순수 브리지",
       },
     },
     {
@@ -103,6 +239,11 @@ export const post: BlogPost = {
       text: {
         it: "Health Sync (di appyhapps.nl B.V.) fa una cosa sola e la fa bene: sposta dati di attività, sonno, battito, peso e glicemia tra piattaforme come Coros, Fitbit, Garmin Connect, Google Fit, Health Connect, Huawei Health, Oura, Polar Flow, Samsung Health, Strava, Suunto e Withings (più Apple Health su iOS). Non aggrega nulla in una dashboard propria: è plumbing tra ecosistemi diversi, non un secondo posto dove guardare i tuoi dati. Il sito del produttore dichiara che l'elaborazione avviene \"nella memoria dell'app sul tuo telefono\", senza dashboard web o cloud offerta. Per alcune integrazioni come Garmin Connect o Strava, Health Sync appoggia un piccolo server relay di appyhapps.nl che, secondo la descrizione dello sviluppatore, riceve solo un segnale di tipo \"sono disponibili nuovi dati\" e non i dati salute veri e propri; è una descrizione fornita dallo sviluppatore stesso, non verificata da un audit indipendente, ma non risultano segnalazioni contrarie.",
         en: "Health Sync (by appyhapps.nl B.V.) does one thing and does it well: it moves activity, sleep, heart-rate, weight and glucose data between platforms like Coros, Fitbit, Garmin Connect, Google Fit, Health Connect, Huawei Health, Oura, Polar Flow, Samsung Health, Strava, Suunto and Withings (plus Apple Health on iOS). It doesn't aggregate anything into a dashboard of its own: it's plumbing between different ecosystems, not a second place to actually look at your data. The developer's own site states that processing happens \"in the memory of the app on your phone\", with no web or cloud dashboard offered. For some integrations like Garmin Connect or Strava, Health Sync relies on a small appyhapps.nl relay server that, per the developer's own description, only receives a 'new data is available' trigger, not the actual health data content; that's the developer's own description, not something independently audited, though we found no contrary reports.",
+        de: "Health Sync (von appyhapps.nl B.V.) macht eine Sache sehr zuverlässig: Es verschiebt Aktivitäts-, Schlaf-, Puls-, Gewichts- und Glukosedaten zwischen Plattformen wie Coros, Fitbit, Garmin Connect, Google Fit, Health Connect, Huawei Health, Oura, Polar Flow, Samsung Health, Strava, Suunto und Withings (sowie Apple Health unter iOS). Es bündelt nichts in einem eigenen Dashboard. Laut Website des Anbieters erfolgt die Verarbeitung im Speicher der App auf dem Telefon, ohne eigenes Web- oder Cloud-Dashboard. Für einzelne Anbindungen wie Garmin Connect oder Strava nutzt Health Sync einen kleinen Relay-Server von appyhapps.nl, der laut Entwicklerbeschreibung lediglich ein Signal über neue Daten erhält und nicht die eigentlichen Gesundheitsdaten.",
+        ja: "Health Sync（appyhapps.nl B.V.製）は1つの役割に特化しています。Coros、Fitbit、Garmin Connect、Google Fit、ヘルスコネクト、Huawei Health、Oura、Polar Flow、Samsung Health、Strava、Suunto、Withings（iOSではAppleヘルスケアも）の間で活動・睡眠・心拍・体重・血糖データを移動します。独自ダッシュボードは持たず、公式サイトによれば処理は端末上のアプリメモリ内で行われます。Garmin ConnectやStravaなど一部の連携では、開発者の説明によれば健康データ本体ではなく「新しいデータがある」という通知のみを受け取る小さなリレーサーバーを使用します。",
+        fr: "Health Sync (par appyhapps.nl B.V.) fait une seule chose très efficacement : déplacer les données d'activité, sommeil, fréquence cardiaque, poids et glycémie entre Coros, Fitbit, Garmin Connect, Google Fit, Health Connect, Huawei Health, Oura, Polar Flow, Samsung Health, Strava, Suunto et Withings (ainsi qu'Apple Health sur iOS). Il n'agrège rien dans un tableau de bord propre. Son site indique que le traitement s'effectue dans la mémoire de l'app sur le téléphone, sans tableau de bord web ni cloud. Pour certaines intégrations comme Garmin Connect ou Strava, il s'appuie sur un petit serveur relais qui, selon le développeur, ne reçoit qu'un signal de disponibilité de nouvelles données.",
+        es: "Health Sync (de appyhapps.nl B.V.) hace una sola cosa muy bien: mueve datos de actividad, sueño, pulso, peso y glucosa entre Coros, Fitbit, Garmin Connect, Google Fit, Health Connect, Huawei Health, Oura, Polar Flow, Samsung Health, Strava, Suunto y Withings (además de Apple Health en iOS). No ofrece un panel propio: su web afirma que el procesamiento ocurre en la memoria de la app en tu móvil, sin panel web ni nube. Para algunas integraciones como Garmin Connect o Strava usa un pequeño servidor relay que, según el desarrollador, solo recibe una señal de que hay nuevos datos disponibles.",
+        ko: "Health Sync(appyhapps.nl B.V.)는 한 가지 일에 집중합니다. Coros, Fitbit, Garmin Connect, Google Fit, 헬스 커넥트, Huawei Health, Oura, Polar Flow, Samsung Health, Strava, Suunto, Withings(iOS는 Apple 건강 포함) 사이에서 활동, 수면, 심박, 체중, 혈당 데이터를 이동합니다. 자체 대시보드는 없으며 공식 사이트에 따르면 처리는 휴대폰 앱 메모리에서 이루어집니다. Garmin Connect나 Strava 같은 일부 연동에는 개발자 설명상 건강 데이터 본문이 아니라 새 데이터 알림 신호만 받는 소형 릴레이 서버를 사용합니다.",
       },
     },
     {
@@ -110,6 +251,11 @@ export const post: BlogPost = {
       text: {
         it: "Sul prezzo: è freemium, con una settimana di prova gratuita, poi o una licenza \"senza scadenza\" a pagamento unico, oppure un abbonamento di 6 mesi. Il prezzo confermato sull'App Store iOS per la licenza a vita è 3,99 $; il prezzo su Google Play e quello esatto dell'abbonamento a 6 mesi non sono stati confermati nella nostra ricerca, quindi non li citiamo come certi. Il sync con Withings richiede un abbonamento separato aggiuntivo. Non è open source: è un prodotto commerciale chiuso di un'azienda olandese. Se ti serve solo far parlare tra loro due ecosistemi che già usi, senza volerne uno nuovo per guardare i dati, Health Sync è probabilmente la soluzione più mirata ed economica delle tre.",
         en: "On price: it's freemium, with a one-week free trial, then either a one-time \"no-expiration\" license or a 6-month subscription. The confirmed iOS App Store price for the lifetime license is $3.99; the Google Play price and the exact 6-month subscription price weren't confirmed in our research, so we don't state them as fact. Withings syncing requires a separate additional subscription. It isn't open source: it's a closed commercial product from a Dutch company. If all you need is to make two ecosystems you already use talk to each other, without wanting a new place to look at the data, Health Sync is probably the most targeted and cheapest of the three.",
+        de: "Zum Preis: Es gibt eine einwöchige Testphase, danach entweder eine unbefristete Einmal-Lizenz oder ein 6-Monats-Abo. Der bestätigte Preis im iOS App Store für die unbefristete Lizenz beträgt $3.99; den Google-Play-Preis und den genauen Preis des 6-Monats-Abos haben wir in unserer Recherche nicht bestätigt. Die Withings-Synchronisation erfordert ein separates Zusatzabo. Health Sync ist kein Open Source, sondern ein kommerzielles Produkt eines niederländischen Unternehmens. Wenn du lediglich zwei bestehende Ökosysteme verbinden willst, ist Health Sync oft die direkteste und günstigste Wahl.",
+        ja: "料金は1週間の無料試用後、期限なしの買い切りライセンスか6か月サブスクリプションを選べます。iOS App Storeで確認できた買い切り価格は$3.99です（Google Playの価格と6か月プランの正確な金額は未確認のため記載しません）。Withings同期には別途追加サブスクリプションが必要です。オープンソースではなくオランダ企業の商用製品です。既存アプリ2つを繋ぐだけで十分なら、最も目的が明確で手頃な選択肢です。",
+        fr: "Côté prix : essai gratuit d'une semaine, puis licence unique sans expiration ou abonnement de 6 mois. Le prix confirmé sur l'App Store iOS pour la licence à vie est de 3,99 $ (le tarif Google Play et le montant exact de l'abonnement semestriel n'ont pas été confirmés dans notre recherche). La synchronisation Withings requiert un abonnement distinct. Ce n'est pas un projet open source. Si vous voulez simplement relier deux écosystèmes existants sans nouvelle interface d'analyse, Health Sync est souvent le choix le plus ciblé et le moins cher.",
+        es: "En precio: prueba gratuita de una semana y luego licencia única sin caducidad o suscripción de 6 meses. El precio confirmado en App Store iOS para la licencia vitalicia es de 3,99 $ (no confirmamos el precio exacto en Google Play ni el semestral en nuestra investigación). La sincronización con Withings requiere una suscripción adicional separada. No es de código abierto. Si solo necesitas conectar dos ecosistemas existentes sin una nueva app de visualización, Health Sync suele ser la opción más directa y económica.",
+        ko: "가격은 1주일 무료 체험 후 무기한 1회 라이선스 또는 6개월 구독 방식입니다. iOS App Store에서 확인된 평생 라이선스 가격은 $3.99입니다(Google Play 가격과 6개월 구독 정확 금액은 조사 시 미확인으로 단정하지 않습니다). Withings 동기화는 별도의 추가 구독이 필요합니다. 오픈소스가 아닌 네덜란드 기업의 상용 제품입니다. 별도 조회 화면 없이 기존 두 생태계를 연결하는 것이 목적이라면 가장 간결하고 경제적인 선택입니다.",
       },
     },
     {
@@ -118,6 +264,11 @@ export const post: BlogPost = {
       text: {
         it: "FitnessSyncer: una dashboard web multi-fonte, ma su server USA",
         en: "FitnessSyncer: a multi-source web dashboard, but on US servers",
+        de: "FitnessSyncer: Multi-Quellen-Web-Dashboard auf US-Servern",
+        ja: "FitnessSyncer: 複数ソース対応Webダッシュボード（米国サーバー）",
+        fr: "FitnessSyncer : un tableau de bord web multi-sources, sur serveurs américains",
+        es: "FitnessSyncer: un panel web multifuente, en servidores de EE. UU.",
+        ko: "FitnessSyncer: 멀티 소스 웹 대시보드, 단 미국 서버",
       },
     },
     {
@@ -125,6 +276,11 @@ export const post: BlogPost = {
       text: {
         it: "FitnessSyncer è il più vicino, sulla carta, a cosa fa FitMesh Sync: aggrega oltre 50 provider (Strava, Fitbit, Garmin Connect, Samsung Health, Google Health Connect, RunKeeper e molti altri) in una Dashboard e uno Stream unificati, con app companion su Google Play e App Store. È un vero prodotto \"un posto solo per vedere tutto\", non un semplice bridge. Il piano gratuito è limitato a 5 attività di sincronizzazione e 6-8 settimane di storico in dashboard; il piano Pro, secondo la pagina prezzi ufficiale, costa 4,99 $/mese o 49,99 $/anno e sblocca fonti/attività illimitate, storico illimitato, sync programmato, dashboard personalizzate e hosting di classifiche. Non è open source: è un SaaS commerciale proprietario.",
         en: "FitnessSyncer is, on paper, the closest to what FitMesh Sync does: it aggregates 50+ providers (Strava, Fitbit, Garmin Connect, Samsung Health, Google Health Connect, RunKeeper and many more) into a unified Dashboard and Stream, with companion apps on Google Play and the App Store. It's a genuine \"one place to see everything\" product, not just a bridge. The free tier is limited to 5 sync tasks and 6-8 weeks of dashboard history; the Pro tier, per the official pricing page, costs $4.99/month or $49.99/year and unlocks unlimited sources/tasks, unlimited history, scheduled sync, custom dashboards and leaderboard hosting. It isn't open source: it's a proprietary commercial SaaS.",
+        de: "FitnessSyncer ähnelt FitMesh Sync auf dem Papier am stärksten: Es bündelt über 50 Anbieter (Strava, Fitbit, Garmin Connect, Samsung Health, Google Health Connect, RunKeeper und weitere) in einem einheitlichen Dashboard und Stream samt Companion-Apps für Google Play und App Store. Der kostenlose Tarif ist auf 5 Sync-Aufgaben und 6 bis 8 Wochen Verlauf begrenzt; Pro kostet laut offizieller Preisseite $4.99/Monat oder $49.99/Jahr und schaltet unbegrenzte Quellen, vollen Verlauf, geplante Syncs und eigene Dashboards frei. Es ist ein proprietäres SaaS.",
+        ja: "FitnessSyncerは構想上、FitMesh Syncに最も近い存在です。50以上のプロバイダー（Strava、Fitbit、Garmin Connect、Samsung Health、ヘルスコネクト、RunKeeperなど）を統一ダッシュボードとストリームに集約し、Google PlayとApp Storeにアプリを提供しています。無料枠は同期タスク5件・履歴6〜8週間に制限され、公式料金ページによるとProは月額$4.99または年額$49.99で無制限のソース・履歴・スケジュール同期・カスタムダッシュボードが解放されます。商用SaaSです。",
+        fr: "FitnessSyncer est, sur le papier, le plus proche de FitMesh Sync : il agrège plus de 50 fournisseurs (Strava, Fitbit, Garmin Connect, Samsung Health, Google Health Connect, RunKeeper, etc.) dans un tableau de bord et un flux unifiés, avec des apps sur Google Play et l'App Store. L'offre gratuite est limitée à 5 tâches et 6 à 8 semaines d'historique ; l'offre Pro coûte 4,99 $/mois ou 49,99 $/an selon la page officielle et débloque les sources et l'historique illimités, la synchro planifiée et des tableaux personnalisés. C'est un SaaS propriétaire.",
+        es: "FitnessSyncer es, sobre el papel, el más parecido a FitMesh Sync: reúne más de 50 proveedores (Strava, Fitbit, Garmin Connect, Samsung Health, Google Health Connect, RunKeeper y más) en un panel y un flujo unificados, con apps en Google Play y App Store. El plan gratuito se limita a 5 tareas y 6 a 8 semanas de historial; el plan Pro cuesta 4,99 $/mes o 49,99 $/año según la página oficial y desbloquea fuentes e historial ilimitados, sincronización programada y paneles personalizados. Es un SaaS comercial propietario.",
+        ko: "FitnessSyncer는 개념상 FitMesh Sync와 가장 가깝습니다. Strava, Fitbit, Garmin Connect, Samsung Health, 헬스 커넥트, RunKeeper 등 50개 이상의 서비스를 통합 대시보드와 스트림으로 모아주며 Google Play와 App Store 앱도 제공합니다. 무료 요금제는 동기화 작업 5개와 6~8주 기록으로 제한되며, 공식 요금 페이지 기준 Pro는 월 $4.99 또는 연 $49.99로 무제한 소스, 전체 기록, 예약 동기화, 맞춤 대시보드를 제공합니다. 상용 독점 SaaS입니다.",
       },
     },
     {
@@ -132,6 +288,11 @@ export const post: BlogPost = {
       text: {
         it: "Il punto di differenza più netto è dove vivono i dati. La privacy policy di FitnessSyncer dichiara esplicitamente che i dati sono \"raccolti e conservati su server negli Stati Uniti\", ospitati su cloud terzi come AWS, Grafana e Linode. Aderisce ai framework EU-U.S. Data Privacy Framework, UK Extension e Swiss-U.S. DPF (il meccanismo legale che permette il trasferimento di dati europei verso server USA), ma non abbiamo trovato, nel testo della loro policy, una dichiarazione esplicita di conformità GDPR: solo il riferimento al DPF. Non generalizziamo quindi una conformità GDPR che loro stessi non dichiarano. La policy afferma anche chiaramente di non vendere i dati personali a terzi, e condivide dati con sub-processor operativi dichiarati (Stripe/Apple Pay per i pagamenti, Atlassian per il supporto, Mailgun per le email, Google Analytics e altri per le analitiche). Il confronto onesto con FitMesh non è \"vendono i tuoi dati\", che non è vero, ma \"i dati sono ospitati negli USA sotto DPF\".",
         en: "The sharpest point of difference is where the data lives. FitnessSyncer's privacy policy explicitly states data is \"collected and stored on servers in the United States\", hosted across third-party cloud providers like AWS, Grafana and Linode. It participates in the EU-U.S. Data Privacy Framework, its UK Extension, and the Swiss-U.S. DPF (the legal mechanism that allows EU-origin personal data to be transferred to US servers), but we found no explicit \"we are GDPR-compliant\" statement in the policy text itself, only the DPF framework reference. So we won't attribute a GDPR-compliance claim to them that they don't make themselves. The policy also clearly states they do not sell personal information to third parties, and it names operational sub-processors it shares data with (Stripe/Apple Pay for payments, Atlassian for support, Mailgun for email, Google Analytics and others for analytics). The honest contrast with FitMesh isn't \"they sell your data\", which isn't true, but \"the data is hosted in the US under DPF\".",
+        de: "Der deutlichste Unterschied liegt beim Speicherort der Daten. Die Datenschutzerklärung von FitnessSyncer gibt ausdrücklich an, dass Daten auf Servern in den Vereinigten Staaten (u. a. AWS, Grafana, Linode) erfasst und gespeichert werden. Der Anbieter nimmt am EU-U.S. Data Privacy Framework (sowie UK Extension und Swiss-U.S. DPF) teil, eine ausdrückliche DSGVO-Konformitätserklärung fanden wir im Policy-Text jedoch nicht. Außerdem erklärt die Policy klar, dass keine personenbezogenen Daten verkauft werden, nennt aber operative Auftragsverarbeiter wie Stripe/Apple Pay, Atlassian, Mailgun und Google Analytics.",
+        ja: "最大の違いはデータの保存場所です。FitnessSyncerのプライバシーポリシーには、データが米国サーバー（AWS、Grafana、Linodeなど）で収集・保存されることが明記されています。EU-U.S. Data Privacy Framework（英国・スイス拡張を含む）への参加を記載していますが、ポリシー本文に明示的なGDPR準拠宣言は見当たりませんでした。また個人情報の第三者販売は行わないと明記し、Stripe/Apple Pay、Atlassian、Mailgun、Google Analyticsなどの運用サブプロセッサーを開示しています。",
+        fr: "La différence la plus nette concerne le lieu de stockage des données. La politique de confidentialité de FitnessSyncer indique explicitement que les données sont collectées et stockées sur des serveurs aux États-Unis (AWS, Grafana, Linode). Le service participe aux cadres EU-U.S. DPF, UK Extension et Swiss-U.S. DPF, mais nous n'avons pas trouvé de déclaration explicite de conformité RGPD dans le texte. La politique précise aussi qu'aucune donnée personnelle n'est vendue et liste des sous-traitants techniques (Stripe/Apple Pay, Atlassian, Mailgun, Google Analytics).",
+        es: "La diferencia más clara está en dónde viven los datos. La política de privacidad de FitnessSyncer indica explícitamente que los datos se recogen y almacenan en servidores de Estados Unidos (AWS, Grafana, Linode). Participa en el EU-U.S. Data Privacy Framework (y sus extensiones de Reino Unido y Suiza), aunque no encontramos una declaración explícita de cumplimiento del RGPD en el texto. También afirma claramente no vender datos personales e indica subprocesadores operativos como Stripe/Apple Pay, Atlassian, Mailgun y Google Analytics.",
+        ko: "가장 뚜렷한 차이는 데이터 저장 위치입니다. FitnessSyncer의 개인정보 처리방침에는 데이터가 AWS, Grafana, Linode 등 미국 서버에 수집 및 저장된다고 명시되어 있습니다. EU-U.S. Data Privacy Framework(영국/스위스 확장 포함) 참여를 밝히고 있으나 방침 본문에 명시적인 GDPR 준수 문구는 찾지 못했습니다. 또한 개인정보를 제3자에게 판매하지 않음을 명확히 하고 Stripe/Apple Pay, Atlassian, Mailgun, Google Analytics 같은 운영 수탁사를 공개합니다.",
       },
     },
     {
@@ -140,6 +301,11 @@ export const post: BlogPost = {
       text: {
         it: "Gadgetbridge: zero cloud per progetto, il più coerente per chi vuole il controllo assoluto",
         en: "Gadgetbridge: zero cloud by design, the most consistent choice for absolute control",
+        de: "Gadgetbridge: Null Cloud durch Design, ideal für volle Kontrolle",
+        ja: "Gadgetbridge: 設計上ゼロクラウド、完全管理を重視するなら最有力",
+        fr: "Gadgetbridge : zéro cloud par conception, le choix le plus cohérent",
+        es: "Gadgetbridge: cero nube por diseño, la opción más coherente",
+        ko: "Gadgetbridge: 설계상 제로 클라우드, 절대적 통제를 원한다면 최고의 선택",
       },
     },
     {
@@ -147,6 +313,11 @@ export const post: BlogPost = {
       text: {
         it: "Gadgetbridge merita un rispetto diverso dagli altri due, perché non è un prodotto commerciale: è un'app Android open-source che parla direttamente via Bluetooth con un'ampia lista di wearable (Mi Band/Zepp, Pebble e molti altri), sostituendo del tutto l'app chiusa del produttore, senza richiedere un account cloud del produttore per l'uso quotidiano. È gratuita, sostenuta da donazioni, distribuita su F-Droid, con codice rilasciato in licenza AGPLv3 e ospitato su Codeberg (con mirror su GitHub).",
         en: "Gadgetbridge deserves a different kind of respect than the other two, because it isn't a commercial product: it's an open-source Android app that talks directly, over Bluetooth, to a wide list of wearables (Mi Band/Zepp, Pebble and many others), replacing the manufacturer's closed app entirely, without requiring the manufacturer's cloud account for daily use. It's free, donation-supported, distributed via F-Droid, with code released under the AGPLv3 license and hosted on Codeberg (with a GitHub mirror).",
+        de: "Gadgetbridge verdient einen anderen Maßstab als die beiden anderen, denn es ist kein kommerzielles Produkt: Es ist eine Open-Source-Android-App, die direkt per Bluetooth mit vielen Wearables (Mi Band/Zepp, Pebble und weiteren) spricht und die geschlossene Hersteller-App im Alltag ohne Herstellerkonto ersetzt. Sie ist kostenlos, spendenfinanziert, über F-Droid erhältlich und unter AGPLv3 auf Codeberg (mit GitHub-Mirror) veröffentlicht.",
+        ja: "Gadgetbridgeは商用製品ではなく、Mi Band/ZeppやPebbleなど多数のウェアラブルとBluetoothで直接通信するオープンソースのAndroidアプリです。日常利用にメーカーのクラウドアカウントを必要とせず、寄付で支えられ、F-Droid経由で配布されています。ソースコードはAGPLv3ライセンスでCodeberg（GitHubミラーあり）に公開されています。",
+        fr: "Gadgetbridge mérite une considération à part car ce n'est pas un produit commercial : c'est une app Android open source qui communique directement en Bluetooth avec de nombreux wearables (Mi Band/Zepp, Pebble, etc.), sans compte cloud du fabricant au quotidien. Elle est gratuite, financée par dons, distribuée via F-Droid, sous licence AGPLv3 sur Codeberg (miroir GitHub).",
+        es: "Gadgetbridge merece un respeto aparte porque no es un producto comercial: es una app Android de código abierto que se comunica directamente por Bluetooth con muchos wearables (Mi Band/Zepp, Pebble y otros), sin requerir cuenta en la nube del fabricante para el uso diario. Es gratuita, sostenida por donaciones, distribuida en F-Droid y con licencia AGPLv3 en Codeberg (espejo en GitHub).",
+        ko: "Gadgetbridge는 상용 제품이 아니라는 점에서 별도로 평가해야 합니다. Mi Band/Zepp, Pebble 등 다양한 웨어러블과 Bluetooth로 직접 통신하는 오픈소스 Android 앱으로, 일상 사용에 제조사 클라우드 계정이 필요하지 않습니다. 기부에 의해 운영되며 F-Droid를 통해 배포되고, 코드는 AGPLv3 라이선스로 Codeberg(GitHub 미러)에 공개되어 있습니다.",
       },
     },
     {
@@ -154,6 +325,11 @@ export const post: BlogPost = {
       text: {
         it: "La sua posizione sulla privacy è, senza sconti, la più forte delle tre: secondo la FAQ del progetto, l'app è costruita per non richiedere affatto il permesso Android INTERNET, il che la rende tecnicamente incapace di mandare dati in rete. Non serve un account per l'uso quotidiano (con una precisione: alcuni modelli di dispositivo potrebbero richiedere, una tantum, un passaggio con account del produttore solo per generare una chiave di associazione Bluetooth iniziale, un vincolo hardware del dispositivo, non una scelta di Gadgetbridge). Esiste un componente opzionale chiamato \"Internet Helper\" per alcune funzioni specifiche opt-in, disattivato di default, che non cambia questa impostazione di fondo. Gadgetbridge può anche esportare dati verso Health Connect di Android (passi e frequenza cardiaca confermati, con distanza e sessioni di sonno aggiunte in versioni più recenti come la 0.89.0): questo lo rende un'alternativa legittima per chi vuole chiudere il cerchio interamente sul dispositivo, alimentando lo stesso layer Health Connect che FitMesh legge, al prezzo di nessuna dashboard web propria, nessun insight aggregato nel tempo, e la ruvidità tipica dei protocolli Bluetooth reverse-engineered su alcuni modelli.",
         en: "Its privacy stance is, without qualification, the strongest of the three: per the project's own FAQ, the app is built to not request the Android INTERNET permission at all, making it technically incapable of sending data over the network. No account is needed for daily use (with one nuance: some device models may require a one-time step with a manufacturer account, purely to generate an initial Bluetooth pairing key, a hardware constraint of the device, not a choice made by Gadgetbridge). There's an optional component called \"Internet Helper\" for a few specific opt-in features, off by default, which doesn't change this underlying design. Gadgetbridge can also export data into Android's Health Connect (steps and heart rate confirmed, with distance and sleep-session handling added in more recent releases like 0.89.0): this makes it a legitimate alternative for anyone who wants to close the loop entirely on-device, feeding the same Health Connect layer FitMesh reads from, at the cost of no web dashboard of its own, no aggregated insight over time, and the roughness typical of reverse-engineered Bluetooth protocols on some models.",
+        de: "Beim Datenschutz ist die Haltung eindeutig die stärkste der drei: Laut Projekt-FAQ fordert die App die Android-Berechtigung INTERNET gar nicht erst an und kann daher technisch keine Daten ins Netz senden. Manche Modelle erfordern einmalig eine Bluetooth-Pairing-Key über das Herstellerkonto, doch im Alltag ist kein Konto nötig. Ein optionaler \"Internet Helper\" ist standardmäßig aus. Zudem kann Gadgetbridge Daten an Health Connect übergeben (Schritte und Puls bestätigt, Distanz und Schlafsitzungen in neueren Versionen wie 0.89.0), was es auch als reine On-Device-Quelle für FitMesh interessant macht. Der Kompromiss: kein eigenes Web-Dashboard und teilweise raue Reverse-Engineering-Protokolle.",
+        ja: "プライバシー姿勢は3つの中で最も強固です。公式FAQによればAndroidのINTERNET権限自体を要求しないため、技術的にデータをネットワーク送信できません。一部モデルでは初回ペアリング鍵の取得にメーカーアカウントが必要な場合がありますが、日常利用はアカウント不要です。オプションの「Internet Helper」も既定で無効です。さらにヘルスコネクトへ歩数・心拍（0.89.0以降では距離や睡眠セッションも）を書き出せるため、端末完結で運用したい方に向きます。一方、独自Webダッシュボードはなく、一部モデルではリバースエンジニアリング特有の扱いづらさがあります。",
+        fr: "Sa position sur la confidentialité est nettement la plus stricte : selon sa FAQ, l'app ne demande pas la permission Android INTERNET et ne peut donc techniquement rien envoyer sur le réseau. Certains modèles exigent une étape initiale avec un compte fabricant pour la clé d'appairage Bluetooth, mais le quotidien se fait sans compte. Un module optionnel \"Internet Helper\" est désactivé par défaut. Gadgetbridge peut aussi exporter vers Health Connect (pas et fréquence cardiaque confirmés, distance et sommeil ajoutés dans des versions récentes comme 0.89.0). Le compromis : pas de tableau de bord web ni d'analyses agrégées, et une expérience parfois plus technique.",
+        es: "Su postura de privacidad es claramente la más fuerte: según la FAQ del proyecto, la app ni siquiera solicita el permiso INTERNET de Android, por lo que técnicamente no puede enviar datos por red. Algunos modelos pueden requerir un paso inicial con cuenta del fabricante para la clave Bluetooth, pero el uso diario no necesita cuenta. El componente opcional \"Internet Helper\" viene desactivado por defecto. También puede exportar a Health Connect (pasos y pulso confirmados, con distancia y sesiones de sueño en versiones recientes como la 0.89.0), a costa de no tener panel web propio ni análisis agregados.",
+        ko: "개인정보 보호 측면에서는 세 앱 중 가장 강력합니다. 공식 FAQ에 따르면 Android의 INTERNET 권한을 요청하지 않아 기술적으로 데이터를 네트워크로 보낼 수 없습니다. 일부 모델은 초기 Bluetooth 페어링 키 생성을 위해 제조사 계정이 한 번 필요하지만 일상 사용에는 계정이 필요 없습니다. 선택형 'Internet Helper'도 기본 비활성화입니다. 또한 헬스 커넥트로 걸음 수와 심박(0.89.0 등 최신 버전에서 거리와 수면 세션 포함)을 내보낼 수 있지만, 자체 웹 대시보드나 장기 분석이 없고 일부 모델에서는 다소 거친 사용감이 단점입니다.",
       },
     },
     {
@@ -162,6 +338,11 @@ export const post: BlogPost = {
       text: {
         it: "Dove si inserisce FitMesh Sync",
         en: "Where FitMesh Sync fits in",
+        de: "Wo FitMesh Sync sich einordnet",
+        ja: "FitMesh Syncの位置づけ",
+        fr: "Où se situe FitMesh Sync",
+        es: "Dónde encaja FitMesh Sync",
+        ko: "FitMesh Sync의 위치",
       },
     },
     {
@@ -169,19 +350,23 @@ export const post: BlogPost = {
       text: {
         it: "FitMesh Sync legge i dati via Health Connect su Android o direttamente dall'anello Colmi via Bluetooth, li deduplica quando più fonti coprono lo stesso intervallo, e li mostra nell'app. La dashboard web personale non è ancora disponibile. La differenza è come si paga il servizio: nessuna pubblicità nell'app, nessuna vendita dei dati a terzi. Il servizio si sostiene con un prezzo diretto (un piccolo abbonamento o uno sblocco a vita), non monetizzando i tuoi dati. I primi 1000 iscritti founder (entro il 31 luglio 2026) hanno ottenuto il Pro a vita gratis; tutti gli altri hanno 14 giorni di prova completa prima di decidere. Il dettaglio del modello di prezzo è nella guida [FitMesh è gratis? Prezzo e posti founder](/it/blog/fitmesh-gratis-prezzo-founder), e il dettaglio su come trattiamo i dati è nella [Privacy Policy](/it/privacy).",
         en: "FitMesh Sync reads data via Health Connect on Android or directly from the Colmi ring over Bluetooth, deduplicates it when multiple sources cover the same window, and shows it in the app. The personal web dashboard is not yet available. The difference is how the service is paid for: no ads in the app, no data sold to third parties. The service is funded by a direct price (a small subscription or a lifetime unlock), not by monetizing your data. The first 1,000 founder sign-ups (by July 31, 2026) got lifetime Pro free. That program is now closed to new sign-ups; everyone else gets a full 14-day trial before deciding. The full pricing model is in the guide [Is FitMesh free? Pricing and founder spots](/en/blog/is-fitmesh-free-pricing-founder), and the detail on how we handle data is in our [Privacy Policy](/en/privacy).",
+        de: "FitMesh Sync liest Daten über Health Connect auf Android (bzw. Apple Health auf dem iPhone) oder direkt per Bluetooth vom Colmi-Ring, dedupliziert überlappende Zeitfenster und zeigt sie in der App an. Das persönliche Web-Dashboard ist noch nicht verfügbar. Finanziert wird der Dienst durch einen direkten Preis statt Werbung oder Datenverkauf. Das historische Founder-Programm (bis 31. Juli 2026) ist für neue Anmeldungen geschlossen; alle neuen Nutzer erhalten 14 Tage Pro-Testphase vor der Entscheidung. Mehr zu den Optionen findest du auf der [Preisseite](/de/pricing) und in der [Datenschutzerklärung](/de/privacy).",
+        ja: "FitMesh SyncはAndroidではヘルスコネクト（iPhoneではAppleヘルスケア）やColmiリングの直接Bluetooth接続からデータを読み込み、重複期間を整理してアプリ内に表示します。個人用Webダッシュボードはまだ未提供です。広告やデータ販売ではなく直接課金で運営されています。初期のFounderプログラム（2026年7月31日まで）は新規受付を終了しており、現在は14日間のProトライアル後に選べます。詳細は[料金ページ](/ja/pricing)と[プライバシーポリシー](/ja/privacy)をご覧ください。",
+        fr: "FitMesh Sync lit les données via Health Connect sur Android (ou Apple Santé sur iPhone) et directement depuis la bague Colmi en Bluetooth, déduplique les fenêtres qui se chevauchent et les affiche dans l'app. Le tableau de bord web personnel n'est pas encore disponible. Le modèle repose sur un prix direct, sans publicité ni revente de données. Le programme Founder historique (clôturé le 31 juillet 2026) n'accepte plus de nouvelles inscriptions ; chacun dispose de 14 jours d'essai Pro avant de choisir. Voir les [Tarifs](/fr/pricing) et la [Politique de confidentialité](/fr/privacy).",
+        es: "FitMesh Sync lee datos mediante Health Connect en Android (o Apple Salud en iPhone) y directamente del anillo Colmi por Bluetooth, deduplica las ventanas solapadas y los muestra en la app. El panel web personal aún no está disponible. El servicio se sostiene con un precio directo, sin anuncios ni venta de datos. El programa histórico Founder (cerrado el 31 de julio de 2026) ya no admite nuevas altas; todos los usuarios cuentan con 14 días de prueba Pro antes de decidir. Más detalles en [Precios](/es/pricing) y en la [Política de privacidad](/es/privacy).",
+        ko: "FitMesh Sync는 Android의 헬스 커넥트(iPhone은 Apple 건강) 또는 Colmi 링의 직접 Bluetooth 연결로 데이터를 읽고, 겹치는 시간대를 중복 제거해 앱에 표시합니다. 개인 웹 대시보드는 아직 제공되지 않습니다. 광고나 데이터 판매 없이 직접 요금으로 운영됩니다. 초기 Founder 프로그램(2026년 7월 31일 마감)은 신규 가입이 종료되었으며, 모든 신규 사용자는 14일 Pro 체험 후 결정할 수 있습니다. 자세한 내용은 [요금 페이지](/ko/pricing)와 [개인정보 처리방침](/ko/privacy)에서 확인하세요.",
       },
     },
     {
-      // P1.9 FASE 5 — completa i requisiti mancanti trovati dall'audit:
-      // per-chi-NON-e-adatto esplicito, self-host (limitato, non
-      // self-service — testo cauto per non introdurre una nuova
-      // imprecisione), elenco reale degli ecosistemi via link a
-      // /integrations, link a /privacy. Nessuna nuova comparazione
-      // denigratoria: stesso tono onesto del resto dell'articolo.
       type: "paragraph",
       text: {
-        it: "FitMesh Sync non è per tutti. Se non usi Android né un anello Colmi, o se il tuo unico obiettivo è collegare due app già esistenti senza guardare mai una dashboard, una delle tre alternative sopra probabilmente ti serve meglio. Esiste anche un percorso self-host per chi vuole puntare il software a un proprio backend, ma **è un meccanismo limitato per uso tecnico, non un'opzione self-service pensata per chiunque**: scrittura, export e cancellazione dei dati restano comunque legati al backend gestito da FitMesh (dettagli nella pagina [self-host](/it/self-host)). Per l'elenco completo e sempre aggiornato degli ecosistemi che FitMesh legge davvero — Health Connect, Apple Health, e le integrazioni dirette come gli anelli Colmi — vedi la pagina [Integrazioni](/it/integrations). La gestione dei dati è descritta anche nella pagina [Privacy](/it/privacy).",
-        en: "FitMesh Sync isn't for everyone. If you don't use Android or a Colmi ring, or if all you want is to connect two existing apps without ever looking at a dashboard, one of the three alternatives above is probably a better fit. There's also a self-host path for people who want to point the software at their own backend, but **it's a limited mechanism for technical use, not a self-service option meant for everyone**: writing, export and deletion of data still go through FitMesh's managed backend either way (details on the [self-host](/en/self-host) page). For the full, always-current list of ecosystems FitMesh actually reads from — Health Connect, Apple Health, and direct integrations like Colmi rings — see the [Integrations](/en/integrations) page. Data handling is also described on the [Privacy](/en/privacy) page.",
+        it: "FitMesh Sync non è per tutti. Se non usi Android né un anello Colmi, o se il tuo unico obiettivo è collegare due app già esistenti senza guardare mai una dashboard, una delle tre alternative sopra probabilmente ti serve meglio. Esiste anche un percorso self-host per chi vuole puntare il software a un proprio backend, ma **è un meccanismo limitato per uso tecnico, non un'opzione self-service pensata per chiunque**: scrittura, export e cancellazione dei dati restano comunque legati al backend gestito da FitMesh (dettagli nella pagina [self-host](/it/self-host)). Per l'elenco completo e sempre aggiornato degli ecosistemi che FitMesh legge davvero (Health Connect, Apple Health, e le integrazioni dirette come gli anelli Colmi) vedi la pagina [Integrazioni](/it/integrations). La gestione dei dati è descritta anche nella pagina [Privacy](/it/privacy).",
+        en: "FitMesh Sync isn't for everyone. If you don't use Android or a Colmi ring, or if all you want is to connect two existing apps without ever looking at a dashboard, one of the three alternatives above is probably a better fit. There's also a self-host path for people who want to point the software at their own backend, but **it's a limited mechanism for technical use, not a self-service option meant for everyone**: writing, export and deletion of data still go through FitMesh's managed backend either way (details on the [self-host](/en/self-host) page). For the full, always-current list of ecosystems FitMesh actually reads from (Health Connect, Apple Health, and direct integrations like Colmi rings) see the [Integrations](/en/integrations) page. Data handling is also described on the [Privacy](/en/privacy) page.",
+        de: "FitMesh Sync passt nicht für jeden. Wenn du nur zwei bestehende Apps verbinden willst, ohne jemals ein Dashboard anzusehen, ist eine der anderen Lösungen oft passender. Für die stets aktuelle Liste der Ökosysteme, die FitMesh tatsächlich liest (Health Connect, Apple Health und direkte Integrationen wie Colmi-Ringe), siehe die Seite [Integrationen](/de/integrations). Details zum Datenschutz findest du auf der Seite [Datenschutz](/de/privacy).",
+        ja: "FitMesh Syncはすべての人に向いているわけではありません。閲覧用ダッシュボードを使わず2つの既存アプリを繋ぐだけなら、上記の代替アプリの方が合う場合があります。FitMeshが実際に対応している連携一覧（ヘルスコネクト、Appleヘルスケア、Colmiリング直接接続など）は[連携一覧](/ja/integrations)を、データの取り扱いは[プライバシー](/ja/privacy)をご確認ください。",
+        fr: "FitMesh Sync ne convient pas à tout le monde. Si votre seul besoin est de relier deux applications existantes sans consulter de tableau de bord, l'une des trois alternatives ci-dessus sera souvent plus adaptée. Pour la liste à jour des écosystèmes réellement pris en charge par FitMesh (Health Connect, Apple Santé et intégrations directes comme les bagues Colmi), consultez [Intégrations](/fr/integrations) et notre page [Confidentialité](/fr/privacy).",
+        es: "FitMesh Sync no es para todo el mundo. Si tu único objetivo es conectar dos apps existentes sin mirar un panel, alguna de las otras tres alternativas probablemente te encaje mejor. Para consultar la lista actualizada de ecosistemas que FitMesh lee realmente (Health Connect, Apple Salud e integraciones directas como los anillos Colmi), visita [Integraciones](/es/integrations) y la página de [Privacidad](/es/privacy).",
+        ko: "FitMesh Sync가 모든 사람에게 맞는 것은 아닙니다. 대시보드를 보지 않고 기존 두 앱만 연결하고 싶다면 위 세 대안이 더 적합할 수 있습니다. FitMesh가 실제로 지원하는 생태계 목록(헬스 커넥트, Apple 건강, Colmi 링 직접 연결 등)은 [연동 목록](/ko/integrations)과 [개인정보 처리방침](/ko/privacy)에서 확인하세요.",
       },
     },
     {
@@ -189,27 +374,57 @@ export const post: BlogPost = {
       caption: {
         it: "FitMesh Sync vs Health Sync, FitnessSyncer, Gadgetbridge in sintesi",
         en: "FitMesh Sync vs Health Sync, FitnessSyncer, Gadgetbridge at a glance",
+        de: "FitMesh Sync vs. Health Sync, FitnessSyncer und Gadgetbridge im Überblick",
+        ja: "FitMesh Sync・Health Sync・FitnessSyncer・Gadgetbridgeの比較表",
+        fr: "FitMesh Sync vs Health Sync, FitnessSyncer et Gadgetbridge en bref",
+        es: "FitMesh Sync vs Health Sync, FitnessSyncer y Gadgetbridge en resumen",
+        ko: "FitMesh Sync vs Health Sync, FitnessSyncer, Gadgetbridge 요약",
       },
       headers: {
         it: ["App", "Dashboard web", "Dove vivono i dati", "Open source", "Prezzo indicativo"],
         en: ["App", "Web dashboard", "Where the data lives", "Open source", "Indicative price"],
+        de: ["App", "Web-Dashboard", "Datenstandort", "Open Source", "Richtpreis"],
+        ja: ["アプリ", "Webダッシュボード", "データ保存先", "オープンソース", "価格目安"],
+        fr: ["App", "Tableau de bord web", "Stockage des données", "Open source", "Prix indicatif"],
+        es: ["App", "Panel web", "Dónde viven los datos", "Código abierto", "Precio orientativo"],
+        ko: ["앱", "웹 대시보드", "데이터 저장 위치", "오픈소스", "가격 참고"],
       },
       rows: [
         {
           it: ["Health Sync", "No, solo sul telefono", "Elaborazione locale sul telefono; relay minimo per alcune integrazioni", "No, chiuso", "Da 3,99 $ una tantum (iOS, confermato) o abbonamento 6 mesi"],
           en: ["Health Sync", "No, phone only", "Local processing on the phone; minimal relay for some integrations", "No, closed", "From $3.99 one-time (iOS, confirmed) or 6-month subscription"],
+          de: ["Health Sync", "Nein, nur auf dem Handy", "Lokal auf dem Handy; minimales Relay für einzelne Dienste", "Nein, geschlossen", "Ab $3.99 einmalig (iOS, bestätigt) oder 6-Monats-Abo"],
+          ja: ["Health Sync", "なし（端末内のみ）", "端末内で処理。一部連携のみ最小リレー使用", "いいえ", "$3.99買い切り（iOS確認済）または6か月プラン"],
+          fr: ["Health Sync", "Non, téléphone uniquement", "Traitement local ; relais minimal pour certaines intégrations", "Non, fermé", "À partir de 3,99 $ unique (iOS, confirmé) ou 6 mois"],
+          es: ["Health Sync", "No, solo en el móvil", "Procesamiento local; relay mínimo para algunas integraciones", "No, cerrado", "Desde 3,99 $ pago único (iOS, confirmado) o 6 meses"],
+          ko: ["Health Sync", "없음(휴대폰 전용)", "휴대폰 로컬 처리, 일부 연동은 최소 릴레이", "아니요(비공개)", "$3.99 1회(iOS 확인) 또는 6개월 구독"],
         },
         {
           it: ["FitnessSyncer", "Sì, Dashboard + Stream", "Server negli Stati Uniti (DPF/UK-DPF/Swiss-DPF)", "No, chiuso", "Gratis limitato; Pro 4,99 $/mese o 49,99 $/anno"],
           en: ["FitnessSyncer", "Yes, Dashboard + Stream", "Servers in the United States (DPF/UK-DPF/Swiss-DPF)", "No, closed", "Free tier limited; Pro $4.99/mo or $49.99/yr"],
+          de: ["FitnessSyncer", "Ja, Dashboard + Stream", "Server in den USA (DPF/UK-DPF/Swiss-DPF)", "Nein, geschlossen", "Gratis eingeschränkt; Pro $4.99/Monat oder $49.99/Jahr"],
+          ja: ["FitnessSyncer", "あり（Dashboard + Stream）", "米国サーバー（DPF/UK-DPF/Swiss-DPF）", "いいえ", "無料枠あり。Pro $4.99/月 または $49.99/年"],
+          fr: ["FitnessSyncer", "Oui, Dashboard + Stream", "Serveurs aux États-Unis (DPF/UK-DPF/Swiss-DPF)", "Non, fermé", "Gratuit limité ; Pro 4,99 $/mois ou 49,99 $/an"],
+          es: ["FitnessSyncer", "Sí, Dashboard + Stream", "Servidores en Estados Unidos (DPF/UK-DPF/Swiss-DPF)", "No, cerrado", "Gratis limitado; Pro 4,99 $/mes o 49,99 $/año"],
+          ko: ["FitnessSyncer", "있음(Dashboard + Stream)", "미국 서버(DPF/UK-DPF/Swiss-DPF)", "아니요(비공개)", "무료 제한형, Pro $4.99/월 또는 $49.99/년"],
         },
         {
           it: ["Gadgetbridge", "No, solo grafici in-app", "Nessun cloud: nessun permesso Internet per progetto", "Sì, AGPLv3", "Gratis (a donazione)"],
           en: ["Gadgetbridge", "No, in-app charts only", "No cloud: no Internet permission by design", "Yes, AGPLv3", "Free (donation-based)"],
+          de: ["Gadgetbridge", "Nein, nur In-App-Diagramme", "Keine Cloud: keine Internet-Berechtigung", "Ja, AGPLv3", "Kostenlos (Spenden)"],
+          ja: ["Gadgetbridge", "なし（アプリ内グラフのみ）", "クラウドなし（インターネット権限なし）", "はい（AGPLv3）", "無料（寄付制）"],
+          fr: ["Gadgetbridge", "Non, graphiques in-app uniquement", "Aucun cloud : aucune permission Internet", "Oui, AGPLv3", "Gratuit (dons)"],
+          es: ["Gadgetbridge", "No, solo gráficos in-app", "Sin nube: sin permiso de Internet por diseño", "Sí, AGPLv3", "Gratis (donaciones)"],
+          ko: ["Gadgetbridge", "없음(앱 내 차트만)", "클라우드 없음(인터넷 권한 없음)", "예(AGPLv3)", "무료(기부 기반)"],
         },
         {
-          it: ["FitMesh Sync", "Dati nell'app. La dashboard web personale non è ancora disponibile.","Trattamento descritto nella pagina Privacy", "No, chiuso", "Abbonamento leggero o sblocco a vita; primi 1000 founder gratis a vita (entro il 31 luglio 2026)"],
-          en: ["FitMesh Sync", "Data in the app. The personal web dashboard is not yet available.","Handling described on the Privacy page", "No, closed", "Light subscription or lifetime unlock; first 1,000 founders free for life (by July 31, 2026)"],
+          it: ["FitMesh Sync", "Dati nell'app. La dashboard web personale non è ancora disponibile.", "Trattamento descritto nella pagina Privacy", "No, chiuso", "Abbonamento leggero o sblocco a vita; primi 1000 founder gratis a vita (entro il 31 luglio 2026)"],
+          en: ["FitMesh Sync", "Data in the app. The personal web dashboard is not yet available.", "Handling described on the Privacy page", "No, closed", "Light subscription or lifetime unlock; first 1,000 founders free for life (by July 31, 2026)"],
+          de: ["FitMesh Sync", "Daten in der App. Web-Dashboard noch nicht verfügbar.", "Verarbeitung siehe Datenschutzseite", "Nein, geschlossen", "14-Tage-Test, danach Einmalkauf oder 6 Monate (Android); Preis im Store"],
+          ja: ["FitMesh Sync", "アプリ内表示。個人用Web版はまだ未提供。", "取り扱いはプライバシーページに記載", "いいえ", "14日間試用後、買い切りまたは6か月（Android）。価格はストア表示"],
+          fr: ["FitMesh Sync", "Données dans l'app. Tableau de bord web non encore disponible.", "Traitement décrit sur la page Confidentialité", "Non, fermé", "Essai 14 jours, puis achat à vie ou 6 mois (Android) ; prix dans le store"],
+          es: ["FitMesh Sync", "Datos en la app. Panel web personal aún no disponible.", "Tratamiento descrito en la página Privacidad", "No, cerrado", "Prueba 14 días, luego pago único o 6 meses (Android); precio en tienda"],
+          ko: ["FitMesh Sync", "앱 내 표시. 개인 웹 대시보드는 아직 미제공.", "처리 방식은 개인정보 처리방침 참고", "아니요(비공개)", "14일 체험 후 평생 구매 또는 6개월(Android), 가격은 스토어 표시"],
         },
       ],
     },
@@ -219,6 +434,11 @@ export const post: BlogPost = {
       text: {
         it: "Quale scegliere in base a cosa ti serve davvero",
         en: "Which one to choose based on what you actually need",
+        de: "Welche App passt wirklich zu deinem Bedarf",
+        ja: "目的別の選び方",
+        fr: "Laquelle choisir selon vos besoins réels",
+        es: "Cuál elegir según lo que realmente necesitas",
+        ko: "실제 필요에 따른 선택 가이드",
       },
     },
     {
@@ -236,24 +456,59 @@ export const post: BlogPost = {
           "**You want zero cloud, no matter what, even giving up a web dashboard and some insight**: Gadgetbridge is the most consistent, honest choice of the four, even by our own admission.",
           "**You want to see your data in the app, with no ads and no data sold**: that's the space FitMesh Sync occupies.",
         ],
+        de: [
+          "**Du willst nur zwei bestehende Ökosysteme verbinden** ohne neue Anzeige-App: Health Sync ist die direkteste und günstigste Wahl.",
+          "**Du möchtest ein Multi-Quellen-Web-Dashboard und der US-Standort stört dich nicht**: FitnessSyncer deckt genau das ab.",
+          "**Du willst null Cloud um jeden Preis**, auch ohne Web-Dashboard: Gadgetbridge ist die konsequenteste Option.",
+          "**Du willst deine Daten werbefrei und ohne Datenverkauf in einer App sehen**: Genau dafür gibt es FitMesh Sync.",
+        ],
+        ja: [
+          "**既存の2つのアプリ間を繋ぎたいだけ**で新しい画面は不要なら、Health Syncが最も手軽で目的明確です。",
+          "**米国サーバー保存を許容でき、Webダッシュボードが必要**ならFitnessSyncerが合います。",
+          "**Webダッシュボードを諦めてもゼロクラウドを徹底したい**ならGadgetbridgeが最も一貫しています。",
+          "**広告やデータ販売なしで、アプリ内にまとめて確認したい**ならFitMesh Syncの位置づけに合致します。",
+        ],
+        fr: [
+          "**Vous voulez seulement relier deux écosystèmes existants** sans nouvelle app à consulter : Health Sync est le choix le plus ciblé.",
+          "**Vous voulez un tableau de bord web multi-sources** et l'hébergement aux États-Unis vous convient : FitnessSyncer répond précisément à ce besoin.",
+          "**Vous exigez zéro cloud à tout prix** : Gadgetbridge reste la solution la plus cohérente.",
+          "**Vous voulez voir vos données dans l'app, sans pub ni revente de données** : c'est la place qu'occupe FitMesh Sync.",
+        ],
+        es: [
+          "**Solo necesitas conectar dos ecosistemas existentes** sin otra app donde mirar los datos: Health Sync es la opción más directa y económica.",
+          "**Quieres un panel web multifuente** y no te preocupa el alojamiento en Estados Unidos: FitnessSyncer encaja bien.",
+          "**Quieres cero nube a toda costa**: Gadgetbridge es la opción más coherente.",
+          "**Quieres ver tus datos en la app, sin anuncios ni venta de datos**: ese es el espacio de FitMesh Sync.",
+        ],
+        ko: [
+          "**별도 대시보드 없이 기존 두 생태계만 연결하고 싶다면**: Health Sync가 가장 간결하고 경제적입니다.",
+          "**미국 서버 저장이 괜찮고 멀티 소스 웹 대시보드가 필요하다면**: FitnessSyncer가 적합합니다.",
+          "**웹 대시보드를 포기하더라도 완전한 제로 클라우드를 원한다면**: Gadgetbridge가 가장 일관된 선택입니다.",
+          "**광고나 데이터 판매 없이 앱 안에서 통합 확인하고 싶다면**: FitMesh Sync가 지향하는 영역입니다.",
+        ],
       },
     },
     {
-      // P1.9 FASE 3/4/5: sostituisce il blocco "cta" — CTA store-aware,
-      // niente riferimento al programma founder (chiuso, per non ripetere
-      // il rischio segnalato dall'audit di leggerlo come offerta attiva),
-      // link secondario a /integrations. Contratto "confronti": FitMesh è
-      // complementare/una delle opzioni, non l'unica scelta sensata.
       type: "fitmesh-editorial-cta",
       contentCluster: "fitmesh_vs_alternatives",
       placement: "article_end",
       title: {
         it: "Se lo spazio di FitMesh ti sembra quello giusto",
         en: "If FitMesh's space sounds like the right fit",
+        de: "Wenn FitMesh Sync zu deinen Anforderungen passt",
+        ja: "FitMesh Syncの考え方が合うと感じたら",
+        fr: "Si l'approche de FitMesh Sync vous correspond",
+        es: "Si el enfoque de FitMesh Sync encaja contigo",
+        ko: "FitMesh Sync 방식이 잘 맞는다면",
       },
       body: {
         it: "Nessuna delle quattro opzioni di questo confronto è sbagliata: dipende da cosa ti serve davvero. Se vuoi vedere i tuoi dati nell'app, prova FitMesh Sync con 14 giorni di prova completa. La dashboard web personale non è ancora disponibile.",
         en: "None of the four options in this comparison is wrong: it depends on what you actually need. If you want to see your data in the app, try FitMesh Sync with a full 14-day trial. The personal web dashboard is not yet available.",
+        de: "Keine der vier Optionen in diesem Vergleich ist falsch: Es hängt von deinem tatsächlichen Bedarf ab. Wenn du deine Daten in der App sehen willst, teste FitMesh Sync 14 Tage lang. Das persönliche Web-Dashboard ist noch nicht verfügbar.",
+        ja: "ここで比較した4つのアプリに不正解はありません。何を重視するかで選び方が変わります。アプリ内でまとめて確認したい場合は、14日間のトライアルでFitMesh Syncをお試しください。個人用Webダッシュボードはまだ未提供です。",
+        fr: "Aucune des quatre options de ce comparatif n'est mauvaise : tout dépend de vos besoins réels. Si vous souhaitez consulter vos données dans l'app, testez FitMesh Sync avec 14 jours d'essai. Le tableau de bord web personnel n'est pas encore disponible.",
+        es: "Ninguna de las cuatro opciones de esta comparativa es errónea: depende de lo que necesites. Si quieres ver tus datos en la app, prueba FitMesh Sync durante 14 días. El panel web personal aún no está disponible.",
+        ko: "비교한 네 가지 앱 중 틀린 선택은 없습니다. 필요한 방식에 따라 달라집니다. 앱에서 데이터를 모아보고 싶다면 14일 체험으로 FitMesh Sync를 확인해 보세요. 개인 웹 대시보드는 아직 제공되지 않습니다.",
       },
       benefits: {
         it: [
@@ -264,58 +519,166 @@ export const post: BlogPost = {
           "Your data in the app, not just a bridge between two apps",
           "No ads, no data sold to third parties",
         ],
+        de: [
+          "Deine Daten in einer App, nicht nur eine reine Bridge",
+          "Keine Werbung, kein Datenverkauf an Dritte",
+        ],
+        ja: [
+          "単なる橋渡しではなくアプリ内でデータを一覧表示",
+          "広告なし、第三者へのデータ販売なし",
+        ],
+        fr: [
+          "Vos données dans l'app, pas seulement un pont technique",
+          "Aucune publicité, aucune revente de données",
+        ],
+        es: [
+          "Tus datos en la app, no solo un bridge entre dos apps",
+          "Sin anuncios, sin venta de datos a terceros",
+        ],
+        ko: [
+          "단순 브리지를 넘어 앱 안에서 데이터를 통합 확인",
+          "광고 없음, 제3자 데이터 판매 없음",
+        ],
       },
       secondaryLabel: {
         it: "Vedi tutte le integrazioni",
         en: "See all integrations",
+        de: "Alle Integrationen ansehen",
+        ja: "すべての連携を見る",
+        fr: "Voir toutes les intégrations",
+        es: "Ver todas las integraciones",
+        ko: "모든 연동 보기",
       },
       secondaryHref: {
         it: "/it/integrations",
         en: "/en/integrations",
+        de: "/de/integrations",
+        ja: "/ja/integrations",
+        fr: "/fr/integrations",
+        es: "/es/integrations",
+        ko: "/ko/integrations",
       },
     },
   ],
   faq: [
     {
-      q: { it: "FitMesh Sync sostituisce Health Sync, FitnessSyncer o Gadgetbridge?", en: "Does FitMesh Sync replace Health Sync, FitnessSyncer or Gadgetbridge?" },
+      q: {
+        it: "FitMesh Sync sostituisce Health Sync, FitnessSyncer o Gadgetbridge?",
+        en: "Does FitMesh Sync replace Health Sync, FitnessSyncer or Gadgetbridge?",
+        de: "Ersetzt FitMesh Sync Health Sync, FitnessSyncer oder Gadgetbridge?",
+        ja: "FitMesh SyncはHealth Sync、FitnessSyncer、Gadgetbridgeの代わりになりますか？",
+        fr: "FitMesh Sync remplace-t-il Health Sync, FitnessSyncer ou Gadgetbridge ?",
+        es: "¿FitMesh Sync sustituye a Health Sync, FitnessSyncer o Gadgetbridge?",
+        ko: "FitMesh Sync가 Health Sync, FitnessSyncer, Gadgetbridge를 대체하나요?",
+      },
       a: {
         it: "Non necessariamente. Se ti serve solo un bridge puro tra due ecosistemi, Health Sync resta più mirato. Se vuoi zero cloud assoluto, Gadgetbridge resta la scelta più coerente. FitMesh Sync copre chi vuole vedere i propri dati nell'app. La dashboard web personale non è ancora disponibile.",
         en: "Not necessarily. If all you need is a pure bridge between two ecosystems, Health Sync remains more targeted. If you want absolute zero cloud, Gadgetbridge remains the more consistent choice. FitMesh Sync serves people who want to see their data in the app. The personal web dashboard is not yet available.",
+        de: "Nicht unbedingt. Für eine reine Bridge zwischen zwei Ökosystemen ist Health Sync direkter. Für absolutes Null Cloud bleibt Gadgetbridge konsequenter. FitMesh Sync richtet sich an alle, die ihre Daten in der App sehen möchten. Das persönliche Web-Dashboard ist noch nicht verfügbar.",
+        ja: "必ずしもそうではありません。2アプリ間の純粋な橋渡しならHealth Sync、完全なゼロクラウドならGadgetbridgeが向いています。FitMesh Syncはアプリ内でデータを見たい方向けです。個人用Webダッシュボードはまだ未提供です。",
+        fr: "Pas nécessairement. Pour un simple pont entre deux écosystèmes, Health Sync reste plus ciblé. Pour zéro cloud absolu, Gadgetbridge reste plus cohérent. FitMesh Sync s'adresse à ceux qui veulent consulter leurs données dans l'app. Le tableau de bord web personnel n'est pas encore disponible.",
+        es: "No necesariamente. Si solo necesitas un bridge entre dos ecosistemas, Health Sync es más directo. Si quieres cero nube absoluto, Gadgetbridge es más coherente. FitMesh Sync sirve a quienes quieren ver sus datos en la app. El panel web personal aún no está disponible.",
+        ko: "반드시 그렇지는 않습니다. 두 생태계 간 순수 브리지가 필요하면 Health Sync가, 완전한 제로 클라우드가 필요하면 Gadgetbridge가 더 적합합니다. FitMesh Sync는 앱에서 데이터를 보고 싶은 사용자를 위한 앱이며, 개인 웹 대시보드는 아직 제공되지 않습니다.",
       },
     },
     {
-      q: { it: "Gadgetbridge è più sicuro di FitMesh Sync?", en: "Is Gadgetbridge more secure than FitMesh Sync?" },
+      q: {
+        it: "Gadgetbridge è più sicuro di FitMesh Sync?",
+        en: "Is Gadgetbridge more secure than FitMesh Sync?",
+        de: "Ist Gadgetbridge sicherer als FitMesh Sync?",
+        ja: "GadgetbridgeはFitMesh Syncより安全ですか？",
+        fr: "Gadgetbridge est-il plus sûr que FitMesh Sync ?",
+        es: "¿Gadgetbridge es más seguro que FitMesh Sync?",
+        ko: "Gadgetbridge가 FitMesh Sync보다 더 안전한가요?",
+      },
       a: {
         it: "Sul piano \"zero dati inviati online\", sì: Gadgetbridge per progetto non ha il permesso Internet, quindi non può mandare nulla in rete. È il compromesso opposto: nessuna dashboard web, nessun insight aggregato nel tempo. FitMesh Sync invece invia i dati ma li tratta senza venderli né usarli per pubblicità.",
         en: "On the 'zero data sent online' axis, yes: Gadgetbridge by design has no Internet permission, so it can't send anything over the network. It's the opposite trade-off: no web dashboard, no aggregated insight over time. FitMesh Sync does send data, but handles it without selling it or using it for ads.",
+        de: "Beim Kriterium \"keine Daten ins Internet\" eindeutig ja: Gadgetbridge fordert keine Internet-Berechtigung an. Der Gegenwert ist der Verzicht auf Web-Dashboard und übergreifende Auswertungen. FitMesh Sync verarbeitet Daten hingegen ohne Verkauf oder Werbung.",
+        ja: "「オンラインに一切送らない」という軸でははい、その通りです。Gadgetbridgeはインターネット権限を持ちません。その代わりWebダッシュボードや統合分析はありません。FitMesh Syncはデータを処理しますが、販売や広告利用は行いません。",
+        fr: "Sur le critère « zéro donnée envoyée en ligne », oui : Gadgetbridge n'a pas la permission Internet par conception. En contrepartie, il n'offre ni tableau de bord web ni analyses agrégées. FitMesh Sync traite les données sans les vendre ni les utiliser pour la publicité.",
+        es: "En el criterio de cero datos enviados online, sí: Gadgetbridge no pide permiso de Internet por diseño. La contrapartida es que no tiene panel web ni análisis agregados. FitMesh Sync procesa datos sin venderlos ni usarlos para anuncios.",
+        ko: "온라인으로 데이터를 전혀 보내지 않는다는 기준에서는 맞습니다. Gadgetbridge는 인터넷 권한을 요구하지 않습니다. 대신 웹 대시보드나 통합 분석이 없습니다. FitMesh Sync는 데이터를 처리하지만 판매하거나 광고에 사용하지 않습니다.",
       },
     },
     {
-      q: { it: "FitnessSyncer è conforme al GDPR?", en: "Is FitnessSyncer GDPR compliant?" },
+      q: {
+        it: "FitnessSyncer è conforme al GDPR?",
+        en: "Is FitnessSyncer GDPR compliant?",
+        de: "Ist FitnessSyncer DSGVO-konform?",
+        ja: "FitnessSyncerはGDPRに準拠していますか？",
+        fr: "FitnessSyncer est-il conforme au RGPD ?",
+        es: "¿FitnessSyncer cumple el RGPD?",
+        ko: "FitnessSyncer는 GDPR을 준수하나요?",
+      },
       a: {
         it: "La loro privacy policy dichiara di aderire ai framework EU-U.S. Data Privacy Framework, UK Extension e Swiss-U.S. DPF, ma non abbiamo trovato una dichiarazione esplicita di conformità GDPR nel testo della loro policy. I dati sono conservati su server negli Stati Uniti.",
         en: "Their privacy policy states participation in the EU-U.S. Data Privacy Framework, its UK Extension, and the Swiss-U.S. DPF, but we found no explicit GDPR-compliance statement in their policy text. Data is stored on servers in the United States.",
+        de: "Die Datenschutzrichtlinie nennt die Teilnahme am EU-U.S. Data Privacy Framework sowie den Erweiterungen für Großbritannien und die Schweiz, enthält aber keine ausdrückliche DSGVO-Erklärung. Die Daten liegen auf Servern in den USA.",
+        ja: "プライバシーポリシーではEU-U.S. Data Privacy Framework（英国・スイス拡張を含む）への参加が記載されていますが、本文中に明示的なGDPR準拠宣言は見当たりませんでした。データは米国サーバーに保存されます。",
+        fr: "Sa politique de confidentialité mentionne la participation au EU-U.S. Data Privacy Framework (et extensions britannique et suisse), mais sans déclaration explicite de conformité RGPD dans le texte. Les données sont stockées aux États-Unis.",
+        es: "Su política de privacidad declara participar en el EU-U.S. Data Privacy Framework (y sus extensiones de Reino Unido y Suiza), pero no encontramos una declaración explícita de cumplimiento del RGPD en el texto. Los datos se alojan en Estados Unidos.",
+        ko: "개인정보 처리방침에 EU-U.S. Data Privacy Framework(영국·스위스 확장 포함) 참여는 명시되어 있으나 본문에서 명시적인 GDPR 준수 선언은 확인되지 않았습니다. 데이터는 미국 서버에 저장됩니다.",
       },
     },
     {
-      q: { it: "Quale delle quattro ha una dashboard web?", en: "Which of the four has a web dashboard?" },
+      q: {
+        it: "Quale delle quattro ha una dashboard web?",
+        en: "Which of the four has a web dashboard?",
+        de: "Welche der vier Apps hat ein Web-Dashboard?",
+        ja: "4つのうちWebダッシュボードがあるのはどれですか？",
+        fr: "Laquelle des quatre dispose d'un tableau de bord web ?",
+        es: "¿Cuál de las cuatro tiene panel web?",
+        ko: "네 앱 중 웹 대시보드가 있는 앱은 무엇인가요?",
+      },
       a: {
         it: "FitnessSyncer ha una dashboard web multi-fonte. FitMesh Sync mostra i dati nell'app. La dashboard web personale non è ancora disponibile. Health Sync elabora tutto localmente sul telefono senza dashboard propria. Gadgetbridge mostra grafici solo nell'app, senza dashboard web ufficiale.",
         en: "FitnessSyncer has a multi-source web dashboard. FitMesh Sync shows data in the app. The personal web dashboard is not yet available. Health Sync processes everything locally on the phone with no dashboard of its own. Gadgetbridge shows charts only in the app, with no official web dashboard.",
+        de: "FitnessSyncer bietet ein Multi-Quellen-Web-Dashboard. FitMesh Sync zeigt Daten in der App; das persönliche Web-Dashboard ist noch nicht verfügbar. Health Sync arbeitet lokal ohne eigenes Dashboard. Gadgetbridge zeigt Diagramme nur in der App.",
+        ja: "複数ソース対応のWebダッシュボードを持つのはFitnessSyncerです。FitMesh Syncはアプリ内表示のみで、個人用Web版はまだ未提供です。Health Syncは独自ダッシュボードなし、Gadgetbridgeはアプリ内グラフのみです。",
+        fr: "FitnessSyncer dispose d'un tableau de bord web multi-sources. FitMesh Sync affiche les données dans l'app ; le tableau de bord web personnel n'est pas encore disponible. Health Sync n'a pas de tableau de bord propre et Gadgetbridge affiche uniquement des graphiques in-app.",
+        es: "FitnessSyncer tiene un panel web multifuente. FitMesh Sync muestra los datos en la app; el panel web personal aún no está disponible. Health Sync no tiene panel propio y Gadgetbridge muestra solo gráficos en la app.",
+        ko: "멀티 소스 웹 대시보드를 제공하는 앱은 FitnessSyncer입니다. FitMesh Sync는 앱 내에서만 보여주며 개인 웹 대시보드는 아직 미제공입니다. Health Sync는 자체 대시보드가 없고 Gadgetbridge는 앱 내 차트만 제공합니다.",
       },
     },
     {
-      q: { it: "Quale costa meno?", en: "Which one costs the least?" },
+      q: {
+        it: "Quale costa meno?",
+        en: "Which one costs the least?",
+        de: "Welche ist am günstigsten?",
+        ja: "最も費用が安いのはどれですか？",
+        fr: "Laquelle coûte le moins cher ?",
+        es: "¿Cuál cuesta menos?",
+        ko: "가장 저렴한 앱은 무엇인가요?",
+      },
       a: {
         it: "Gadgetbridge è gratuito (sostenuto da donazioni). Health Sync ha un acquisto una tantum economico (3,99 $ confermato su iOS). FitnessSyncer ha un piano gratuito limitato e un piano a pagamento più completo. FitMesh Sync non ha un piano gratuito permanente: offre una prova completa di 14 giorni, poi un abbonamento leggero o lo sblocco a vita, con il Pro gratis a vita per i primi 1000 iscritti founder (entro il 31 luglio 2026).",
         en: "Gadgetbridge is free (donation-supported). Health Sync has a cheap one-time purchase ($3.99 confirmed on iOS). FitnessSyncer has a limited free tier and a fuller paid tier. FitMesh Sync has no permanent free plan: it offers a full 14-day trial, then a light subscription or a lifetime unlock, with free-for-life Pro for the first 1,000 founder sign-ups (by July 31, 2026).",
+        de: "Gadgetbridge ist kostenlos (Spenden). Health Sync bietet einen günstigen Einmalkauf ($3.99 bestätigt auf iOS). FitnessSyncer hat einen begrenzten Gratistarif und einen bezahlten Pro-Tarif. FitMesh Sync bietet 14 Tage Testphase und danach einen Einmalkauf oder auf Android ein 6-Monats-Abo (genauer Preis im Store).",
+        ja: "Gadgetbridgeは無料（寄付制）です。Health Syncは手頃な買い切り（iOSで$3.99確認済）があります。FitnessSyncerは制限付き無料枠と有料Proがあります。FitMesh Syncは14日間の試用後、買い切りまたはAndroidの6か月プランを選べます（正確な金額はストア表示）。",
+        fr: "Gadgetbridge est gratuit (dons). Health Sync propose un achat unique abordable (3,99 $ confirmé sur iOS). FitnessSyncer dispose d'une formule gratuite limitée et d'un plan Pro payant. FitMesh Sync propose 14 jours d'essai puis un achat unique à vie ou un abonnement de 6 mois sur Android (prix exact dans le store).",
+        es: "Gadgetbridge es gratuito (donaciones). Health Sync ofrece una compra única económica (3,99 $ confirmado en iOS). FitnessSyncer tiene plan gratuito limitado y plan Pro de pago. FitMesh Sync ofrece 14 días de prueba y luego compra única de por vida o suscripción de 6 meses en Android (precio exacto en la tienda).",
+        ko: "Gadgetbridge는 무료(기부제)입니다. Health Sync는 저렴한 1회 구매(iOS $3.99 확인)를 제공합니다. FitnessSyncer는 제한적 무료 플랜과 유료 Pro를 제공합니다. FitMesh Sync는 14일 체험 후 평생 구매 또는 Android 6개월 구독을 선택할 수 있습니다(정확한 가격은 스토어 표시).",
       },
     },
     {
-      q: { it: "Il codice di FitMesh Sync è open source come Gadgetbridge?", en: "Is FitMesh Sync's code open source like Gadgetbridge's?" },
+      q: {
+        it: "Il codice di FitMesh Sync è open source come Gadgetbridge?",
+        en: "Is FitMesh Sync's code open source like Gadgetbridge's?",
+        de: "Ist FitMesh Sync wie Gadgetbridge Open Source?",
+        ja: "FitMesh SyncはGadgetbridgeのようなオープンソースですか？",
+        fr: "Le code de FitMesh Sync est-il open source comme Gadgetbridge ?",
+        es: "¿El código de FitMesh Sync es abierto como el de Gadgetbridge?",
+        ko: "FitMesh Sync도 Gadgetbridge처럼 오픈소스인가요?",
+      },
       a: {
         it: "No. FitMesh Sync è un prodotto commerciale a codice chiuso, come Health Sync e FitnessSyncer. Gadgetbridge è l'unico dei quattro rilasciato in open source (licenza AGPLv3), ed è un vantaggio reale per chi valuta questo criterio in modo prioritario.",
         en: "No. FitMesh Sync is a closed-source commercial product, like Health Sync and FitnessSyncer. Gadgetbridge is the only one of the four released as open source (AGPLv3 license), which is a genuine advantage for anyone who weighs this criterion heavily.",
+        de: "Nein. FitMesh Sync ist wie Health Sync und FitnessSyncer ein kommerzielles Produkt mit geschlossenem Quellcode. Gadgetbridge ist als einziges der vier Open Source (AGPLv3), ein echter Vorteil für Nutzer mit diesem Schwerpunkt.",
+        ja: "いいえ。FitMesh SyncはHealth SyncやFitnessSyncerと同様にクローズドソースの商用製品です。4つの中でオープンソース（AGPLv3）はGadgetbridgeだけです。",
+        fr: "Non. FitMesh Sync est un produit commercial à code fermé, comme Health Sync et FitnessSyncer. Gadgetbridge est le seul des quatre publié en open source (licence AGPLv3).",
+        es: "No. FitMesh Sync es un producto comercial de código cerrado, como Health Sync y FitnessSyncer. Gadgetbridge es el único de los cuatro publicado como código abierto (licencia AGPLv3).",
+        ko: "아니요. FitMesh Sync는 Health Sync, FitnessSyncer와 마찬가지로 비공개 소스 상용 제품입니다. 네 앱 중 오픈소스(AGPLv3)는 Gadgetbridge뿐입니다.",
       },
     },
   ],

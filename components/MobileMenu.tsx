@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CTA_IDS, CTA_PLACEMENTS } from "@/lib/analytics/cta";
+import { PRICING_NAV_LABEL, resolvePricingLocale } from "@/lib/content/pricing-page-copy";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { resolveLabsLocale } from "@/lib/labs/locale-redirect";
 
@@ -121,6 +122,13 @@ export default function MobileMenu({
             onClick={() => setOpen(false)}
           >
             {integrationsLabel}
+          </Link>
+          <Link
+            href={`/${resolvePricingLocale(locale)}/pricing`}
+            className="px-3 py-3 rounded-xl text-text-secondary hover:text-text-primary hover:bg-white/5 transition-colors"
+            onClick={() => setOpen(false)}
+          >
+            {PRICING_NAV_LABEL[locale]}
           </Link>
           <Link
             href={`/${locale}/roadmap`}

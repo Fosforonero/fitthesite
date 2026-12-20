@@ -20,6 +20,7 @@ import {
   FITNESS_DATA_SYNC_COMPLETE_LOCALES,
 } from "@/lib/content/static-page-locales";
 import { LABS_LOCALES, liveLabsTools, localizedLabsSlug } from "@/lib/labs/registry";
+import { isPricingLocale } from "@/lib/content/pricing-page-copy";
 import { SITE_URL as BASE } from "@/lib/product-facts";
 
 /**
@@ -91,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/support" },
     { path: "/support/health-connect", indexableLocales: (lc) => lc === "it" || lc === "en" },
     { path: "/support/primo-sync", indexableLocales: (lc) => lc === "it" || lc === "en" },
-    { path: "/pricing", indexableLocales: (lc) => lc === "it" || lc === "en" },
+    { path: "/pricing", indexableLocales: (lc) => isPricingLocale(lc) },
     { path: "/privacy" },
     { path: "/terms" },
     { path: "/cookies" },

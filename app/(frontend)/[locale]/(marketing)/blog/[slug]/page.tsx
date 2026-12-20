@@ -9,6 +9,8 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { BlogRenderer, renderMarkdownInline, isEnglishFallbackHref } from "@/components/blog/BlogRenderer";
 import { BlogSources } from "@/components/blog/BlogSources";
 import { ArticleMeta } from "@/components/blog/ArticleMeta";
+import ProTrialFunnelBanner from "@/components/ProTrialFunnelBanner";
+import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
 import { coverSrc, coverAlt, coverCaption, COVER_W, COVER_H } from "@/lib/blog/covers";
 import { locales, type Locale, ogLocale } from "@/lib/i18n";
 import { blogSeoTitle, categoryLabel, tl, tll } from "@/lib/blog/types";
@@ -905,6 +907,16 @@ export default async function BlogArticle({
           </div>
         </section>
 
+        )}
+
+        {/* FUNNEL PRO TRIAL: mostrato solo se il post non ha già un blocco fitmesh-editorial-cta */}
+        {!post.body.some((s) => s.type === "fitmesh-editorial-cta") && (
+          <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-8">
+            <ProTrialFunnelBanner
+              locale={lc}
+              ctaLocation={CTA_PLACEMENTS.blogBottomTrial}
+            />
+          </section>
         )}
 
         {/* RELATED */}
