@@ -326,6 +326,7 @@ export const post: BlogPost = {
     // non isolato a queste due lingue.
     pl: "Health Connect nie synchronizuje: 7 rozwiązań",
     ja: "Health Connectが同期しない：Android向け対処法",
+    ko: "Health Connect 동기화 안됨: 7가지 해결책",
   },
   body: [
     {

@@ -201,6 +201,14 @@ export const post: BlogPost = {
     // SPRINT PRE-FERIE addendum Bing (2026-08-06): title DE renderizzato
     // sopra 70 caratteri (Bing FailingUrls CSV, verificato live).
     de: "Fitbit-Daten zu Google Health exportieren",
+    es: "Exportar datos Fitbit con Google Takeout (2026)",
+    fr: "Exporter les données Fitbit via Takeout (2026)",
+    pt: "Exportar dados Fitbit com Google Takeout (2026)",
+    pl: "Eksport danych Fitbit przez Google Takeout (2026)",
+    tr: "Google Takeout ile Fitbit veri dışa aktarma",
+    nl: "Fitbit-data exporteren via Google Takeout (2026)",
+    ja: "Fitbitデータをエクスポートする方法（2026）",
+    ko: "Google Takeout으로 Fitbit 데이터 내보내기",
   },
   body: [
     {

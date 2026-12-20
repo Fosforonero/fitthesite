@@ -413,7 +413,7 @@ export const config = {
     //    opensearch.xml esistono in questo repo — non aggiunti. feed.xml
     //    esiste solo come /[locale]/blog/feed.xml, gia' escluso dal
     //    prefisso locale sopra, nessuna nuova entry necessaria per quello.
-    '/((?!_next/static|_next/image|favicon\\.ico|logo-.*|sitemap\\.xml|robots\\.txt|llms\\.txt|(?:it|en|es|de|pt|fr|pl|tr|nl|ja|ko|sv|da|no|fi)(?:/|$)|api(?:/|$)|cms(?:/|$)|oauth(?:/|$)|mockups(?:/|$)|delete-account(?:/|$)|self-host(?:/|$)|\\.well-known|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!_next/static|_next/image|favicon\\.ico|logo-.*|sitemap\\.xml|sitemap-index\\.xml|sitemaps(?:/|$)|robots\\.txt|llms\\.txt|llms-full\\.txt|(?:it|en|es|de|pt|fr|pl|tr|nl|ja|ko|sv|da|no|fi)(?:/|$)|api(?:/|$)|cms(?:/|$)|oauth(?:/|$)|mockups(?:/|$)|delete-account(?:/|$)|self-host(?:/|$)|\\.well-known|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
 
     // 3. Route protette (refresh sessione + verifica utente Supabase):
     //    /[locale]/app/* e /[locale]/admin/*. Un solo gruppo catturante

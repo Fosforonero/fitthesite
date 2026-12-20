@@ -123,11 +123,23 @@ const nextConfig = {
         source: '/.well-known/apple-app-site-association',
         destination: '/api/apple-app-site-association',
       },
-      // /llms.txt generato da lib/product-facts.ts (route handler, force-static)
-      // invece del file statico obsoleto che viveva in public/.
+      // /llms.txt e /llms-full.txt generati da lib/product-facts.ts (force-static).
       {
         source: '/llms.txt',
         destination: '/api/llms-txt',
+      },
+      {
+        source: '/llms-full.txt',
+        destination: '/api/llms-full-txt',
+      },
+      // Sitemap Index leggero + sitemap tematiche per evitare problemi di fetch su un singolo XML da 1,8 MB.
+      {
+        source: '/sitemap-index.xml',
+        destination: '/api/sitemap-index',
+      },
+      {
+        source: '/sitemaps/:section.xml',
+        destination: '/api/sitemaps/:section',
       },
     ];
   },

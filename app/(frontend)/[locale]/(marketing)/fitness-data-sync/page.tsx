@@ -554,9 +554,33 @@ export default async function FitnessDataSyncPage({
 
   const allRows = [...DETAILED_COMPATIBILITY, ...OTHER_PROVIDERS_COMPATIBILITY];
 
+  const datasetLd = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "@id": `${SITE_URL}${path}#dataset`,
+    name: tl(H1, lc),
+    description: tl(META_DESCRIPTION, lc),
+    url: `${SITE_URL}${path}`,
+    inLanguage: schemaLanguage(lc),
+    isAccessibleForFree: true,
+    creator: organizationCompactRef(),
+    keywords: [
+      "Health Connect",
+      "Apple HealthKit",
+      "wearable compatibility matrix",
+      "fitness data sync",
+    ],
+    variableMeasured: [
+      "Platform support (Android, iOS)",
+      "Sync mechanism and direction (read, write, bridge)",
+      "Verification status and last-verified date",
+    ],
+  };
+
   return (
     <>
       <JsonLd data={webPageLd} />
+      <JsonLd data={datasetLd} />
       <JsonLd data={faqLd} />
       <Breadcrumbs items={[{ name: tl(BREADCRUMB_LABEL, lc), path }]} locale={lc} />
 

@@ -247,6 +247,16 @@ export const CAPABILITY_STATUS: Record<
     note:
       "Non promuovere a live_verified/live_limited perche' una flag (per esempio FITMESH_WEB_DASHBOARD) e' accesa o perche' esiste il prototipo. Servono TUTTE E TRE le condizioni: (1) gate tecnico reale lato server, importato dal codice di rilascio e non riletto da process.env; (2) rilascio approvato da Matteo, con data e riferimento; (3) verifica in produzione con almeno un utente Pro idoneo e accesso verificato lato server, con evidenza conservata fuori dal repository pubblico (qui solo data, numero e impronta). I test di annuncio si aggiungono quando il gate tecnico confluisce nel ramo di rilascio. Nessuna data di rilascio: non aggiungerne una finche' non e' annunciata da Matteo.",
   },
+  personalCloud: {
+    status: "in_development",
+    note:
+      "Cloud personale cifrato (copie cifrate sui dispositivi e, per le categorie ammesse, nello spazio scelto dall'utente; primo connettore in prova: Google Drive con ambito drive.file). iCloud Drive per file salute FitMesh resta da chiarire prima di offrirlo. Backup gestito riservato a Pro pagante, Lifetime o Founder. Nessuna data di rilascio.",
+  },
+  transfers: {
+    status: "in_development",
+    note:
+      "Funzione Trasferimenti (separata da backup e Cloud personale). Regola prevista al lancio: 14 giorni di prova, poi Pro attivo; Strava escluso dal ponte a pagamento. Non promuovere a live_verified prima del rilascio pubblico e del collaudo su dispositivo fisico.",
+  },
 };
 
 // ── Programma Founder ───────────────────────────────────────────────────────
@@ -366,13 +376,13 @@ export const APP_FEATURE_LIST_ANDROID: Record<Locale, string[]> = {
     "Sincronizza Galaxy Watch, Wear OS e wearable Health Connect",
     "Dashboard premium per passi, battito, sonno, calorie",
     "Privacy-first: zero tracker pubblicitari",
-    "Offline-first: i dati restano in coda e si inviano alla prossima apertura dell'app",
+    "Offline-first: puoi consultare sul telefono i dati già letti anche senza rete",
   ],
   en: [
     "Sync Galaxy Watch, Wear OS, and Health Connect wearables",
     "Premium dashboard for steps, heart rate, sleep, calories",
     "Privacy-first: no ad trackers",
-    "Offline-first: data queues up and syncs the next time you open the app",
+    "Offline-first: already-read data stays available to browse on your phone without a connection",
   ],
   es: [
     "Sincroniza Galaxy Watch, Wear OS y wearables compatibles con Health Connect",

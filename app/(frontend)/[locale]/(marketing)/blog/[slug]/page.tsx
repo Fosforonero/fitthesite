@@ -26,6 +26,7 @@ import { AUTHOR, authorBio, authorCompactNode } from "@/lib/seo/entities";
 import { organizationCompactRef } from "@/components/seo/OrganizationJsonLd";
 import { schemaLanguage } from "@/lib/seo/schema-language";
 import { markdownToPlainText } from "@/lib/seo/plain-text";
+import { brandEntityNodes } from "@/lib/seo/brand-entities";
 
 const englishFallbackNotice: Record<Exclude<Locale, "it" | "en">, string> = {
   es: "Este artículo aún no está disponible en español. Se muestra en inglés.",
@@ -568,6 +569,9 @@ export default async function BlogArticle({
     ].join(", "),
     articleSection: categoryLabel(post.category, lc),
     ...(post.sources?.length ? { citation: post.sources } : {}),
+    ...(brandEntityNodes(post.brandsMentioned).length > 0
+      ? { mentions: brandEntityNodes(post.brandsMentioned) }
+      : {}),
   };
 
   const faqLd =
