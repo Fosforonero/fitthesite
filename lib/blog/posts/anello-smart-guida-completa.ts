@@ -69,6 +69,10 @@ export const post: BlogPost = {
       ko: "스마트 링이 실제로 무엇인지, 수집하는 데이터, 올바른 모델을 선택하는 방법, 그리고 데이터가 스마트워치와 단일 대시보드에서 합쳐질 때 가장 빛나는 이유.",
     },
   },
+  seoTitle: {
+    it: "Anello smart 2026: cos'è e come sceglierlo",
+    en: "Smart Ring Guide 2026: Sensors & How to Choose",
+  },
   metaDescription: {
     it: "Anello smart: cosa misura (sonno, HRV, frequenza cardiaca), come sceglierlo e come usarlo con lo smartwatch. La guida completa 2026 con FitMesh Sync.",
     en: "Smart ring: what it measures (sleep, HRV, heart rate), how to choose one, and how to use it alongside a smartwatch. The complete 2026 guide with FitMesh Sync.",

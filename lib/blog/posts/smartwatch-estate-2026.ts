@@ -178,6 +178,10 @@ export const post: BlogPost = {
       "smartwatch sumergible verano",
     ],
   },
+  seoTitle: {
+    it: "Smartwatch in estate 2026: acqua e caldo",
+    en: "Smartwatch in Summer 2026: Water & Heat",
+  },
   metaDescription: {
     it: "Smartwatch in estate 2026: resistenza all'acqua, autonomia sotto il sole, e come non perdere i tuoi dati salute in vacanza. Guida pratica con consigli reali.",
     en: "Smartwatch in summer 2026: water resistance, battery in heat, and how to keep your health data safe on vacation. Practical guide with real-world advice.",

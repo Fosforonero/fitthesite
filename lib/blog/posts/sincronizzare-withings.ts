@@ -11,6 +11,8 @@ export const post: BlogPost = {
   // invariati, solo <title>/og:title/twitter:title/BlogPosting.headline.
   seoTitle: {
     es: "Sincronizar datos de Withings en la app FitMesh",
+    it: "Sincronizzare Withings con FitMesh Sync",
+    en: "Sync Withings Data with FitMesh Sync",
   },
   tldr: {
     it: [

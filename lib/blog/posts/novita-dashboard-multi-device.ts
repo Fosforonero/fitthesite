@@ -99,6 +99,10 @@ export const post: BlogPost = {
       "pasos contados una sola vez",
     ],
   },
+  seoTitle: {
+    it: "Dashboard multi-dispositivo senza doppioni",
+    en: "Multi-Device Dashboard Without Duplicates",
+  },
   metaDescription: {
     it: "FitMesh Sync lancia la dashboard multi dispositivo: orologi e anello in un'unica vista, senza doppioni. Ogni metrica viene tenuta una volta sola, con la fonte migliore disponibile.",
     en: "FitMesh Sync launches the multi device dashboard: watches and ring in one view, no duplicates. Each metric is kept once, with the best source available.",

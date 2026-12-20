@@ -222,6 +222,7 @@ export const post: BlogPost = {
   // P0.8: <title> renderizzato it superava 60 caratteri (78). H1 invariato.
   seoTitle: {
     it: "Fitbit non si sincronizza su Android: la causa",
+    en: "Fitbit Not Syncing on Android: Real Fixes",
   },
   body: [
     {

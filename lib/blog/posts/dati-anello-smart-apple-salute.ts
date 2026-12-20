@@ -181,6 +181,10 @@ export const post: BlogPost = {
       "puente fitmesh apple salud",
     ],
   },
+  seoTitle: {
+    it: "Dati anello smart su Apple Salute: guida",
+    en: "Smart Ring Data in Apple Health: How It Works",
+  },
   metaDescription: {
     it: "Come FitMesh Sync porta i dati del tuo anello smart o smartwatch Android dentro Apple Salute: bridge opt-in, zero duplicati, sonno con fasi. Guida completa.",
     en: "How FitMesh Sync brings your smart ring or Android smartwatch data into Apple Health: opt-in bridge, zero duplicates, sleep with stages. Complete guide.",

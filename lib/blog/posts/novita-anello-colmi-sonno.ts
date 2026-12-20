@@ -99,6 +99,10 @@ export const post: BlogPost = {
       "insignia pro gratis fitmesh",
     ],
   },
+  seoTitle: {
+    it: "Anello Colmi in FitMesh: sonno e batteria",
+    en: "Colmi Ring in FitMesh: Sleep & Battery",
+  },
   metaDescription: {
     it: "FitMesh Sync ora legge l'anello Colmi via Bluetooth: sonno con fasi, batteria sempre visibile, funzione Trova anello. E 7 giorni di dati sbloccano 6 mesi di Pro gratis.",
     en: "FitMesh Sync now reads the Colmi ring via Bluetooth: sleep with stages, battery always visible, Find ring feature. And 7 days of data unlock 6 months of Pro free.",

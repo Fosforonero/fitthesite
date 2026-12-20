@@ -95,6 +95,8 @@ export const CTA_PLACEMENTS = {
   lpHero: "lp_hero",
   lpFinalCta: "lp_final_cta",
   blogBottomTrial: "blog_bottom_trial",
+  // Lotto 3 (Fase 2): funnel store + pricing sui calcolatori FitMesh Labs.
+  labsToolCta: "labs_tool_cta",
 } as const;
 
 export type CtaPlacement = (typeof CTA_PLACEMENTS)[keyof typeof CTA_PLACEMENTS];

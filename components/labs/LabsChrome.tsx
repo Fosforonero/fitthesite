@@ -1,4 +1,8 @@
 import Link from "next/link";
+import StoreButtonsRow from "@/components/StoreButtonsRow";
+import type { CtaPlacement } from "@/lib/analytics/cta";
+import { resolvePricingLocale } from "@/lib/content/pricing-page-copy";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * Blocchi presentazionali condivisi fra le pagine `/labs` e `/labs/[tool]`.
@@ -194,6 +198,8 @@ export function LabsCta({
   ctaHref,
   ctaId,
   ctaPlacement,
+  locale,
+  storeCtaLocation,
 }: {
   heading: string;
   body: string;
@@ -202,6 +208,9 @@ export function LabsCta({
   /** P1.4B, opzionali: renderizzati come `data-cta-id`/`data-cta-placement` — vedi `OutboundTracker` (`cta_view`/`cta_click`). Assenti = nessun tracking aggiuntivo. */
   ctaId?: string;
   ctaPlacement?: string;
+  /** Opzionale: se valorizzato insieme a storeCtaLocation, mostra badge store e link prezzi/prova 14gg. */
+  locale?: Locale;
+  storeCtaLocation?: CtaPlacement;
 }) {
   return (
     <section
@@ -222,6 +231,25 @@ export function LabsCta({
         >
           {ctaLabel}
         </Link>
+        {locale && storeCtaLocation && (
+          <>
+            <StoreButtonsRow
+              locale={locale}
+              ctaLocation={storeCtaLocation}
+              className="justify-center mt-5"
+            />
+            <div className="mt-3">
+              <Link
+                href={`/${resolvePricingLocale(locale)}/pricing`}
+                className="text-xs text-brand-aqua hover:underline underline-offset-4"
+              >
+                {locale === "it"
+                  ? "14 giorni di prova Pro · Vedi prezzi →"
+                  : "14-day Pro trial · See pricing →"}
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

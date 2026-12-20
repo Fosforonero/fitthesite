@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HEART_RATE_ZONES_TOOL_CONTENT, METHODOLOGY_VERSION, LAST_REVIEWED } from "@/lib/labs/heart-rate-zones/content";
 import { lt, ltl, localizedLabsSlug, type LiveLabsTool } from "@/lib/labs/registry";
+import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
 import { LabsToolJsonLd } from "@/components/seo/LabsJsonLd";
 import {
   LabsBreadcrumbNav,
@@ -238,6 +239,8 @@ export function HeartRateZonesToolPageBody({
         ctaHref={`/${lc}/fitness-data-sync`}
         ctaId="labs-heart-rate-zones-sync-cta"
         ctaPlacement="labs_tool_footer"
+        locale={lc}
+        storeCtaLocation={CTA_PLACEMENTS.labsToolCta}
       />
 
       <LabsRelatedTools

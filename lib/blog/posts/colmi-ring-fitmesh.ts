@@ -205,6 +205,10 @@ export const post: BlogPost = {
       "anillo inteligente sin app complementaria",
     ],
   },
+  seoTitle: {
+    it: "Colmi R02: guida sync e dashboard FitMesh",
+    en: "Colmi R02: Smart Ring Sync & FitMesh Guide",
+  },
   metaDescription: {
     it: "Colmi R02 e R03 con FitMesh Sync: connessione Bluetooth diretta, niente app companion, dati integrati con il tuo smartwatch in un'unica dashboard. Batteria colorata, stress 0-100, notifiche di ricarica.",
     en: "Colmi R02 and R03 with FitMesh Sync: direct BLE, no companion app, data merged with your smartwatch on one dashboard. Color battery indicator, 0-100 stress score, charge notifications.",

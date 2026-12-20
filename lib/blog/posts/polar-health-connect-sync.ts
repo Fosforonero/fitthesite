@@ -11,6 +11,8 @@ export const post: BlogPost = {
   // invariati, solo <title>/og:title/twitter:title/BlogPosting.headline.
   seoTitle: {
     de: "Polar mit Health Connect synchronisieren",
+    it: "Polar e Health Connect su Android (2026)",
+    en: "Polar & Health Connect Sync on Android (2026)",
   },
   hero: {
     kicker: {

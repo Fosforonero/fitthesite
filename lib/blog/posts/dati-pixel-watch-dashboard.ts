@@ -247,6 +247,8 @@ export const post: BlogPost = {
   // P0.8: <title> renderizzato pl superava 60 caratteri (83). H1 invariato.
   seoTitle: {
     pl: "Dane Pixel Watch i Health Connect: jak działa",
+    it: "Pixel Watch e Health Connect con FitMesh",
+    en: "Pixel Watch & Health Connect with FitMesh",
   },
   // SPRINT PM COVER-08 Lotto 2 (07/10/2026): alt reale della nuova cover
   // smartwatch-phone-woodland-walk-20261005.webp in tutte le 11 locale indicizzabili.
