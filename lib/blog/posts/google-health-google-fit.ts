@@ -71,7 +71,17 @@ export const post: BlogPost = {
   // Descrive differenze e transizione annunciata senza promettere una migrazione già eseguibile.
   // H1, slug e meta description invariati.
   seoTitle: {
+    it: "Google Fit vs Google Health: differenze (2026)",
     en: "Google Fit vs Google Health: Differences (2026)",
+    es: "Google Fit vs Google Health: diferencias (2026)",
+    de: "Google Fit vs Google Health: Unterschiede (2026)",
+    pt: "Google Fit vs Google Health: diferenças (2026)",
+    fr: "Google Fit vs Google Health : différences (2026)",
+    pl: "Google Fit vs Google Health: różnice (2026)",
+    tr: "Google Fit ve Google Health: farklar (2026)",
+    nl: "Google Fit vs Google Health: verschillen (2026)",
+    ja: "Google Fit と Google Health の違い（2026）",
+    ko: "Google Fit vs Google Health 차이점 (2026)",
   },
     metaDescription: {
       it: "Google Fit sta per essere sostituito da Google Health. Cosa migra e cosa no, e come vedere insieme anche i wearable che Google Health non copre direttamente.",

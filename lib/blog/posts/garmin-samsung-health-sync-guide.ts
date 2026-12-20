@@ -33,6 +33,13 @@ export const post: BlogPost = {
     nl: "Garmin met Samsung Health synchroniseren",
     en: "Sync Garmin with Samsung Health and Health Connect",
     de: "Garmin mit Samsung Health synchronisieren",
+    es: "Sincronizar Garmin con Samsung Health (2026)",
+    fr: "Synchroniser Garmin et Samsung Health (2026)",
+    pt: "Sincronizar Garmin com Samsung Health (2026)",
+    pl: "Garmin i Samsung Health: jak zsynchronizować",
+    tr: "Garmin ve Samsung Health senkronizasyonu (2026)",
+    ja: "GarminとSamsung Healthを同期する方法",
+    ko: "가민 삼성헬스 연동 방법 (Health Connect)",
   },
   hero: {
     kicker: {

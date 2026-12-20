@@ -14,8 +14,13 @@ import {
   ROADMAP_PROVIDERS_IOS,
   ANDROID_PACKAGE,
 } from "@/lib/product-facts";
+import { PROVIDERS } from "@/lib/providers/data";
 import { liveLabsTools, localizedLabsSlug } from "@/lib/labs/registry";
-import { isFeatureAvailable, WEB_DASHBOARD_STATUS_SENTENCE } from "@/lib/feature-status";
+import {
+  isCapabilityAvailable,
+  isFeatureAvailable,
+  WEB_DASHBOARD_STATUS_SENTENCE,
+} from "@/lib/feature-status";
 import { FOUNDER_END_AT, formatFounderEndDate } from "@/lib/founder/program-window";
 import { founderSiteClosedNote } from "@/lib/founder/historical-note";
 
@@ -26,7 +31,7 @@ export function generateLlmsTxt(): string {
 
   lines.push("# FitMesh Sync", "");
   lines.push(
-    `> FitMesh Sync mirrors smartwatch and wearable health data into a premium, privacy-first personal dashboard inside the app. Supported architectures are distinguished by platform: on Android, FitMesh reads via Health Connect (Galaxy Watch via Samsung Health bridge, Pixel Watch / Wear OS, Xiaomi Smart Band) and connects to Suunto via account login (Android only: workouts and daily metrics, no GPS tracks, on user demand, no automatic background sync); on iOS (iPhone), FitMesh reads Apple Health (HealthKit) natively, with no direct Suunto connection; on both platforms, FitMesh connects directly over Bluetooth to compatible Colmi rings. Strava is available with limited access/beta (OAuth reading works for accounts already connected; new connections require external approval). Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect on Android or Apple Health on iOS where synced by their companion apps, with no direct integration. Health Connect is Android-only and never runs on iOS. No advertising or behavioral-profiling SDKs, no data sale, no data brokers. Firebase Crashlytics is used for crash/stability diagnostics and Firebase Cloud Messaging for push notifications; by default, synced health data is sent to FitMesh's managed cloud backend (Supabase).`,
+    `> FitMesh Sync mirrors smartwatch and wearable health data into a premium, privacy-first personal dashboard inside the app. Supported architectures are distinguished by platform: on Android, FitMesh reads via Health Connect (Galaxy Watch via Samsung Health bridge, Pixel Watch / Wear OS, Xiaomi Smart Band) and connects to Suunto via account login (Android only: workouts and daily metrics, no GPS tracks, on user demand, no automatic background sync); on iOS (iPhone), FitMesh reads Apple Health (HealthKit) natively, with no direct Suunto connection; on both platforms, FitMesh connects directly over Bluetooth to compatible Colmi rings. Strava is available with limited access/beta (OAuth reading works for accounts already connected; new connections require external approval). Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect on Android or Apple Health on iOS where synced by their companion apps, with no direct integration. Health Connect is Android-only and never runs on iOS. No advertising or behavioral-profiling SDKs, no data sale, no data brokers. Firebase Crashlytics is used for crash/stability diagnostics and Firebase Cloud Messaging for push notifications. In current public builds, Personal Cloud encrypted backup and the new Transfers workflow are still in development and not yet publicly available.`,
   );
   lines.push("");
   lines.push(
@@ -40,6 +45,18 @@ export function generateLlmsTxt(): string {
   lines.push(`- [Integrations](${IT("/integrations")}): all supported wearables and sync sources`);
   lines.push(`- [Fitness data sync](${IT("/fitness-data-sync")}): the four sync architectures explained (read-only mirror, opt-in write-back, manual export, cloud-to-cloud bridge), plus a per-integration compatibility matrix with read/write direction and last-verified date.`);
   lines.push(`- [Roadmap](${IT("/roadmap")}): public roadmap with shipped and upcoming features`);
+  lines.push(`- [Extended AI reference](${SITE_URL}/llms-full.txt): full platform-by-platform compatibility summary and product pillar status`);
+  lines.push("");
+
+  lines.push("## Product pillars and availability");
+  lines.push("- FitMesh Sync [LIVE]: interoperability across wearable ecosystems via Health Connect (Android), Apple Health / HealthKit (iOS), direct Colmi ring Bluetooth, and limited Suunto/Strava connections as detailed below.");
+  lines.push("- FitMesh Health [LIVE]: multi-source personal dashboard inside the Android and iOS apps (steps, heart rate, sleep, recovery context, workouts, without duplicate counting).");
+  if (!isCapabilityAvailable("personalCloud")) {
+    lines.push("- FitMesh Personal Cloud [IN DEVELOPMENT, NOT YET PUBLIC]: planned encrypted local copy and user-owned storage continuity (starting with Google Drive drive.file in testing; iCloud Drive for FitMesh health files remains under review). No release date has been announced.");
+  }
+  if (!isCapabilityAvailable("transfers")) {
+    lines.push("- Transfers [IN DEVELOPMENT, NOT YET PUBLIC]: separate feature from backup and Personal Cloud. Planned entitlement rule once shipped: 14-day trial, then active Pro; Strava is excluded from the paid bridge. No release date has been announced.");
+  }
   lines.push("");
 
   lines.push("## FitMesh Labs — free calculation tools");
@@ -203,5 +220,27 @@ export function generateLlmsTxt(): string {
     "- Not invite-only or access-gated: publicly downloadable today; \"Founder\" was a one-time launch pricing promotion (see Founder program section above), never a beta waitlist or an admission gate.",
   );
 
+  return lines.join("\n") + "\n";
+}
+
+export function generateLlmsFullTxt(): string {
+  const lines: string[] = [generateLlmsTxt().trimEnd(), ""];
+  lines.push("## Platform-by-platform integration directory");
+  for (const p of PROVIDERS) {
+    const platforms = p.platforms?.join(", ") || "unspecified";
+    lines.push(
+      `- ${p.name} (/sync/${p.slug}): status=${p.status}; platforms=${platforms}; mechanism=${p.syncMechanism ?? "unspecified"}`,
+    );
+  }
+  lines.push("");
+  lines.push("## Core guides and comparisons");
+  lines.push(`- [Health Connect troubleshooting (EN)](${SITE_URL}/en/blog/health-connect-not-syncing)`);
+  lines.push(`- [Garmin to Samsung Health guide (EN)](${SITE_URL}/en/blog/sync-garmin-samsung-health-guide)`);
+  lines.push(`- [Export Garmin data guide (EN)](${SITE_URL}/en/blog/export-garmin-data)`);
+  lines.push(`- [Google Health vs Google Fit (EN)](${SITE_URL}/en/blog/google-health-replaces-google-fit)`);
+  lines.push(`- [FitMesh Sync vs alternatives (EN)](${SITE_URL}/en/blog/fitmesh-sync-vs-alternatives)`);
+  lines.push(`- [Huawei Health and Health Connect (EN)](${SITE_URL}/en/blog/huawei-health-health-connect-sync)`);
+  lines.push(`- [Colmi Ring guide (IT)](${SITE_URL}/it/blog/colmi-ring-fitmesh) / [EN](${SITE_URL}/en/blog/colmi-ring-app-data-dashboard)`);
+  lines.push(`- [Build 194 development update (IT)](${SITE_URL}/it/blog/fitmesh-sync-build-194) / [EN](${SITE_URL}/en/blog/fitmesh-sync-build-194)`);
   return lines.join("\n") + "\n";
 }

@@ -36,6 +36,12 @@ export type FeatureKey = "familyMesh" | "webDashboard";
 /** Stati che rendono vera una frase del tipo «e' disponibile». */
 const AVAILABLE_STATUSES: ReadonlySet<string> = new Set(["live_verified", "live_limited"]);
 
+/** True solo se CAPABILITY_STATUS dichiara la capacità disponibile. Fail-closed. */
+export function isCapabilityAvailable(key: string): boolean {
+  const entry = CAPABILITY_STATUS[key];
+  return entry !== undefined && AVAILABLE_STATUSES.has(entry.status);
+}
+
 /** True solo se CAPABILITY_STATUS dichiara la funzione disponibile. Fail-closed. */
 export function isFeatureAvailable(key: FeatureKey): boolean {
   const entry = CAPABILITY_STATUS[key];

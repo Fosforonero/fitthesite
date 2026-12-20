@@ -79,6 +79,13 @@ export function organizationJsonLdData(locale: Locale) {
     email: "hello@fitmesh.fit",
     founder: authorPersonNode(locale),
     foundingDate: "2026-04",
+    knowsAbout: [
+      "Health Connect",
+      "Apple HealthKit",
+      "Wearable Data Interoperability",
+      "Fitness Data Sync",
+      "Personal Health Data Privacy",
+    ],
     contactPoint: [
       {
         "@type": "ContactPoint",

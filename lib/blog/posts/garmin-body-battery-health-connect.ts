@@ -6,6 +6,19 @@ export const post: BlogPost = {
   publishedAt: "2026-06-20",
   updatedAt: "2026-07-15",
   readMinutes: 6,
+  seoTitle: {
+    it: "Garmin Body Battery e Health Connect: cosa passa",
+    en: "Garmin Body Battery & Health Connect: What Syncs",
+    es: "Garmin Body Battery y Health Connect: qué pasa",
+    de: "Garmin Body Battery & Health Connect: was ankommt",
+    pt: "Garmin Body Battery e Health Connect: o que passa",
+    fr: "Garmin Body Battery et Health Connect : quel sync",
+    pl: "Garmin Body Battery i Health Connect: co działa",
+    tr: "Garmin Body Battery ve Health Connect aktarımı",
+    nl: "Garmin Body Battery & Health Connect: wat werkt",
+    ja: "Garmin Body BatteryはHealth Connectに同期される？",
+    ko: "Garmin Body Battery Health Connect 연동 여부",
+  },
   tldr: {
     it: [
       "Body Battery non arriva in Health Connect: la metrica non è presente tra i tipi di dato esportati da Garmin Connect verso la piattaforma.",

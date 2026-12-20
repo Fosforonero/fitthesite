@@ -6,6 +6,9 @@ export const post: BlogPost = {
   publishedAt: "2026-05-23",
   updatedAt: "2026-10-26",
   readMinutes: 11,
+  seoTitle: {
+    en: "Best Smartwatch for Seniors: Safety & SOS (2026)",
+  },
   coverAlt: {
     it: "Due persone anziane camminano lungo il sentiero di un parco cittadino con l'uomo che controlla lo smartwatch al polso",
     en: "Two older adults walking along a tree-lined city park path as the man checks a smartwatch on his wrist",
@@ -171,7 +174,7 @@ export const post: BlogPost = {
   },
   metaDescription: {
     it: "I migliori smartwatch per anziani nel 2026: rilevamento cadute, SOS, facilità d'uso, durata batteria. Guida onesta con consigli per caregiver.",
-    en: "Best smartwatches for seniors in 2026: fall detection, SOS, ease of use, battery life. Honest guide with practical advice for family caregivers.",
+    en: "Best smartwatches for seniors in 2026: compare fall detection, SOS calling, LTE, battery life, and caregiver setup across Apple Watch and Galaxy Watch.",
     es: "Los mejores smartwatch para personas mayores en 2026: detección de caídas, SOS, facilidad de uso, batería. Guía honesta con consejos para cuidadores.",
     de: "Die besten Smartwatches für Senioren 2026: Sturzerkennung, SOS, Benutzerfreundlichkeit, Akkulaufzeit. Ehrlicher Ratgeber mit Tipps für Betreuungspersonen.",
     pt: "Os melhores smartwatches para idosos em 2026: deteção de quedas, SOS, facilidade de utilização e autonomia. Guia transparente com conselhos para cuidadores.",

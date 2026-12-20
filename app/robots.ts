@@ -15,7 +15,10 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/app/", "/cms/", "/auth/", "/oauth/", "/api/"],
       },
     ],
-    sitemap: "https://www.fitmesh.fit/sitemap.xml",
+    sitemap: [
+      "https://www.fitmesh.fit/sitemap-index.xml",
+      "https://www.fitmesh.fit/sitemap.xml",
+    ],
     host: "https://www.fitmesh.fit",
   };
 }

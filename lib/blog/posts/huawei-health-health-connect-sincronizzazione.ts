@@ -11,6 +11,16 @@ export const post: BlogPost = {
   // invariati, solo <title>/og:title/twitter:title/BlogPosting.headline.
   seoTitle: {
     it: "Huawei Health e Health Connect si sincronizzano?",
+    en: "Huawei Health & Health Connect: Official Sync?",
+    es: "Huawei Health y Health Connect: ¿sincronizan?",
+    de: "Huawei Health & Health Connect: Offiziell möglich?",
+    pt: "Huawei Health e Health Connect sincronizam?",
+    fr: "Huawei Health et Health Connect : sync officielle ?",
+    pl: "Huawei Health i Health Connect: czy się łączą?",
+    tr: "Huawei Health ve Health Connect senkron mu?",
+    nl: "Huawei Health en Health Connect: werkt sync?",
+    ja: "Huawei HealthとHealth Connectは公式連携できる？",
+    ko: "Huawei Health와 Health Connect 공식 연동 여부",
   },
   tldr: {
     it: [

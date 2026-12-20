@@ -82,8 +82,11 @@ describe("middleware matcher — deep link pattern (regex puro)", () => {
     // 3 endpoint (incluso ogni crawl di un motore di ricerca) invocava il
     // middleware per poi fare no-op subito dentro needsLocalePrefix().
     expect(re.test("/sitemap.xml")).toBe(false);
+    expect(re.test("/sitemap-index.xml")).toBe(false);
+    expect(re.test("/sitemaps/blog.xml")).toBe(false);
     expect(re.test("/robots.txt")).toBe(false);
     expect(re.test("/llms.txt")).toBe(false);
+    expect(re.test("/llms-full.txt")).toBe(false);
   });
 
   it("does NOT exclude paths that merely start with these names as a substring", () => {
@@ -92,7 +95,7 @@ describe("middleware matcher — deep link pattern (regex puro)", () => {
     // e' letteralmente l'endpoint statico deve restare negoziato normalmente.
     expect(re.test("/sitemap-guide")).toBe(true);
     expect(re.test("/robots-txt-explained")).toBe(true);
-    expect(re.test("/llms-full.txt")).toBe(true); // non esiste nel repo, non escluso "per sicurezza"
+    expect(re.test("/llms-guide")).toBe(true);
   });
 
   it("does NOT exclude a hypothetical manifest.json/webmanifest (not found in the tree — not added)", () => {

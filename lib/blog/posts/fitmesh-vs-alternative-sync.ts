@@ -25,6 +25,10 @@ export const post: BlogPost = {
       en: "There's no single 'right' app for merging ring and smartwatch data: there are different paths, with different trade-offs between dashboard, privacy and price. Here's an honest comparison between FitMesh Sync and three real alternatives, what each one genuinely does well, and when one of them is actually the better choice for you, not just for us.",
     },
   },
+  seoTitle: {
+    it: "FitMesh Sync vs Health Sync e alternative (2026)",
+    en: "FitMesh Sync vs Health Sync & Alternatives (2026)",
+  },
   metaDescription: {
     it: "FitMesh Sync a confronto con Health Sync, FitnessSyncer e Gadgetbridge: dashboard, dove vivono i dati, prezzo e open source. Confronto onesto, senza spin.",
     en: "FitMesh Sync compared to Health Sync, FitnessSyncer and Gadgetbridge: dashboard, where the data lives, pricing and open source. An honest comparison, no spin.",
