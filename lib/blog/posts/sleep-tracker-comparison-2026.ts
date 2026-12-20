@@ -62,6 +62,10 @@ export const post: BlogPost = {
         ko: "정확도, 편의성, 배터리 수명, 그리고 실제로 얻는 데이터에 따라 주요 옵션을 비교하여 적합한 제품을 선택할 수 있도록 설명합니다.",
       },
   },
+  seoTitle: {
+    it: "Migliori tracker del sonno 2026: confronto",
+    en: "Best Sleep Trackers 2026: Ring vs Watch",
+  },
   metaDescription: {
       it: "Anello, smartwatch o sensore sotto il letto? Abbiamo confrontato i migliori tracker del sonno del 2026 e spiegato quali dati contano e cosa significa per la tua salute.",
       en: "Ring, smartwatch or bed sensor? We compared the best sleep trackers of 2026 and explain what data matters and what it means for your health.",

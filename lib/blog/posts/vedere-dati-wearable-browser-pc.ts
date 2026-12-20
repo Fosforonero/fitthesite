@@ -159,6 +159,10 @@ export const post: BlogPost = {
       "ver sueño en el ordenador",
     ],
   },
+  seoTitle: {
+    it: "Vedere i dati wearable su PC e browser",
+    en: "View Wearable Health Data on Desktop Browser",
+  },
   metaDescription: {
     it: "Vuoi vedere passi, sonno e battito del tuo wearable da browser desktop? Quattro vie reali nel 2026, con pro e contro di ciascuna.",
     en: "Want to see steps, sleep and heart rate from your wearable on a desktop browser? Four real paths in 2026, with pros and cons of each.",

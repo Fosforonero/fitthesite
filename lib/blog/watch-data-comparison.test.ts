@@ -21,19 +21,20 @@ describe("apple-watch-galaxy-watch-dati-fitmesh (IT/EN smartwatch comparison)", 
     expect(REDIRECT_INCOMPLETE_LOCALE_SLUGS.has("apple-watch-galaxy-watch-dati-fitmesh")).toBe(true);
   });
 
-  it("is indexable only in IT and EN and emits only IT, EN, and x-default in blogLanguages()", () => {
+  it("is indexable in IT, EN, DE, JA, ES, FR, KO and emits them plus x-default in blogLanguages()", () => {
     expect(post).toBeDefined();
     if (!post) return;
-    expect(isBlogVariantIndexable(post, "it")).toBe(true);
-    expect(isBlogVariantIndexable(post, "en")).toBe(true);
+    const indexable = new Set(["it", "en", "de", "ja", "es", "fr", "ko"]);
     for (const lc of locales) {
-      if (lc === "it" || lc === "en") continue;
-      expect(isBlogVariantIndexable(post, lc), lc).toBe(false);
+      expect(isBlogVariantIndexable(post, lc), lc).toBe(indexable.has(lc));
     }
     const langs = blogLanguages(post);
-    expect(Object.keys(langs).sort()).toEqual(["en", "it", "x-default"]);
+    expect(Object.keys(langs).sort()).toEqual(["de", "en", "es", "fr", "it", "ja", "ko", "x-default"]);
     expect(langs.it).toContain("/it/blog/apple-watch-galaxy-watch-dati-fitmesh");
     expect(langs.en).toContain("/en/blog/apple-watch-galaxy-watch-fitmesh-data");
+    for (const lc of ["de", "ja", "es", "fr", "ko"] as const) {
+      expect(langs[lc], lc).toContain(`/${lc}/blog/apple-watch-galaxy-watch-fitmesh-data`);
+    }
   });
 
   it("configures cover metadata, SEO titles within budget, BlogPosting ldType, and no FAQPage", () => {
@@ -44,8 +45,9 @@ describe("apple-watch-galaxy-watch-dati-fitmesh (IT/EN smartwatch comparison)", 
     expect(coverAlt(post, "en")).toContain("smartwatch");
     expect(coverCaption(post, "it")).toContain("Apple Watch e Galaxy Watch");
     expect(coverCaption(post, "en")).toContain("Apple Watch and Galaxy Watch");
-    expect(blogSeoTitle(post, "it").length).toBeLessThanOrEqual(55);
-    expect(blogSeoTitle(post, "en").length).toBeLessThanOrEqual(55);
+    for (const lc of ["it", "en", "de", "ja", "es", "fr", "ko"] as const) {
+      expect(blogSeoTitle(post, lc).length, lc).toBeLessThanOrEqual(50);
+    }
     expect(post.ldType).toBe("BlogPosting");
     expect(post.faq).toBeUndefined();
   });

@@ -12,6 +12,7 @@ export const post: BlogPost = {
   // H1, slug e body invariati.
   seoTitle: {
     en: "Oura Ring on Android: Health Connect Sync Guide",
+    it: "Oura Ring su Android e Health Connect",
   },
   hero: {
     kicker: {

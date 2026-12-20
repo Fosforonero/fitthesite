@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HRV_TOOL_CONTENT, METHODOLOGY_VERSION, LAST_REVIEWED } from "@/lib/labs/hrv/content";
 import { lt, ltl, localizedLabsSlug, type LiveLabsTool } from "@/lib/labs/registry";
+import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
 import { localizedBlogSlug } from "@/lib/blog/slug-i18n";
 import { LabsToolJsonLd } from "@/components/seo/LabsJsonLd";
 import {
@@ -207,6 +208,8 @@ export function HrvToolPageBody({
         body={lt(c.ctaBody, lc)}
         ctaLabel={lt(c.ctaLabel, lc)}
         ctaHref={`/${lc}/fitness-data-sync`}
+        locale={lc}
+        storeCtaLocation={CTA_PLACEMENTS.labsToolCta}
       />
 
       <LabsRelatedTools

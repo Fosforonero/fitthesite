@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SLEEP_EFFICIENCY_TOOL_CONTENT, METHODOLOGY_VERSION, LAST_REVIEWED } from "@/lib/labs/sleep-efficiency/content";
 import { lt, ltl, localizedLabsSlug, type LiveLabsTool } from "@/lib/labs/registry";
+import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
 import { LabsToolJsonLd } from "@/components/seo/LabsJsonLd";
 import {
   LabsBreadcrumbNav,
@@ -205,6 +206,8 @@ export function SleepEfficiencyToolPageBody({
         body={lt(c.ctaBody, lc)}
         ctaLabel={lt(c.ctaLabel, lc)}
         ctaHref={`/${lc}/fitness-data-sync`}
+        locale={lc}
+        storeCtaLocation={CTA_PLACEMENTS.labsToolCta}
       />
 
       <LabsRelatedTools

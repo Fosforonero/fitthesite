@@ -166,6 +166,10 @@ export const post: BlogPost = {
       "derecho a borrar datos de fitness",
     ],
   },
+  seoTitle: {
+    it: "GDPR e dati fitness degli smartwatch",
+    en: "GDPR & Smartwatch Fitness Data Privacy",
+  },
   metaDescription: {
     it: "Dove finiscono i dati del tuo smartwatch sotto GDPR: cosa sono dati sanitari, basi legali, diritti reali, e come ogni grande brand gestisce i tuoi BPM nella pratica.",
     en: "Where your smartwatch data ends up under GDPR: what counts as health data, legal bases, actual rights, and how each major brand handles your heart rate in practice.",

@@ -104,6 +104,10 @@ export const post: BlogPost = {
       "애플 건강 쓰기 브리지",
     ],
   },
+  seoTitle: {
+    it: "Portare dati wearable Android su iPhone",
+    en: "Move Android Wearable Data to Apple Health",
+  },
   metaDescription: {
     it: "Apple Salute non vede il tuo wearable Android. FitMesh scrive sonno, battito a riposo, SpO2, peso, passi, distanza e calorie del tuo Galaxy Watch o anello Colmi dentro Apple Salute, opt-in e senza duplicati.",
     en: "Apple Health does not see your Android wearable. FitMesh writes sleep, resting heart rate, SpO2, weight, steps, distance and calories from your Galaxy Watch or Colmi ring into Apple Health, opt-in and without duplicates.",

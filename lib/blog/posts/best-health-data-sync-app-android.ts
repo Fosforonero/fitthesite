@@ -169,6 +169,10 @@ export const post: BlogPost = {
       "app nativa health connect android",
     ],
   },
+  seoTitle: {
+    it: "Migliori app sync salute Android (2026)",
+    en: "Best Android Health Data Sync Apps (2026)",
+  },
   metaDescription: {
     it: "La migliore app di sincronizzazione salute per Android nel 2026 è quella che legge da Health Connect nativamente. Guida ai criteri, cosa evitare, e checklist per scegliere bene.",
     en: "The best health data sync app for Android in 2026 reads from Health Connect natively. Guide to criteria, what to avoid, and a checklist for choosing well.",

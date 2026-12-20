@@ -55,6 +55,10 @@ export const post: BlogPost = {
       pl: "Dzięki serii Colmi R (R02-R10) oraz klonom OEM korzystającym z tego samego protokołu BLE, FitMesh Sync już dziś odczytuje kroki, dystans, kalorie, tętno, tętno spoczynkowe, SpO2, HRV, stres, sen z fazami oraz poziom baterii przez bezpośrednie Bluetooth, łącząc te dane z danymi twojego smartwatcha bez podwójnego liczenia. Model R09 ma dodatkowo czujnik temperatury skóry, którego R02/R03 nie mają: oto co pierścień robi już dziś i jak wykorzystujemy ten czujnik jako dodatkowy sygnał dobrostanu — zweryfikowany na fizycznym sprzęcie, uwzględniony w obecnej wersji aplikacji.",
     },
   },
+  seoTitle: {
+    it: "Colmi R09 e FitMesh: sensori e temperatura",
+    en: "Colmi R09 in FitMesh: Sensors & Temperature",
+  },
   metaDescription: {
     it: "Cosa legge oggi FitMesh Sync dal tuo anello Colmi (serie R02-R10 e cloni OEM compatibili): passi, battito, SpO2, HRV, stress, sonno con fasi. Più il sensore di temperatura dell'R09, verificato su hardware fisico.",
     en: "What FitMesh Sync reads from your Colmi ring today (R02-R10 and compatible OEM clones): steps, heart rate, SpO2, HRV, stress, sleep with stages. Plus the R09's temperature sensor, verified on physical hardware.",

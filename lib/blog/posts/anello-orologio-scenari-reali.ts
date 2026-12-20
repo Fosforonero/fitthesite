@@ -99,6 +99,10 @@ export const post: BlogPost = {
       "링과 시계의 동일한 걸음 수",
     ],
   },
+  seoTitle: {
+    it: "Anello e smartwatch insieme: scenari reali",
+    en: "Smart Ring & Watch Together: Real Scenarios",
+  },
   metaDescription: {
     it: "Indossi anello, orologio e a volte una fascia cardio, ma il corpo è uno solo. Ecco gli scenari reali (doccia, mare, ricarica notturna, palestra) in cui FitMesh decide chi stava misurando, ora per ora, senza contare due volte.",
     en: "You wear a ring, a watch and sometimes a chest strap, but you have one body. Here are the real situations (shower, sea, night charging, gym) where FitMesh decides who was measuring, hour by hour, without double counting.",

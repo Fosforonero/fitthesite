@@ -55,6 +55,10 @@ export const post: BlogPost = {
     },
   },
 
+  seoTitle: {
+    it: "Unire tutti i wearable in una sola app",
+    en: "Unify All Your Wearables in One Health App",
+  },
   metaDescription: {
     it: "I tuoi wearable vivono in silos separati. FitMesh Sync li riunisce in un'unica dashboard cross-device: un account, ogni smartwatch e anello smart, niente doppi conteggi.",
     en: "Your wearables live in separate silos. FitMesh Sync brings them together in one cross-device dashboard: one account, every smartwatch and smart ring, no double counting.",
