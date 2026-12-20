@@ -18,6 +18,7 @@ import { applyLandingEsOverlay, type EsOverlay } from "./es-overlay";
 // invariante altrove (blog storico, press kit, /beta, termini) dove non e'
 // adiacente a una CTA di conversione — vedi lib/founder/historical-note.ts.
 import { ABOUT_COPY } from "@/lib/content/about-copy";
+import { BOFU_LANDING_PAGES } from "./bofu-landings";
 
 export interface LandingPage {
   /** Slug URL — kebab-case, stabile, SEO-critical. */
@@ -26,6 +27,8 @@ export interface LandingPage {
   relatedProvider?: string;
   publishedAt: string;
   updatedAt: string;
+  /** Title SEO opzionale (senza suffisso · FitMesh, per restare <= 60c). */
+  seoTitle?: Localized;
   hero: {
     kicker: Localized;
     title: Localized;
@@ -6407,6 +6410,7 @@ const LANDING_PAGES_RAW: LandingPage[] = [
     ],
     brandsMentioned: ["Colmi"],
   },
+  ...BOFU_LANDING_PAGES,
 ];
 
 // Completa lo spagnolo mancante via overlay (gap-fill, non riscrive i 13 LP).

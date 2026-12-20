@@ -8,15 +8,15 @@ function extractJsonLd(html: string): any[] {
 }
 
 describe("PricingPage (/pricing)", () => {
-  it("genera i parametri statici solo per it ed en e rifiuta le altre locale", async () => {
+  it("genera i parametri statici per le 7 locale supportate e rifiuta le altre", async () => {
     const params = generateStaticParams();
-    expect(params).toEqual([{ locale: "it" }, { locale: "en" }]);
+    expect(params.map((p) => p.locale)).toEqual(["it", "en", "de", "ja", "es", "fr", "ko"]);
 
     await expect(
-      PricingPage({ params: Promise.resolve({ locale: "de" }) })
+      PricingPage({ params: Promise.resolve({ locale: "sv" }) })
     ).rejects.toThrow();
     await expect(
-      generateMetadata({ params: Promise.resolve({ locale: "fr" }) })
+      generateMetadata({ params: Promise.resolve({ locale: "pl" }) })
     ).rejects.toThrow();
   });
 
@@ -198,6 +198,28 @@ describe("PricingPage (/pricing)", () => {
       expect(iphone, lc).toBeDefined();
       expect(iphone).toMatch(/(Non esiste alcun abbonamento|no recurring subscription)/i);
       expect(android, lc).toBeDefined();
+    }
+  });
+
+  it("rende de/ja/es/fr/ko con hreflang reciproci, zero em dash, zero cifre e CTA tracciate", async () => {
+    for (const lc of ["de", "ja", "es", "fr", "ko"] as const) {
+      const meta = await generateMetadata({ params: Promise.resolve({ locale: lc }) });
+      expect(meta.alternates?.canonical, lc).toBe(`https://www.fitmesh.fit/${lc}/pricing`);
+      const langs = (meta.alternates?.languages ?? {}) as Record<string, string>;
+      for (const expected of ["it", "en", "de", "ja", "es", "fr", "ko", "x-default"]) {
+        expect(langs[expected], `${lc} -> ${expected}`).toBeDefined();
+      }
+      expect(meta.description!.length, `${lc} desc len`).toBeLessThanOrEqual(155);
+
+      const html = renderToStaticMarkup(await PricingPage({ params: Promise.resolve({ locale: lc }) }));
+      expect(html, `${lc} em dash`).not.toContain("—");
+      expect(html, `${lc} cifre`).not.toMatch(/(€\s?\d|\d\s?€|\$\s?\d|\d\s?(USD|EUR))/);
+      expect(html, `${lc} hero cta`).toContain('data-cta-placement="pricing_hero"');
+      expect(html, `${lc} android cta`).toContain('data-cta-placement="pricing_android_card"');
+      expect(html, `${lc} ios cta`).toContain('data-cta-placement="pricing_ios_card"');
+      expect(html, `${lc} final cta`).toContain('data-cta-placement="pricing_final_cta"');
+      expect(html, `${lc} support link EN`).toContain('href="/en/support/health-connect"');
+      expect(extractJsonLd(html).length, `${lc} jsonld`).toBe(3);
     }
   });
 });

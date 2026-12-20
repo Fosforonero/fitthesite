@@ -5,6 +5,7 @@ import { IMPRINT_NAV_LABEL } from "@/components/legal/TraderIdentity";
 import { LANDING_PAGES_BY_SLUG } from "@/lib/landing/data";
 import { landingLinkHref } from "@/lib/landing/indexability";
 import { resolveLabsLocale } from "@/lib/labs/locale-redirect";
+import { PRICING_NAV_LABEL, resolvePricingLocale } from "@/lib/content/pricing-page-copy";
 import { famigliaLinkHref } from "@/lib/content/static-page-locales";
 import { isFeatureAvailable } from "@/lib/feature-status";
 import { REDDIT_URL, REDDIT_COMMUNITY_LIVE, INSTAGRAM_URL, FACEBOOK_URL, LINKEDIN_URL } from "@/lib/product-facts";
@@ -179,9 +180,7 @@ export default function Footer({
              * dire ora che il programma Founder e' chiuso, non una fix
              * tecnica di navigazione; vedi report P0.13).
              */}
-            {(locale === "it" || locale === "en") && (
-              <li><Link href={`/${locale}/pricing`} prefetch={false} className="text-text-secondary hover:text-text-primary transition">{locale === "it" ? "Prezzi" : "Pricing"}</Link></li>
-            )}
+            <li><Link href={`/${resolvePricingLocale(locale)}/pricing`} prefetch={false} className="text-text-secondary hover:text-text-primary transition">{PRICING_NAV_LABEL[locale]}</Link></li>
             <li><a href={`/${locale}#download`} className="text-text-secondary hover:text-text-primary transition">{dict.footer.links.download}</a></li>
             <li><Link href={`/${locale}/support`} prefetch={false} className="text-text-secondary hover:text-text-primary transition">{dict.footer.links.support}</Link></li>
           </ul>
