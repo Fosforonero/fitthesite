@@ -19,13 +19,13 @@ const SITE_URL = "https://www.fitmesh.fit";
  * Non lasciare una data falsa: rappresenta quando il contenuto legale è
  * davvero cambiato, non quando è stato scritto il codice.
  */
-const LEGAL_DATE_ISO = "2026-11-22";
-const LAST_UPDATED_IT = "22 novembre 2026";
-const LAST_UPDATED_EN = "November 22, 2026";
-const LAST_UPDATED_ES = "22 de noviembre de 2026";
-const LAST_UPDATED_DE = "22. November 2026";
-const LAST_UPDATED_PT = "22 de novembro de 2026";
-const LAST_UPDATED_FR = "22 novembre 2026";
+const LEGAL_DATE_ISO = "2026-12-22";
+const LAST_UPDATED_IT = "22 dicembre 2026";
+const LAST_UPDATED_EN = "December 22, 2026";
+const LAST_UPDATED_ES = "22 de diciembre de 2026";
+const LAST_UPDATED_DE = "22. Dezember 2026";
+const LAST_UPDATED_PT = "22 de dezembro de 2026";
+const LAST_UPDATED_FR = "22 décembre 2026";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -175,7 +175,7 @@ function PrivacyIT() {
         </Callout>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (integrazione Android opzionale in sola lettura):</strong>{" "}
-          quando colleghi Huawei Health su Android (versione 3.12.0), l'app richiede esclusivamente i quattro permessi di sola lettura <code>step.read</code> (passi), <code>activityrecord.read</code> (allenamenti), <code>heartrate.read</code> (frequenza cardiaca intraday) e <code>sleep.read</code> (sonno). Nessun permesso di scrittura, nessuna lettura delle calorie continue né della saturazione di ossigeno (SpO₂) è richiesta. I dati importati sono usati unicamente per la visualizzazione fitness personale (nessun fine medico, pubblicitario o di vendita) e vengono conservati solo localmente sul dispositivo (cloud salute disabilitato nella 3.12.0). Puoi scollegare Huawei Health in qualsiasi momento da Fonti in FitMesh Sync (cancellando i dati locali sincronizzati da Huawei) e revocare i consensi nelle impostazioni di Huawei Health / HMS Core.
+          quando colleghi Huawei Health su Android (versione 3.12.0), l'app richiede esclusivamente i quattro permessi di sola lettura <code>step.read</code> (passi), <code>activityrecord.read</code> (allenamenti), <code>heartrate.read</code> (frequenza cardiaca intraday) e <code>sleep.read</code> (sonno). Nessun permesso di scrittura, nessuna lettura delle calorie continue né della saturazione di ossigeno (SpO₂) è richiesta. I dati importati sono usati unicamente per la visualizzazione fitness personale (nessun fine medico, pubblicitario o di vendita) e vengono conservati solo localmente sul dispositivo (cloud salute disabilitato nella 3.12.0). Puoi scollegare Huawei Health in qualsiasi momento da Fonti in FitMesh Sync: «Scollega» agisce solo in FitMesh, che smette di leggere Huawei Health. Non cancella i dati già importati, che restano sul telefono, e non revoca l'accesso concesso in Huawei Health. Per eliminare dal telefono i dati importati usa «Esci e rimuovi i miei dati da questo telefono»; per revocare i consensi usa le impostazioni di Huawei Health / HMS Core.
         </p>
       </Section>
 
@@ -415,7 +415,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
         </Callout>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (optional read-only Android integration):</strong>{" "}
-          when you connect Huawei Health on Android (version 3.12.0), the app requests exclusively the four read-only permissions <code>step.read</code> (steps), <code>activityrecord.read</code> (workouts), <code>heartrate.read</code> (intraday heart rate), and <code>sleep.read</code> (sleep). No write permissions, no continuous calories, and no oxygen saturation (SpO₂) are requested. Imported metrics are used solely for personal fitness display inside FitMesh Sync (non-medical, never sold, never used for advertising) and are stored locally on your device only (remote health cloud sync is disabled in 3.12.0). You can disconnect Huawei Health at any time from Sources in FitMesh Sync (clearing local Huawei-synced data) and revoke consent in Huawei Health / HMS Core settings.
+          when you connect Huawei Health on Android (version 3.12.0), the app requests exclusively the four read-only permissions <code>step.read</code> (steps), <code>activityrecord.read</code> (workouts), <code>heartrate.read</code> (intraday heart rate), and <code>sleep.read</code> (sleep). No write permissions, no continuous calories, and no oxygen saturation (SpO₂) are requested. Imported metrics are used solely for personal fitness display inside FitMesh Sync (non-medical, never sold, never used for advertising) and are stored locally on your device only (remote health cloud sync is disabled in 3.12.0). You can disconnect Huawei Health at any time from Sources in FitMesh Sync: “Disconnect” acts only inside FitMesh, which stops reading Huawei Health. It does not delete the data already imported, which stays on your phone, and it does not revoke the access granted in Huawei Health. To delete the imported data from your phone, use “Sign out and remove my data from this phone”; to revoke consent, use the Huawei Health / HMS Core settings.
         </p>
       </Section>
 
@@ -650,7 +650,7 @@ function PrivacyES() {
         </Callout>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (integración Android opcional de solo lectura):</strong>{" "}
-          cuando conectas Huawei Health en Android (versión 3.12.0), la app solicita únicamente los cuatro permisos de solo lectura <code>step.read</code> (pasos), <code>activityrecord.read</code> (entrenamientos), <code>heartrate.read</code> (frecuencia cardíaca intradía) y <code>sleep.read</code> (sueño). No se solicitan permisos de escritura, calorías continuas ni saturación de oxígeno (SpO₂). Los datos importados se utilizan exclusivamente para mostrar tus métricas personales de fitness en FitMesh Sync (sin fines médicos, de venta ni publicitarios) y se almacenan solo localmente en tu dispositivo (la nube de salud está desactivada en la 3.12.0). Puedes desconectar Huawei Health en cualquier momento desde Fuentes en FitMesh Sync (eliminando los datos locales de Huawei) y revocar el acceso en los ajustes de Huawei Health / HMS Core.
+          cuando conectas Huawei Health en Android (versión 3.12.0), la app solicita únicamente los cuatro permisos de solo lectura <code>step.read</code> (pasos), <code>activityrecord.read</code> (entrenamientos), <code>heartrate.read</code> (frecuencia cardíaca intradía) y <code>sleep.read</code> (sueño). No se solicitan permisos de escritura, calorías continuas ni saturación de oxígeno (SpO₂). Los datos importados se utilizan exclusivamente para mostrar tus métricas personales de fitness en FitMesh Sync (sin fines médicos, de venta ni publicitarios) y se almacenan solo localmente en tu dispositivo (la nube de salud está desactivada en la 3.12.0). Puedes desconectar Huawei Health en cualquier momento desde Fuentes en FitMesh Sync: «Desconectar» actúa solo dentro de FitMesh, que deja de leer Huawei Health. No elimina los datos ya importados, que siguen en tu teléfono, y no revoca el acceso concedido en Huawei Health. Para eliminar de tu teléfono los datos importados, usa «Cerrar sesión y quitar mis datos de este teléfono»; para revocar el acceso, usa los ajustes de Huawei Health / HMS Core.
         </p>
       </Section>
 
@@ -890,7 +890,7 @@ function PrivacyDE() {
         </Callout>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (optionale Android-Nur-Lese-Integration):</strong>{" "}
-          wenn Sie Huawei Health auf Android (Version 3.12.0) verbinden, fordert die App ausschließlich die vier Nur-Lese-Berechtigungen <code>step.read</code> (Schritte), <code>activityrecord.read</code> (Trainings), <code>heartrate.read</code> (Intraday-Herzfrequenz) und <code>sleep.read</code> (Schlaf) an. Es werden keine Schreibrechte, keine kontinuierlichen Kalorien und keine Sauerstoffsättigung (SpO₂) angefordert. Die importierten Werte dienen ausschließlich Ihrer persönlichen Fitness-Anzeige in FitMesh Sync (kein medizinischer Zweck, kein Verkauf, keine Werbung) und bleiben lokal auf Ihrem Gerät gespeichert (Gesundheits-Cloud in 3.12.0 deaktiviert). Sie können Huawei Health jederzeit unter Quellen in FitMesh Sync trennen (wodurch lokale Huawei-Daten gelöscht werden) und die Einwilligung in den Einstellungen von Huawei Health / HMS Core widerrufen.
+          wenn Sie Huawei Health auf Android (Version 3.12.0) verbinden, fordert die App ausschließlich die vier Nur-Lese-Berechtigungen <code>step.read</code> (Schritte), <code>activityrecord.read</code> (Trainings), <code>heartrate.read</code> (Intraday-Herzfrequenz) und <code>sleep.read</code> (Schlaf) an. Es werden keine Schreibrechte, keine kontinuierlichen Kalorien und keine Sauerstoffsättigung (SpO₂) angefordert. Die importierten Werte dienen ausschließlich Ihrer persönlichen Fitness-Anzeige in FitMesh Sync (kein medizinischer Zweck, kein Verkauf, keine Werbung) und bleiben lokal auf Ihrem Gerät gespeichert (Gesundheits-Cloud in 3.12.0 deaktiviert). Sie können Huawei Health jederzeit unter Quellen in FitMesh Sync trennen: „Trennen“ wirkt nur innerhalb von FitMesh, das Huawei Health dann nicht mehr liest. Die bereits importierten Daten werden nicht gelöscht, sie bleiben auf Ihrem Telefon, und der in Huawei Health erteilte Zugriff wird nicht widerrufen. Um die importierten Daten von Ihrem Telefon zu löschen, nutzen Sie „Abmelden und meine Daten von diesem Telefon entfernen“; die Einwilligung widerrufen Sie in den Einstellungen von Huawei Health / HMS Core.
         </p>
       </Section>
 
@@ -1131,7 +1131,7 @@ function PrivacyPT() {
         </Callout>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (integração Android opcional somente leitura):</strong>{" "}
-          ao conectar o Huawei Health no Android (versão 3.12.0), o app solicita exclusivamente as quatro permissões somente leitura <code>step.read</code> (passos), <code>activityrecord.read</code> (treinos), <code>heartrate.read</code> (frequência cardíaca intradia) e <code>sleep.read</code> (sono). Nenhuma permissão de escrita, calorias contínuas ou saturação de oxigênio (SpO₂) é solicitada. Os dados importados são usados apenas para exibição pessoal de fitness no FitMesh Sync (sem fins médicos, venda ou publicidade) e armazenados apenas localmente no seu dispositivo (nuvem de saúde desativada na 3.12.0). Você pode desconectar o Huawei Health a qualquer momento em Fontes no FitMesh Sync (removendo os dados locais da Huawei) e revogar as permissões nas configurações do Huawei Health / HMS Core.
+          ao conectar o Huawei Health no Android (versão 3.12.0), o app solicita exclusivamente as quatro permissões somente leitura <code>step.read</code> (passos), <code>activityrecord.read</code> (treinos), <code>heartrate.read</code> (frequência cardíaca intradia) e <code>sleep.read</code> (sono). Nenhuma permissão de escrita, calorias contínuas ou saturação de oxigênio (SpO₂) é solicitada. Os dados importados são usados apenas para exibição pessoal de fitness no FitMesh Sync (sem fins médicos, venda ou publicidade) e armazenados apenas localmente no seu dispositivo (nuvem de saúde desativada na 3.12.0). Você pode desconectar o Huawei Health a qualquer momento em Fontes no FitMesh Sync: “Desligar” atua apenas dentro do FitMesh, que deixa de ler o Huawei Health. Não apaga os dados já importados, que permanecem no seu telefone, e não revoga o acesso concedido no Huawei Health. Para apagar do telefone os dados importados, use “Terminar sessão e remover os meus dados deste telefone”; para revogar as permissões, use as configurações do Huawei Health / HMS Core.
         </p>
       </Section>
 
@@ -1371,7 +1371,7 @@ function PrivacyFR() {
         </Callout>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (intégration Android optionnelle en lecture seule) :</strong>{" "}
-          lorsque vous connectez Huawei Health sur Android (version 3.12.0), l'application demande exclusivement les quatre autorisations en lecture seule <code>step.read</code> (pas), <code>activityrecord.read</code> (séances d'entraînement), <code>heartrate.read</code> (fréquence cardiaque intrajournalière) et <code>sleep.read</code> (sommeil). Aucune autorisation d'écriture, de calories continues ni de saturation en oxygène (SpO₂) n'est demandée. Les données importées sont utilisées uniquement pour l'affichage fitness personnel dans FitMesh Sync (sans but médical, ni vente, ni publicité) et sont conservées uniquement localement sur votre appareil (le cloud santé est désactivé dans la 3.12.0). Vous pouvez déconnecter Huawei Health à tout moment depuis Sources dans FitMesh Sync (ce qui supprime les données locales Huawei) et révoquer l'accès dans les paramètres Huawei Health / HMS Core.
+          lorsque vous connectez Huawei Health sur Android (version 3.12.0), l'application demande exclusivement les quatre autorisations en lecture seule <code>step.read</code> (pas), <code>activityrecord.read</code> (séances d'entraînement), <code>heartrate.read</code> (fréquence cardiaque intrajournalière) et <code>sleep.read</code> (sommeil). Aucune autorisation d'écriture, de calories continues ni de saturation en oxygène (SpO₂) n'est demandée. Les données importées sont utilisées uniquement pour l'affichage fitness personnel dans FitMesh Sync (sans but médical, ni vente, ni publicité) et sont conservées uniquement localement sur votre appareil (le cloud santé est désactivé dans la 3.12.0). Vous pouvez déconnecter Huawei Health à tout moment depuis Sources dans FitMesh Sync : « Déconnecter » agit uniquement dans FitMesh, qui cesse de lire Huawei Health. Cela ne supprime pas les données déjà importées, qui restent sur votre téléphone, et ne révoque pas l'accès accordé dans Huawei Health. Pour supprimer de votre téléphone les données importées, utilisez « Me déconnecter et supprimer mes données de ce téléphone » ; pour révoquer l'accès, utilisez les paramètres Huawei Health / HMS Core.
         </p>
       </Section>
 
