@@ -84,7 +84,7 @@ export const COVER_FILE: Record<CoverType, string> = {
   news: "news.webp",
   fitmeshSync311: "fitmesh-sync-3-11-0-cover-v2.webp",
   fitmeshSync312: "fitmesh-sync-3-12-0-cover.webp",
-  fitmeshSyncBuild194: "fitmesh-sync-build-194-cover.webp",
+  fitmeshSyncBuild194: "fitmesh-sync-3-12-1-cover.webp",
   // P1.3N-C: cover originale dedicata (watch -> hub dati), NON riusata da
   // altri post. Illustrazione FitMesh generata esternamente (2026-07-21):
   // smartwatch rugged generico, nessun logo Samsung, nessuna copia esatta

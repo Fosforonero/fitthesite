@@ -55,6 +55,16 @@ const banco = creaBanco({
 });
 const { K1, K2, U } = banco;
 
+/** Le chiavi di `route.storica.db.test.ts`, che gira in PARALLELO sullo stesso
+ *  database. Chi conta righe su tabelle intere deve escludere queste e solo
+ *  queste: una scrittura con qualunque altra chiave resta visibile. */
+const CHIAVI_SUITE_STORICA = ["7000000000000001", "7000000000000002"];
+const contaFuoriDallaStorica = (tabella: string): string =>
+  esegui(
+    `select count(*) from ${tabella}
+      where ownership_key not in (${CHIAVI_SUITE_STORICA.map((k) => `'${k}'`).join(",")})`,
+  );
+
 const mocks = vi.hoisted(() => ({
   requireUser: vi.fn(),
   verifyJws: vi.fn(),
@@ -341,16 +351,16 @@ describe("caso 4 — la verifica viene prima del registro", () => {
       esigiModoCompatibilita();
       mocks.verifyJws.mockResolvedValue({ kind: "rejected", reason: "jws_untrusted" });
 
-      const claimPrima = esegui("select count(*) from private.billing_purchase_claims");
-      const statiPrima = esegui("select count(*) from private.billing_purchase_states");
-      const riacqPrima = esegui("select count(*) from private.billing_riacquisizioni");
+      const claimPrima = contaFuoriDallaStorica("private.billing_purchase_claims");
+      const statiPrima = contaFuoriDallaStorica("private.billing_purchase_states");
+      const riacqPrima = contaFuoriDallaStorica("private.billing_riacquisizioni");
 
       const r = await leggi(await postCandidata(richiesta190()));
 
       expect(r.status).toBe(400);
-      expect(esegui("select count(*) from private.billing_purchase_claims")).toBe(claimPrima);
-      expect(esegui("select count(*) from private.billing_purchase_states")).toBe(statiPrima);
-      expect(esegui("select count(*) from private.billing_riacquisizioni")).toBe(riacqPrima);
+      expect(contaFuoriDallaStorica("private.billing_purchase_claims")).toBe(claimPrima);
+      expect(contaFuoriDallaStorica("private.billing_purchase_states")).toBe(statiPrima);
+      expect(contaFuoriDallaStorica("private.billing_riacquisizioni")).toBe(riacqPrima);
 
       // La telemetria del tentativo invece DEVE esserci: si scrive prima di
       // qualunque giudizio, ed e' l'unica scrittura ammessa su questo ramo.
