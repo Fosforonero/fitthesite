@@ -30,6 +30,7 @@ export const post: BlogPost = {
     { type: "paragraph", text: text("article.cost.answer") },
     {
       type: "table",
+      compact: true,
       caption: text("article.table.caption"),
       headers: list(
         "article.table.head.option",

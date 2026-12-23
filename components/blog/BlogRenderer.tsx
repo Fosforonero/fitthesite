@@ -359,13 +359,15 @@ export function BlogRenderer({
           case "table":
             return (
               <figure key={i} className="my-8 -mx-4 sm:mx-0 overflow-x-auto">
-                <table className="w-full text-sm border-collapse min-w-[640px]">
+                <table
+                  className={`w-full border-collapse ${s.compact ? "text-[13px] sm:text-sm" : "text-sm min-w-[640px]"}`}
+                >
                   <thead>
                     <tr className="border-b border-divider">
                       {tll(s.headers, locale).map((h, j) => (
                         <th
                           key={j}
-                          className="text-left py-3 px-3 sm:px-4 font-semibold text-text-primary text-[13px] uppercase tracking-wider"
+                          className={`text-left py-3 px-3 sm:px-4 font-semibold text-text-primary ${s.compact ? "align-bottom text-xs sm:text-[13px] sm:uppercase sm:tracking-wider" : "text-[13px] uppercase tracking-wider"}`}
                         >
                           {h}
                         </th>
