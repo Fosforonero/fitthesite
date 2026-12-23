@@ -15,6 +15,7 @@
  * JSON-LD: WebPage + SoftwareApplication.featureList (family-specific)
  * + FAQPage. Hreflang IT/EN; EN parla di "Family Mesh".
  */
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -1288,6 +1289,8 @@ export default async function FamigliaLanding({
           {t.pricing_h2}
         </h2>
         <p className="mt-5 text-text-secondary leading-relaxed">{t.pricing_body}</p>
+        {/* Nella lingua del testo della pagina (COPY copre 8 lingue, poi inglese). */}
+        <PriceChangeNotice locale={copyKey} className="mt-8" />
       </section>
 
       {/* Trust badges (E-E-A-T per topic YMYL salute familiare). */}

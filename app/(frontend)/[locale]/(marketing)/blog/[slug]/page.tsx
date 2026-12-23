@@ -10,6 +10,7 @@ import { BlogRenderer, renderMarkdownInline, isEnglishFallbackHref } from "@/com
 import { BlogSources } from "@/components/blog/BlogSources";
 import { ArticleMeta } from "@/components/blog/ArticleMeta";
 import ProTrialFunnelBanner from "@/components/ProTrialFunnelBanner";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
 import { coverSrc, coverAlt, coverCaption, COVER_W, COVER_H } from "@/lib/blog/covers";
 import { locales, type Locale, ogLocale } from "@/lib/i18n";
@@ -23,6 +24,7 @@ import { resolveBlogPost } from "@/lib/blog/resolve";
 import { isBlogVariantIndexable, blogLinkHref, blogLanguages, REDIRECT_INCOMPLETE_LOCALE_SLUGS } from "@/lib/blog/indexability";
 import { filterBlogContentForLocale } from "@/lib/blog/locale-filter";
 import type { BlogPost } from "@/lib/blog/types";
+import { PRICE_CHANGE_NOTICE_POSTS } from "@/lib/price-change";
 import { SITE_URL } from "@/lib/product-facts";
 import { AUTHOR, authorBio, authorCompactNode } from "@/lib/seo/entities";
 import { organizationCompactRef } from "@/components/seo/OrganizationJsonLd";
@@ -708,6 +710,12 @@ export default async function BlogArticle({
             )}
           </figure>
         </div>
+
+        {PRICE_CHANGE_NOTICE_POSTS.has(post.slug) && (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 mb-8">
+            <PriceChangeNotice locale={lc} />
+          </div>
+        )}
 
         {/* TL;DR — il succo in 10 secondi. Un solo box per post: NON aggiungere un
             callout "TL;DR" manuale nel body, duplica questo (vedi check-blog-integrity.ts). */}

@@ -253,6 +253,7 @@ export const POST_COVER: Record<string, CoverType> = {
   "alternative-app-sync-wearable-2026": "compare",
   "gdpr-dati-fitness-smartwatch": "privacy",
   "fitmesh-gratis-prezzo-founder": "dashboard",
+  "nuovi-prezzi-fitmesh-pro-2027": "dashboard",
   "anello-colmi-r02-affidabile": "ring",
   "cambiare-smartwatch-senza-perdere-dati": "multidevice",
   // P1.8S-IMG FASE 9 (2026-08-06): cover dedicata (how-fitmesh-works.webp)

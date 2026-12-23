@@ -29,6 +29,7 @@
     "seo:redirect-integrity-check": "tsx tools/check-seo-redirect-integrity.ts",
     "seo:structured-data-check": "tsx tools/check-p016-structured-data.ts",
     "post-founder:pricing-check": "tsx tools/check-post-founder-pricing.ts",
+    "price-change:locales-check": "tsx tools/check-price-change-locales.ts",
     "ring-watch:claims-check": "tsx tools/check-ring-watch-article-claims.ts",
     "labs:katex-input-check": "tsx tools/check-katex-no-user-input.ts",
     "labs:oracle-gen": "tsx tools/gen-labs-oracle-vectors.ts",

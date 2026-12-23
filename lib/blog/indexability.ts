@@ -220,6 +220,10 @@ export const REDIRECT_INCOMPLETE_LOCALE_SLUGS = new Set<string>([
   // 19/10/2026: confronto Apple Watch vs Galaxy Watch, pubblicazione IT/EN,
   // redirect 307 verso /en/ per le restanti 13 lingue incomplete.
   "apple-watch-galaxy-watch-dati-fitmesh",
+  // 23/12/2026: cambio prezzi del 15/01/2027. I testi stanno in
+  // lib/price-change/copy: ogni lingua smette di reindirizzare quando il suo
+  // file e' completo.
+  "nuovi-prezzi-fitmesh-pro-2027",
 ]);
 
 /**

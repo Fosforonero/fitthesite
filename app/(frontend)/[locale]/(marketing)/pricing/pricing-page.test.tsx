@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import PricingPage, { generateMetadata, generateStaticParams } from "./page";
 
+/**
+ * 23/12/2026: l'avviso sul cambio prezzi del 15/01/2027 e' l'unico punto della
+ * pagina che puo' riportare importi (decisione di Matteo del 23/12/2026). Il
+ * divieto di cifre resta intero su tutto il resto, dati strutturati compresi.
+ */
+function withoutPriceNotice(html: string): string {
+  return html.replace(/<aside [^>]*data-price-change-notice[\s\S]*?<\/aside>/g, "");
+}
+
 function extractJsonLd(html: string): any[] {
   const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   return matches.map((m) => JSON.parse(m[1]));
@@ -183,7 +192,7 @@ describe("PricingPage (/pricing)", () => {
       ["en", "The final price, with any applicable taxes, is the one shown by the store.", [/include VAT/i, /App Store or Google Play\./]],
     ] as const) {
       const html = renderToStaticMarkup(await PricingPage({ params: Promise.resolve({ locale: lc }) }));
-      const visibile = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
+      const visibile = withoutPriceNotice(html).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
       expect(visibile, lc).toContain(frase);
       for (const re of vecchi) expect(visibile, `${lc} ${re}`).not.toMatch(re);
       // nessuna cifra monetaria e nessuno schema Offer: il prezzo e' solo quello dello store
@@ -213,7 +222,7 @@ describe("PricingPage (/pricing)", () => {
 
       const html = renderToStaticMarkup(await PricingPage({ params: Promise.resolve({ locale: lc }) }));
       expect(html, `${lc} em dash`).not.toContain("—");
-      expect(html, `${lc} cifre`).not.toMatch(/(€\s?\d|\d\s?€|\$\s?\d|\d\s?(USD|EUR))/);
+      expect(withoutPriceNotice(html), `${lc} cifre`).not.toMatch(/(€\s?\d|\d\s?€|\$\s?\d|\d\s?(USD|EUR))/);
       expect(html, `${lc} hero cta`).toContain('data-cta-placement="pricing_hero"');
       expect(html, `${lc} android cta`).toContain('data-cta-placement="pricing_android_card"');
       expect(html, `${lc} ios cta`).toContain('data-cta-placement="pricing_ios_card"');

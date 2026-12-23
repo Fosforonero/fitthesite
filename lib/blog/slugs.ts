@@ -6,6 +6,18 @@
 type SlugSet = { en: string; es: string; de: string; pt: string; fr: string; pl: string; tr: string; nl: string; ja: string; ko: string };
 
 export const BLOG_SLUGS: Record<string, SlugSet> = {
+  "nuovi-prezzi-fitmesh-pro-2027": {
+    en: "fitmesh-pro-pricing-2027",
+    es: "nuevos-precios-fitmesh-pro-2027",
+    de: "fitmesh-pro-neue-preise-2027",
+    pt: "novos-precos-fitmesh-pro-2027",
+    fr: "nouveaux-prix-fitmesh-pro-2027",
+    pl: "nowe-ceny-fitmesh-pro-2027",
+    tr: "fitmesh-pro-yeni-fiyatlar-2027",
+    nl: "nieuwe-prijzen-fitmesh-pro-2027",
+    ja: "fitmesh-pro-shin-kakaku-2027",
+    ko: "fitmesh-pro-sae-gagyeok-2027",
+  },
   "alternative-app-sync-wearable-2026": {
     en: "wearable-sync-apps-alternatives-2026",
     es: "alternativas-apps-sincronizacion-wearable",

@@ -1,0 +1,73 @@
+{
+  "format.price": "€{n}",
+  "format.decimal": ".",
+
+  "notice.title": "New prices from January 15, 2027",
+  "notice.amounts": "For new purchases, the lifetime unlock costs {newLifetime} and the yearly subscription {newYearly}. Current prices apply through January 14. The subscription is not available on iPhone yet.",
+  "notice.short": "The price of FitMesh Pro is going up for new purchases because of development and running costs. Current prices apply through January 14.",
+  "notice.reason": "The increase covers development and running costs: servers, support and compatibility with new devices.",
+  "notice.owners": "If you already have lifetime Pro, you pay nothing more. If you have an active subscription, you keep your terms for as long as it stays active.",
+  "notice.link": "See what changes in FitMesh Pro pricing",
+
+  "terms.title": "Prices from January 15, 2027.",
+  "terms.body": "The amounts above apply to purchases completed through January 14, 2027. For new purchases from January 15, 2027, the lifetime unlock costs {newLifetime} and the subscription, which becomes yearly, costs {newYearly} per year. The subscription can be purchased on iPhone only once an app update makes it available. Anyone who already has the lifetime unlock or the Founder Pro benefit does not have to pay anything more. Anyone with an active subscription keeps their terms for as long as the subscription stays active. Amounts may vary by country, currency and taxes: the amount shown by the store before you confirm is the one that applies.",
+
+  "article.kicker": "Pricing",
+  "article.title": "FitMesh Pro pricing: what changes on January 15, 2027",
+  "article.subtitle": "The lifetime unlock goes to {newLifetime} and the subscription becomes yearly, at {newYearly}. This applies to new purchases only.",
+  "article.meta": "FitMesh Pro pricing changes on January 15, 2027: {newLifetime} lifetime or {newYearly} a year. Compare old and new prices, and see what happens if you already paid.",
+  "article.keyword": "FitMesh Pro pricing",
+  "article.keywords.1": "how much does FitMesh Pro cost",
+  "article.keywords.2": "FitMesh Pro lifetime",
+  "article.keywords.3": "FitMesh subscription",
+  "article.coverAlt": "FitMesh Sync screen showing health data gathered in a single view",
+
+  "article.tldr.1": "From January 15, 2027, FitMesh Pro costs {newLifetime} for life or {newYearly} a year for new purchases.",
+  "article.tldr.2": "Through January 14, 2027, the lifetime unlock costs {oldLifetimeAndroid} on Android and {oldLifetimeIos} on iPhone.",
+  "article.tldr.3": "If you already have lifetime Pro, you pay nothing more. If you have an active subscription, you keep your terms for as long as it stays active.",
+
+  "article.intro": "FitMesh Pro pricing changes on January 15, 2027, for new purchases only. The lifetime unlock goes to {newLifetime} on both Android and iPhone. The subscription, which currently renews every 6 months, becomes yearly and costs {newYearly}. Anyone who buys by January 14 still pays the old price. I'm posting this three weeks ahead so you have time to try the app and decide.",
+
+  "article.cost.heading": "How much does FitMesh Pro cost from January 15, 2027?",
+  "article.cost.answer": "FitMesh Pro will cost {newLifetime} as a one-time purchase on Android and iPhone, or {newYearly} a year as a subscription. Through January 14, 2027, the amounts in the second column apply.",
+  "article.table.caption": "FitMesh Pro prices before and after January 15, 2027",
+  "article.table.head.option": "Option",
+  "article.table.head.before": "Through January 14, 2027",
+  "article.table.head.after": "From January 15, 2027",
+  "article.table.lifetimeAndroid": "Lifetime unlock, Android",
+  "article.table.lifetimeIos": "Lifetime unlock, iPhone",
+  "article.table.subAndroid": "Subscription, Android",
+  "article.table.subIos": "Subscription, iPhone",
+  "article.table.subAndroid.before": "{oldSub} every 6 months",
+  "article.table.subAndroid.after": "{newYearly} a year",
+  "article.table.subIos.before": "Not available",
+  "article.table.subIos.after": "{newYearly} a year, once an app update adds it",
+  "article.cost.note": "I can't promise a date for the iPhone subscription. Country, currency and taxes can change the amount, so the price your store shows before you confirm is the one that applies. The options available today are on the [Pricing]({pricingUrl}) page.",
+
+  "article.why.heading": "Why is FitMesh Pro getting more expensive?",
+  "article.why.answer": "Because of development and running costs. I'm an independent developer: I pay for the servers, answer support requests and work on compatibility with new devices. Those costs continue for people who paid once, too.",
+
+  "article.owners.heading": "What happens if I already paid for FitMesh Pro?",
+  "article.owners.answer": "If you have the lifetime unlock, you pay nothing more, and the same goes for Founders. If you have an active subscription, you keep your terms for as long as it stays active. If you let it lapse and start another one on or after January 15, that counts as a new purchase at the new price.",
+
+  "article.trial.heading": "I'm on the 14-day trial: which price do I pay?",
+  "article.trial.answer": "You pay the price in effect on the day you buy. For example, a trial that starts on January 5 ends on January 19, so to get the old price you need to buy by January 14, before the trial is over. The 14-day trial stays after the change.",
+
+  "article.buy.heading": "How do I buy FitMesh Pro by January 14?",
+  "article.buy.answer": "You buy it in the app, through Google Play or the App Store:",
+  "article.buy.step.1": "Open Settings in FitMesh Sync and tap **FitMesh Pro**.",
+  "article.buy.step.2": "Choose the lifetime unlock. On Android you will also see the subscription.",
+  "article.buy.step.3": "Check the amount shown by the store and confirm.",
+  "article.buy.pillar": "New to the app? Start with [how FitMesh works]({pillarUrl}), which explains the data it reads from your phone and connected devices.",
+
+  "article.faq.1.q": "Do I have to buy lifetime Pro again after January 15?",
+  "article.faq.1.a": "No. A lifetime unlock you already bought stays valid and you pay nothing more.",
+  "article.faq.2.q": "Is my subscription price going up?",
+  "article.faq.2.a": "No, you keep your terms for as long as your subscription stays active. The new price applies to subscriptions started from January 15, 2027.",
+  "article.faq.3.q": "Is there a FitMesh Pro subscription on iPhone?",
+  "article.faq.3.a": "Not today: iPhone only has the lifetime unlock. The yearly subscription needs an app update, and there is no guaranteed date for it.",
+  "article.faq.4.q": "Can I use FitMesh for free?",
+  "article.faq.4.a": "Yes, during the 14-day trial. After that you need FitMesh Pro: there is no permanent free plan.",
+  "article.faq.5.q": "Why does my store show a different amount?",
+  "article.faq.5.a": "Because prices can vary by country, currency and taxes. You pay the amount Google Play or the App Store shows before you confirm."
+}

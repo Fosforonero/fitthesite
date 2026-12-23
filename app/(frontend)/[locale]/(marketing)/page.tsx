@@ -16,6 +16,7 @@ import { providerLinkHref } from "@/lib/providers/indexability";
 import { tl, type BlogPost } from "@/lib/blog/types";
 import { tlOwn } from "@/lib/content/localized-own";
 import { ultraGuideBlock } from "@/lib/content/ultra-guide-block";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import { PRICING_SECTION } from "@/lib/pricing-section";
 import Testimonials from "@/components/Testimonials";
 import { SITE_URL } from "@/lib/product-facts";
@@ -691,6 +692,8 @@ export default async function Home({
           {storeNote && (
             <p className="mt-3 text-sm text-text-muted max-w-2xl leading-relaxed">{storeNote}</p>
           )}
+          {/* Variante breve: data e link, nessun importo (regola S02). */}
+          <PriceChangeNotice locale={lc} variant="short" className="mt-6 max-w-2xl" />
         </div>
         <div className="grid gap-5 md:grid-cols-2 items-stretch max-w-3xl">
           {/*
