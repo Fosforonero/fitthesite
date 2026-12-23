@@ -12868,29 +12868,29 @@
     "body.12.text": {
       "sv": "Om du inte bryr dig om att synkronisera data mellan appar men vill ha allt på ett ställe finns följande alternativ:"
     },
-    "body.14.text": {
+    "body.19.text": {
       "sv": "Snabbjämförelsetabell efter kategori"
     },
-    "body.16.title": {
+    "body.21.title": {
       "sv": "Direkt åsikt"
     },
-    "body.16.body": {
+    "body.21.body": {
       "sv": "Om du använder en Android-barbar och ditt enda mål är att få två appar att kommunicera med varandra (t.ex. Samsung Health och MyFitnessPal), behöver du inte leta efter en brygga-app: Health Connect löser redan detta helt gratis. Broappar mellan molntjänster är fortfarande meningsfulla för ovanliga synkroniseringar mellan olika plattformar, men för 90 % av Android-användarna år 2026 är de ett onödigt lager som ökar komplexiteten och risken för fel."
     },
-    "body.17.text": {
+    "body.22.text": {
       "sv": "Vad ska man välja, rent praktiskt sett?"
     },
-    "body.19.text": {
+    "body.24.text": {
       "sv": "Sammanfattningsvis",
       "da": "Sammenfattende"
     },
-    "body.21.title": {
+    "body.26.title": {
       "sv": "Vill du testa vår samlade kontrollpanel?"
     },
-    "body.21.body": {
+    "body.26.body": {
       "sv": "De första 1 000 grundarna, bland de konton som registrerats senast den 31 juli 2026 med en verklig första synkronisering inom 14 dagar efter registreringen, fick livstids-Pro gratis. Fungerar redan idag med alla bärbara enheter som skriver till Health Connect."
     },
-    "body.21.ctaLabel": {
+    "body.26.ctaLabel": {
       "sv": "Ladda ner FitMesh och prova gratis"
     },
     "faq.0.q": {
@@ -12953,7 +12953,27 @@
         "**Egenhostad**: Home Assistant + anpassade integrationer, Grafana + databas. Maximal kontroll, maximal arbetsinsats."
       ]
     },
-    "body.15.headers": {
+    "body.14.text": {
+      "sv": "Fall D: från Garmin till Apple Hälsa utan Garmin Connect (iPhone)"
+    },
+    "body.15.text": {
+      "sv": "Vissa iPhone-appar läser av klockan direkt via Bluetooth, utan att gå via tillverkarens konto eller moln."
+    },
+    "body.16.items": {
+      "sv": [
+        "**Kora**: läser av Garmin-klockor som stöds via Bluetooth och sparar data på telefonen. Avläsningen är gratis. För att skriva till Apple Hälsa (puls, sömnstadier, HRV, träningspass med GPS-rutt med mera) krävs Kora Pro, som i USA kostar 24,99 $ för livstid, 12,99 $ per år eller 2,99 $ per månad. Kräver iOS 18 eller senare."
+      ]
+    },
+    "body.17.title": {
+      "sv": "Innan du byter till Kora"
+    },
+    "body.17.body": {
+      "sv": "Klockan kommunicerar med en telefonapp i taget, så Kora krockar med Garmin Connect och utvecklaren rekommenderar att du tar bort klockan från Garmin Connect. Du skulle också förlora funktioner som finns kvar i Garmins appar, till exempel telefonaviseringar, uppdateringar av fast programvara, LiveTrack och konfigurering av Garmin Pay. Kontrollera att din modell finns på Koras lista: 21 av 35 serier är bekräftade på riktiga klockor."
+    },
+    "body.18.text": {
+      "sv": "Vi har inte testat Kora. Uppgifterna kommer från [utvecklarens webbplats](https://korasync.app), läst den 23 december 2026. Vi har ingen kommersiell relation till Kora."
+    },
+    "body.20.headers": {
       "sv": [
         "Kategori",
         "Synkroniseringsmotor",
@@ -12961,7 +12981,7 @@
         "Typiska priser"
       ]
     },
-    "body.15.rows.0": {
+    "body.20.rows.0": {
       "sv": [
         "Appar som fungerar som broar mellan molntjänster (Android)",
         "Ja (moln-till-moln + HC)",
@@ -12969,7 +12989,7 @@
         "Gratis provperiod, därefter engångsbetalning"
       ]
     },
-    "body.15.rows.1": {
+    "body.20.rows.1": {
       "sv": [
         "FitMesh Sync",
         "Ja (Health Connect / Apple Hälsa)",
@@ -12977,7 +12997,7 @@
         "14 dagars provperiod, sedan livstid; på Android även 6 månader."
       ]
     },
-    "body.15.rows.2": {
+    "body.20.rows.2": {
       "sv": [
         "SyncMyTracks",
         "Ja (moln-till-moln)",
@@ -12985,7 +13005,7 @@
         "Engångsbetalning"
       ]
     },
-    "body.15.rows.3": {
+    "body.20.rows.3": {
       "sv": [
         "Welltory",
         "Ja (HC + moln)",
@@ -12993,7 +13013,7 @@
         "Prenumeration"
       ]
     },
-    "body.15.rows.4": {
+    "body.20.rows.4": {
       "sv": [
         "Hälsotips",
         "Begränsad (fokus på instrumentpanelen)",
@@ -13001,7 +13021,7 @@
         "Prenumeration"
       ]
     },
-    "body.15.rows.5": {
+    "body.20.rows.5": {
       "sv": [
         "Uthärdligt",
         "Nej (manuellt + HC)",
@@ -13009,7 +13029,7 @@
         "Freemium"
       ]
     },
-    "body.15.rows.6": {
+    "body.20.rows.6": {
       "sv": [
         "Health Connect inbyggd",
         "Ja (endast Android)",
@@ -13017,16 +13037,25 @@
         "Gratis"
       ]
     },
-    "body.18.items": {
+    "body.20.rows.7": {
+      "sv": [
+        "Kora (iPhone)",
+        "Ja (från Garmin via Bluetooth till Apple Hälsa)",
+        "Ja (endast Garmin-data)",
+        "Gratis avläsning; Pro som engångsköp eller prenumeration"
+      ]
+    },
+    "body.23.items": {
       "sv": [
         "**Vill du synkronisera Garmin/Polar/Suunto med Strava**: använd tillverkarens egna integreringar. Gratis, pålitligt, utan extra app.",
         "**Vill du att Samsung Health ska kunna se Fitbit:s data (eller tvärtom)** på Android: konfigurera Health Connect direkt, inga appar från tredje part behövs.",
         "**Vill du ha en överskådlig instrumentpanel för Galaxy/Pixel/Fitbit/Mi Band**: prova FitMesh Sync (integritet i fokus, engångsbetalning).",
         "**Du är en biohacker som använder CGM, laboratoriedata och blodmarkörer**: Heads Up Health är fortfarande ett bra val för komplexa datamängder.",
-        "**Om du har ovanliga Android-synkroniseringar som Withings → Garmin Connect**: vertikala moln-till-moln-broappar är fortfarande den kategori som passar bäst för just dessa fall."
+        "**Om du har ovanliga Android-synkroniseringar som Withings → Garmin Connect**: vertikala moln-till-moln-broappar är fortfarande den kategori som passar bäst för just dessa fall.",
+        "**Du har en Garmin och en iPhone och vill inte använda Garmin Connect**: titta på Kora, efter att ha kontrollerat att din klocka stöds."
       ]
     },
-    "body.20.items": {
+    "body.25.items": {
       "sv": [
         "Health Connect (inbyggt i Android) täcker 90 % av alla synkroniseringsscenarier för Android-appar: inga extra appar, inga prenumerationer.",
         "Inbyggda tillverkarintegrationer (Garmin, Polar, Suunto till Strava) är kostnadsfria och mer tillförlitliga än någon tredjepartsapp som fungerar som mellanhand.",
