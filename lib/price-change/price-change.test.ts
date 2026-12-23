@@ -32,8 +32,8 @@ describe("fine dell'avviso: 00:00 del 15 gennaio 2027 a Roma", () => {
 });
 
 describe("testi dell'annuncio", () => {
-  it("italiano e inglese sono completi", () => {
-    expect(complete).toEqual(expect.arrayContaining(["it", "en"]));
+  it("tutte le lingue sono complete", () => {
+    expect(complete).toEqual([...locales]);
   });
 
   it("nessuna chiave sconosciuta: una lingua o e' completa o e' vuota", () => {
