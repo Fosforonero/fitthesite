@@ -109,6 +109,8 @@ export type BlogSection = (
       caption?: Localized;
       headers: LocalizedList;
       rows: Array<LocalizedList>;
+      /** Poche colonne e celle brevi: sul telefono si vede intera, senza scorrere. */
+      compact?: boolean;
     }
   | {
       /**

@@ -120,7 +120,7 @@ export function ArticleMeta({
   }
 
   return (
-    <div className="mt-6 flex items-center gap-x-5 sm:gap-x-6 border-y border-divider py-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4 sm:gap-x-6 border-y border-divider py-4">
       {items.map((it, i) => (
         <div key={i} className="flex-none flex items-center gap-2 whitespace-nowrap">
           <span className="text-text-muted">

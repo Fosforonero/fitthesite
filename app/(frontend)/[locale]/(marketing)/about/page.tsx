@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
 import { locales, type Locale, ogLocale, localeAlternates, getDictionary } from "@/lib/i18n";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import { PRICING_SECTION } from "@/lib/pricing-section";
 import { tlOwn } from "@/lib/content/localized-own";
 import { SITE_URL } from "@/lib/product-facts";
@@ -248,6 +249,7 @@ export default async function AboutPage({
             <p className="mt-3 text-sm text-text-muted">{storeNote}</p>
           )}
         </div>
+        <PriceChangeNotice locale={lc} variant="short" className="mt-6" />
 
         {/* ─── Famiglia / caregiver ─── */}
         {/* Rettifica 21/10/2026: con la Mesh non disponibile il blocco non si rende in nessuna lingua (nessuna frase «non disponibile» promozionale). Al rilascio (CAPABILITY_STATUS) ricompare con il testo Famiglia di about-copy. */}

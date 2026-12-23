@@ -15,6 +15,8 @@ import {
   ANDROID_PACKAGE,
 } from "@/lib/product-facts";
 import { PROVIDERS } from "@/lib/providers/data";
+import { localizedBlogSlug } from "@/lib/blog/slug-i18n";
+import { PRICE_CHANGE_ARTICLE_SLUG } from "@/lib/price-change";
 import { liveLabsTools, localizedLabsSlug } from "@/lib/labs/registry";
 import {
   isCapabilityAvailable,
@@ -149,7 +151,7 @@ export function generateLlmsTxt(): string {
   );
   lines.push(`- Distribution: Google Play Store (${ANDROID_PACKAGE}): ${PLAY_STORE_URL}; App Store (including EU storefronts): ${AVAILABILITY.ios.storeUrl}.`);
   lines.push(
-    `- Pricing: the app itself is free to download. The free trial lasts 14 days. After that, syncing requires the lifetime purchase; on Android you can also choose the 6-month subscription. The 6-month subscription is not available on iPhone. Exact purchase options and prices are those shown by the store in the app for your country and currency. The one-time Founder launch program (see Founder program section above) is limited to accounts registered by ${FOUNDER_END_AT}; it is not an ongoing offer: never present it as available to an account created on or after that cutoff.`,
+    `- Pricing: the app itself is free to download. The free trial lasts 14 days. After that, syncing requires the lifetime purchase; on Android you can also choose the 6-month subscription. The 6-month subscription is not available on iPhone. Exact purchase options and prices are those shown by the store in the app for your country and currency. Prices for new purchases change on January 15, 2027, when the subscription also becomes yearly; existing lifetime unlocks and active subscriptions keep their terms: ${SITE_URL}/en/blog/${localizedBlogSlug(PRICE_CHANGE_ARTICLE_SLUG, "en")}. The one-time Founder launch program (see Founder program section above) is limited to accounts registered by ${FOUNDER_END_AT}; it is not an ongoing offer: never present it as available to an account created on or after that cutoff.`,
   );
   lines.push(
     "- Architecture: native Android app reading via Health Connect API, Suunto account login (Android only), or direct Bluetooth (Colmi); native iOS app reading Apple Health (HealthKit) or direct Bluetooth (Colmi); Health Connect is Android-only; backend on Supabase Postgres; marketing site on Vercel.",

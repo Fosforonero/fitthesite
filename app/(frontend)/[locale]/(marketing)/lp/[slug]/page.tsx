@@ -11,6 +11,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { BlogRenderer, localizeInternalHref } from "@/components/blog/BlogRenderer";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
 import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import { PRICING_NAV_LABEL, resolvePricingLocale } from "@/lib/content/pricing-page-copy";
 import { locales, type Locale, ogLocale } from "@/lib/i18n";
 import { tl } from "@/lib/blog/types";
@@ -376,6 +377,9 @@ export default async function LandingPage({
             {PRICING_NAV_LABEL[lc]}: {t.pricingLink}
           </Link>
         </div>
+        {lp.slug === "prova-fitmesh-pro" && (
+          <PriceChangeNotice locale={lc} variant="short" className="mt-6 max-w-2xl" />
+        )}
       </section>
 
       {/* BODY */}

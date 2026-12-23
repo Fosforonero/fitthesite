@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
 import { CTA_PLACEMENTS } from "@/lib/analytics/cta";
 import { localizedLandingSlug } from "@/lib/blog/slug-i18n";
@@ -142,6 +143,8 @@ export default async function PricingPage({
             <StoreButtonsRow locale={lc} ctaLocation={CTA_PLACEMENTS.pricingHero} />
           </div>
         </header>
+
+        <PriceChangeNotice locale={lc} className="max-w-3xl mx-auto mb-10" />
 
         {/* Pricing Cards */}
         <section aria-labelledby="plans-heading" className="mb-16">

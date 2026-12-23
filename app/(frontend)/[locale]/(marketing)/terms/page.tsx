@@ -1,3 +1,4 @@
+import { PriceChangeTerms } from "@/components/price-change/PriceChangeTerms";
 import type { Metadata } from "next";
 import { locales, type Locale, getDictionary, localeAlternates } from "@/lib/i18n";
 import { LegalPage, Section, Callout } from "@/components/legal/LegalLayout";
@@ -17,13 +18,13 @@ const SITE_URL = "https://www.fitmesh.fit";
  * lasciare una data falsa: rappresenta quando il contenuto legale è
  * davvero cambiato, non quando è stato scritto il codice.
  */
-const LEGAL_DATE_ISO = "2026-09-04";
-const LAST_UPDATED_IT = "4 settembre 2026";
-const LAST_UPDATED_EN = "September 4, 2026";
-const LAST_UPDATED_ES = "4 de septiembre de 2026";
-const LAST_UPDATED_DE = "4. September 2026";
-const LAST_UPDATED_PT = "4 de setembro de 2026";
-const LAST_UPDATED_FR = "4 septembre 2026";
+const LEGAL_DATE_ISO = "2026-12-23";
+const LAST_UPDATED_IT = "23 dicembre 2026";
+const LAST_UPDATED_EN = "December 23, 2026";
+const LAST_UPDATED_ES = "23 de diciembre de 2026";
+const LAST_UPDATED_DE = "23. Dezember 2026";
+const LAST_UPDATED_PT = "23 de dezembro de 2026";
+const LAST_UPDATED_FR = "23 décembre 2026";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -227,6 +228,7 @@ function TermsIT() {
             <span><strong className="text-text-primary">Founder Pro (primi 1.000 account, gratuito):</strong> gli account registrati entro il 31 luglio 2026, con una prima sincronizzazione reale verificata entro 14 giorni dalla registrazione, tra i primi 1.000 a soddisfare questi requisiti, ricevono l'accesso Pro a vita, senza alcun costo, nessuna scadenza e nessun acquisto richiesto. Il beneficio <strong className="text-text-primary">non è in alcun modo subordinato</strong> al rilascio di recensioni, valutazioni a stelle o altre azioni promozionali. Gli account creati dal 1° agosto 2026 non sono idonei al programma Founder.</span>
           </li>
         </ul>
+        <PriceChangeTerms locale="it" />
         <p>I prezzi indicati sono prezzi di lancio e potranno aumentare in futuro per i nuovi acquisti; il prezzo applicato resta quello mostrato al momento dell'acquisto.</p>
         <p>
           Il beneficio Founder Pro rimane attivo per tutta la durata del Servizio. Non può essere revocato unilateralmente, salvo in caso di violazione dei presenti Termini che comporti la sospensione dell'account. In caso di interruzione completa del Servizio si applicano le condizioni della Sezione 9 (preavviso minimo di 60 giorni).
@@ -436,6 +438,7 @@ function TermsEN() {
             <span><strong className="text-text-primary">Founder Pro (first 1,000 accounts, free):</strong> accounts registered by 31 July 2026, with a first verified sync within 14 days of registration, among the first 1,000 to meet these requirements, receive lifetime Pro access at no cost, no expiry date and no purchase required. The benefit is <strong className="text-text-primary">in no way conditional</strong> on leaving reviews, star ratings or any other promotional action. Accounts created from 1 August 2026 are not eligible for the Founder program.</span>
           </li>
         </ul>
+        <PriceChangeTerms locale="en" />
         <p>The prices shown are launch prices and may increase in the future for new purchases; the price that applies is the one shown to you at the time of purchase.</p>
         <p>
           The Founder Pro benefit remains active for the entire duration of the Service. It cannot be revoked unilaterally, except in cases of violation of these Terms resulting in account suspension. In the event of complete Service shutdown, the conditions of Section 9 apply (minimum 60 days notice).
@@ -647,6 +650,7 @@ function TermsES() {
             <span><strong className="text-text-primary">Founder Pro (primeras 1.000 cuentas, gratuito):</strong> las cuentas registradas antes del 31 de julio de 2026, con una primera sincronización real verificada en los 14 días posteriores al registro, entre las primeras 1.000 en cumplir estos requisitos, reciben acceso Pro de por vida, sin coste alguno, sin fecha de vencimiento y sin compra requerida. El beneficio no está en modo alguno condicionado a dejar reseñas, valoraciones con estrellas u otras acciones promocionales. Las cuentas creadas a partir del 1 de agosto de 2026 no son elegibles para el programa Founder.</span>
           </li>
         </ul>
+        <PriceChangeTerms locale="es" />
         <p>Los precios indicados son precios de lanzamiento y podrán aumentar en el futuro para las nuevas compras; el precio aplicable es el que se te muestra en el momento de la compra.</p>
         <p>
           El beneficio Founder Pro permanece activo durante toda la vigencia del Servicio. No puede ser revocado unilateralmente, salvo en caso de violación de estos Términos que conlleve la suspensión de la cuenta. En caso de interrupción completa del Servicio, se aplican las condiciones de la Sección 9 (aviso mínimo de 60 días).
@@ -863,6 +867,7 @@ function TermsDE() {
             <span><strong className="text-text-primary">Founder Pro (erste 1.000 Konten, kostenlos):</strong> Konten, die bis zum 31. Juli 2026 registriert wurden und eine echte, verifizierte erste Synchronisierung innerhalb von 14 Tagen nach der Registrierung durchgeführt haben, erhalten – sofern sie zu den ersten 1.000 gehören, die diese Voraussetzungen erfüllen – lebenslangen Pro-Zugang ohne Kosten, ohne Ablaufdatum und ohne erforderlichen Kauf. Der Vorteil ist in keiner Weise an das Hinterlassen von Bewertungen, Sternebewertungen oder andere Werbemaßnahmen geknüpft. Ab dem 1. August 2026 erstellte Konten sind nicht für das Founder-Programm berechtigt.</span>
           </li>
         </ul>
+        <PriceChangeTerms locale="de" />
         <p>Die angegebenen Preise sind Einführungspreise und können in Zukunft für neue Käufe steigen; es gilt jeweils der Preis, der dir zum Zeitpunkt des Kaufs angezeigt wird.</p>
         <p>
           Der Founder-Pro-Vorteil bleibt für die gesamte Laufzeit des Dienstes aktiv. Er kann nicht einseitig widerrufen werden, außer bei Verstößen gegen diese Nutzungsbedingungen, die zur Kontosperrung führen. Bei vollständiger Einstellung des Dienstes gelten die Bedingungen aus Abschnitt 9 (Mindestankündigung 60 Tage).
@@ -1079,6 +1084,7 @@ function TermsPT() {
             <span><strong className="text-text-primary">Founder Pro (primeiras 1.000 contas, gratuito):</strong> contas registradas até 31 de julho de 2026, com uma primeira sincronização real verificada em até 14 dias após o registo, entre as primeiras 1.000 a cumprir estes requisitos, recebem acesso Pro vitalício, sem qualquer custo, sem data de expiração e sem compra necessária. O benefício não está de forma alguma condicionado à publicação de avaliações, classificações por estrelas ou outras ações promocionais. Contas criadas a partir de 1 de agosto de 2026 não são elegíveis para o programa Founder.</span>
           </li>
         </ul>
+        <PriceChangeTerms locale="pt" />
         <p>Os preços indicados são preços de lançamento e poderão aumentar no futuro para novas compras; o preço aplicável é aquele exibido a você no momento da compra.</p>
         <p>
           O benefício Founder Pro permanece ativo durante toda a vigência do Serviço. Não pode ser revogado unilateralmente, exceto em caso de violação destes Termos que resulte na suspensão da conta. Em caso de encerramento completo do Serviço, aplicam-se as condições da Seção 9 (aviso mínimo de 60 dias).
@@ -1294,6 +1300,7 @@ function TermsFR() {
             <span><strong className="text-text-primary">Founder Pro (1 000 premiers comptes, gratuit) :</strong> les comptes enregistrés avant le 31 juillet 2026, avec une première synchronisation réelle vérifiée dans les 14 jours suivant l'inscription, parmi les 1 000 premiers à remplir ces conditions, bénéficient d'un accès Pro à vie, sans frais, sans date d'expiration et sans achat requis. Cet avantage n'est en aucun cas conditionné à la publication d'avis, de notations par étoiles ou à toute autre action promotionnelle. Les comptes créés à partir du 1er août 2026 ne sont pas éligibles au programme Founder.</span>
           </li>
         </ul>
+        <PriceChangeTerms locale="fr" />
         <p>Les prix indiqués sont des prix de lancement et pourront augmenter à l'avenir pour les nouveaux achats ; le prix applicable est celui qui vous est affiché au moment de l'achat.</p>
         <p>
           Le bénéfice Founder Pro reste actif pendant toute la durée du Service. Il ne peut pas être révoqué unilatéralement, sauf en cas de violation des présentes Conditions entraînant la suspension du compte. En cas d'arrêt complet du Service, les conditions de la Section 9 s'appliquent (préavis minimum de 60 jours).

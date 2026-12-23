@@ -19,6 +19,7 @@ import { post as novitaGiorniPassati } from "./posts/novita-giorni-passati";
 import { post as fitmeshSync311 } from "./posts/fitmesh-sync-3-11-0";
 import { post as fitmeshSync312 } from "./posts/fitmesh-sync-3-12-0";
 import { post as fitmeshSyncBuild194 } from "./posts/fitmesh-sync-build-194";
+import { post as nuoviPrezziFitmeshPro2027 } from "./posts/nuovi-prezzi-fitmesh-pro-2027";
 import { post as nuovaAppleHealthRendeInutiliAltreApp } from "./posts/nuova-apple-health-rende-inutili-altre-app";
 import { post as guidaSyncWearable2026 } from "./posts/guida-sync-wearable-2026";
 import { post as scegliereSmartwatchDati2026 } from "./posts/scegliere-smartwatch-dati-2026";
@@ -135,6 +136,7 @@ import { post as fitmeshUltratletaAppleWatchGarminPolar } from "./posts/fitmesh-
 import { post as appleWatchGalaxyWatchDatiFitmesh } from "./posts/apple-watch-galaxy-watch-dati-fitmesh";
 
 const RAW_POSTS: BlogPost[] = [
+  nuoviPrezziFitmeshPro2027,
   guidaSyncWearable2026,
   scegliereSmartwatchDati2026,
   healthConnectVsSamsungHealth,

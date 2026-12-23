@@ -4,7 +4,7 @@ export const post: BlogPost = {
   slug: "alternative-app-sync-wearable-2026",
   category: "comparisons",
   publishedAt: "2026-05-21",
-  updatedAt: "2026-05-26",
+  updatedAt: "2026-12-23",
   readMinutes: 9,
   tldr: {
     it: [
@@ -630,6 +630,123 @@ export const post: BlogPost = {
     },
     {
       type: "heading",
+      level: 3,
+      text: {
+        it: "Caso D: da Garmin ad Apple Salute senza Garmin Connect (iPhone)",
+        en: "Case D: Garmin to Apple Health without Garmin Connect (iPhone)",
+        es: "Caso D: de Garmin a Apple Salud sin Garmin Connect (iPhone)",
+        de: "Fall D: von Garmin zu Apple Health ohne Garmin Connect (iPhone)",
+        pt: "Caso D: do Garmin para o Apple Saúde sem o Garmin Connect (iPhone)",
+        fr: "Cas D : de Garmin à Apple Santé sans Garmin Connect (iPhone)",
+        pl: "Przypadek D: z Garmina do Apple Zdrowie bez Garmin Connect (iPhone)",
+        tr: "Durum D: Garmin Connect olmadan Garmin'den Apple Sağlık'a (iPhone)",
+        nl: "Geval D: van Garmin naar Apple Gezondheid zonder Garmin Connect (iPhone)",
+        ja: "ケースD：Garmin Connectを使わずにGarminのデータをApple ヘルスケアへ（iPhone）",
+        ko: "케이스 D: Garmin Connect 없이 Garmin 데이터를 Apple 건강으로 (iPhone)",
+      },
+    },
+    {
+      type: "paragraph",
+      text: {
+        it: "Alcune app per iPhone leggono l'orologio direttamente via Bluetooth, senza passare dall'account o dal cloud del produttore.",
+        en: "Some iPhone apps read the watch directly over Bluetooth, with no manufacturer account or cloud in between.",
+        es: "Algunas apps para iPhone leen los datos del reloj directamente por Bluetooth, sin pasar por la cuenta ni por la nube del fabricante.",
+        de: "Einige iPhone-Apps lesen die Uhr direkt über Bluetooth aus, ohne Umweg über das Konto oder die Cloud des Herstellers.",
+        pt: "Alguns apps para iPhone leem os dados do relógio diretamente por Bluetooth, sem passar pela conta nem pela nuvem do fabricante.",
+        fr: "Certaines applications iPhone lisent les données de la montre directement en Bluetooth, sans passer par le compte ni par le cloud du fabricant.",
+        pl: "Niektóre aplikacje na iPhone'a odczytują dane z zegarka bezpośrednio przez Bluetooth, z pominięciem konta i chmury producenta.",
+        tr: "Bazı iPhone uygulamaları, üreticinin hesabına veya bulutuna gerek kalmadan saatteki verileri doğrudan Bluetooth üzerinden okur.",
+        nl: "Sommige iPhone-apps lezen het horloge rechtstreeks uit via Bluetooth, zonder tussenkomst van een account of de cloud van de fabrikant.",
+        ja: "iPhoneアプリの中には、メーカーのアカウントやクラウドを通さず、Bluetoothで時計のデータを直接読み取るものがあります。",
+        ko: "일부 iPhone 앱은 제조사 계정이나 클라우드를 거치지 않고 Bluetooth로 시계의 데이터를 직접 읽습니다.",
+      },
+    },
+    {
+      type: "list",
+      items: {
+        it: [
+          "**Kora**: legge via Bluetooth i Garmin supportati e conserva i dati sul telefono. La lettura è gratuita. Per scrivere in Apple Salute (frequenza cardiaca, fasi del sonno, HRV, allenamenti con percorso GPS e altro) serve Kora Pro, che negli Stati Uniti costa 24,99 $ a vita, 12,99 $ l'anno o 2,99 $ al mese. Richiede iOS 18 o successivo.",
+        ],
+        en: [
+          "**Kora**: reads supported Garmin watches over Bluetooth and stores the data on the phone. Reading is free. Writing to Apple Health (heart rate, sleep stages, HRV, workouts with GPS routes and more) needs Kora Pro, listed at $24.99 lifetime, $12.99 a year or $2.99 a month in the US. Requires iOS 18 or later.",
+        ],
+        es: [
+          "**Kora**: lee por Bluetooth los datos de los relojes Garmin compatibles y los guarda en el teléfono. La lectura es gratuita. Para escribirlos en Apple Salud (frecuencia cardíaca, fases del sueño, HRV, entrenamientos con ruta GPS y otros) hace falta Kora Pro, que en Estados Unidos cuesta 24,99 $ de por vida, 12,99 $ al año o 2,99 $ al mes. Requiere iOS 18 o posterior.",
+        ],
+        de: [
+          "**Kora**: liest unterstützte Garmin-Uhren über Bluetooth aus und speichert die Daten auf dem Handy. Das Auslesen ist kostenlos. Damit die Daten in Apple Health landen (Herzfrequenz, Schlafphasen, HRV, Trainings mit GPS-Strecke und mehr), brauchst du Kora Pro. In den USA kostet es 24,99 $ auf Lebenszeit, 12,99 $ pro Jahr oder 2,99 $ pro Monat. Voraussetzung ist iOS 18 oder neuer.",
+        ],
+        pt: [
+          "**Kora**: lê por Bluetooth os dados dos relógios Garmin compatíveis e os guarda no celular. A leitura é gratuita. Para gravar no Apple Saúde (frequência cardíaca, fases do sono, HRV, treinos com percurso de GPS e outros dados), é preciso ter o Kora Pro, que nos Estados Unidos custa US$ 24,99 na compra vitalícia, US$ 12,99 por ano ou US$ 2,99 por mês. Requer iOS 18 ou posterior.",
+        ],
+        fr: [
+          "**Kora**: lit en Bluetooth les données des montres Garmin compatibles et les conserve sur le téléphone. La lecture est gratuite. Pour écrire dans Apple Santé (fréquence cardiaque, phases de sommeil, HRV, entraînements avec tracé GPS, etc.), il faut Kora Pro, vendu aux États-Unis 24,99 $ à vie, 12,99 $ par an ou 2,99 $ par mois. Nécessite iOS 18 ou version ultérieure.",
+        ],
+        pl: [
+          "**Kora**: odczytuje przez Bluetooth dane z obsługiwanych zegarków Garmin i przechowuje je w telefonie. Odczyt jest bezpłatny. Do zapisu w Apple Zdrowie (tętno, fazy snu, HRV, treningi z trasą GPS i inne dane) potrzebna jest Kora Pro. W USA kosztuje 24,99 $ za dostęp dożywotni, 12,99 $ rocznie lub 2,99 $ miesięcznie. Wymaga systemu iOS 18 lub nowszego.",
+        ],
+        tr: [
+          "**Kora**: desteklenen Garmin saatlerini Bluetooth üzerinden okur ve verileri telefonda saklar. Okuma ücretsizdir. Verileri Apple Sağlık'a yazmak için (kalp atış hızı, uyku evreleri, HRV, GPS rotalı antrenmanlar ve daha fazlası) Kora Pro gerekir. ABD'deki fiyatı ömür boyu 24,99 $, yıllık 12,99 $ veya aylık 2,99 $. iOS 18 veya üstü gerekir.",
+        ],
+        nl: [
+          "**Kora**: leest ondersteunde Garmin-horloges uit via Bluetooth en bewaart de gegevens op de telefoon. Uitlezen is gratis. Wil je de gegevens ook in Apple Gezondheid hebben (hartslag, slaapfasen, HRV, trainingen met gps-route en meer), dan heb je Kora Pro nodig. Dat kost in de VS $ 24,99 voor levenslang gebruik, $ 12,99 per jaar of $ 2,99 per maand. Je hebt iOS 18 of nieuwer nodig.",
+        ],
+        ja: [
+          "**Kora**：対応するGarminの時計からBluetoothでデータを読み取り、スマートフォンに保存します。読み取りは無料です。Apple ヘルスケアへの書き込み（心拍数、睡眠ステージ、HRV、GPSルート付きのワークアウトなど）にはKora Proが必要で、米国での価格は買い切り24.99ドル、年額12.99ドル、月額2.99ドルです。iOS 18以降に対応しています。",
+        ],
+        ko: [
+          "**Kora**: 지원되는 Garmin 시계의 데이터를 Bluetooth로 읽어 휴대폰에 저장합니다. 읽기는 무료입니다. 심박수, 수면 단계, HRV, GPS 경로가 포함된 운동 등을 Apple 건강에 기록하려면 Kora Pro가 필요합니다. 미국 가격은 평생 이용권 24.99달러, 연 12.99달러, 월 2.99달러입니다. iOS 18 이상이 필요합니다.",
+        ],
+      },
+    },
+    {
+      type: "callout",
+      variant: "warning",
+      title: {
+        it: "Prima di passare a Kora",
+        en: "Before you switch",
+        es: "Antes de pasarte a Kora",
+        de: "Bevor du zu Kora wechselst",
+        pt: "Antes de mudar para o Kora",
+        fr: "Avant de passer à Kora",
+        pl: "Zanim przejdziesz na Korę",
+        tr: "Kora'ya geçmeden önce",
+        nl: "Voordat je overstapt op Kora",
+        ja: "Koraに切り替える前に",
+        ko: "Kora로 바꾸기 전에",
+      },
+      body: {
+        it: "L'orologio comunica con una sola app alla volta, quindi Kora è in conflitto con Garmin Connect e lo sviluppatore consiglia di rimuovere l'orologio da Garmin Connect. Perderesti anche le funzioni che restano nelle app Garmin, come notifiche del telefono, aggiornamenti del firmware, LiveTrack e configurazione di Garmin Pay. Controlla che il tuo modello sia nell'elenco di Kora: 21 gamme su 35 sono confermate su orologi reali.",
+        en: "The watch talks to one phone app at a time, so Kora competes with Garmin Connect and its developer recommends removing the watch from Garmin Connect. You would also lose features that stay in Garmin's apps, such as phone notifications, firmware updates, LiveTrack and Garmin Pay setup. Check that your model is on Kora's list: 21 of the 35 ranges are confirmed on real hardware.",
+        es: "El reloj se comunica con una sola app a la vez, así que Kora entra en conflicto con Garmin Connect y su desarrollador recomienda quitar el reloj de Garmin Connect. También perderías las funciones que dependen de las apps de Garmin, como las notificaciones del teléfono, las actualizaciones de firmware, LiveTrack y la configuración de Garmin Pay. Comprueba que tu modelo esté en la lista de Kora: 21 de las 35 gamas están confirmadas con relojes reales.",
+        de: "Die Uhr kommuniziert immer nur mit einer App auf dem Handy. Kora und Garmin Connect kommen sich deshalb in die Quere, und der Entwickler empfiehlt, die Uhr aus Garmin Connect zu entfernen. Damit verlierst du auch Funktionen, die an die Garmin-Apps gebunden sind, etwa Handy-Benachrichtigungen, Firmware-Updates, LiveTrack und die Einrichtung von Garmin Pay. Prüfe, ob dein Modell auf der Liste von Kora steht: 21 von 35 Modellreihen sind an echten Uhren bestätigt.",
+        pt: "O relógio se comunica com um app de cada vez, então o Kora entra em conflito com o Garmin Connect, e o desenvolvedor recomenda remover o relógio do Garmin Connect. Você também perderia os recursos que dependem dos apps da Garmin, como notificações do celular, atualizações de firmware, LiveTrack e configuração do Garmin Pay. Verifique se o seu modelo está na lista do Kora: 21 das 35 linhas estão confirmadas em relógios reais.",
+        fr: "La montre ne communique qu'avec une seule application à la fois : Kora entre donc en conflit avec Garmin Connect, et son développeur recommande de retirer la montre de Garmin Connect. Vous perdriez aussi les fonctions qui dépendent des applications Garmin, comme les notifications du téléphone, les mises à jour du firmware, LiveTrack et la configuration de Garmin Pay. Vérifiez que votre modèle figure dans la liste de Kora : 21 gammes sur 35 sont confirmées sur de vraies montres.",
+        pl: "Zegarek komunikuje się tylko z jedną aplikacją w telefonie naraz, więc Kora koliduje z Garmin Connect, a jej twórca zaleca usunięcie zegarka z Garmin Connect. Stracisz wtedy także funkcje, które działają tylko w aplikacjach Garmina, takie jak powiadomienia z telefonu, aktualizacje oprogramowania zegarka, LiveTrack i konfiguracja Garmin Pay. Sprawdź, czy Twój model jest na liście Kory: działanie 21 z 35 serii potwierdzono na prawdziwych zegarkach.",
+        tr: "Saat aynı anda yalnızca bir telefon uygulamasıyla iletişim kurabilir. Bu yüzden Kora, Garmin Connect ile çakışır ve geliştiricisi saatin Garmin Connect'ten kaldırılmasını önerir. Bu durumda telefon bildirimleri, saat yazılımı güncellemeleri, LiveTrack ve Garmin Pay kurulumu gibi yalnızca Garmin uygulamalarında bulunan özellikleri de kaybedersiniz. Modelinizin Kora'nın listesinde olup olmadığını kontrol edin: 35 serinin 21'i gerçek saatlerde doğrulanmış.",
+        nl: "Het horloge communiceert maar met één app op je telefoon tegelijk. Kora en Garmin Connect zitten elkaar daardoor in de weg, en de ontwikkelaar raadt aan het horloge uit Garmin Connect te verwijderen. Je raakt dan ook functies kwijt die alleen in de apps van Garmin zitten, zoals telefoonmeldingen, firmware-updates, LiveTrack en het instellen van Garmin Pay. Controleer of jouw model op de lijst van Kora staat: 21 van de 35 series zijn bevestigd op echte horloges.",
+        ja: "時計が同時に通信できるアプリは1つだけです。そのためKoraはGarmin Connectと競合し、開発者はGarmin Connectから時計を削除するよう勧めています。削除すると、スマートフォンの通知、ファームウェアの更新、LiveTrack、Garmin Payの設定など、Garminのアプリでしか使えない機能も失われます。お使いのモデルがKoraの対応リストにあるか確認してください。35シリーズのうち、実機で動作が確認されているのは21シリーズです。",
+        ko: "시계는 한 번에 하나의 앱과만 통신합니다. 그래서 Kora는 Garmin Connect와 충돌하며, 개발자는 Garmin Connect에서 시계를 삭제하라고 권장합니다. 그러면 휴대폰 알림, 펌웨어 업데이트, LiveTrack, Garmin Pay 설정처럼 Garmin 앱에서만 되는 기능도 쓸 수 없습니다. 사용 중인 모델이 Kora 지원 목록에 있는지 확인하세요. 35개 제품군 중 21개가 실제 시계에서 확인되었습니다.",
+      },
+    },
+    {
+      type: "paragraph",
+      text: {
+        it: "Non abbiamo provato Kora. Le informazioni vengono dal [sito dello sviluppatore](https://korasync.app), consultato il 23 dicembre 2026. Non abbiamo rapporti commerciali con Kora.",
+        en: "We have not tested Kora. This information comes from the [developer's website](https://korasync.app), checked on December 23, 2026. We have no commercial relationship with Kora.",
+        es: "No hemos probado Kora. La información procede del [sitio web del desarrollador](https://korasync.app), consultado el 23 de diciembre de 2026. No tenemos ninguna relación comercial con Kora.",
+        de: "Wir haben Kora nicht getestet. Die Angaben stammen von der [Website des Entwicklers](https://korasync.app), abgerufen am 23. Dezember 2026. Wir haben keine Geschäftsbeziehung zu Kora.",
+        pt: "Não testamos o Kora. As informações vêm do [site do desenvolvedor](https://korasync.app), consultado em 23 de dezembro de 2026. Não temos relação comercial com o Kora.",
+        fr: "Nous n'avons pas testé Kora. Ces informations proviennent du [site du développeur](https://korasync.app), consulté le 23 décembre 2026. Nous n'avons aucune relation commerciale avec Kora.",
+        pl: "Nie testowaliśmy Kory. Informacje pochodzą ze [strony twórcy aplikacji](https://korasync.app), stan na 23 grudnia 2026 r. Nie łączą nas z Korą żadne relacje handlowe.",
+        tr: "Kora'yı test etmedik. Bilgiler [geliştiricinin web sitesinden](https://korasync.app) alınmıştır (erişim tarihi: 23 Aralık 2026). Kora ile ticari bir ilişkimiz yoktur.",
+        nl: "We hebben Kora niet getest. Deze informatie komt van de [website van de ontwikkelaar](https://korasync.app), geraadpleegd op 23 december 2026. We hebben geen zakelijke relatie met Kora.",
+        ja: "Koraは実際に試していません。この内容は、2026年12月23日に閲覧した[開発者のウェブサイト](https://korasync.app)の情報によるものです。当サイトとKoraの間に取引関係はありません。",
+        ko: "Kora를 직접 사용해 보지는 않았습니다. 이 내용은 2026년 12월 23일에 확인한 [개발자 웹사이트](https://korasync.app)의 정보를 바탕으로 합니다. Kora와는 어떤 상업적 관계도 없습니다.",
+      },
+    },
+    {
+      type: "heading",
       level: 2,
       text: {
         it: "Tabella confronto rapida per categoria",
@@ -752,6 +869,19 @@ export const post: BlogPost = {
           ja: ["Health Connect 組み込み", "はい（Androidのみ）", "限定的", "無料"],
           ko: ["Health Connect 내장", "예 (Android 전용)", "제한적", "무료"],
         },
+        {
+          it: ["Kora (iPhone)", "Sì (da Garmin ad Apple Salute via Bluetooth)", "Sì (solo dati Garmin)", "Lettura gratuita; Pro una tantum o in abbonamento"],
+          en: ["Kora (iPhone)", "Yes (Garmin over Bluetooth to Apple Health)", "Yes (Garmin data only)", "Free to read; Pro one-time or subscription"],
+          es: ["Kora (iPhone)", "Sí (de Garmin a Apple Salud por Bluetooth)", "Sí (solo datos de Garmin)", "Lectura gratuita; Pro con pago único o suscripción"],
+          de: ["Kora (iPhone)", "Ja (von Garmin über Bluetooth zu Apple Health)", "Ja (nur Garmin-Daten)", "Auslesen kostenlos; Pro als Einmalkauf oder Abo"],
+          pt: ["Kora (iPhone)", "Sim (do Garmin para o Apple Saúde por Bluetooth)", "Sim (só dados do Garmin)", "Leitura gratuita; Pro com compra única ou assinatura"],
+          fr: ["Kora (iPhone)", "Oui (de Garmin à Apple Santé en Bluetooth)", "Oui (données Garmin uniquement)", "Lecture gratuite ; Pro en achat unique ou par abonnement"],
+          pl: ["Kora (iPhone)", "Tak (z Garmina do Apple Zdrowie przez Bluetooth)", "Tak (tylko dane z Garmina)", "Odczyt bezpłatny; Pro jednorazowo lub w subskrypcji"],
+          tr: ["Kora (iPhone)", "Evet (Garmin'den Bluetooth ile Apple Sağlık'a)", "Evet (yalnızca Garmin verileri)", "Okuma ücretsiz; Pro tek seferlik veya abonelikle"],
+          nl: ["Kora (iPhone)", "Ja (van Garmin via Bluetooth naar Apple Gezondheid)", "Ja (alleen Garmin-gegevens)", "Uitlezen gratis; Pro eenmalig of als abonnement"],
+          ja: ["Kora（iPhone）", "はい（GarminからApple ヘルスケアへ、Bluetooth経由）", "はい（Garminのデータのみ）", "読み取りは無料。Proは買い切りまたはサブスクリプション"],
+          ko: ["Kora (iPhone)", "예 (Garmin에서 Apple 건강으로, Bluetooth 사용)", "예 (Garmin 데이터만)", "읽기 무료, Pro는 일회성 구매 또는 구독"],
+        },
       ],
     },
     {
@@ -810,6 +940,7 @@ export const post: BlogPost = {
           "**Vuoi una dashboard pulita per Galaxy/Pixel/Fitbit/Mi Band**: prova FitMesh Sync (privacy-first, one-time payment).",
           "**Sei biohacker con CGM, lab data, blood markers**: Heads Up Health resta una scelta solida per dataset complessi.",
           "**Hai sync esotici Android tipo Withings → Garmin Connect**: le bridge app verticali cloud-to-cloud restano la categoria adatta per questi casi specifici.",
+          "**Hai un Garmin e un iPhone e non vuoi usare Garmin Connect**: valuta Kora, dopo aver controllato che il tuo orologio sia supportato.",
         ],
         en: [
           "**Want to sync Garmin/Polar/Suunto to Strava**: use the native manufacturer integrations. Free, reliable, no extra app.",
@@ -817,6 +948,7 @@ export const post: BlogPost = {
           "**Want a clean dashboard for Galaxy/Pixel/Fitbit/Mi Band**: try FitMesh Sync (privacy-first, one-time payment).",
           "**You're a biohacker with CGM, lab data, blood markers**: Heads Up Health remains a solid choice for complex datasets.",
           "**You have exotic Android syncs like Withings → Garmin Connect**: vertical cloud-to-cloud bridge apps remain the category fit for these specific cases.",
+          "**You have a Garmin and an iPhone and don't want to use Garmin Connect**: look at Kora, after checking that your watch is supported.",
         ],
         es: [
           "**Quieres sincronizar Garmin/Polar/Suunto con Strava**: usa las integraciones nativas de los fabricantes. Gratis, fiables, sin apps adicionales.",
@@ -824,6 +956,7 @@ export const post: BlogPost = {
           "**Quieres un panel limpio para Galaxy/Pixel/Fitbit/Mi Band**: prueba FitMesh Sync (privacidad ante todo, pago único).",
           "**Eres biohacker con CGM, datos de laboratorio o marcadores sanguíneos**: Heads Up Health sigue siendo una opción sólida para conjuntos de datos complejos.",
           "**Tienes sincronizaciones poco comunes en Android como Withings → Garmin Connect**: las apps puente verticales cloud-to-cloud siguen siendo la categoría adecuada para estos casos específicos.",
+          "**Tienes un Garmin y un iPhone y no quieres usar Garmin Connect**: plantéate usar Kora, pero comprueba antes que tu reloj sea compatible.",
         ],
         de: [
           "**Du möchtest Garmin/Polar/Suunto mit Strava synchronisieren**: Verwende die nativen Hersteller-Integrationen. Kostenlos, zuverlässig, keine zusätzliche App.",
@@ -831,6 +964,7 @@ export const post: BlogPost = {
           "**Du möchtest ein übersichtliches Dashboard für Galaxy/Pixel/Fitbit/Mi Band**: Probiere FitMesh Sync (Datenschutz zuerst, Einmalkauf).",
           "**Du bist Biohacker mit CGM, Labordaten oder Blutmarkern**: Heads Up Health bleibt eine solide Wahl für komplexe Datensätze.",
           "**Du hast exotische Android-Syncs wie Withings → Garmin Connect**: Vertikale Cloud-zu-Cloud-Bridge-Apps bleiben die passende Kategorie für diese spezifischen Fälle.",
+          "**Du hast eine Garmin-Uhr und ein iPhone und möchtest Garmin Connect nicht nutzen**: Prüfe zuerst, ob deine Uhr unterstützt wird, und sieh dir dann Kora an.",
         ],
         pt: [
           "**Quer sincronizar Garmin/Polar/Suunto com o Strava**: use as integrações nativas dos fabricantes. Grátis, confiáveis, sem app extra.",
@@ -838,6 +972,7 @@ export const post: BlogPost = {
           "**Quer um painel limpo para Galaxy/Pixel/Fitbit/Mi Band**: experimente o FitMesh Sync (privacidade em primeiro lugar, compra única).",
           "**Você é biohacker com CGM, dados de laboratório ou marcadores sanguíneos**: o Heads Up Health continua sendo uma escolha sólida para conjuntos de dados complexos.",
           "**Você tem sincronizações exóticas no Android como Withings → Garmin Connect**: os apps ponte verticais cloud-to-cloud continuam sendo a categoria adequada para esses casos específicos.",
+          "**Você tem um Garmin e um iPhone e não quer usar o Garmin Connect**: considere o Kora, mas verifique antes se o seu relógio é compatível.",
         ],
         fr: [
           "**Vous souhaitez synchroniser Garmin/Polar/Suunto avec Strava**: utilisez les intégrations natives des fabricants. Gratuit, fiable, sans application supplémentaire.",
@@ -845,6 +980,7 @@ export const post: BlogPost = {
           "**Vous voulez un tableau de bord épuré pour Galaxy/Pixel/Fitbit/Mi Band**: essayez FitMesh Sync (confidentialité avant tout, achat unique).",
           "**Vous êtes biohacker avec CGM, données de laboratoire ou marqueurs sanguins**: Heads Up Health reste un choix solide pour les jeux de données complexes.",
           "**Vous avez des synchronisations atypiques sur Android comme Withings → Garmin Connect**: les applications pont verticales cloud-à-cloud restent la catégorie adaptée à ces cas spécifiques.",
+          "**Vous avez une montre Garmin et un iPhone et ne voulez pas utiliser Garmin Connect**: regardez du côté de Kora, en vérifiant d'abord que votre montre est compatible.",
         ],
         pl: [
           "**Chcesz synchronizować Garmin/Polar/Suunto ze Strava**: użyj natywnych integracji producentów. Bezpłatne, niezawodne, bez dodatkowych aplikacji.",
@@ -852,6 +988,7 @@ export const post: BlogPost = {
           "**Chcesz przejrzystego panelu dla Galaxy/Pixel/Fitbit/Mi Band**: wypróbuj FitMesh Sync (prywatność na pierwszym miejscu, jednorazowa płatność).",
           "**Jesteś biohackerem z CGM, danymi laboratoryjnymi, markerami krwi**: Heads Up Health to nadal solidny wybór dla złożonych zestawów danych.",
           "**Masz rzadkie synchronizacje Android typu Withings → Garmin Connect**: pionowe aplikacje-mosty chmura-chmura nadal są właściwą kategorią dla tych konkretnych przypadków.",
+          "**Masz zegarek Garmin i iPhone'a, a nie chcesz używać Garmin Connect**: sprawdź, czy Twój zegarek jest obsługiwany, i rozważ Korę.",
         ],
         tr: [
           "**Garmin/Polar/Suunto'yu Strava ile senkronize etmek istiyorsanız**: üretici yerel entegrasyonlarını kullanın. Ücretsiz, güvenilir, ekstra uygulama yok.",
@@ -859,6 +996,7 @@ export const post: BlogPost = {
           "**Galaxy/Pixel/Fitbit/Mi Band için temiz bir panel istiyorsanız**: FitMesh Sync'i deneyin (gizlilik önce, tek seferlik ödeme).",
           "**CGM, laboratuvar verileri, kan markerleri olan bir biohackerseniz**: Heads Up Health karmaşık veri kümeleri için sağlam bir seçim olmaya devam eder.",
           "**Withings → Garmin Connect gibi nadir Android senkronizasyonlarınız varsa**: dikey bulut-bulut köprü uygulamaları bu özel durumlar için uygun kategori olmayı sürdürür.",
+          "**Garmin saatiniz ve iPhone'unuz varsa ve Garmin Connect kullanmak istemiyorsanız**: önce saatinizin desteklendiğini kontrol edin, ardından Kora'ya bakın.",
         ],
         nl: [
           "**Garmin/Polar/Suunto met Strava synchroniseren**: gebruik de systeemeigen fabrieksintegraties. Gratis, betrouwbaar, geen extra app.",
@@ -866,6 +1004,7 @@ export const post: BlogPost = {
           "**Een overzichtelijk dashboard voor Galaxy/Pixel/Fitbit/Mi Band**: probeer FitMesh Sync (privacy-first, eenmalige betaling).",
           "**Je bent een biohacker met CGM, laboratoriumgegevens of bloedmarkers**: Heads Up Health blijft een solide keuze voor complexe datasets.",
           "**Je hebt zeldzame Android-synchronisaties zoals Withings → Garmin Connect**: verticale cloud-naar-cloud-brug-apps blijven de geschikte categorie voor deze specifieke gevallen.",
+          "**Je hebt een Garmin en een iPhone en wilt Garmin Connect niet gebruiken**: controleer eerst of je horloge wordt ondersteund en bekijk dan Kora.",
         ],
         ja: [
           "**Garmin/Polar/SuuntoをStravaに同期したい**：メーカーのネイティブ統合を使用してください。無料、信頼性が高く、追加アプリ不要。",
@@ -873,6 +1012,7 @@ export const post: BlogPost = {
           "**Galaxy/Pixel/Fitbit/Mi Bandのためのクリーンなダッシュボードが欲しい**：FitMesh Syncを試してください（プライバシー優先、買い切り）。",
           "**CGM、ラボデータ、血液マーカーを持つバイオハッカー**：Heads Up Healthは複雑なデータセットのための確かな選択です。",
           "**Withings → Garmin ConnectのようなAndroid特殊同期がある**：垂直クラウド間ブリッジアプリがこれらの特定ケースに適したカテゴリです。",
+          "**GarminとiPhoneを使っていて、Garmin Connectは使いたくない**：お使いの時計が対応しているかを確認したうえで、Koraを検討してください。",
         ],
         ko: [
           "**Garmin/Polar/Suunto를 Strava에 동기화하려는 경우**: 제조사 네이티브 통합을 사용하세요. 무료, 안정적, 추가 앱 불필요.",
@@ -880,6 +1020,7 @@ export const post: BlogPost = {
           "**Galaxy/Pixel/Fitbit/Mi Band를 위한 깔끔한 대시보드를 원하는 경우**: FitMesh Sync를 시도해보세요 (프라이버시 우선, 일회성 결제).",
           "**CGM, 실험실 데이터, 혈액 마커가 있는 바이오해커인 경우**: Heads Up Health는 복잡한 데이터셋에 여전히 확실한 선택입니다.",
           "**Withings → Garmin Connect와 같은 특수한 Android 동기화가 있는 경우**: 수직 클라우드 간 브리지 앱이 이런 특정 사례에 적합한 카테고리입니다.",
+          "**Garmin 시계와 iPhone을 쓰지만 Garmin Connect는 쓰고 싶지 않다면**: 시계가 지원되는지 먼저 확인한 뒤 Kora를 검토해 보세요.",
         ],
       },
     },

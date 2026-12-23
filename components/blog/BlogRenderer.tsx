@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n";
 import { CTA_PLACEMENTS, TARGET_TYPES } from "@/lib/analytics/cta";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
 import { localizedBlogSlug, localizedLandingSlug } from "@/lib/blog/slug-i18n";
+import { resolvePricingLocale } from "@/lib/content/pricing-page-copy";
 import { FITNESS_DATA_SYNC_COMPLETE_LOCALES } from "@/lib/content/static-page-locales";
 import { blogLinkHrefSync } from "@/lib/blog/indexability";
 import { landingLinkHref } from "@/lib/landing/indexability";
@@ -70,6 +71,10 @@ export function localizeInternalHref(href: string, locale: Locale): string | nul
     const target = FITNESS_DATA_SYNC_COMPLETE_LOCALES.includes(locale) ? locale : "en";
     return `/${target}/fitness-data-sync${rest}`;
   }
+  // /pricing esiste solo in PRICING_LOCALES: nelle altre lingue si va alla
+  // pagina inglese, come gia' fanno menu e footer.
+  const pricing = href.match(/^\/(?:[a-z]{2}\/)?pricing(?=[/?#]|$)(.*)$/);
+  if (pricing) return `/${resolvePricingLocale(locale)}/pricing${pricing[1]}`;
   // MICRO-GATE P0.13A: /labs esiste solo it/en (resolveLabsLocale) — il
   // fallback generico in fondo riscriveva SEMPRE il prefisso sulla locale
   // corrente anche quando il content author aveva già dichiarato
@@ -359,13 +364,15 @@ export function BlogRenderer({
           case "table":
             return (
               <figure key={i} className="my-8 -mx-4 sm:mx-0 overflow-x-auto">
-                <table className="w-full text-sm border-collapse min-w-[640px]">
+                <table
+                  className={`w-full border-collapse ${s.compact ? "text-[13px] sm:text-sm" : "text-sm min-w-[640px]"}`}
+                >
                   <thead>
                     <tr className="border-b border-divider">
                       {tll(s.headers, locale).map((h, j) => (
                         <th
                           key={j}
-                          className="text-left py-3 px-3 sm:px-4 font-semibold text-text-primary text-[13px] uppercase tracking-wider"
+                          className={`text-left py-3 px-3 sm:px-4 font-semibold text-text-primary ${s.compact ? "align-bottom text-xs sm:text-[13px] sm:uppercase sm:tracking-wider" : "text-[13px] uppercase tracking-wider"}`}
                         >
                           {h}
                         </th>
