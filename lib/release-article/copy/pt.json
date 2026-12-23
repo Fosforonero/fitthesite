@@ -40,7 +40,7 @@
   "article.fixes.4": "**Exclusão da conta.** A janela de confirmação continua aberta se você tocar fora dela sem querer. Para fechar, use o botão de cancelar ou volte.",
   "article.testing.heading": "O que há na build 194, ainda em teste?",
   "article.testing.answer": "A build 194 traz novos gráficos, mais informações sobre o anel e uma tela Início que dá para reorganizar. Quando for publicada, terá um número maior que 198.",
-  "article.testing.1": "**Impulsos em cadeira de rodas, só no iPhone.** Tendência tem uma seção para os [impulsos registrados pelo Apple Watch]({pushCount}), com a média semanal nos períodos de 90 e 365 dias. Na versão pública eles já podem aparecer no Início, com a opção «Mostrar no Início em vez dos passos», e o gráfico vai até 30 dias.",
+  "article.testing.1": "**Impulsos em cadeira de rodas, só no iPhone.** Tendência tem uma seção para os [impulsos registrados pelo Apple Watch]({pushCount}), com um gráfico de até 365 dias. Nos períodos de 90 e 365 dias, cada barra é uma semana e mostra a média diária. Na versão pública eles já podem aparecer no Início, com a opção «Mostrar no Início em vez dos passos», e o gráfico vai até 30 dias.",
   "article.testing.2": "**Frequência cardíaca e passos.** O gráfico diário de frequência cardíaca ganha a média de cada hora. No de passos, dá para ler as etiquetas da meta e da média mesmo com o texto grande.",
   "article.testing.3": "**Peso e temperatura.** Uma pesagem isolada se destaca mesmo em períodos longos. A temperatura da pele é comparada com o seu intervalo habitual, calculado a partir das noites anteriores com a mesma fonte, e não é uma avaliação médica.",
   "article.testing.4": "**Tema claro.** Os textos secundários e as linhas dos gráficos têm mais contraste.",

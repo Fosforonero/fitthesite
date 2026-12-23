@@ -40,7 +40,7 @@
   "article.fixes.4": "**Radering av konto.** Bekräftelserutan ligger kvar om du råkar trycka utanför den. Du stänger den med avbrytknappen eller genom att gå bakåt.",
   "article.testing.heading": "Vad är nytt i build 194?",
   "article.testing.answer": "Build 194 har nya diagram, mer information om ringen och en Hem-vy där du kan flytta om korten. När den släpps får den ett högre nummer än 198.",
-  "article.testing.1": "**Rullstolstag, bara iPhone.** I Trend finns ett nytt avsnitt för [rullstolstag som Apple Watch har registrerat]({pushCount}), med veckomedel för perioderna 90 och 365 dagar. I den publika versionen kan du redan se dem på Hem med valet ”Visa på Hem i stället för steg”, och där sträcker sig diagrammet över högst 30 dagar.",
+  "article.testing.1": "**Rullstolstag, bara iPhone.** I Trend finns ett nytt avsnitt för [rullstolstag som Apple Watch har registrerat]({pushCount}), med ett diagram som sträcker sig upp till 365 dagar bakåt. För perioderna 90 och 365 dagar motsvarar varje stapel en vecka och visar genomsnittet per dag. I den publika versionen kan du redan se dem på Hem med valet ”Visa på Hem i stället för steg”, och där sträcker sig diagrammet över högst 30 dagar.",
   "article.testing.2": "**Puls och steg.** Dagens pulsdiagram visar även medelvärdet för varje timme. I stegdiagrammet går det att läsa etiketterna för mål och medelvärde även med stor text.",
   "article.testing.3": "**Vikt och temperatur.** En enstaka vägning syns tydligt även i långa perioder. Hudtemperaturen jämförs med ditt vanliga intervall, som räknas fram från tidigare nätter med samma källa. Jämförelsen är ingen medicinsk bedömning.",
   "article.testing.4": "**Ljust tema.** Sekundär text och linjer i diagrammen har fått högre kontrast.",

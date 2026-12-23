@@ -40,7 +40,7 @@
   "article.fixes.4": "**Sletting av konto.** Bekreftelsesvinduet blir stående hvis du trykker utenfor det ved et uhell. Du lukker det med avbryt-knappen eller ved å gå tilbake.",
   "article.testing.heading": "Hva er nytt i build 194?",
   "article.testing.answer": "Build 194 har nye grafer, mer informasjon om ringen og en Hjem-side der du kan flytte rundt på kortene. Når den blir offentlig, får den et høyere nummer enn 198.",
-  "article.testing.1": "**Rullestolskyv, bare iPhone.** Trend får en del for [rullestolskyv registrert av Apple Watch]({pushCount}), med ukentlig gjennomsnitt for perioder på 90 og 365 dager. I den offentlige versjonen kan du allerede se dem på Hjem med valget «Vis på Hjem i stedet for skritt», og der går grafen opp til 30 dager.",
+  "article.testing.1": "**Rullestolskyv, bare iPhone.** Trend får en del for [rullestolskyv registrert av Apple Watch]({pushCount}), med en graf som går opptil 365 dager tilbake. For perioder på 90 og 365 dager står hver søyle for en uke og viser gjennomsnittet per dag. I den offentlige versjonen kan du allerede se dem på Hjem med valget «Vis på Hjem i stedet for skritt», og der går grafen opp til 30 dager.",
   "article.testing.2": "**Puls og skritt.** Dagens pulsgraf viser også gjennomsnittet for hver time. I skrittgrafen kan du lese mål og gjennomsnitt også når telefonen bruker stor tekst.",
   "article.testing.3": "**Vekt og temperatur.** En enkelt veiing er lett å se, også over lange perioder. Hudtemperaturen sammenlignes med ditt vanlige intervall, som regnes ut fra tidligere netter med samme kilde. Dette er ingen medisinsk vurdering.",
   "article.testing.4": "**Lyst tema.** Sekundærtekst og linjene i grafene har fått bedre kontrast.",

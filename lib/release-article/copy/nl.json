@@ -40,7 +40,7 @@
 "article.fixes.4":"**Account verwijderen.** Het bevestigingsvenster blijft open als je er per ongeluk naast tikt. Je sluit het met de knop om te annuleren of door terug te gaan.",
 "article.testing.heading":"Wat zit er in build 194?",
 "article.testing.answer":"Build 194 brengt nieuwe grafieken, meer informatie over de ring en een startscherm dat je zelf kunt indelen. Bij de release krijgt deze versie een hoger nummer dan 198.",
-"article.testing.1":"**Rolstoelduwen, alleen iPhone.** Trend krijgt een onderdeel voor de [duwen die de Apple Watch registreert]({pushCount}), met weekgemiddelden over 90 en 365 dagen. In de openbare versie kun je ze al op het startscherm zien via “Toon op Start in plaats van stappen”. De grafiek gaat daar tot 30 dagen terug.",
+"article.testing.1":"**Rolstoelduwen, alleen iPhone.** Trend krijgt een onderdeel voor de [duwen die de Apple Watch registreert]({pushCount}), met een grafiek tot 365 dagen terug. Bij 90 en 365 dagen staat elke balk voor een week en zie je het daggemiddelde. In de openbare versie kun je ze al op het startscherm zien via “Toon op Start in plaats van stappen”. De grafiek gaat daar tot 30 dagen terug.",
 "article.testing.2":"**Hartslag en stappen.** De daggrafiek van je hartslag toont ook het gemiddelde per uur. In de stappengrafiek blijven de labels voor doel en gemiddelde leesbaar als je grote tekst gebruikt.",
 "article.testing.3":"**Gewicht en temperatuur.** Een losse weging valt ook in lange periodes op. Je huidtemperatuur wordt vergeleken met je gebruikelijke bereik, berekend uit eerdere nachten met dezelfde bron. Dit is geen medische beoordeling.",
 "article.testing.4":"**Licht thema.** Secundaire tekst en grafieklijnen hebben meer contrast.",

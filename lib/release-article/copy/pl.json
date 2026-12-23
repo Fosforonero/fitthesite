@@ -40,7 +40,7 @@
 "article.fixes.4":"**Usuwanie konta.** Okno potwierdzenia nie znika, gdy przypadkowo dotkniesz ekranu obok niego. Zamkniesz je przyciskiem anulowania albo cofnięciem.",
 "article.testing.heading":"Co nowego jest w buildzie 194?",
 "article.testing.answer":"Build 194 zawiera nowe wykresy, więcej informacji o pierścieniu i ekran główny, który można ułożyć po swojemu. W dniu publikacji dostanie numer wyższy niż 198.",
-"article.testing.1":"**Odepchnięcia na wózku, tylko iPhone.** W sekcji Trend pojawią się [odepchnięcia zapisane przez Apple Watch]({pushCount}) ze średnią tygodniową dla okresów 90 i 365 dni. W wersji publicznej można je już zobaczyć na ekranie głównym po włączeniu opcji „Pokaż na ekranie głównym zamiast kroków”. Wykres obejmuje tam najwyżej 30 dni.",
+"article.testing.1":"**Odepchnięcia na wózku, tylko iPhone.** W sekcji Trend pojawią się [odepchnięcia zapisane przez Apple Watch]({pushCount}) z wykresem sięgającym 365 dni. W okresach 90 i 365 dni każdy słupek to jeden tydzień i pokazuje średnią dzienną. W wersji publicznej można je już zobaczyć na ekranie głównym po włączeniu opcji „Pokaż na ekranie głównym zamiast kroków”. Wykres obejmuje tam najwyżej 30 dni.",
 "article.testing.2":"**Tętno i kroki.** Dzienny wykres tętna pokazuje też średnią z każdej godziny. Na wykresie kroków etykiety celu i średniej są czytelne także przy dużym tekście.",
 "article.testing.3":"**Waga i temperatura.** Pojedynczy pomiar wagi widać wyraźnie także w długich okresach. Temperatura skóry jest porównywana z Twoim zwykłym zakresem, obliczonym z wcześniejszych nocy na podstawie tego samego źródła. Nie jest to ocena medyczna.",
 "article.testing.4":"**Jasny motyw.** Teksty pomocnicze i linie wykresów mają większy kontrast.",

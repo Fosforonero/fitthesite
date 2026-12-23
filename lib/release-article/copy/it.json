@@ -40,7 +40,7 @@
   "article.fixes.4": "**Eliminazione dell'account.** La finestra di conferma resta aperta se tocchi fuori per sbaglio. Per chiuderla serve il pulsante per annullare o il tasto Indietro.",
   "article.testing.heading": "Cosa c'è nella build 194 in prova?",
   "article.testing.answer": "La build 194 porta nuovi grafici, più informazioni sull'anello e una Home che si può riordinare. Quando sarà pubblica avrà un numero più alto di 198.",
-  "article.testing.1": "**Spinte in carrozzina, solo iPhone.** Trend ha una sezione per le [spinte registrate da Apple Watch]({pushCount}), con la media settimanale sui periodi di 90 e 365 giorni. Nella versione pubblica le trovi già nella Home, con l'opzione «Mostra nella Home al posto dei passi», e il grafico arriva a 30 giorni.",
+  "article.testing.1": "**Spinte in carrozzina, solo iPhone.** Trend ha una sezione per le [spinte registrate da Apple Watch]({pushCount}), con un grafico che arriva a 365 giorni. Nei periodi di 90 e 365 giorni ogni barra è una settimana e mostra la media giornaliera. Nella versione pubblica le trovi già nella Home, con l'opzione «Mostra nella Home al posto dei passi», e il grafico arriva a 30 giorni.",
   "article.testing.2": "**Battito e passi.** Il grafico giornaliero del battito aggiunge la media di ogni ora. In quello dei passi le etichette di obiettivo e media si leggono anche con il testo grande.",
   "article.testing.3": "**Peso e temperatura.** Una pesata isolata risalta anche nei periodi lunghi. La temperatura cutanea si confronta con il tuo intervallo abituale, calcolato sulle notti precedenti con la stessa fonte, e non è una valutazione medica.",
   "article.testing.4": "**Tema chiaro.** Testi secondari e linee dei grafici hanno più contrasto.",

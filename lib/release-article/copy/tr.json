@@ -40,7 +40,7 @@
 "article.fixes.4":"**Hesap silme.** Yanlışlıkla dışına dokunduğunuzda onay penceresi artık kapanmıyor. Pencereyi iptal düğmesiyle veya geri giderek kapatabilirsiniz.",
 "article.testing.heading":"Build 194'te neler var?",
 "article.testing.answer":"Build 194'te yeni grafikler, yüzük hakkında daha fazla bilgi ve kendinize göre düzenleyebileceğiniz bir ana sayfa var. Yayımlandığında numarası 198'den büyük olacak.",
-"article.testing.1":"**Tekerlekli sandalye itişleri, yalnızca iPhone.** Eğilim bölümünde [Apple Watch'un kaydettiği itişler]({pushCount}), 90 ve 365 günlük dönemlerde haftalık ortalamalarla gösteriliyor. Yayındaki sürümde “Ana sayfada adımlar yerine göster” seçeneğini açarak itişleri ana sayfada zaten görebilirsiniz. Oradaki grafik en fazla 30 günü kapsıyor.",
+"article.testing.1":"**Tekerlekli sandalye itişleri, yalnızca iPhone.** Eğilim bölümünde [Apple Watch'un kaydettiği itişler]({pushCount}), 365 güne kadar uzanan bir grafikle gösteriliyor. 90 ve 365 günlük dönemlerde her çubuk bir haftaya karşılık geliyor ve günlük ortalamayı gösteriyor. Yayındaki sürümde “Ana sayfada adımlar yerine göster” seçeneğini açarak itişleri ana sayfada zaten görebilirsiniz. Oradaki grafik en fazla 30 günü kapsıyor.",
 "article.testing.2":"**Kalp atış hızı ve adımlar.** Günlük kalp atış hızı grafiğine her saatin ortalaması eklendi. Adım grafiğindeki hedef ve ortalama etiketleri büyük yazı boyutunda da okunuyor.",
 "article.testing.3":"**Kilo ve sıcaklık.** Tek bir tartım, uzun dönemlerde de kolayca seçiliyor. Deri sıcaklığı, aynı kaynakla ölçülen önceki gecelerden hesaplanan olağan aralığınızla karşılaştırılıyor. Bu, tıbbi bir değerlendirme değildir.",
 "article.testing.4":"**Açık tema.** İkincil metinlerin ve grafik çizgilerinin kontrastı artırıldı.",

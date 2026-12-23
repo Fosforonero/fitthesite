@@ -40,7 +40,7 @@
   "article.fixes.4": "**Tilin poistaminen.** Vahvistusikkuna pysyy auki, vaikka napauttaisit vahingossa sen ulkopuolelle. Sen voi sulkea peruutuspainikkeella tai palaamalla takaisin.",
   "article.testing.heading": "Mitä uutta on build 194:ssä?",
   "article.testing.answer": "Build 194 tuo uusia kaavioita, lisää tietoa sormuksesta ja Etusivun, jonka kortit voi järjestää uudelleen. Kun se julkaistaan, sen numero on suurempi kuin 198.",
-  "article.testing.1": "**Pyörätuolityönnöt, vain iPhone.** Trendiin tulee osio [Apple Watchin tallentamille työnnöille]({pushCount}). Se näyttää viikkokeskiarvot 90 ja 365 päivän jaksoilla. Julkisessa versiossa työnnöt saa jo Etusivulle valinnalla ”Näytä Etusivulla askelten tilalla”, ja siellä kaavio kattaa enintään 30 päivää.",
+  "article.testing.1": "**Pyörätuolityönnöt, vain iPhone.** Trendiin tulee osio [Apple Watchin tallentamille työnnöille]({pushCount}). Sen kaavio ulottuu enintään 365 päivän taakse. 90 ja 365 päivän jaksoilla yksi palkki vastaa yhtä viikkoa ja näyttää päivän keskiarvon. Julkisessa versiossa työnnöt saa jo Etusivulle valinnalla ”Näytä Etusivulla askelten tilalla”, ja siellä kaavio kattaa enintään 30 päivää.",
   "article.testing.2": "**Syke ja askeleet.** Päivän sykekaaviossa näkyy myös jokaisen tunnin keskiarvo. Askelkaavion tavoitteen ja keskiarvon merkinnät pysyvät luettavina myös suurella tekstikoolla.",
   "article.testing.3": "**Paino ja lämpötila.** Yksittäinen punnitus erottuu myös pitkillä jaksoilla. Ihon lämpötilaa verrataan tavalliseen vaihteluväliisi, joka lasketaan saman lähteen aiemmista öistä. Vertailu ei ole lääketieteellinen arvio.",
   "article.testing.4": "**Vaalea teema.** Toissijaiset tekstit ja kaavioiden viivat erottuvat taustasta paremmin.",
