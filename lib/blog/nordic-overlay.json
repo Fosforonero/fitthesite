@@ -12957,21 +12957,21 @@
       "sv": "Fall D: från Garmin till Apple Hälsa utan Garmin Connect (iPhone)"
     },
     "body.15.text": {
-      "sv": "Vissa iPhone-appar läser av klockan direkt via Bluetooth, utan att gå via tillverkarens konto eller moln."
+      "sv": "Vissa iPhone-appar hämtar data direkt från klockan via Bluetooth, utan tillverkarens konto eller molntjänst."
     },
     "body.16.items": {
       "sv": [
-        "**Kora**: läser av Garmin-klockor som stöds via Bluetooth och sparar data på telefonen. Avläsningen är gratis. För att skriva till Apple Hälsa (puls, sömnstadier, HRV, träningspass med GPS-rutt med mera) krävs Kora Pro, som i USA kostar 24,99 $ för livstid, 12,99 $ per år eller 2,99 $ per månad. Kräver iOS 18 eller senare."
+        "**Kora**: hämtar data via Bluetooth från de Garmin-klockor som stöds och sparar dem på telefonen. Läsningen är gratis. För att skriva till Apple Hälsa (puls, sömnstadier, HRV, träningspass med GPS-rutt med mera) behöver du Kora Pro, som i USA kostar 24,99 dollar för livstid, 12,99 dollar per år eller 2,99 dollar i månaden. Kräver iOS 18 eller senare."
       ]
     },
     "body.17.title": {
       "sv": "Innan du byter till Kora"
     },
     "body.17.body": {
-      "sv": "Klockan kommunicerar med en telefonapp i taget, så Kora krockar med Garmin Connect och utvecklaren rekommenderar att du tar bort klockan från Garmin Connect. Du skulle också förlora funktioner som finns kvar i Garmins appar, till exempel telefonaviseringar, uppdateringar av fast programvara, LiveTrack och konfigurering av Garmin Pay. Kontrollera att din modell finns på Koras lista: 21 av 35 serier är bekräftade på riktiga klockor."
+      "sv": "Klockan kan bara kommunicera med en app i taget. Kora krockar därför med Garmin Connect, och utvecklaren rekommenderar att du tar bort klockan därifrån. Då förlorar du också det som bara finns i Garmins egna appar, till exempel aviseringar från telefonen, uppdateringar av klockans programvara, LiveTrack och konfiguration av Garmin Pay. Kontrollera att din modell finns på Koras lista: 21 av 35 modellserier är bekräftade på riktiga klockor."
     },
     "body.18.text": {
-      "sv": "Vi har inte testat Kora. Uppgifterna kommer från [utvecklarens webbplats](https://korasync.app), läst den 23 december 2026. Vi har ingen kommersiell relation till Kora."
+      "sv": "Vi har inte testat Kora. Uppgifterna kommer från [utvecklarens webbplats](https://korasync.app) och hämtades den 23 december 2026. Vi har inga affärsförbindelser med Kora."
     },
     "body.20.headers": {
       "sv": [
@@ -13040,9 +13040,9 @@
     "body.20.rows.7": {
       "sv": [
         "Kora (iPhone)",
-        "Ja (från Garmin via Bluetooth till Apple Hälsa)",
+        "Ja (från Garmin till Apple Hälsa via Bluetooth)",
         "Ja (endast Garmin-data)",
-        "Gratis avläsning; Pro som engångsköp eller prenumeration"
+        "Gratis att läsa data; Pro som engångsköp eller prenumeration"
       ]
     },
     "body.23.items": {
@@ -13052,7 +13052,7 @@
         "**Vill du ha en överskådlig instrumentpanel för Galaxy/Pixel/Fitbit/Mi Band**: prova FitMesh Sync (integritet i fokus, engångsbetalning).",
         "**Du är en biohacker som använder CGM, laboratoriedata och blodmarkörer**: Heads Up Health är fortfarande ett bra val för komplexa datamängder.",
         "**Om du har ovanliga Android-synkroniseringar som Withings → Garmin Connect**: vertikala moln-till-moln-broappar är fortfarande den kategori som passar bäst för just dessa fall.",
-        "**Du har en Garmin och en iPhone och vill inte använda Garmin Connect**: titta på Kora, efter att ha kontrollerat att din klocka stöds."
+        "**Du har en Garmin och en iPhone och vill inte använda Garmin Connect**: Kora kan vara ett alternativ, men kontrollera först att din klocka stöds."
       ]
     },
     "body.25.items": {
