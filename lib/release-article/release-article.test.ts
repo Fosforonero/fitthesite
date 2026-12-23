@@ -14,15 +14,15 @@ const complete = locales.filter(isReleaseArticleComplete);
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
 
 describe("articolo della versione corrente", () => {
-  it("una lingua ha tutti i testi dell'articolo o nessuno, e solo chiavi note", () => {
+  it("ognuna delle 15 lingue ha tutti i testi dell'articolo, e solo chiavi note", () => {
     const known = new Set(Object.keys(RELEASE_COPY.it));
     for (const lc of locales) {
       const keys = Object.keys(RELEASE_COPY[lc]);
       expect(keys.filter((k) => !known.has(k)), lc).toEqual([]);
-      const own = keys.filter((k) => k.startsWith("article."));
-      expect([0, RELEASE_ARTICLE_KEYS.length], lc).toContain(own.length);
+      expect(keys.filter((k) => k.startsWith("article.")).length, lc).toBe(RELEASE_ARTICLE_KEYS.length);
     }
-    expect(complete).toEqual(expect.arrayContaining(["it", "en"]));
+    expect(complete).toEqual([...locales]);
+    expect(post.declaredEnglishFallback).toBeUndefined();
   });
 
   it("stessi link dell'italiano, nessun trattino lungo o medio, nessun importo", () => {
@@ -37,9 +37,9 @@ describe("articolo della versione corrente", () => {
     expect(JSON.stringify(post)).not.toMatch(/\{(article|release3120|colmi|prices|support|thread|pushCount|play|appStore)\}/);
   });
 
-  it("indicizzabile solo dove il testo e' completo, parola chiave nei campi SEO", () => {
-    for (const lc of locales) expect(isBlogVariantIndexable(post, lc), lc).toBe(complete.includes(lc));
-    for (const lc of complete) {
+  it("indicizzabile in tutte le lingue, parola chiave nei campi SEO", () => {
+    for (const lc of locales) {
+      expect(isBlogVariantIndexable(post, lc), lc).toBe(true);
       const kw = "FitMesh Sync 3.12.1";
       expect(tl(post.primaryKeyword, lc), lc).toBe(kw);
       for (const s of [tl(post.hero.title, lc), blogSeoTitle(post, lc), tl(post.metaDescription, lc)]) {

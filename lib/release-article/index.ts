@@ -4,8 +4,8 @@
  *
  * Un file per lingua in ./copy, chiavi piatte. I link sono segnaposto
  * ({colmi}, {support}, ...): una traduzione non puo' cambiare una destinazione.
- * Una lingua senza tutte le chiavi `article.*` resta nel ripiego inglese
- * dichiarato dell'articolo (avviso e noindex), senza testo misto.
+ * Tutte le 15 lingue hanno tutte le chiavi `article.*` (lo impone il test): se
+ * ne manca una, quella lingua esce dall'articolo ed e' noindex, senza testo misto.
  * Le chiavi `r3120.*` servono solo alle lingue in cui esiste la 3.12.0.
  */
 import { locales, type Locale } from "@/lib/i18n";

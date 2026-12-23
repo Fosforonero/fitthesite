@@ -18,7 +18,6 @@ import { locales } from "@/lib/i18n";
 import { coverSrc } from "@/lib/blog/covers";
 import { post as release192 } from "@/lib/blog/posts/fitmesh-sync-3-11-0";
 import { post as release193 } from "@/lib/blog/posts/fitmesh-sync-3-12-0";
-import { isReleaseArticleComplete } from "@/lib/release-article";
 
 async function render(locale: string, slug: string): Promise<string> {
   return renderToStaticMarkup(await BlogArticle({ params: Promise.resolve({ locale, slug }) }));
@@ -102,18 +101,16 @@ it("release 193: IT/EN/DE/FR/ES/PT indicizzabili, altre lingue noindex con avvis
   }
 });
 
-it("release 3.12.1: hreflang e FAQPage coerenti con la pagina, ripiego inglese solo per le lingue senza testo", async () => {
+it("release 3.12.1: hreflang e FAQPage coerenti con la pagina in tutte le 15 lingue, nessun ripiego inglese", async () => {
   const slug = "fitmesh-sync-build-194";
-  const complete = locales.filter(isReleaseArticleComplete);
   const text = (h: string) => h.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/ \(EN\)/g, "");
   for (const locale of locales) {
     const html = await render(locale, slug);
     const meta = await generateMetadata({ params: Promise.resolve({ locale, slug }) });
-    const own = complete.includes(locale);
-    expect(meta.robots, locale).toEqual(own ? undefined : { index: false, follow: true });
+    expect(meta.robots, locale).toBeUndefined();
     expect(meta.alternates?.canonical, locale).toBe(`https://www.fitmesh.fit/${locale}/blog/${slug}`);
-    expect(Object.keys(meta.alternates?.languages ?? {}).sort(), locale).toEqual([...complete, "x-default"].sort());
-    expect(html.includes('<article lang="en">'), locale).toBe(!own);
+    expect(Object.keys(meta.alternates?.languages ?? {}).sort(), locale).toEqual([...locales, "x-default"].sort());
+    expect(html, locale).not.toContain('<article lang="en">');
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
     expect(visible, `${locale}: markdown grezzo visibile`).not.toMatch(/\]\((\/|https?:)|\*\*/);
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, raw]) => JSON.parse(raw));

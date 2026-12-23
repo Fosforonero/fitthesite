@@ -16,8 +16,6 @@ export const post: BlogPost = {
   category: "news",
   publishedAt: "2026-12-09",
   updatedAt: "2026-12-23",
-  // Vale solo per le lingue con il file dei testi incompleto (avviso, noindex).
-  declaredEnglishFallback: true,
   readMinutes: 5,
   hero: {
     kicker: text("article.kicker"),
