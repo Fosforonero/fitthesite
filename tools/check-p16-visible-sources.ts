@@ -58,6 +58,7 @@ function allLocalizedStrings(post: (typeof BLOG_POSTS)[number]): string[] {
   };
   for (const s of post.body) {
     if ("text" in s) pushLocalized(s.text);
+    if ("items" in s) for (const v of Object.values(s.items)) out.push(...v);
     if ("body" in s) pushLocalized(s.body);
     if ("title" in s && s.title) pushLocalized(s.title);
     if ("caption" in s && s.caption) pushLocalized(s.caption);

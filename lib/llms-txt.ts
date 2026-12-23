@@ -131,6 +131,9 @@ export function generateLlmsTxt(): string {
   lines.push(
     "- Topics covered: Health Connect setup guides, comparison between wearable ecosystems, sync troubleshooting, multi-source data aggregation, family monitoring use cases.",
   );
+  lines.push(
+    `- [FitMesh Sync 3.12.1: fixes, build 194 in testing and planned work (EN)](${SITE_URL}/en/blog/fitmesh-sync-build-194) / [IT](${IT("/blog/fitmesh-sync-build-194")}): current release per store and what is not public yet`,
+  );
   lines.push("");
 
   lines.push("## Legal & support");
@@ -243,6 +246,5 @@ export function generateLlmsFullTxt(): string {
   lines.push(`- [FitMesh Sync vs alternatives (EN)](${SITE_URL}/en/blog/fitmesh-sync-vs-alternatives)`);
   lines.push(`- [Huawei Health and Health Connect (EN)](${SITE_URL}/en/blog/huawei-health-health-connect-sync)`);
   lines.push(`- [Colmi Ring guide (IT)](${SITE_URL}/it/blog/colmi-ring-fitmesh) / [EN](${SITE_URL}/en/blog/colmi-ring-app-data-dashboard)`);
-  lines.push(`- [Build 194 development update (IT)](${SITE_URL}/it/blog/fitmesh-sync-build-194) / [EN](${SITE_URL}/en/blog/fitmesh-sync-build-194)`);
   return lines.join("\n") + "\n";
 }

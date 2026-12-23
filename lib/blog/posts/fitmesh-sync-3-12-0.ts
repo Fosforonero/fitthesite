@@ -1,15 +1,16 @@
 import type { BlogPost } from "../types";
+import { release3120Localized, release3120Text } from "@/lib/release-article";
 
 // Source locales: it, en, de, fr, es, pt (pt-BR). Other locales fall back to en with noindex.
 // Release source: FitMesh Sync 3.12.0 (build 193, commit 2860ce88a).
-// Store check (2026-12-10): public listings show 3.12.0 on both stores (IT, US, GB, DE, FR, ES, BR, PT, MX).
-// The listings show no build number. The integration statuses in the body are still those of 2026-12-02.
-// updatedAt is the day this correction goes online (planned 2026-12-10): move it if the merge happens later.
+// Store check (2026-12-23): Google Play serves 3.12.1 (build 198), the App Store still serves 3.12.0.
+// The two sentences about it live in lib/release-article/copy (keys r3120.*). The integration
+// statuses in the body are still those of 2026-12-02.
 export const post: BlogPost = {
   slug: "fitmesh-sync-3-12-0",
   category: "news",
   publishedAt: "2026-12-02",
-  updatedAt: "2026-12-10",
+  updatedAt: "2026-12-23",
   organizationAuthor: true,
   declaredEnglishFallback: true,
   readMinutes: 5,
@@ -129,14 +130,7 @@ export const post: BlogPost = {
     },
     {
       type: "paragraph",
-      text: {
-        it: "Il 10 dicembre 2026, nei paesi che ho verificato, le schede di FitMesh Sync su [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) e sull'[App Store](https://apps.apple.com/app/id6779751708) mostravano la versione **3.12.0**.",
-        en: "On December 10, 2026, in the countries I checked, the FitMesh Sync listings on [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) and the [App Store](https://apps.apple.com/app/id6779751708) showed version **3.12.0**.",
-        de: "Am 10. Dezember 2026 zeigten die Einträge von FitMesh Sync bei [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) und im [App Store](https://apps.apple.com/app/id6779751708) in den von mir geprüften Ländern die Version **3.12.0**.",
-        fr: "Le 10 décembre 2026, dans les pays que j'ai vérifiés, les fiches de FitMesh Sync sur [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) et l'[App Store](https://apps.apple.com/app/id6779751708) affichaient la version **3.12.0**.",
-        es: "El 10 de diciembre de 2026, en los países que comprobé, las fichas de FitMesh Sync en [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) y en la [App Store](https://apps.apple.com/app/id6779751708) mostraban la versión **3.12.0**.",
-        pt: "Em 10 de dezembro de 2026, nos países que verifiquei, as páginas do FitMesh Sync no [Google Play](https://play.google.com/store/apps/details?id=com.fitmeshsync.app) e na [App Store](https://apps.apple.com/app/id6779751708) mostravam a versão **3.12.0**.",
-      },
+      text: release3120Localized("r3120.current"),
     },
     {
       type: "heading",
@@ -368,42 +362,42 @@ export const post: BlogPost = {
           "L'app riunisce le connessioni in «Fonti dati» con accesso diretto a «Compatibilità», migliora testo grande, arabo RTL, lettori di schermo, provenienza del sonno, distinzione tra zeri e dati mancanti, blocco del doppio invio, ripristino acquisti e stack di Crashlytics.",
           "Arrivano tre nuove lingue nell'interfaccia app: ungherese, rumeno e arabo.",
           "Situazione al 2 dicembre 2026: nuovi collegamenti diretti (Garmin, Polar, Suunto, Samsung, Huawei, Strava) e cloud salute tra telefoni restano in attesa dei rispettivi collaudi e approvazioni; Health Connect, Apple Salute e anelli Bluetooth compatibili restano operativi.",
-          "Il 10 dicembre 2026, nei paesi che ho verificato, Google Play e App Store mostravano la versione 3.12.0.",
+          release3120Text("r3120.summary", "it"),
         ],
         en: [
           "The first sync after midnight on a Colmi ring no longer overwrites yesterday's steps and calories: late sleep goes into a separate row and multi-day replies cannot reduce already-saved totals.",
           "The app consolidates setup into \"Data sources\" with one-tap \"Compatibility\", and ships fixes for large text, Arabic RTL, screen readers, sleep provenance, missing data vs zeros, duplicate sign-up/login submits, purchase restoration, and Crashlytics stacks.",
           "Hungarian, Romanian, and Arabic arrive as new interface languages in the app.",
           "As of December 2, 2026: new direct links (Garmin, Polar, Suunto, Samsung, Huawei, Strava) and phone-to-phone health cloud sync wait on real-account tests and reviews; Health Connect, Apple Health, and compatible Bluetooth rings remain active.",
-          "On December 10, 2026, Google Play and the App Store showed version 3.12.0 in the countries I checked.",
+          release3120Text("r3120.summary", "en"),
         ],
         de: [
           "Die erste Synchronisierung nach Mitternacht beim Colmi-Ring überschreibt Schritte und Kalorien von gestern nicht mehr: Verspäteter Schlaf erhält eine eigene Zeile und Mehrtagesantworten senken gespeicherte Summen nicht.",
           "Die App bündelt alles in «Datenquellen» mit direktem Weg zu «Kompatibilität» und bringt Verbesserungen für große Schrift, Arabisch (RTL), Screenreader, Schlaf-Herkunft, Nullwerte vs. fehlende Daten, Doppel-Absenden, Käufe und Crashlytics.",
           "Ungarisch, Rumänisch und Arabisch kommen als neue App-Sprachen hinzu.",
           "Stand 2. Dezember 2026: Neue Direktverbindungen (Garmin, Polar, Suunto, Samsung, Huawei, Strava) und die Telefon-zu-Telefon-Cloud bleiben vorerst zurückgestellt; Health Connect, Apple Health und kompatible Bluetooth-Ringe laufen regulär.",
-          "Am 10. Dezember 2026 zeigten Google Play und der App Store in den von mir geprüften Ländern die Version 3.12.0.",
+          release3120Text("r3120.summary", "de"),
         ],
         fr: [
           "La première synchro après minuit sur bague Colmi n'écrase plus les pas et calories d'hier : le sommeil tardif va sur une ligne séparée et les réponses multi-jours ne réduisent plus les totaux enregistrés.",
           "L'app regroupe les réglages dans « Sources de données » avec accès direct à « Compatibilité », et corrige texte agrandi, arabe RTL, lecteurs d'écran, origine du sommeil, zéros vs absences, double envoi, restauration des achats et traces Crashlytics.",
           "Le hongrois, le roumain et l'arabe s'ajoutent aux langues de l'application.",
           "Situation au 2 décembre 2026 : les nouvelles connexions directes (Garmin, Polar, Suunto, Samsung, Huawei, Strava) et le cloud entre téléphones attendent la fin des essais et validations ; Health Connect, Apple Santé et les bagues Bluetooth compatibles restent actifs.",
-          "Le 10 décembre 2026, Google Play et l'App Store affichaient la version 3.12.0 dans les pays que j'ai vérifiés.",
+          release3120Text("r3120.summary", "fr"),
         ],
         es: [
           "La primera sincronización tras medianoche en el anillo Colmi ya no sobrescribe los pasos y calorías de ayer: el sueño tardío usa una fila propia y las respuestas de varios días no bajan los totales guardados.",
           "La app unifica todo en «Fuentes de datos» con acceso rápido a «Compatibilidad» y mejora texto grande, árabe RTL, lectores de pantalla, origen del sueño, ceros frente a ausencias, doble envío, restauración de compras y trazas de Crashlytics.",
           "Húngaro, rumano y árabe se suman como nuevos idiomas de la interfaz.",
           "Situación a 2 de diciembre de 2026: las nuevas conexiones directas (Garmin, Polar, Suunto, Samsung, Huawei, Strava) y la nube entre teléfonos siguen a la espera de pruebas y revisiones; Health Connect, Apple Salud y los anillos Bluetooth compatibles siguen activos.",
-          "El 10 de diciembre de 2026, Google Play y App Store mostraban la versión 3.12.0 en los países que comprobé.",
+          release3120Text("r3120.summary", "es"),
         ],
         pt: [
           "O primeiro sync após a meia-noite no anel Colmi não sobrescreve mais os passos e calorias de ontem: o sono atrasado vai para uma linha separada e respostas de vários dias não reduzem totais já salvos.",
           "O app reúne tudo em «Fontes de dados» com atalho para «Compatibilidade» e melhora texto grande, árabe RTL, leitores de tela, origem do sono, zeros vs ausências, envio duplo, restauração de compras e stack traces no Crashlytics.",
           "Húngaro, romeno e árabe chegam como novos idiomas na interface do app.",
           "Situação em 2 de dezembro de 2026: novas conexões diretas (Garmin, Polar, Suunto, Samsung, Huawei, Strava) e a nuvem de saúde entre celulares aguardam testes e aprovações; Health Connect, Apple Saúde e anéis Bluetooth compatíveis seguem ativos.",
-          "Em 10 de dezembro de 2026, o Google Play e a App Store mostravam a versão 3.12.0 nos países que verifiquei.",
+          release3120Text("r3120.summary", "pt"),
         ],
       },
     },

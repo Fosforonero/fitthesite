@@ -100,3 +100,27 @@ it("release 193: IT/EN/DE/FR/ES/PT indicizzabili, altre lingue noindex con avvis
     }
   }
 });
+
+it("release 3.12.1: hreflang e FAQPage coerenti con la pagina in tutte le 15 lingue, nessun ripiego inglese", async () => {
+  const slug = "fitmesh-sync-build-194";
+  const text = (h: string) => h.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/ \(EN\)/g, "");
+  for (const locale of locales) {
+    const html = await render(locale, slug);
+    const meta = await generateMetadata({ params: Promise.resolve({ locale, slug }) });
+    expect(meta.robots, locale).toBeUndefined();
+    expect(meta.alternates?.canonical, locale).toBe(`https://www.fitmesh.fit/${locale}/blog/${slug}`);
+    expect(Object.keys(meta.alternates?.languages ?? {}).sort(), locale).toEqual([...locales, "x-default"].sort());
+    expect(html, locale).not.toContain('<article lang="en">');
+    const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
+    expect(visible, `${locale}: markdown grezzo visibile`).not.toMatch(/\]\((\/|https?:)|\*\*/);
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, raw]) => JSON.parse(raw));
+    const article = ld.find((d) => d["@type"] === "BlogPosting");
+    expect([article?.datePublished, article?.dateModified], locale).toEqual(["2026-12-09", "2026-12-23"]);
+    expect(ld.some((d) => d["@type"] === "BreadcrumbList"), locale).toBe(true);
+    expect(JSON.stringify(ld), locale).not.toContain('"Offer"');
+    const shown = [...visible.matchAll(/<details[\s\S]*?<span>([\s\S]*?)<\/span>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p><\/details>/g)].map(([, q, a]) => [text(q), text(a)]);
+    const faq = ld.find((d) => d["@type"] === "FAQPage");
+    expect(shown.length, locale).toBe(5);
+    expect(faq?.mainEntity.map((e: { name: string; acceptedAnswer: { text: string } }) => [e.name, e.acceptedAnswer.text]), locale).toEqual(shown);
+  }
+});
