@@ -637,7 +637,7 @@ export default async function BlogArticle({
 
       {/* HEADER */}
       <article lang={notice ? "en" : undefined}>
-        <header className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-8">
+        <header className="relative overflow-x-clip max-w-3xl mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-8">
           <div
             aria-hidden
             className="halo-conic absolute left-1/2 top-0 -z-10 h-[320px] w-[520px] -translate-x-1/2 opacity-30"

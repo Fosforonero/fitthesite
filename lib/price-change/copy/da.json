@@ -36,7 +36,7 @@
   "article.table.subAndroid.after": "{newYearly} om året",
   "article.table.subIos.before": "Ikke tilgængeligt",
   "article.table.subIos.after": "{newYearly} om året, når en appopdatering har tilføjet det",
-  "article.cost.note": "Jeg kan ikke love en dato for abonnementet på iPhone. Beløbet kan afhænge af land, valuta og afgifter. Du betaler den pris, som butikken viser, før du bekræfter købet. Du kan se, hvad der kan købes i dag, på siden [Priser (EN)]({pricingUrl}).",
+  "article.cost.note": "Jeg kan ikke love en dato for abonnementet på iPhone. Beløbet kan afhænge af land, valuta og afgifter. Du betaler den pris, som butikken viser, før du bekræfter købet. Du kan se, hvad der kan købes i dag, på siden [Priser]({pricingUrl}).",
   "article.why.heading": "Hvorfor stiger prisen på FitMesh Pro?",
   "article.why.answer": "Prisen stiger på grund af udgifterne til udvikling og drift. Jeg er uafhængig udvikler: Jeg betaler for serverne, svarer på supporthenvendelser og sørger for, at appen fungerer med nye enheder. De udgifter fortsætter også for brugere, der kun har betalt én gang.",
   "article.owners.heading": "Hvad sker der, hvis jeg allerede har betalt for FitMesh Pro?",

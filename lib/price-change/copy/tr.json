@@ -36,7 +36,7 @@
   "article.table.subAndroid.after": "Yılda {newYearly}",
   "article.table.subIos.before": "Mevcut değil",
   "article.table.subIos.after": "Yılda {newYearly} (uygulama güncellemesiyle eklendiğinde)",
-  "article.cost.note": "iPhone aboneliği için kesin bir tarih veremiyorum. Tutar ülkeye, para birimine ve vergilere göre değişebilir; onaydan önce mağazada gördüğünüz fiyat geçerlidir. Bugün satın alabileceğiniz seçenekler [Fiyatlar]({pricingUrl}) sayfasında.",
+  "article.cost.note": "iPhone aboneliği için kesin bir tarih veremiyorum. Tutar ülkeye, para birimine ve vergilere göre değişebilir; onaydan önce mağazada gördüğünüz fiyat geçerlidir. Bugün satın alabileceğiniz seçenekler [Fiyatlandırma]({pricingUrl}) sayfasında.",
   "article.why.heading": "FitMesh Pro neden zamlanıyor?",
   "article.why.answer": "Zammın nedeni geliştirme ve işletme giderleri. Bağımsız bir geliştiriciyim: sunucuların ücretini ödüyor, destek taleplerini yanıtlıyor ve uygulamanın yeni cihazlarla uyumlu olması için çalışıyorum. Bu giderler, bir kez ödeme yapmış kullanıcılar için de devam ediyor.",
   "article.owners.heading": "FitMesh Pro için zaten ödeme yaptıysam ne olacak?",

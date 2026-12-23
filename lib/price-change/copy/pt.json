@@ -36,7 +36,7 @@
   "article.table.subAndroid.after": "{newYearly} por ano",
   "article.table.subIos.before": "Não disponível",
   "article.table.subIos.after": "{newYearly} por ano, quando uma atualização do app trouxer a assinatura",
-  "article.cost.note": "Não posso garantir uma data para a assinatura no iPhone. O valor pode mudar conforme o país, a moeda e os impostos: você paga o que a loja mostrar antes da confirmação. As opções disponíveis hoje estão na página de [Preços]({pricingUrl}), em inglês.",
+  "article.cost.note": "Não posso garantir uma data para a assinatura no iPhone. O valor pode mudar conforme o país, a moeda e os impostos: você paga o que a loja mostrar antes da confirmação. As opções disponíveis hoje estão na página de [Preços]({pricingUrl}).",
   "article.why.heading": "Por que o FitMesh Pro vai ficar mais caro?",
   "article.why.answer": "O preço sobe por causa dos custos de desenvolvimento e operação. Sou desenvolvedor independente: pago os servidores, respondo aos pedidos de suporte e trabalho na compatibilidade com novos dispositivos. Esses gastos continuam mesmo quando o usuário pagou uma única vez.",
   "article.owners.heading": "O que acontece se eu já paguei pelo FitMesh Pro?",

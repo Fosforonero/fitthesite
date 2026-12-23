@@ -36,7 +36,7 @@
   "article.table.subAndroid.after": "{newYearly} / vuosi",
   "article.table.subIos.before": "Ei saatavilla",
   "article.table.subIos.after": "{newYearly} / vuosi, kun tilaus lisätään sovelluspäivityksessä",
-  "article.cost.note": "En voi luvata päivämäärää iPhonen tilaukselle. Hinta voi vaihdella maan, valuutan ja verojen mukaan, ja maksat sen hinnan, jonka sovelluskauppa näyttää ennen oston vahvistamista. Tällä hetkellä saatavilla olevat vaihtoehdot löydät sivulta [Hinnoittelu (EN)]({pricingUrl}).",
+  "article.cost.note": "En voi luvata päivämäärää iPhonen tilaukselle. Hinta voi vaihdella maan, valuutan ja verojen mukaan, ja maksat sen hinnan, jonka sovelluskauppa näyttää ennen oston vahvistamista. Tällä hetkellä saatavilla olevat vaihtoehdot löydät sivulta [Hinnoittelu]({pricingUrl}).",
   "article.why.heading": "Miksi FitMesh Pron hinta nousee?",
   "article.why.answer": "Hinta nousee kehitys- ja ylläpitokulujen vuoksi. Olen itsenäinen kehittäjä: maksan palvelimet, vastaan tukipyyntöihin ja huolehdin siitä, että sovellus toimii uusien laitteiden kanssa. Nämä kulut jatkuvat myös niiden käyttäjien osalta, jotka ovat maksaneet vain kerran.",
   "article.owners.heading": "Mitä tapahtuu, jos olen jo maksanut FitMesh Prosta?",
