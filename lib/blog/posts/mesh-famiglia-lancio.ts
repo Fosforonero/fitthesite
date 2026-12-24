@@ -6,7 +6,7 @@ import type { BlogPost } from "../types";
  * Storia: pubblicato 2026-07-04 come "Mesh Famiglia sta per arrivare nei
  * prossimi giorni", con meccaniche inventate (codici invito MESH-XXXX validi
  * 7 giorni, tetto di 8 membri, 4 preset di privacy, prezzo di lancio
- * €3,99/€4,99, abbonamento €1,19/6 mesi). Nessuno di questi dettagli era
+ * €5,99, abbonamento €1,99/6 mesi). Nessuno di questi dettagli era
  * verificato; il rilascio annunciato "nei prossimi giorni" non è mai
  * avvenuto. Indicizzato, con impression reali (GSC, controllo 22/09/2026):
  * non un draft, un articolo pubblico rimasto falso per oltre due mesi.

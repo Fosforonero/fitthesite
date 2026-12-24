@@ -5952,8 +5952,8 @@
       "da": "Fitmesh Sync App Store"
     },
     "body.0.text": {
-      "sv": "Nu är vi här: FitMesh Sync finns nu på App Store. iOS-versionen innehåller allt du redan känner till från Android-appen – ett konto, en samlad översiktssida, molnsynkronisering inom EU – och lägger till det som iPhone-användarna saknade: skrivfunktionen till Apple Health. Appen är gratis med köp i appen (Pro-livstidslicens för 4,99 € på iPhone) och kan laddas ner i alla länder som stöds, inklusive samtliga 27 EU-länder.",
-      "da": "Så er vi her: FitMesh Sync er nu på App Store. iOS-versionen indeholder alt det, du allerede kender fra Android-appen — én konto, et samlet kontrolpanel, EU-skysynkronisering — og tilføjer det, som iPhone-brugere har savnet: skriveadgangen til Apple Health. Appen er gratis med køb i appen (Pro-livstidsabonnement til 4,99 € på iPhone) og kan downloades i alle understøttede lande, inklusive alle 27 EU-lande."
+      "sv": "Nu är vi här: FitMesh Sync finns nu på App Store. iOS-versionen innehåller allt du redan känner till från Android-appen – ett konto, en samlad översiktssida, molnsynkronisering inom EU – och lägger till det som iPhone-användarna saknade: skrivfunktionen till Apple Health. Appen är gratis med köp i appen (Pro-livstidslicens för 5,99 € på iPhone) och kan laddas ner i alla länder som stöds, inklusive samtliga 27 EU-länder.",
+      "da": "Så er vi her: FitMesh Sync er nu på App Store. iOS-versionen indeholder alt det, du allerede kender fra Android-appen (én konto, et samlet kontrolpanel, EU-skysynkronisering) og tilføjer det, som iPhone-brugere har savnet: skriveadgangen til Apple Health. Appen er gratis med køb i appen (Pro-livstidsabonnement til 5,99 € på iPhone) og kan downloades i alle understøttede lande, inklusive alle 27 EU-lande."
     },
     "body.1.title": {
       "sv": "Nu på App Store",
@@ -5997,12 +5997,12 @@
     },
     "tldr": {
       "sv": [
-        "FitMesh Sync finns nu på App Store, gratis med köp i appen (Pro med livstidslicens för 4,99 € på iPhone).",
+        "FitMesh Sync finns nu på App Store, gratis med köp i appen (Pro med livstidslicens för 5,99 € på iPhone).",
         "Ett konto fungerar både på Android och iPhone, med den valfria skrivbryggan Apple Health.",
         "Tjänsten är tillgänglig i större delen av världen; lanseringen i EU sker inom de närmaste dagarna."
       ],
       "da": [
-        "FitMesh Sync er nu tilgængelig på App Store, gratis med køb i appen (Pro-abonnement på livstid til 4,99 € på iPhone).",
+        "FitMesh Sync er nu tilgængelig på App Store, gratis med køb i appen (Pro-abonnement på livstid til 5,99 € på iPhone).",
         "Én konto fungerer på både Android og iPhone med »opt-in«-funktionen Apple Health write bridge.",
         "Tilgængelig i det meste af verden; lanceringen i EU finder sted i løbet af de næste par dage."
       ]

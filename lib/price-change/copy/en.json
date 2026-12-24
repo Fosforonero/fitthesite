@@ -1,5 +1,5 @@
 {
-  "format.price": "€{n}",
+  "format.price": "€{n} (${n})",
   "format.decimal": ".",
 
   "notice.title": "New prices from January 15, 2027",
@@ -15,7 +15,7 @@
   "article.kicker": "Pricing",
   "article.title": "FitMesh Pro pricing: what changes on January 15, 2027",
   "article.subtitle": "The lifetime unlock goes to {newLifetime} and the subscription to {newSub} every 6 months. This applies to new purchases only.",
-  "article.meta": "FitMesh Pro pricing changes on January 15, 2027: {newLifetime} lifetime or {newSub} every 6 months. Compare old and new prices, and what applies if you paid.",
+  "article.meta": "FitMesh Pro pricing changes on January 15, 2027: {newLifetime} lifetime or {newSub} every 6 months. Old and new prices, and what applies if you paid.",
   "article.keyword": "FitMesh Pro pricing",
   "article.keywords.1": "how much does FitMesh Pro cost",
   "article.keywords.2": "FitMesh Pro lifetime",
@@ -23,7 +23,7 @@
   "article.coverAlt": "FitMesh Sync screen showing health data gathered in a single view",
 
   "article.tldr.1": "From January 15, 2027, FitMesh Pro costs {newLifetime} for life or {newSub} every 6 months for new purchases.",
-  "article.tldr.2": "Through January 14, 2027, the lifetime unlock costs {oldLifetimeAndroid} on Android and {oldLifetimeIos} on iPhone.",
+  "article.tldr.2": "Through January 14, 2027, the lifetime unlock costs {oldLifetimeAndroid} on Android and iPhone.",
   "article.tldr.3": "If you already have lifetime Pro, you pay nothing more. If you have an active subscription, you keep your terms for as long as it stays active.",
 
   "article.intro": "FitMesh Pro pricing changes on January 15, 2027, for new purchases only. The lifetime unlock goes to {newLifetime} on both Android and iPhone. The Android subscription still renews every 6 months and costs {newSub}. Anyone who buys by January 14 still pays the old price. I'm posting this three weeks ahead so you have time to try the app and decide.",

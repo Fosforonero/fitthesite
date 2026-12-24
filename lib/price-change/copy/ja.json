@@ -19,7 +19,7 @@
   "article.keywords.3": "FitMesh サブスク",
   "article.coverAlt": "健康データを1つの画面にまとめて表示しているFitMesh Syncの画面",
   "article.tldr.1": "2027年1月15日以降に新規購入する場合、FitMesh Proの料金は買い切りで{newLifetime}、サブスクリプションで6か月ごとに{newSub}です。",
-  "article.tldr.2": "2027年1月14日まで（当日を含む）、FitMesh Proの買い切り価格はAndroidが{oldLifetimeAndroid}、iPhoneが{oldLifetimeIos}です。",
+  "article.tldr.2": "2027年1月14日まで（当日を含む）、FitMesh Proの買い切り価格はAndroid・iPhoneともに{oldLifetimeAndroid}です。",
   "article.tldr.3": "FitMesh Proの買い切り版を購入済みなら、追加の支払いはありません。サブスクリプションを利用中なら、契約が続いている間は現在の条件が適用されます。",
   "article.intro": "2027年1月15日に、FitMesh Proの料金を改定します。対象は新規購入のみです。買い切り価格はAndroid、iPhoneとも{newLifetime}になります。Android版のサブスクリプションはこれまでどおり6か月ごとの更新で、{newSub}になります。1月14日までに購入する場合は、改定前の価格が適用されます。アプリを試してから決められるよう、3週間前にお知らせすることにしました。",
   "article.cost.heading": "2027年1月15日からFitMesh Proの料金はいくらですか？",
