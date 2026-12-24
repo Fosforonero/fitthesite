@@ -112,10 +112,10 @@ export const DETAILED_COMPATIBILITY: CompatibilityRow[] = [
     source: "Strava",
     platform: { it: "Android + iOS", en: "Android + iOS", es: "Android + iOS", de: "Android + iOS" },
     connectionMethod: {
-      it: "OAuth 2.0 (flusso PKCE mobile)",
-      en: "OAuth 2.0 (PKCE mobile flow)",
-      es: "OAuth 2.0 (flujo PKCE móvil)",
-      de: "OAuth 2.0 (mobiler PKCE-Flow)",
+      it: "OAuth 2.0",
+      en: "OAuth 2.0",
+      es: "OAuth 2.0",
+      de: "OAuth 2.0",
     },
     direction: "read",
     dataTypes: {

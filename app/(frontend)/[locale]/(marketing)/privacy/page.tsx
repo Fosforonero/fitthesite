@@ -19,13 +19,13 @@ const SITE_URL = "https://www.fitmesh.fit";
  * Non lasciare una data falsa: rappresenta quando il contenuto legale è
  * davvero cambiato, non quando è stato scritto il codice.
  */
-const LEGAL_DATE_ISO = "2026-12-22";
-const LAST_UPDATED_IT = "22 dicembre 2026";
-const LAST_UPDATED_EN = "December 22, 2026";
-const LAST_UPDATED_ES = "22 de diciembre de 2026";
-const LAST_UPDATED_DE = "22. Dezember 2026";
-const LAST_UPDATED_PT = "22 de dezembro de 2026";
-const LAST_UPDATED_FR = "22 décembre 2026";
+const LEGAL_DATE_ISO = "2026-12-24";
+const LAST_UPDATED_IT = "24 dicembre 2026";
+const LAST_UPDATED_EN = "December 24, 2026";
+const LAST_UPDATED_ES = "24 de diciembre de 2026";
+const LAST_UPDATED_DE = "24. Dezember 2026";
+const LAST_UPDATED_PT = "24 de dezembro de 2026";
+const LAST_UPDATED_FR = "24 décembre 2026";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -177,6 +177,19 @@ function PrivacyIT() {
           <strong>Huawei Health Service Kit (integrazione Android opzionale in sola lettura):</strong>{" "}
           quando colleghi Huawei Health su Android (versione 3.12.0), l'app richiede esclusivamente i quattro permessi di sola lettura <code>step.read</code> (passi), <code>activityrecord.read</code> (allenamenti), <code>heartrate.read</code> (frequenza cardiaca intraday) e <code>sleep.read</code> (sonno). Nessun permesso di scrittura, nessuna lettura delle calorie continue né della saturazione di ossigeno (SpO₂) è richiesta. I dati importati sono usati unicamente per la visualizzazione fitness personale (nessun fine medico, pubblicitario o di vendita) e vengono conservati solo localmente sul dispositivo (cloud salute disabilitato nella 3.12.0). Puoi scollegare Huawei Health in qualsiasi momento da Fonti in FitMesh Sync: «Scollega» agisce solo in FitMesh, che smette di leggere Huawei Health. Non cancella i dati già importati, che restano sul telefono, e non revoca l'accesso concesso in Huawei Health. Per eliminare dal telefono i dati importati usa «Esci e rimuovi i miei dati da questo telefono»; per revocare i consensi usa le impostazioni di Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Strava (collegamento facoltativo, sola lettura):</strong>{" "}
+          i nuovi collegamenti non sono aperti a tutti: dipendono dal numero di atleti che Strava approva per FitMesh. A chi si collega FitMesh Sync chiede il solo permesso <code>activity:read</code>, che esclude le attività con visibilità «Solo io». Chi si è collegato con una versione precedente dell'app conserva i permessi concessi allora, più ampi, che possono comprendere anche quelle attività, finché non scollega Strava. L'app mostra un'anteprima privata delle tue attività degli ultimi 30 giorni: nome, sport, data e ora, durata, distanza e frequenza cardiaca media. Può usare anche il nome del dispositivo, solo per indicare Garmin come fonte delle attività registrate con un dispositivo Garmin, e l'identificativo dell'attività, per il link «View on Strava». La risposta di Strava può contenere molti altri campi, per esempio percorso, coordinate, dislivello, velocità, potenza, kudos e commenti: l'app non li mostra e non li salva.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Il telefono legge le attività direttamente da Strava quando apri o aggiorni l'anteprima e le tiene in memoria solo finché resta aperta: non vengono salvate, unite ai tuoi altri dati, caricate sui nostri server, esportate o passate a funzioni di intelligenza artificiale. Le versioni dell'app fino alla 3.10 potevano invece salvare nel tuo account FitMesh gli allenamenti letti da Strava. FitMesh non invia a Strava allenamenti né dati salute. Il nostro server interviene solo per ottenere, rinnovare e revocare le chiavi di accesso e non le conserva: restano nella memoria protetta del telefono. Quando ti colleghi, Strava aggiunge alla risposta un riepilogo del tuo profilo (per esempio nome, città, sesso e foto): il server lo scarta, senza salvarlo né inoltrarlo.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Puoi scollegare Strava quando vuoi con «Disconnetti» in Fonti dati, anche senza abbonamento: l'app cancella le chiavi dal telefono e chiede a Strava di revocare l'accesso. Puoi togliere l'accesso anche <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/settings/apps" target="_blank" rel="noopener noreferrer">dalle impostazioni di Strava</a>. Per chiedere la cancellazione di tutti i dati Strava legati al tuo account FitMesh scrivi a <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="mailto:privacy@fitmesh.fit">privacy@fitmesh.fit</a>: a cancellazione completata ti confermiamo per iscritto che è avvenuta.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Strava può monitorare e raccogliere dati sull'uso che FitMesh fa della sua API e utilizzarli per qualsiasi finalità aziendale, interna o esterna, per esempio per migliorare i propri servizi, dare assistenza o verificare il rispetto delle sue regole. Strava tratta i dati del tuo account Strava come titolare autonomo, secondo la <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">propria informativa sulla privacy</a>, che questa pagina non modifica né sostituisce.
+        </p>
       </Section>
 
       <Section title="4. Come utilizziamo i dati">
@@ -199,7 +212,7 @@ function PrivacyIT() {
           I dati sincronizzati vengono inviati al backend FitMesh Sync ospitato su:
         </p>
         <List items={[
-          ["Vercel Inc.", "hosting dell'API serverless fitmesh.fit (regione preferita: Europa fra1; alcuni edge function girano nella regione più vicina all'utente)"],
+          ["Vercel Inc.", "hosting dell'API serverless fitmesh.fit (le funzioni sono eseguite negli Stati Uniti, Washington D.C.; la rete di Vercel riceve la richiesta dal punto più vicino a te)"],
           ["Supabase Inc.", "database PostgreSQL gestito + autenticazione + storage (progetto in regione EU, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -417,6 +430,19 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           <strong>Huawei Health Service Kit (optional read-only Android integration):</strong>{" "}
           when you connect Huawei Health on Android (version 3.12.0), the app requests exclusively the four read-only permissions <code>step.read</code> (steps), <code>activityrecord.read</code> (workouts), <code>heartrate.read</code> (intraday heart rate), and <code>sleep.read</code> (sleep). No write permissions, no continuous calories, and no oxygen saturation (SpO₂) are requested. Imported metrics are used solely for personal fitness display inside FitMesh Sync (non-medical, never sold, never used for advertising) and are stored locally on your device only (remote health cloud sync is disabled in 3.12.0). You can disconnect Huawei Health at any time from Sources in FitMesh Sync: “Disconnect” acts only inside FitMesh, which stops reading Huawei Health. It does not delete the data already imported, which stays on your phone, and it does not revoke the access granted in Huawei Health. To delete the imported data from your phone, use “Sign out and remove my data from this phone”; to revoke consent, use the Huawei Health / HMS Core settings.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Strava (optional read-only connection):</strong>{" "}
+          new connections are not open to everyone: they depend on the number of athletes Strava approves for FitMesh. When you connect, FitMesh Sync asks for the <code>activity:read</code> permission only, which excludes activities set to “Only You”. People who connected with an earlier version of the app keep the broader permissions they granted then, which may include those activities, until they disconnect Strava. The app shows a private preview of your own activities from the last 30 days: name, sport, date and time, duration, distance and average heart rate. It may also use the device name, only to credit Garmin as the source of activities recorded with a Garmin device, and the activity identifier, for the “View on Strava” link. Strava's response can contain many other fields, such as the route, coordinates, elevation, speed, power, kudos and comments: the app does not show or save them.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Your phone reads the activities directly from Strava when you open or refresh the preview, and keeps them in memory only while the preview is open: they are not saved, combined with your other data, uploaded to our servers, exported or passed to AI features. App versions up to 3.10, however, could save workouts read from Strava to your FitMesh account. FitMesh does not send workouts or health data to Strava. Our server is involved only to obtain, renew and revoke the access keys, and does not store them: they stay in your phone's secure storage. When you connect, Strava includes a summary of your profile in its response (such as your name, city, sex and photo): our server discards it without saving or forwarding it.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          You can disconnect Strava at any time with “Disconnect” in Data sources, with or without a subscription: the app deletes the keys from your phone and asks Strava to revoke access. You can also remove access <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/settings/apps" target="_blank" rel="noopener noreferrer">in your Strava settings</a>. To request deletion of all Strava data linked to your FitMesh account, write to <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="mailto:privacy@fitmesh.fit">privacy@fitmesh.fit</a>: we will confirm in writing once the deletion is complete.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Strava may monitor and collect data about how FitMesh uses its API and may use that data for any business purpose, internal or external, for example to improve its services, provide support or check compliance with its rules. Strava processes the data in your Strava account as an independent controller, under <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">its own privacy policy</a>, which this page does not modify or replace.
+        </p>
       </Section>
 
       <Section title="4. How we use the data">
@@ -437,7 +463,7 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
       <Section title="5. Where data is stored">
         <p>Synced data is sent to the FitMesh Sync backend hosted on:</p>
         <List items={[
-          ["Vercel Inc.", "serverless API for fitmesh.fit (preferred region: Europe fra1; some edge functions run closest to the user)"],
+          ["Vercel Inc.", "serverless API for fitmesh.fit (functions run in the United States, Washington, D.C.; Vercel's network receives each request at the location closest to you)"],
           ["Supabase Inc.", "managed PostgreSQL + auth + storage (EU region, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -652,6 +678,19 @@ function PrivacyES() {
           <strong>Huawei Health Service Kit (integración Android opcional de solo lectura):</strong>{" "}
           cuando conectas Huawei Health en Android (versión 3.12.0), la app solicita únicamente los cuatro permisos de solo lectura <code>step.read</code> (pasos), <code>activityrecord.read</code> (entrenamientos), <code>heartrate.read</code> (frecuencia cardíaca intradía) y <code>sleep.read</code> (sueño). No se solicitan permisos de escritura, calorías continuas ni saturación de oxígeno (SpO₂). Los datos importados se utilizan exclusivamente para mostrar tus métricas personales de fitness en FitMesh Sync (sin fines médicos, de venta ni publicitarios) y se almacenan solo localmente en tu dispositivo (la nube de salud está desactivada en la 3.12.0). Puedes desconectar Huawei Health en cualquier momento desde Fuentes en FitMesh Sync: «Desconectar» actúa solo dentro de FitMesh, que deja de leer Huawei Health. No elimina los datos ya importados, que siguen en tu teléfono, y no revoca el acceso concedido en Huawei Health. Para eliminar de tu teléfono los datos importados, usa «Cerrar sesión y quitar mis datos de este teléfono»; para revocar el acceso, usa los ajustes de Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Strava (conexión opcional de solo lectura):</strong>{" "}
+          las conexiones nuevas no están abiertas a todo el mundo: dependen del número de atletas que Strava aprueba para FitMesh. Al conectar, FitMesh Sync solicita únicamente el permiso <code>activity:read</code>, que excluye las actividades con visibilidad «Solo tú». Quienes se conectaron con una versión anterior de la app conservan los permisos que concedieron entonces, más amplios, que pueden incluir también esas actividades, hasta que desconecten Strava. La app muestra una vista previa privada de tus actividades de los últimos 30 días: nombre, deporte, fecha y hora, duración, distancia y frecuencia cardíaca media. También puede usar el nombre del dispositivo, solo para indicar a Garmin como fuente de las actividades registradas con un dispositivo Garmin, y el identificador de la actividad, para el enlace «View on Strava». La respuesta de Strava puede contener muchos otros campos, como la ruta, las coordenadas, el desnivel, la velocidad, la potencia, los kudos y los comentarios: la app no los muestra ni los guarda.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          El teléfono lee las actividades directamente de Strava cuando abres o actualizas la vista previa y las mantiene en memoria solo mientras está abierta: no se guardan, no se combinan con tus otros datos, no se suben a nuestros servidores, no se exportan ni se pasan a funciones de inteligencia artificial. En cambio, las versiones de la app hasta la 3.10 podían guardar en tu cuenta de FitMesh los entrenamientos leídos de Strava. FitMesh no envía a Strava entrenamientos ni datos de salud. Nuestro servidor interviene solo para obtener, renovar y revocar las claves de acceso y no las conserva: permanecen en el almacenamiento seguro del teléfono. Cuando te conectas, Strava incluye en su respuesta un resumen de tu perfil (por ejemplo, nombre, ciudad, sexo y foto): el servidor lo descarta, sin guardarlo ni reenviarlo.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Puedes desconectar Strava cuando quieras con «Desconectar» en Fuentes de datos, con o sin suscripción: la app borra las claves del teléfono y pide a Strava que revoque el acceso. También puedes retirar el acceso <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/settings/apps" target="_blank" rel="noopener noreferrer">en los ajustes de Strava</a>. Para solicitar la eliminación de todos los datos de Strava vinculados a tu cuenta de FitMesh, escribe a <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="mailto:privacy@fitmesh.fit">privacy@fitmesh.fit</a>: cuando se haya completado, te confirmaremos por escrito la eliminación.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Strava puede supervisar y recopilar datos sobre el uso que FitMesh hace de su API y utilizarlos para cualquier finalidad empresarial, interna o externa, por ejemplo para mejorar sus servicios, prestar asistencia o comprobar el cumplimiento de sus normas. Strava trata los datos de tu cuenta de Strava como responsable independiente, conforme a <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">su propia política de privacidad</a>, que esta página no modifica ni sustituye.
+        </p>
       </Section>
 
       <Section title="4. Cómo utilizamos los datos">
@@ -674,7 +713,7 @@ function PrivacyES() {
           Los datos sincronizados se envían al backend de FitMesh Sync alojado en:
         </p>
         <List items={[
-          ["Vercel Inc.", "alojamiento de la API serverless de fitmesh.fit (región preferida: Europa fra1; algunas funciones edge se ejecutan en la región más cercana al usuario)"],
+          ["Vercel Inc.", "alojamiento de la API serverless de fitmesh.fit (las funciones se ejecutan en Estados Unidos, Washington D. C.; la red de Vercel recibe la solicitud en el punto más cercano a ti)"],
           ["Supabase Inc.", "base de datos PostgreSQL gestionada + autenticación + almacenamiento (proyecto en región UE, eu-central-1 Fráncfort)"],
         ]} />
         <p>
@@ -892,6 +931,19 @@ function PrivacyDE() {
           <strong>Huawei Health Service Kit (optionale Android-Nur-Lese-Integration):</strong>{" "}
           wenn Sie Huawei Health auf Android (Version 3.12.0) verbinden, fordert die App ausschließlich die vier Nur-Lese-Berechtigungen <code>step.read</code> (Schritte), <code>activityrecord.read</code> (Trainings), <code>heartrate.read</code> (Intraday-Herzfrequenz) und <code>sleep.read</code> (Schlaf) an. Es werden keine Schreibrechte, keine kontinuierlichen Kalorien und keine Sauerstoffsättigung (SpO₂) angefordert. Die importierten Werte dienen ausschließlich Ihrer persönlichen Fitness-Anzeige in FitMesh Sync (kein medizinischer Zweck, kein Verkauf, keine Werbung) und bleiben lokal auf Ihrem Gerät gespeichert (Gesundheits-Cloud in 3.12.0 deaktiviert). Sie können Huawei Health jederzeit unter Quellen in FitMesh Sync trennen: „Trennen“ wirkt nur innerhalb von FitMesh, das Huawei Health dann nicht mehr liest. Die bereits importierten Daten werden nicht gelöscht, sie bleiben auf Ihrem Telefon, und der in Huawei Health erteilte Zugriff wird nicht widerrufen. Um die importierten Daten von Ihrem Telefon zu löschen, nutzen Sie „Abmelden und meine Daten von diesem Telefon entfernen“; die Einwilligung widerrufen Sie in den Einstellungen von Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Strava (optionale Nur-Lese-Verbindung):</strong>{" "}
+          Neue Verbindungen stehen nicht allen offen: Sie hängen davon ab, wie viele Athleten Strava für FitMesh genehmigt. Beim Verbinden fragt FitMesh Sync nur die Berechtigung <code>activity:read</code> an, die Aktivitäten mit der Sichtbarkeit „Nur ich“ ausschließt. Wer sich mit einer früheren App-Version verbunden hat, behält die damals erteilten, weiter reichenden Berechtigungen, die auch solche Aktivitäten umfassen können, bis Strava getrennt wird. Die App zeigt eine private Vorschau Ihrer Aktivitäten der letzten 30 Tage: Name, Sportart, Datum und Uhrzeit, Dauer, Distanz und durchschnittliche Herzfrequenz. Außerdem kann sie den Gerätenamen verwenden, allein um Garmin als Quelle der mit einem Garmin-Gerät aufgezeichneten Aktivitäten zu nennen, sowie die Aktivitätskennung für den Link „View on Strava“. Die Antwort von Strava kann viele weitere Felder enthalten, etwa Route, Koordinaten, Höhenmeter, Geschwindigkeit, Leistung, Kudos und Kommentare: Die App zeigt und speichert sie nicht.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Ihr Telefon liest die Aktivitäten direkt bei Strava, wenn Sie die Vorschau öffnen oder aktualisieren, und hält sie nur im Arbeitsspeicher, solange die Vorschau geöffnet ist: Sie werden weder gespeichert noch mit Ihren anderen Daten zusammengeführt, auf unsere Server hochgeladen, exportiert oder an KI-Funktionen übergeben. App-Versionen bis 3.10 konnten von Strava gelesene Trainings dagegen in Ihrem FitMesh-Konto speichern. FitMesh sendet weder Trainings noch Gesundheitsdaten an Strava. Unser Server ist nur beteiligt, um die Zugriffsschlüssel abzurufen, zu erneuern und zu widerrufen, und speichert sie nicht: Sie bleiben im geschützten Speicher Ihres Telefons. Beim Verbinden schickt Strava eine Kurzfassung Ihres Profils mit (zum Beispiel Name, Ort, Geschlecht und Foto): Unser Server verwirft sie, ohne sie zu speichern oder weiterzugeben.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Sie können Strava jederzeit unter Datenquellen mit „Trennen“ trennen, mit oder ohne Abonnement: Die App löscht die Schlüssel vom Telefon und bittet Strava, den Zugriff zu widerrufen. Sie können den Zugriff auch <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/settings/apps" target="_blank" rel="noopener noreferrer">in den Strava-Einstellungen</a> entfernen. Um die Löschung aller mit Ihrem FitMesh-Konto verknüpften Strava-Daten zu verlangen, schreiben Sie an <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="mailto:privacy@fitmesh.fit">privacy@fitmesh.fit</a>: Nach Abschluss der Löschung bestätigen wir Ihnen schriftlich, dass sie erfolgt ist.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Strava kann Daten darüber erfassen und auswerten, wie FitMesh die Strava-API nutzt, und diese Daten für beliebige interne oder externe Geschäftszwecke verwenden, zum Beispiel um eigene Dienste zu verbessern, Support zu leisten oder die Einhaltung der eigenen Regeln zu prüfen. Strava verarbeitet die Daten Ihres Strava-Kontos als eigenständiger Verantwortlicher gemäß der <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">eigenen Datenschutzerklärung</a>, die durch diese Seite weder geändert noch ersetzt wird.
+        </p>
       </Section>
 
       <Section title="4. Verwendung der Daten">
@@ -914,7 +966,7 @@ function PrivacyDE() {
           Synchronisierte Daten werden an das FitMesh Sync-Backend gesendet, das gehostet wird bei:
         </p>
         <List items={[
-          ["Vercel Inc.", "Hosting der serverlosen API für fitmesh.fit (bevorzugte Region: Europa fra1; einige Edge-Funktionen laufen in der dem Nutzer nächstgelegenen Region)"],
+          ["Vercel Inc.", "Hosting der serverlosen API für fitmesh.fit (die Funktionen laufen in den USA, Washington, D.C.; das Netzwerk von Vercel nimmt die Anfrage am nächstgelegenen Standort entgegen)"],
           ["Supabase Inc.", "verwaltete PostgreSQL-Datenbank + Authentifizierung + Speicher (Projekt in EU-Region, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -1133,6 +1185,19 @@ function PrivacyPT() {
           <strong>Huawei Health Service Kit (integração Android opcional somente leitura):</strong>{" "}
           ao conectar o Huawei Health no Android (versão 3.12.0), o app solicita exclusivamente as quatro permissões somente leitura <code>step.read</code> (passos), <code>activityrecord.read</code> (treinos), <code>heartrate.read</code> (frequência cardíaca intradia) e <code>sleep.read</code> (sono). Nenhuma permissão de escrita, calorias contínuas ou saturação de oxigênio (SpO₂) é solicitada. Os dados importados são usados apenas para exibição pessoal de fitness no FitMesh Sync (sem fins médicos, venda ou publicidade) e armazenados apenas localmente no seu dispositivo (nuvem de saúde desativada na 3.12.0). Você pode desconectar o Huawei Health a qualquer momento em Fontes no FitMesh Sync: “Desligar” atua apenas dentro do FitMesh, que deixa de ler o Huawei Health. Não apaga os dados já importados, que permanecem no seu telefone, e não revoga o acesso concedido no Huawei Health. Para apagar do telefone os dados importados, use “Terminar sessão e remover os meus dados deste telefone”; para revogar as permissões, use as configurações do Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Strava (conexão opcional somente leitura):</strong>{" "}
+          novas conexões não estão abertas a todos: dependem do número de atletas que o Strava aprova para o FitMesh. Ao conectar, o FitMesh Sync pede apenas a permissão <code>activity:read</code>, que exclui as atividades com visibilidade “Só eu”. Quem se conectou com uma versão anterior do app mantém as permissões concedidas na época, mais amplas, que podem incluir também essas atividades, até desconectar o Strava. O app mostra uma pré-visualização privada das suas atividades dos últimos 30 dias: nome, esporte, data e hora, duração, distância e frequência cardíaca média. Também pode usar o nome do dispositivo, apenas para indicar a Garmin como fonte das atividades registradas com um dispositivo Garmin, e o identificador da atividade, para o link “View on Strava”. A resposta do Strava pode conter muitos outros campos, como percurso, coordenadas, ganho de elevação, velocidade, potência, kudos e comentários: o app não os mostra nem os salva.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          O telefone lê as atividades diretamente do Strava quando você abre ou atualiza a pré-visualização e as mantém na memória apenas enquanto ela está aberta: elas não são salvas, combinadas com os seus outros dados, enviadas para os nossos servidores, exportadas nem passadas a recursos de inteligência artificial. Já as versões do app até a 3.10 podiam salvar na sua conta FitMesh os treinos lidos do Strava. O FitMesh não envia treinos nem dados de saúde ao Strava. O nosso servidor participa apenas para obter, renovar e revogar as chaves de acesso e não as guarda: elas ficam no armazenamento seguro do telefone. Quando você se conecta, o Strava inclui na resposta um resumo do seu perfil (por exemplo, nome, cidade, sexo e foto): o servidor o descarta, sem salvar nem repassar.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Você pode desconectar o Strava quando quiser com “Desligar” em Fontes de dados, com ou sem assinatura: o app apaga as chaves do telefone e pede ao Strava que revogue o acesso. Você também pode remover o acesso <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/settings/apps" target="_blank" rel="noopener noreferrer">nas configurações do Strava</a>. Para solicitar a exclusão de todos os dados do Strava ligados à sua conta FitMesh, escreva para <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="mailto:privacy@fitmesh.fit">privacy@fitmesh.fit</a>: assim que for concluída, confirmaremos por escrito a exclusão.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          O Strava pode monitorar e coletar dados sobre o uso que o FitMesh faz da sua API e usá-los para qualquer finalidade comercial, interna ou externa, por exemplo para melhorar os próprios serviços, prestar suporte ou verificar o cumprimento das suas regras. O Strava trata os dados da sua conta Strava como controlador independente, de acordo com a <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">própria política de privacidade</a>, que esta página não altera nem substitui.
+        </p>
       </Section>
 
       <Section title="4. Como usamos os dados">
@@ -1155,7 +1220,7 @@ function PrivacyPT() {
           Os dados sincronizados são enviados ao backend do FitMesh Sync hospedado em:
         </p>
         <List items={[
-          ["Vercel Inc.", "hospedagem da API serverless de fitmesh.fit (região preferencial: Europa fra1; algumas funções edge são executadas na região mais próxima do usuário)"],
+          ["Vercel Inc.", "hospedagem da API serverless de fitmesh.fit (as funções são executadas nos Estados Unidos, Washington, D.C.; a rede da Vercel recebe a solicitação no ponto mais próximo de você)"],
           ["Supabase Inc.", "banco de dados PostgreSQL gerenciado + autenticação + armazenamento (projeto na região da UE, eu-central-1 Frankfurt)"],
         ]} />
         <p>
@@ -1373,6 +1438,19 @@ function PrivacyFR() {
           <strong>Huawei Health Service Kit (intégration Android optionnelle en lecture seule) :</strong>{" "}
           lorsque vous connectez Huawei Health sur Android (version 3.12.0), l'application demande exclusivement les quatre autorisations en lecture seule <code>step.read</code> (pas), <code>activityrecord.read</code> (séances d'entraînement), <code>heartrate.read</code> (fréquence cardiaque intrajournalière) et <code>sleep.read</code> (sommeil). Aucune autorisation d'écriture, de calories continues ni de saturation en oxygène (SpO₂) n'est demandée. Les données importées sont utilisées uniquement pour l'affichage fitness personnel dans FitMesh Sync (sans but médical, ni vente, ni publicité) et sont conservées uniquement localement sur votre appareil (le cloud santé est désactivé dans la 3.12.0). Vous pouvez déconnecter Huawei Health à tout moment depuis Sources dans FitMesh Sync : « Déconnecter » agit uniquement dans FitMesh, qui cesse de lire Huawei Health. Cela ne supprime pas les données déjà importées, qui restent sur votre téléphone, et ne révoque pas l'accès accordé dans Huawei Health. Pour supprimer de votre téléphone les données importées, utilisez « Me déconnecter et supprimer mes données de ce téléphone » ; pour révoquer l'accès, utilisez les paramètres Huawei Health / HMS Core.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Strava (connexion facultative en lecture seule) :</strong>{" "}
+          les nouvelles connexions ne sont pas ouvertes à tous : elles dépendent du nombre d'athlètes que Strava approuve pour FitMesh. Lors de la connexion, FitMesh Sync demande uniquement l'autorisation <code>activity:read</code>, qui exclut les activités en visibilité « Vous uniquement ». Les personnes connectées avec une version antérieure de l'application conservent les autorisations accordées à l'époque, plus larges, qui peuvent inclure aussi ces activités, tant qu'elles n'ont pas déconnecté Strava. L'application affiche un aperçu privé de vos activités des 30 derniers jours : nom, sport, date et heure, durée, distance et fréquence cardiaque moyenne. Elle peut aussi utiliser le nom de l'appareil, uniquement pour indiquer Garmin comme source des activités enregistrées avec un appareil Garmin, et l'identifiant de l'activité, pour le lien « View on Strava ». La réponse de Strava peut contenir de nombreux autres champs, comme le tracé, les coordonnées, le dénivelé, la vitesse, la puissance, les kudos et les commentaires : l'application ne les affiche pas et ne les enregistre pas.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Votre téléphone lit les activités directement auprès de Strava lorsque vous ouvrez ou actualisez l'aperçu et ne les garde en mémoire que tant que celui-ci reste ouvert : elles ne sont ni enregistrées, ni combinées avec vos autres données, ni envoyées sur nos serveurs, ni exportées, ni transmises à des fonctions d'intelligence artificielle. Les versions de l'application jusqu'à la 3.10 pouvaient en revanche enregistrer dans votre compte FitMesh les entraînements lus depuis Strava. FitMesh n'envoie à Strava ni entraînements ni données de santé. Notre serveur n'intervient que pour obtenir, renouveler et révoquer les clés d'accès et ne les conserve pas : elles restent dans le stockage sécurisé de votre téléphone. Lors de la connexion, Strava joint à sa réponse un résumé de votre profil (par exemple nom, ville, sexe et photo) : notre serveur l'écarte, sans l'enregistrer ni le transmettre.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Vous pouvez déconnecter Strava à tout moment avec « Déconnecter » dans Sources de données, avec ou sans abonnement : l'application supprime les clés du téléphone et demande à Strava de révoquer l'accès. Vous pouvez aussi retirer l'accès <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/settings/apps" target="_blank" rel="noopener noreferrer">dans les réglages de Strava</a>. Pour demander la suppression de toutes les données Strava liées à votre compte FitMesh, écrivez à <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="mailto:privacy@fitmesh.fit">privacy@fitmesh.fit</a> : une fois la suppression effectuée, nous vous confirmerons par écrit qu'elle a bien eu lieu.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          Strava peut surveiller et collecter des données sur l'utilisation que FitMesh fait de son API et s'en servir pour toute finalité commerciale, interne ou externe, par exemple pour améliorer ses services, fournir une assistance ou vérifier le respect de ses règles. Strava traite les données de votre compte Strava en tant que responsable de traitement indépendant, selon <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">sa propre politique de confidentialité</a>, que cette page ne modifie ni ne remplace.
+        </p>
       </Section>
 
       <Section title="4. Utilisation des données">
@@ -1395,7 +1473,7 @@ function PrivacyFR() {
           Les données synchronisées sont envoyées au backend FitMesh Sync hébergé sur:
         </p>
         <List items={[
-          ["Vercel Inc.", "hébergement de l'API serverless de fitmesh.fit (région préférée: Europe fra1; certaines fonctions edge s'exécutent dans la région la plus proche de l'utilisateur)"],
+          ["Vercel Inc.", "hébergement de l'API serverless de fitmesh.fit (les fonctions s'exécutent aux États-Unis, à Washington, D.C. ; le réseau de Vercel reçoit la requête au point le plus proche de vous)"],
           ["Supabase Inc.", "base de données PostgreSQL gérée + authentification + stockage (projet en région UE, eu-central-1 Francfort)"],
         ]} />
         <p>
