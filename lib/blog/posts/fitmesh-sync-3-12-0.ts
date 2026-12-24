@@ -3,14 +3,14 @@ import { release3120Localized, release3120Text } from "@/lib/release-article";
 
 // Source locales: it, en, de, fr, es, pt (pt-BR). Other locales fall back to en with noindex.
 // Release source: FitMesh Sync 3.12.0 (build 193, commit 2860ce88a).
-// Store check (2026-12-23): Google Play serves 3.12.1 (build 198), the App Store still serves 3.12.0.
+// Store check (2026-12-24): Google Play and the App Store both serve 3.12.1 (build 198).
 // The two sentences about it live in lib/release-article/copy (keys r3120.*). The integration
 // statuses in the body are still those of 2026-12-02.
 export const post: BlogPost = {
   slug: "fitmesh-sync-3-12-0",
   category: "news",
   publishedAt: "2026-12-02",
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-24",
   organizationAuthor: true,
   declaredEnglishFallback: true,
   readMinutes: 5,
