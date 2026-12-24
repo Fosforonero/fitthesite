@@ -11,11 +11,17 @@
  *   { refresh_token: string }
  *
  * Risposte:
- *   200 { access_token, refresh_token, expires_at }
+ *   200 { access_token, refresh_token, expires_at }: solo cio' che l'app usa
+ *       (tokenPerApp); `token_type` non torna piu' (3/12, 194).
  *   400 missing_fields | invalid_body
  *   429 rate_limit_exceeded
- *   502 strava_api_error (con stravaStatus + stravaBody)
- *   500 server_error
+ *   502 strava_api_error, details { stravaStatus }: solo lo stato HTTP di
+ *       Strava, mai il suo corpo. L'app (esito_lettura.dart) dichiara scaduto
+ *       il collegamento da `stravaStatus` 400/401/403; Strava non usa
+ *       `invalid_grant`, quindi il corpo non serviva a nessuna decisione.
+ *   500 server_error | server_misconfigured
+ *
+ * Log: solo il tipo di un errore imprevisto, mai corpo o token.
  */
 export const dynamic = "force-dynamic";
 
@@ -26,6 +32,8 @@ import {
   checkRateLimit,
   extractIp,
   refreshStravaToken,
+  tipoErrore,
+  tokenPerApp,
 } from "@/lib/oauth/strava-backend";
 
 const bodySchema = z.object({
@@ -60,17 +68,11 @@ export async function POST(req: Request): Promise<Response> {
 
   try {
     const stravaResp = await refreshStravaToken(refresh_token);
-    return jsonOk({
-      access_token: stravaResp.access_token,
-      refresh_token: stravaResp.refresh_token,
-      expires_at: stravaResp.expires_at,
-      token_type: stravaResp.token_type,
-    });
+    return jsonOk(tokenPerApp(stravaResp));
   } catch (err) {
     if (err instanceof StravaApiError) {
       return jsonError(502, "strava_api_error", {
         stravaStatus: err.stravaStatus,
-        stravaBody: err.stravaBody,
       });
     }
     if (err instanceof Error && err.message.includes("env Vercel")) {
@@ -78,7 +80,7 @@ export async function POST(req: Request): Promise<Response> {
         message: err.message,
       });
     }
-    console.error("[strava/refresh] unexpected error:", err);
+    console.error("[strava/refresh] unexpected error:", tipoErrore(err));
     return jsonError(500, "server_error");
   }
 }
