@@ -2,7 +2,7 @@
  * MockupShowcase — sezione home "Guarda FitMesh in azione".
  *
  * Screenshot REALI dell'app Android (stessi asset della scheda Play Store),
- * dentro cornici phone. Vedi public/screens/*.jpg (720×1440).
+ * dentro cornici phone. Vedi public/screens/*.jpg (1080×2160).
  */
 
 import { PhoneFrame } from "@/components/HeroVisual";

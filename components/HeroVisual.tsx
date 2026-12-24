@@ -1,11 +1,11 @@
 /**
  * HeroVisual — two-phone hero con SCREENSHOT REALI dell'app Android
- * (catturati da device, stessi asset della scheda Play Store).
+ * (generati dal codice della 3.12.1 con dati inventati, 24/12/2026).
  *
  * Front phone: dashboard (saluto, tile metriche, Recovery Index)
  * Back phone:  confronto settimanale + allenamenti + battito
  *
- * Asset: public/screens/*.jpg, 720×1440 (ratio 1:2).
+ * Asset: public/screens/*.jpg, 1080×2160 (ratio 1:2).
  */
 
 import Image from "next/image";
@@ -109,8 +109,8 @@ export function PhoneFrame({
         <Image
           src={src}
           alt={alt}
-          width={720}
-          height={1440}
+          width={1080}
+          height={2160}
           priority={priority}
           className="w-full h-auto block"
           sizes="(max-width: 640px) 254px, 312px"

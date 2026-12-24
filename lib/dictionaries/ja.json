@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "アプリ",
     "heading": "FitMeshの動作を見る",
-    "sub": "Androidアプリの実際の画面をそのまま公開。",
+    "sub": "Androidアプリ3.12.1の画面です（サンプルデータを使用）。",
     "captions": {
-      "sleep": "睡眠ステージと心臓の健康",
-      "trends": "歩数とカロリーのトレンド",
-      "vitals": "SpO₂と高度なメトリクス"
+      "sleep": "睡眠：段階、中断、質",
+      "trends": "歩数・エネルギー・睡眠の推移",
+      "vitals": "心臓と呼吸"
     }
   }
 }

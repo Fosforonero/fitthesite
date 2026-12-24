@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "앱",
     "heading": "FitMesh 실제 화면 보기",
-    "sub": "스마트폰에서 직접 캡처한 Android 앱의 실제 화면.",
+    "sub": "예시 데이터를 넣은 Android 앱 3.12.1의 화면입니다.",
     "captions": {
-      "sleep": "수면 단계 & 심장 건강",
-      "trends": "걸음 수 & 칼로리 트렌드",
-      "vitals": "SpO₂ & 고급 지표"
+      "sleep": "수면: 단계, 중간에 깬 시간, 질",
+      "trends": "걸음 수, 에너지, 수면 추세",
+      "vitals": "심장과 호흡"
     }
   }
 }
