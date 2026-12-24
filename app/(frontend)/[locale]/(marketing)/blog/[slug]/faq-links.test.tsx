@@ -115,7 +115,7 @@ it("release 3.12.1: hreflang e FAQPage coerenti con la pagina in tutte le 15 lin
     expect(visible, `${locale}: markdown grezzo visibile`).not.toMatch(/\]\((\/|https?:)|\*\*/);
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, raw]) => JSON.parse(raw));
     const article = ld.find((d) => d["@type"] === "BlogPosting");
-    expect([article?.datePublished, article?.dateModified], locale).toEqual(["2026-12-09", "2026-12-23"]);
+    expect([article?.datePublished, article?.dateModified], locale).toEqual(["2026-12-09", "2026-12-24"]);
     expect(ld.some((d) => d["@type"] === "BreadcrumbList"), locale).toBe(true);
     expect(JSON.stringify(ld), locale).not.toContain('"Offer"');
     const shown = [...visible.matchAll(/<details[\s\S]*?<span>([\s\S]*?)<\/span>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p><\/details>/g)].map(([, q, a]) => [text(q), text(a)]);

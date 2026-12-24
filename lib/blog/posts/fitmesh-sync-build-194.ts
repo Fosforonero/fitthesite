@@ -9,13 +9,12 @@ import {
 
 // Versione corrente (3.12.1, build 198, tag v3.12.1+198), build 194 in prova e
 // lavori previsti. Testi in lib/release-article/copy: qui c'e' solo la struttura.
-// Stato degli store al 23/12/2026: Google Play 3.12.1, App Store 3.12.0. Quando
-// Apple pubblica la 3.12.1 vanno aggiornate tutte le frasi datate.
+// Stato degli store al 24/12/2026: 3.12.1 su Google Play (dal 23) e App Store (dal 24).
 export const post: BlogPost = {
   slug: "fitmesh-sync-build-194",
   category: "news",
   publishedAt: "2026-12-09",
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-24",
   readMinutes: 5,
   hero: {
     kicker: text("article.kicker"),
@@ -50,8 +49,7 @@ export const post: BlogPost = {
       caption: text("article.table.caption"),
       headers: list("article.table.head.what", "article.table.head.status", "article.table.head.where"),
       rows: [
-        row("article.table.v3121android", "article.status.available", "Android"),
-        row("article.table.v3121ios", "article.status.review", "iPhone"),
+        row("article.table.v3121", "article.status.available", "both"),
         row("article.table.pushes", "article.status.testing", "iPhone"),
         row("article.table.charts", "article.status.testing", "both"),
         row("article.table.ring", "article.status.testing", "both"),
