@@ -11,7 +11,7 @@ export const post: BlogPost = {
   slug: "nuovi-prezzi-fitmesh-pro-2027",
   category: "news",
   publishedAt: "2026-12-23",
-  updatedAt: "2026-12-23",
+  updatedAt: "2026-12-24",
   readMinutes: 3,
   hero: {
     kicker: text("article.kicker"),

@@ -23,7 +23,7 @@ describe("PriceChangeNotice", () => {
   it("prima della scadenza e' gia' nell'HTML del server, con nome accessibile e link", () => {
     const html = renderToString(<PriceChangeNotice locale="it" />);
     expect(html).toContain('aria-label="Nuovi prezzi dal 15 gennaio 2027"');
-    expect(html).toContain("€14,99");
+    expect(html).toContain("€9,99");
     expect(html).toContain('href="/it/blog/nuovi-prezzi-fitmesh-pro-2027"');
   });
 
@@ -92,6 +92,6 @@ describe("superfici", () => {
     vi.setSystemTime(PRICE_CHANGE_AT_MS + 1);
     const html = renderToString(await TermsPage({ params: Promise.resolve({ locale: "en" }) }));
     expect(html).toContain("purchases completed through January 14, 2027");
-    expect(html).toContain("€14.99");
+    expect(html).toContain("€9.99");
   });
 });
