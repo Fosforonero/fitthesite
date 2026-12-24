@@ -25,6 +25,7 @@
  *   400 invalid_payload | invalid_json | unknown_product | token_format_mismatch
  *       | ios_subscription_not_supported | jws_* | purchase_not_in_receipt
  *       | google_subscription_upgrade_chain_unsupported
+ *       (`ios_subscription_not_supported`: abbonamento con ricevuta StoreKit 1)
  *   401 sessione assente o scaduta
  *   409 purchase_already_linked | purchase_belongs_to_other_account
  *   500 claim_failed | internal            — da ritentare, niente e' stato scritto
@@ -37,6 +38,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { requireUser } from "@/lib/api/auth-helpers";
+import {
+  type EvidenzaAbbonamento,
+  registraEvidenzaAbbonamento,
+} from "@/lib/billing/apple-subscription";
 import {
   type AppleTransazioneAnnullata,
   readAppleSharedSecret,
@@ -340,6 +345,55 @@ function responseForOwnershipKeyError(e: OwnershipKeyError): Response {
 
 // ── Ramo Apple StoreKit 2 (JWS) ─────────────────────────────────────────────
 
+/**
+ * L'evidenza di un abbonamento gia' passata dalle difese comuni al lifetime.
+ *
+ * Lo stato non si decide qui: il database fonde l'evidenza con quelle gia'
+ * viste per la stessa catena (rinnovi, notifiche) e risponde con quello vero.
+ */
+async function rispostaAbbonamento(
+  admin: Sb,
+  evidenza: EvidenzaAbbonamento,
+  clientLegacy: boolean,
+): Promise<Response> {
+  const esito = await registraEvidenzaAbbonamento(admin, evidenza);
+
+  if (evidenza.ownerUserId === null) {
+    // Revoca presentata dall'app: si agisce sul proprietario iscritto, non su
+    // chi chiama. Terminale SOLO se il fatto e' al sicuro.
+    if (esito.kind === "ok" || esito.kind === "senza_proprietario") {
+      return jsonError(400, "jws_revoked");
+    }
+    console.error(`[Billing] revoca abbonamento non registrata: ${esito.kind}`);
+    return jsonError(statusPerIlClient(503, clientLegacy), "apple_unavailable");
+  }
+
+  if (esito.kind === "senza_proprietario" || esito.kind === "in_volo") {
+    // Impossibile quando si rivendica. Se succede, non si conclude niente.
+    return jsonError(500, "claim_failed", { reason: esito.kind });
+  }
+  if (esito.kind !== "ok") return responseForClaim(esito);
+
+  const attivo =
+    esito.entitlement?.state === "active" || esito.entitlement?.state === "grace";
+  if (!attivo && esito.catena.state === "revoked") {
+    return jsonError(400, "jws_revoked");
+  }
+  if (!attivo && esito.catena.state === "expired") {
+    // Scaduto, detto dalla scadenza firmata da Apple: niente Pro, e ritentare
+    // non lo riporta. La transazione si chiude; un rinnovo ne porta un'altra.
+    return jsonOk({
+      state: "expired",
+      active_until: esito.catena.activeUntil,
+      source: "apple_iap",
+      auto_renewing: false,
+      contract_version: PURCHASE_DISPOSITION_CONTRACT_VERSION,
+      disposition: "store_verified_terminal_rejection",
+    });
+  }
+  return responseForClaim(esito);
+}
+
 async function validateAppleJws(args: {
   admin: Sb;
   userId: string;
@@ -388,6 +442,14 @@ async function validateAppleJws(args: {
     return jsonError(
       statusPerIlClient(503, args.clientLegacy),
       "apple_unavailable",
+    );
+  }
+
+  if (outcome.kind === "revoked" && args.productId === PRODUCT_SUBSCRIPTION) {
+    return rispostaAbbonamento(
+      args.admin,
+      { tx: outcome.tx, revokedAtMs: outcome.revokedAtMs, ownerUserId: null },
+      args.clientLegacy,
     );
   }
 
@@ -503,6 +565,14 @@ async function validateAppleJws(args: {
     return jsonError(400, "jws_incomplete");
   }
 
+  if (args.productId === PRODUCT_SUBSCRIPTION) {
+    return rispostaAbbonamento(
+      args.admin,
+      { tx, revokedAtMs: null, ownerUserId: args.userId },
+      args.clientLegacy,
+    );
+  }
+
   let ownershipKey: string;
   try {
     // originalTransactionId: l'UNICO identificatore Apple stabile a restore,
@@ -530,8 +600,8 @@ async function validateAppleJws(args: {
       productId: args.productId,
       purchaseKind: kindOf(args.productId),
       environment: inSandbox ? "sandbox" : "production",
-      // Il verificatore accetta solo NON_CONSUMABLE: qui passa un lifetime, e
-      // un non consumabile non scade.
+      // Qui arriva solo il lifetime (l'abbonamento e' uscito sopra), e un non
+      // consumabile non scade.
       state: "active",
       activeUntil: LIFETIME_SENTINEL,
       autoRenewing: false,
@@ -762,15 +832,6 @@ async function gestisci(req: Request): Promise<Response> {
 
     // StoreKit 2: nessuna credenziale, solo i root Apple pubblici.
     if (resolved.format === "sk2_jws") {
-      if (isSubscription) {
-        // Fail-closed dichiarato: il verificatore accetta solo NON_CONSUMABLE.
-        // Un abbonamento finirebbe respinto con `jws_wrong_type`, un errore che
-        // fa sembrare corrotto l'acquisto invece di dire la verità, cioè che
-        // questa validazione non è ancora stata scritta. Vale anche che oggi
-        // `fitmesh_pro_sub` è respinto su App Store Connect e non è
-        // acquistabile su iOS.
-        return jsonError(400, "ios_subscription_not_supported");
-      }
       // Il try NON e' decorativo. Senza, un'eccezione del verificatore usciva
       // dal handler: niente corpo, niente `error`, niente `disposition`, e la
       // 189 — che legge `body['error']` e `body['active_until']` per nome —
@@ -797,6 +858,16 @@ async function gestisci(req: Request): Promise<Response> {
 
     // ── Ramo legacy (ricevuta base64, verifyReceipt) ───────────────────
     // Solo per client realmente StoreKit 1 (iOS < 15).
+    //
+    // L'abbonamento qui NON passa, ed e' dichiarato: una ricevuta StoreKit 1
+    // non porta `signedDate` ne' `appAccountToken`, quindi non si puo' ordinare
+    // rispetto ai rinnovi e alle notifiche. `fitmesh_pro_sub` su iOS non e' mai
+    // stato in vendita prima della 194 (su App Store Connect e'
+    // READY_TO_SUBMIT, mai inviato alla revisione): nessun cliente ha una
+    // ricevuta di questo tipo.
+    if (isSubscription) {
+      return jsonError(400, "ios_subscription_not_supported");
+    }
     if (!readAppleSharedSecret()) {
       console.warn("[Billing] APPLE_SHARED_SECRET missing — iOS IAP validation disabled");
       return jsonError(

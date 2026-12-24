@@ -70,6 +70,17 @@ export function pointsAtProductionDatabase(): boolean {
 }
 
 /**
+ * Il solo tipo StoreKit ammesso per ciascun prodotto. Mai scambiabili: un
+ * abbonamento presentato come lifetime regalerebbe il Pro per sempre, un
+ * lifetime presentato come abbonamento lo farebbe scadere. Un prodotto che non
+ * sta qui non ha un tipo giusto e viene rifiutato.
+ */
+const TIPO_ATTESO: Readonly<Record<string, Type>> = {
+  fitmesh_pro_lifetime: Type.NON_CONSUMABLE,
+  fitmesh_pro_sub: Type.AUTO_RENEWABLE_SUBSCRIPTION,
+};
+
+/**
  * Motivi di rifiuto TERMINALI: ritentare con lo stesso token non cambia
  * l'esito. Sono stringhe stabili perche' il client ci si comporta in modo
  * diverso e la dashboard ci fa i conteggi: non vanno rinominate a cuor
@@ -105,6 +116,13 @@ export type VerifiedAppleTransaction = {
    * Obbligatorio: se manca, l'ordine non esiste e non si scrive niente.
    */
   signedDateMs: number;
+  /**
+   * Solo per l'abbonamento: fine del periodo pagato, dalla `expiresDate`
+   * firmata. Se Apple dichiara la transazione superata da un cambio di piano
+   * (`isUpgraded`) il periodo finisce alla firma, non alla data originale.
+   * Assente per il lifetime, che non scade.
+   */
+  expiresDateMs?: number;
 };
 
 export type AppleJwsOutcome =
@@ -213,7 +231,7 @@ export function verificatoreConRadici(
     : new SignedDataVerifier(radici, true, Environment.SANDBOX, APPLE_BUNDLE_ID);
 }
 
-function verifierFor(environment: Environment): SignedDataVerifier {
+export function verifierFor(environment: Environment): SignedDataVerifier {
   if (environment === Environment.PRODUCTION) {
     productionVerifier ??= verificatoreConRadici(
       APPLE_ROOT_CERTIFICATES,
@@ -277,7 +295,7 @@ function rejectionFor(status: VerificationStatus): AppleJwsRejection {
  *  2. ambiente produzione o sandbox                  (libreria, con fallback)
  *  3. bundle id `com.fitmeshsync.app`                (libreria + ricontrollo)
  *  4. product id uguale a quello richiesto           (qui)
- *  5. tipo non consumabile                           (qui)
+ *  5. tipo giusto per il prodotto, vedi TIPO_ATTESO  (qui)
  *  6. transaction id e original transaction id       (qui)
  *  7. nessuna revoca o rimborso                      (qui)
  *
@@ -285,7 +303,7 @@ function rejectionFor(status: VerificationStatus): AppleJwsRejection {
  * transazione non lo contiene. `verifyAndDecodeTransaction` confronta solo
  * bundle id e ambiente (letto nel sorgente della libreria 3.1.0). L'app id
  * passato al costruttore serve a `verifyAndDecodeNotification`, cioe' alle
- * App Store Server Notifications, che non abbiamo. Chi volesse un controllo
+ * App Store Server Notifications (vedi app-store-notifications.ts). Chi volesse un controllo
  * numerico deve passare da un AppTransaction firmato: e' un lavoro a parte, e
  * fingere che ci sia gia' sarebbe peggio che non averlo.
  *
@@ -370,7 +388,8 @@ export function evaluateDecodedTransaction(
   if (payload.productId !== expectedProductId) {
     return { kind: "rejected", reason: "jws_wrong_product" };
   }
-  if (payload.type !== Type.NON_CONSUMABLE) {
+  const tipoAtteso = TIPO_ATTESO[expectedProductId];
+  if (tipoAtteso === undefined || payload.type !== tipoAtteso) {
     return { kind: "rejected", reason: "jws_wrong_type" };
   }
   const transactionId = payload.transactionId;
@@ -383,6 +402,24 @@ export function evaluateDecodedTransaction(
   // e' `jws_incomplete`: difetto nostro, transazione NON chiusa, l'acquisto
   // resta recuperabile appena il difetto e' corretto.
   const signedDateMs = payload.signedDate;
+
+  // Un abbonamento senza scadenza o senza data d'acquisto non si puo' ne'
+  // concedere ne' ordinare. E' un difetto, non un rifiuto.
+  let scadenza: { expiresDateMs?: number } = {};
+  if (tipoAtteso === Type.AUTO_RENEWABLE_SUBSCRIPTION) {
+    if (
+      payload.expiresDate == null ||
+      payload.purchaseDate == null ||
+      signedDateMs == null
+    ) {
+      return { kind: "rejected", reason: "jws_incomplete" };
+    }
+    scadenza = {
+      expiresDateMs: payload.isUpgraded
+        ? Math.min(payload.expiresDate, signedDateMs)
+        : payload.expiresDate,
+    };
+  }
 
   if (payload.revocationDate != null || payload.revocationReason != null) {
     // Revocato. Se il payload porta anche gli identificatori e la data, il
@@ -416,6 +453,7 @@ export function evaluateDecodedTransaction(
           payload.environment === Environment.SANDBOX ? "Sandbox" : "Production",
         purchaseDateMs: payload.purchaseDate ?? null,
         signedDateMs,
+        ...scadenza,
       },
     };
   }
@@ -435,6 +473,7 @@ export function evaluateDecodedTransaction(
         payload.environment === Environment.SANDBOX ? "Sandbox" : "Production",
       purchaseDateMs: payload.purchaseDate ?? null,
       signedDateMs,
+      ...scadenza,
     },
   };
 }

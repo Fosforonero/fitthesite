@@ -58,7 +58,14 @@ const { K1, K2, U } = banco;
 /** Le chiavi di `route.storica.db.test.ts`, che gira in PARALLELO sullo stesso
  *  database. Chi conta righe su tabelle intere deve escludere queste e solo
  *  queste: una scrittura con qualunque altra chiave resta visibile. */
-const CHIAVI_SUITE_STORICA = ["7000000000000001", "7000000000000002"];
+const CHIAVI_SUITE_STORICA = [
+  "7000000000000001",
+  "7000000000000002",
+  // notifications/apple/abbonamento.db.test.ts: stesso motivo, gira in parallelo.
+  "7300000000000001",
+  "7300000000000002",
+  "sandbox:7300000000000001",
+];
 const contaFuoriDallaStorica = (tabella: string): string =>
   esegui(
     `select count(*) from ${tabella}

@@ -124,7 +124,7 @@ export type ClaimResult =
    */
   | { kind: "unavailable"; reason: string };
 
-function parseEntitlement(raw: unknown): ProjectedEntitlement | null {
+export function parseEntitlement(raw: unknown): ProjectedEntitlement | null {
   if (raw === null || typeof raw !== "object") return null;
   const e = raw as Record<string, unknown>;
   if (e.projected !== true) return null;

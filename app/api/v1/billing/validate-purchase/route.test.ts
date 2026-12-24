@@ -446,22 +446,100 @@ describe("esiti che il client deve saper distinguere", () => {
 });
 
 describe("abbonamento semestrale su iOS", () => {
-  it("fail-closed dichiarato finché non esiste la validazione AUTO_RENEWABLE", async () => {
-    const res = await POST(
-      req({
-        product_id: "fitmesh_pro_sub",
-        purchase_token: JWS_TOKEN,
-        package_name: "com.fitmeshsync.app",
-        platform: "ios",
-        token_format: "sk2_jws",
-      }),
+  const SCADENZA = "2027-06-24T00:00:00+00:00";
+  const corpoSub = {
+    product_id: "fitmesh_pro_sub",
+    purchase_token: JWS_TOKEN,
+    package_name: "com.fitmeshsync.app",
+    platform: "ios",
+  };
+  const txSub = {
+    ...okTransaction.tx,
+    productId: "fitmesh_pro_sub",
+    expiresDateMs: Date.parse(SCADENZA),
+  };
+  const rispostaRpc = (data: unknown, error: unknown = null) =>
+    mocks.rpc.mockImplementation(async (fn: string) =>
+      fn === "record_apple_subscription_evidence"
+        ? { data, error }
+        : { data: null, error: null },
     );
+  const proiettato = (state: string) => ({
+    projected: true, source: "apple_iap", productId: "fitmesh_pro_sub", state,
+    activeUntil: SCADENZA, autoRenewing: false, isLifetime: false,
+  });
 
+  beforeEach(() => {
+    mocks.verifyJws.mockResolvedValue({ kind: "ok", tx: txSub });
+  });
+
+  it("client pubblicato (senza versione del contratto): stessi campi di sempre", async () => {
+    rispostaRpc({
+      outcome: "claimed", stateApplied: true, entitlement: proiettato("active"),
+      catena: { state: "active", activeUntil: SCADENZA },
+    });
+    const res = await POST(req(corpoSub));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      state: "active", active_until: SCADENZA, source: "apple_iap", auto_renewing: false,
+      contract_version: PURCHASE_DISPOSITION_CONTRACT_VERSION, disposition: "verified",
+      product_id: "fitmesh_pro_sub",
+    });
+    expect(rpcDiScrittura()[0]![1]).toMatchObject({
+      p_ownership_key: txSub.originalTransactionId,
+      p_owner_user_id: USER_ID,
+      p_auto_renewing: null,
+    });
+  });
+
+  it("StoreKit 1: rifiuto esplicito, senza interrogare Apple", async () => {
+    const res = await POST(req({ ...corpoSub, purchase_token: RECEIPT_TOKEN }));
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toBe("ios_subscription_not_supported");
-    // Il punto: NON deve arrivare al verificatore e tornare "jws_wrong_type",
-    // che farebbe sembrare corrotto un acquisto sano.
-    expect(mocks.verifyJws).not.toHaveBeenCalled();
+    expect(await res.json()).toMatchObject({
+      error: "ios_subscription_not_supported",
+      disposition: "client_contract_error",
+    });
+    expect(mocks.validateAppleReceipt).not.toHaveBeenCalled();
+    expect(rpcDiScrittura()).toEqual([]);
+  });
+
+  it("legato a un altro account: 409 e nessuna scrittura", async () => {
+    mocks.verifyJws.mockResolvedValue({
+      kind: "ok", tx: { ...txSub, appAccountToken: OTHER_USER },
+    });
+    const res = await POST(req190(corpoSub));
+    expect(res.status).toBe(409);
+    expect(rpcDiScrittura()).toEqual([]);
+  });
+
+  it("revoca non registrata: mai terminale (503, 502 ai client vecchi)", async () => {
+    mocks.verifyJws.mockResolvedValue({ kind: "revoked", tx: txSub, revokedAtMs: 1 });
+    rispostaRpc(null, { code: "XX000" });
+    expect((await POST(req190(corpoSub))).status).toBe(503);
+    const vecchio = await POST(req(corpoSub));
+    expect(vecchio.status).toBe(502);
+    expect((await vecchio.json()).disposition).toBe("retryable");
+  });
+
+  it("database muto o illeggibile: 500 da ritentare, mai un Pro", async () => {
+    for (const data of [null, {}, { outcome: "claimed", entitlement: proiettato("active") }]) {
+      rispostaRpc(data);
+      const res = await POST(req190(corpoSub));
+      expect(res.status).toBe(500);
+      expect((await res.json()).disposition).toBe("retryable");
+    }
+  });
+
+  it("claim in corso: un solo secondo tentativo", async () => {
+    mocks.verifyJws.mockResolvedValue({ kind: "revoked", tx: txSub, revokedAtMs: 1 });
+    rispostaRpc({ outcome: "claim_in_flight" });
+    expect((await POST(req190(corpoSub))).status).toBe(503);
+    expect(rpcDiScrittura()).toHaveLength(2);
+    // Lo stesso per uno stallo fra due scritture, annullato da Postgres.
+    mocks.rpc.mockClear();
+    rispostaRpc(null, { code: "40P01" });
+    expect((await POST(req190(corpoSub))).status).toBe(503);
+    expect(rpcDiScrittura()).toHaveLength(2);
   });
 });
 
