@@ -11,7 +11,7 @@ export const post: BlogPost = {
   slug: "anello-colmi-r02-affidabile",
   category: "guides",
   publishedAt: "2026-07-02",
-  updatedAt: "2026-07-03",
+  updatedAt: "2026-12-24",
   readMinutes: 8,
   hero: {
     kicker: {
@@ -282,12 +282,12 @@ export const post: BlogPost = {
           fr: ["Sommeil avec phases", "Léger, profond, REM, éveillé", "Utilisez la durée et la régularité, pas le pourcentage exact d'une nuit"],
         },
         {
-          it: ["Stress", "Indice 0-100 dalla variabilità del battito", "Segui la curva della giornata e i picchi che si ripetono"],
-          en: ["Stress", "0-100 index from heart rate variability", "Follow the daily curve and the peaks that recur"],
-          es: ["Estrés", "Índice 0-100 a partir de la variabilidad del pulso", "Sigue la curva del día y los picos que se repiten"],
-          de: ["Stress", "Index 0-100 aus der Herzfrequenzvariabilität", "Verfolge die Tageskurve und die wiederkehrenden Spitzen"],
-          pt: ["Estresse", "Índice de 0 a 100 a partir da variabilidade dos batimentos", "Acompanhe a curva do dia e os picos que se repetem"],
-          fr: ["Stress", "Indice de 0 à 100 à partir de la variabilité cardiaque", "Suivez la courbe de la journée et les pics qui reviennent"],
+          it: ["Stress", "Indice 0-100 calcolato dall'anello", "Segui la curva della giornata e i picchi che si ripetono"],
+          en: ["Stress", "0-100 index calculated by the ring", "Follow the daily curve and the peaks that recur"],
+          es: ["Estrés", "Índice 0-100 calculado por el anillo", "Sigue la curva del día y los picos que se repiten"],
+          de: ["Stress", "Index 0-100, vom Ring berechnet", "Verfolge die Tageskurve und die wiederkehrenden Spitzen"],
+          pt: ["Estresse", "Índice de 0 a 100 calculado pelo anel", "Acompanhe a curva do dia e os picos que se repetem"],
+          fr: ["Stress", "Indice de 0 à 100 calculé par la bague", "Suivez la courbe de la journée et les pics qui reviennent"],
         },
         {
           it: ["Batteria", "Carica residua dell'anello", "Indicatore pratico per sapere quando ricaricare"],

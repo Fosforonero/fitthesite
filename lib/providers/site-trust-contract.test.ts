@@ -56,7 +56,7 @@ describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia"
       expect(PROVIDERS_BY_SLUG["oura"].status).toBe("live-bridge");
       expect(PROVIDERS_BY_SLUG["withings"].status).toBe("live-basic");
       expect(PROVIDERS_BY_SLUG["huawei"].status).toBe("not-available");
-      expect(PROVIDERS_BY_SLUG["suunto"].status).toBe("live");
+      expect(PROVIDERS_BY_SLUG["suunto"].status).toBe("not-available");
       expect(PROVIDERS_BY_SLUG["strava"].status).toBe("limited-beta");
     });
 
@@ -242,47 +242,21 @@ describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia"
       expect(suunto.platforms).toEqual(["android"]);
     });
 
-    it("suunto supporta allenamenti e dati giornalieri, e non supporta traccia GPS/distanza", () => {
-      const workouts = suunto.dataTypes.find((d) => d.key === "workouts");
-      const distance = suunto.dataTypes.find((d) => d.key === "distance");
-      const steps = suunto.dataTypes.find((d) => d.key === "steps");
-      const hr = suunto.dataTypes.find((d) => d.key === "hr");
-
-      expect(workouts?.supported, "Suunto deve supportare workouts").toBe(true);
-      expect(distance?.supported, "Suunto non deve supportare distance/GPS").toBe(false);
-      expect(steps?.supported).toBe(true);
-      expect(hr?.supported).toBe(true);
+    it("suunto non dichiara alcun dato supportato finche' il collegamento e' chiuso", () => {
+      expect(suunto.dataTypes.filter((d) => d.supported)).toEqual([]);
     });
 
-    it("descrizione, FAQ e technote di Suunto escludono esplicitamente traccia GPS e sync background automatica", () => {
-      const itFaq = suunto.faqs[0].a.it;
-      const enFaq = suunto.faqs[0].a.en;
-
-      expect(itFaq).toMatch(/su Android/);
-      expect(itFaq).toMatch(/allenamenti e metriche giornaliere/);
-      expect(itFaq).toMatch(/Non sono incluse tracce GPS/);
-      expect(itFaq).toMatch(/non è prevista sincronizzazione automatica in background/);
-      expect(itFaq).toMatch(/su richiesta/);
-
-      expect(enFaq).toMatch(/on Android/);
-      expect(enFaq).toMatch(/workouts and daily metrics/);
-      expect(enFaq).toMatch(/No GPS tracks/);
-      expect(enFaq).toMatch(/no automatic background sync/);
-      expect(enFaq).toMatch(/on demand/);
-
-      expect(suunto.techNote.en).toMatch(/Suunto login/i);
-      expect(suunto.techNote.en).toMatch(/No GPS tracking/i);
-      expect(suunto.techNote.en).toMatch(/no automatic background synchronization/i);
-      expect(suunto.techNote.en).toMatch(/on user demand/i);
+    it("la FAQ dice che oggi i nuovi collegamenti non sono accettati", () => {
+      expect(suunto.faqs[0].a.it).toMatch(/^No\. Oggi FitMesh non accetta nuovi co/);
+      expect(suunto.faqs[0].a.en).toMatch(/^No\./);
     });
 
-    it("la pagina /sync/suunto renderizzata mostra solo il badge Google Play Android e nessun App Store Apple", async () => {
+    it("la pagina /sync/suunto renderizzata non offre il collegamento", async () => {
       const html = renderToStaticMarkup(await ProviderSyncPage({ params: Promise.resolve({ locale: "it", provider: "suunto" }) }));
       const doc = new JSDOM(html).window.document;
-      expect(doc.querySelector("a[href*='apps.apple.com']"), "Suunto non deve mostrare il pulsante App Store Apple").toBeNull();
-      expect(doc.querySelector("a[href*='play.google.com']"), "Suunto deve mostrare il pulsante Google Play per Android").not.toBeNull();
-      expect(doc.body.textContent).toContain("su Android");
-      expect(doc.body.textContent).toContain("Non sono incluse tracce GPS");
+      expect(doc.querySelector("a[href*='apps.apple.com']")).toBeNull();
+      expect(doc.querySelector("a[href*='play.google.com']")).toBeNull();
+      expect(doc.body.textContent).toContain("Oggi FitMesh non accetta nuovi co");
     });
   });
 
@@ -305,7 +279,8 @@ describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia"
       expect(txt).toMatch(/Health Connect.*Android/i);
       expect(txt).toMatch(/Apple Health.*iOS/i);
       expect(txt).toMatch(/Colmi.*direct Bluetooth/i);
-      expect(txt).toMatch(/Suunto via account login.*Android only/i);
+      expect(txt).toMatch(/New Suunto connections are not available/i);
+      expect(txt).not.toMatch(/Suunto via account login/i);
       expect(txt).toMatch(/Strava/i);
     });
 
@@ -426,7 +401,7 @@ describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia"
       expect(aboutCode).toMatch(/ABOUT_COPY\.directConnectionsHeading/);
       expect(aboutCode).toMatch(/ABOUT_COPY\.hubConnectionsHeading/);
       expect(aboutCode).toMatch(/ABOUT_COPY\.wearOsDevice/);
-      expect(aboutCode).toMatch(/ABOUT_COPY\.suuntoDevice/);
+      expect(aboutCode).not.toMatch(/suunto/i);
       expect(aboutCode).toMatch(/ABOUT_COPY\.galaxyWatchHub/);
       expect(aboutCode).toMatch(/ABOUT_COPY\.garminHub/);
     });
@@ -436,7 +411,6 @@ describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia"
       for (const lc of allLocales) {
         expect(ABOUT_COPY.directConnectionsHeading[lc], `directConnectionsHeading missing ${lc}`).toBeDefined();
         expect(ABOUT_COPY.hubConnectionsHeading[lc], `hubConnectionsHeading missing ${lc}`).toBeDefined();
-        expect(ABOUT_COPY.suuntoDevice[lc], `suuntoDevice missing ${lc}`).toBeDefined();
         expect(ABOUT_COPY.galaxyWatchHub[lc], `galaxyWatchHub missing ${lc}`).toBeDefined();
       }
     });

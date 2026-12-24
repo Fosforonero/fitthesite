@@ -360,24 +360,6 @@ export const ABOUT_COPY = {
     fi: "Xiaomi Mi Band ja Watch (Androidissa Health Connectin kautta)",
   } satisfies Localized,
 
-  suuntoDevice: {
-    it: "Suunto tramite login account (solo Android: allenamenti e dati giornalieri, nessun GPS o background sync)",
-    en: "Suunto via account login (Android only: workouts and daily metrics, no GPS or background sync)",
-    es: "Suunto mediante inicio de sesión (solo Android: entrenamientos y métricas diarias, sin GPS ni sincronización en segundo plano)",
-    de: "Suunto per Konto-Login (nur Android: Workouts und Tagesmetriken, kein GPS oder Hintergrundsync)",
-    pt: "Suunto via login da conta (apenas no Android: treinos e métricas diárias, sem GPS ou sincronização em segundo plano)",
-    fr: "Suunto via connexion au compte (Android uniquement : entraînements et métriques quotidiennes, sans GPS ni sync en arrière-plan)",
-    pl: "Suunto przez logowanie do konta (tylko Android: treningi i dzienne metryki, brak GPS i synchronizacji w tle)",
-    tr: "Hesap girişi ile Suunto (yalnızca Android: antrenmanlar ve günlük metrikler, GPS veya arka plan senkronizasyonu yok)",
-    nl: "Suunto via account-inlog (alleen Android: trainingen en dagelijkse statistieken, geen GPS of achtergrondsync)",
-    ja: "Suunto アカウントログイン（Android 限定：ワークアウトおよび日々の指標、GPSやバックグラウンド同期なし）",
-    ko: "Suunto 계정 로그인 (Android 전용: 운동 및 일일 지표, GPS 또는 백그라운드 동기화 없음)",
-    sv: "Suunto via kontoinloggning (endast Android: träning och dagliga mätvärden, ingen GPS eller bakgrundssynk)",
-    da: "Suunto via kontologin (kun Android: træning og daglige målinger, ingen GPS eller baggrundssynkronisering)",
-    no: "Suunto via kontoinnlogging (kun Android: trening og daglige målinger, ingen GPS eller bakgrunnssynkronisering)",
-    fi: "Suunto tilikirjautumisella (vain Android: harjoitukset ja päivittäiset tiedot, ei GPS:ää tai taustasynkronointia)",
-  } satisfies Localized,
-
   galaxyWatchHub: {
     it: "Samsung Galaxy Watch (Samsung Health → Health Connect su Android)",
     en: "Samsung Galaxy Watch (Samsung Health → Health Connect on Android)",

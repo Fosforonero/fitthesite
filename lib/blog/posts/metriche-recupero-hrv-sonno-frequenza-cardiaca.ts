@@ -13,7 +13,7 @@ export const post: BlogPost = {
   category: "guides",
   pillar: true,
   publishedAt: "2026-07-18",
-  updatedAt: "2026-07-18",
+  updatedAt: "2026-12-24",
   readMinutes: 10,
   hero: {
     kicker: { it: "Recupero", en: "Recovery" },
@@ -118,8 +118,8 @@ export const post: BlogPost = {
       variant: "info",
       title: { it: "Cosa fa FitMesh diversamente", en: "What FitMesh does differently" },
       body: {
-        it: "FitMesh mostra le metriche separatamente nella dashboard, senza comprimerle in un punteggio proprietario a scatola chiusa. I due calcolatori FitMesh Labs (HRV, Efficienza del sonno) sono gratuiti, mostrano la formula esatta, e calcolano tutto nel tuo browser.",
-        en: "FitMesh shows metrics separately in the dashboard, without compressing them into a proprietary black-box score. The two FitMesh Labs calculators (HRV, Sleep Efficiency) are free, show the exact formula, and calculate everything in your browser.",
+        it: "FitMesh mostra ogni metrica separatamente. In più calcola un Recovery Index da HRV, frequenza cardiaca a riposo e sonno: è una sintesi di benessere, da leggere insieme ai singoli valori e non al loro posto. I due calcolatori FitMesh Labs (HRV, Efficienza del sonno) sono gratuiti, mostrano la formula esatta, e calcolano tutto nel tuo browser.",
+        en: "FitMesh shows each metric separately. It also calculates a Recovery Index from HRV, resting heart rate and sleep: a wellness summary to read alongside the individual values, not instead of them. The two FitMesh Labs calculators (HRV, Sleep Efficiency) are free, show the exact formula, and calculate everything in your browser.",
       },
     },
     {

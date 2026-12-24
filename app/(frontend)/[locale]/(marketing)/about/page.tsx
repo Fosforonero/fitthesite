@@ -163,7 +163,6 @@ export default async function AboutPage({
                 tl(ABOUT_COPY.wearOsDevice, lc),
                 tl(ABOUT_COPY.xiaomiDevice, lc),
                 tl(ABOUT_COPY.colmiRingBluetooth, lc),
-                tl(ABOUT_COPY.suuntoDevice, lc),
                 tl(ABOUT_COPY.stravaLimitedAccess, lc),
               ],
               color: "#31E981",

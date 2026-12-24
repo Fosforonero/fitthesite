@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "O app",
     "heading": "Veja o FitMesh em ação",
-    "sub": "Telas reais do app Android, direto do celular.",
+    "sub": "Telas do app Android 3.12.1 com dados de exemplo.",
     "captions": {
-      "sleep": "Sono com fases e saúde do coração",
-      "trends": "Tendências de passos e calorias",
-      "vitals": "SpO₂ e métricas avançadas"
+      "sleep": "Sono: fases, interrupções e qualidade",
+      "trends": "Tendências de passos, energia e sono",
+      "vitals": "Coração e respiração"
     }
   }
 }

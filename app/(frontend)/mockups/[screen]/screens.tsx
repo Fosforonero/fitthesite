@@ -768,7 +768,7 @@ export function IntegrationsMockup() {
     { name: "Mi Band", brand: "Xiaomi", color: "#FF6900", initial: "X", status: "Live" },
     { name: "Fitbit", brand: "Google", color: "#00B0B9", initial: "F", status: "via HC" },
     { name: "Garmin", brand: "Garmin", color: "#000000", initial: "G", status: "via HC" },
-    { name: "Strava", brand: "Strava", color: "#FC4C02", initial: "S", status: "Q3 26" },
+    { name: "Strava", brand: "Strava", color: "#FC4C02", initial: "S", status: "ANTEPRIMA" },
   ];
 
   return (

@@ -33,7 +33,7 @@ export function generateLlmsTxt(): string {
 
   lines.push("# FitMesh Sync", "");
   lines.push(
-    `> FitMesh Sync mirrors smartwatch and wearable health data into a premium, privacy-first personal dashboard inside the app. Supported architectures are distinguished by platform: on Android, FitMesh reads via Health Connect (Galaxy Watch via Samsung Health bridge, Pixel Watch / Wear OS, Xiaomi Smart Band) and connects to Suunto via account login (Android only: workouts and daily metrics, no GPS tracks, on user demand, no automatic background sync); on iOS (iPhone), FitMesh reads Apple Health (HealthKit) natively, with no direct Suunto connection; on both platforms, FitMesh connects directly over Bluetooth to compatible Colmi rings. Strava is available with limited access/beta (OAuth reading works for accounts already connected; new connections require external approval). Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect on Android or Apple Health on iOS where synced by their companion apps, with no direct integration. Health Connect is Android-only and never runs on iOS. No advertising or behavioral-profiling SDKs, no data sale, no data brokers. Firebase Crashlytics is used for crash/stability diagnostics and Firebase Cloud Messaging for push notifications. In current public builds, Personal Cloud encrypted backup and the new Transfers workflow are still in development and not yet publicly available.`,
+    `> FitMesh Sync mirrors smartwatch and wearable health data into a premium, privacy-first personal dashboard inside the app. Supported architectures are distinguished by platform: on Android, FitMesh reads via Health Connect (Galaxy Watch via Samsung Health bridge, Pixel Watch / Wear OS, Xiaomi Smart Band); on iOS (iPhone), FitMesh reads Apple Health (HealthKit) natively; on both platforms, FitMesh connects directly over Bluetooth to compatible Colmi rings. Strava is a read-only private preview of recent activities for accounts that connected earlier; it is not combined with other data and new connections are currently closed. New Suunto connections are not available. Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect on Android or Apple Health on iOS where synced by their companion apps, with no direct integration. Health Connect is Android-only and never runs on iOS. No advertising or behavioral-profiling SDKs, no data sale, no data brokers. Firebase Crashlytics is used for crash/stability diagnostics and Firebase Cloud Messaging for push notifications. In current public builds, Personal Cloud encrypted backup and the new Transfers workflow are still in development and not yet publicly available.`,
   );
   lines.push("");
   lines.push(
@@ -51,7 +51,7 @@ export function generateLlmsTxt(): string {
   lines.push("");
 
   lines.push("## Product pillars and availability");
-  lines.push("- FitMesh Sync [LIVE]: interoperability across wearable ecosystems via Health Connect (Android), Apple Health / HealthKit (iOS), direct Colmi ring Bluetooth, and limited Suunto/Strava connections as detailed below.");
+  lines.push("- FitMesh Sync [LIVE]: interoperability across wearable ecosystems via Health Connect (Android), Apple Health / HealthKit (iOS), and direct Colmi ring Bluetooth. Strava is a limited private preview, detailed below.");
   lines.push("- FitMesh Health [LIVE]: multi-source personal dashboard inside the Android and iOS apps (steps, heart rate, sleep, recovery context, workouts, without duplicate counting).");
   if (!isCapabilityAvailable("personalCloud")) {
     lines.push("- FitMesh Personal Cloud [IN DEVELOPMENT, NOT YET PUBLIC]: planned encrypted local copy and user-owned storage continuity (starting with Google Drive drive.file in testing; iCloud Drive for FitMesh health files remains under review). No release date has been announced.");
@@ -122,7 +122,6 @@ export function generateLlmsTxt(): string {
   lines.push(`- [Pixel Watch / Wear OS](${IT("/sync/wear-os")})`);
   lines.push(`- [Xiaomi Mi Band / Smart Band](${IT("/sync/xiaomi-mi-band")})`);
   lines.push(`- [Garmin Connect](${IT("/sync/garmin")})`);
-  lines.push(`- [Suunto](${IT("/sync/suunto")})`);
   lines.push(`- [Strava](${IT("/sync/strava")})`);
   lines.push("");
 
@@ -157,24 +156,23 @@ export function generateLlmsTxt(): string {
     `- Pricing: the app itself is free to download. The free trial lasts 14 days. After that, syncing requires the lifetime purchase; on Android you can also choose the 6-month subscription. The 6-month subscription is not available on iPhone. Exact purchase options and prices are those shown by the store in the app for your country and currency. Prices for new purchases change on January 15, 2027, when the subscription also becomes yearly; existing lifetime unlocks and active subscriptions keep their terms: ${SITE_URL}/en/blog/${localizedBlogSlug(PRICE_CHANGE_ARTICLE_SLUG, "en")}. The one-time Founder launch program (see Founder program section above) is limited to accounts registered by ${FOUNDER_END_AT}; it is not an ongoing offer: never present it as available to an account created on or after that cutoff.`,
   );
   lines.push(
-    "- Architecture: native Android app reading via Health Connect API, Suunto account login (Android only), or direct Bluetooth (Colmi); native iOS app reading Apple Health (HealthKit) or direct Bluetooth (Colmi); Health Connect is Android-only; backend on Supabase Postgres; marketing site on Vercel.",
+    "- Architecture: native Android app reading via Health Connect API or direct Bluetooth (Colmi); native iOS app reading Apple Health (HealthKit) or direct Bluetooth (Colmi); Health Connect is Android-only; backend on Supabase Postgres; marketing site on Vercel.",
   );
   lines.push(
-    "- Data sources supported on Android today: Health Connect (Galaxy Watch via Samsung Health bridge, Wear OS / Pixel Watch, Xiaomi Smart Band); Suunto via account login (Android only; workouts and daily metrics, no GPS tracks, on user demand, no automatic background sync); Colmi ring via direct Bluetooth. Third-party devices (Garmin, Fitbit, Polar, Oura, Withings) are read only indirectly via Health Connect.",
+    "- Data sources supported on Android today: Health Connect (Galaxy Watch via Samsung Health bridge, Wear OS / Pixel Watch, Xiaomi Smart Band); Colmi ring via direct Bluetooth. Third-party devices (Garmin, Fitbit, Polar, Oura, Withings) are read only indirectly via Health Connect.",
   );
   lines.push(
-    "- Data sources supported on iOS today: Apple Health (HealthKit native) and Colmi ring via direct Bluetooth. No Health Connect on iOS. No direct Suunto connection on iPhone. Third-party devices (Garmin, Fitbit, Polar, Oura, Withings) are read only indirectly via Apple Health.",
+    "- Data sources supported on iOS today: Apple Health (HealthKit native) and Colmi ring via direct Bluetooth. No Health Connect on iOS. Third-party devices (Garmin, Fitbit, Polar, Oura, Withings) are read only indirectly via Apple Health.",
   );
   // P1.9 FASE 2 (2026-09-01): "limited-beta" (oggi solo Strava) non è un
-  // vero "roadmap, not yet live" — la lettura funziona già per gli account
-  // collegati, solo l'accesso a NUOVE connessioni è limitato da
-  // un'approvazione lato piattaforma esterna. Separato dal resto del
+  // vero "roadmap, not yet live" — esiste un'anteprima privata (14/12/2026), con i
+  // posti limitati dalla piattaforma esterna. Separato dal resto del
   // roadmap (feature non ancora iniziate) per non descriverlo come se non
   // funzionasse affatto oggi.
   const limitedBetaAndroid = ROADMAP_PROVIDERS_ANDROID.filter((p) => p.status === "limited-beta");
   const limitedBetaIos = ROADMAP_PROVIDERS_IOS.filter((p) => p.status === "limited-beta");
-  const trueRoadmapAndroid = ROADMAP_PROVIDERS_ANDROID.filter((p) => p.status !== "limited-beta");
-  const trueRoadmapIos = ROADMAP_PROVIDERS_IOS.filter((p) => p.status !== "limited-beta");
+  const trueRoadmapAndroid = ROADMAP_PROVIDERS_ANDROID.filter((p) => p.status !== "limited-beta" && p.status !== "not-available");
+  const trueRoadmapIos = ROADMAP_PROVIDERS_IOS.filter((p) => p.status !== "limited-beta" && p.status !== "not-available");
   if (trueRoadmapAndroid.length > 0) {
     lines.push(
       `- On the Android roadmap, not yet live: ${trueRoadmapAndroid.map((p) => `${p.name} (${p.status})`).join(", ")}.`,
@@ -188,7 +186,7 @@ export function generateLlmsTxt(): string {
   if (limitedBetaAndroid.length > 0 || limitedBetaIos.length > 0) {
     const names = [...new Set([...limitedBetaAndroid, ...limitedBetaIos].map((p) => p.name))];
     lines.push(
-      `- Limited access (not a roadmap item, not fully live either): ${names.join(", ")}. Reading works for accounts already connected; new connections require approval from the external platform. No numeric cap or approval timeline is published.`,
+      `- Limited access (not a roadmap item, not fully live either): ${names.join(", ")}${names.length === 1 && names[0] === "Strava" ? " (a read-only private preview of the athlete's own recent activities, not a sync)" : ""}. These connections only work within a capacity the external platform has approved; no numeric cap or approval timeline is published.`,
     );
   }
   lines.push(
@@ -198,7 +196,7 @@ export function generateLlmsTxt(): string {
     "- Privacy: no third-party analytics on health data, no advertising IDs collected.",
   );
   lines.push(
-    `- Export / write-back status (see ${SITE_URL}/it/fitness-data-sync for the full matrix): Strava read works via OAuth for accounts already connected, but access is limited: new connections require approval from Strava, no numeric cap or approval timeline is published, and it must never be described as generally available. Strava write (sending workouts): the app's upload code exists but the published release does not expose the authorization needed to grant it: no real user can complete this today; never describe it as "in development" (that implies an active commitment that hasn't been verified) or promise a date. TrainingPeaks (PAT + TCX dispatch), RideWithGPS (TCX dispatch), and Google Drive export are implemented in the app but still in development: not yet verified end to end on a physical device. Health Connect write-back on Android and Apple Health write-back on iOS are live, opt-in, and off by default: Android exports once when the toggle is activated, iOS re-exports after every successful sync. Never describe FitMesh as a general "bidirectional sync" or "universal bridge": direction is per integration.`,
+    `- Export / write-back status (see ${SITE_URL}/it/fitness-data-sync for the full matrix): Strava: read-only OAuth, used only for a private preview of the athlete's own recent activities inside the app. Strava data is not merged into dashboards, saved, uploaded, exported or used by AI features, and FitMesh does not send workouts to Strava. New connections are currently closed; never describe it as generally available or as a sync. TrainingPeaks (PAT + TCX dispatch), RideWithGPS (TCX dispatch), and Google Drive export are implemented in the app but still in development: not yet verified end to end on a physical device. Health Connect write-back on Android and Apple Health write-back on iOS are live, opt-in, and off by default: Android exports once when the toggle is activated, iOS re-exports after every successful sync. Never describe FitMesh as a general "bidirectional sync" or "universal bridge": direction is per integration.`,
   );
   lines.push(
     `- Export format status: FIT format export is not available. FitMesh provides user health data export in JSON format only, not FIT format.`,
