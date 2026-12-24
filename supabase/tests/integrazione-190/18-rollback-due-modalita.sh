@@ -127,6 +127,16 @@ if [ -z "$ESCLUSE_PER_SCELTA" ]; then
   exit 1
 fi
 
+# ...MA NON LE «no-op» (24/12/2026). Una migration classificata «no-op» non e'
+# registrata perche' la produzione HA GIA' il suo effetto, arrivato fuori banda:
+# saltarla toglie dalla base qualcosa che in produzione c'e'. E' il caso di
+# 20260825120008 (entitlement_core col ramo appReview in testa): senza, la base
+# aveva il corpo precedente al 18/08, e 20261224200000, che pretende l'impronta
+# viva, si fermava contro una finzione.
+NO_OP="$(grep -v '^#' "$RADICE/supabase/rollback/MANIFESTO-PENDING-190.tsv" \
+         | awk -F'\t' '$4=="no-op" {sub(/_.*/, "", $2); print $2}' | sort)"
+ESCLUSE_PER_SCELTA="$(comm -23 <(printf '%s\n' "$ESCLUSE_PER_SCELTA") <(printf '%s\n' "$NO_OP"))"
+
 costruisci_base() {
   local db="$1"
   docker exec "$CONT" psql -U postgres -d postgres -q \
