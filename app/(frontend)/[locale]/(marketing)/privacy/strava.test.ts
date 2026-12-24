@@ -43,7 +43,7 @@ function bloccoStrava(lingua: Lingua): string {
 
 const ATTESE: Record<
   Lingua,
-  { usoApi: RegExp; confermaScritta: RegExp; permessiVecchi: RegExp; nonUnite: RegExp; pulsante: string }
+  { usoApi: RegExp; confermaScritta: RegExp; permessiVecchi: RegExp; nonUnite: RegExp; pulsante: string; titolare: RegExp; profilo: RegExp }
 > = {
   IT: {
     usoApi: /Strava può monitorare e raccogliere dati sull'uso .* qualsiasi finalità aziendale, interna o esterna/,
@@ -51,6 +51,8 @@ const ATTESE: Record<
     permessiVecchi: /versione precedente dell'app conserva i permessi/,
     nonUnite: /non vengono salvate, unite ai tuoi altri dati/,
     pulsante: "«Disconnetti»",
+    titolare: /titolare autonomo/,
+    profilo: /riepilogo del tuo profilo .* lo scarta/,
   },
   EN: {
     usoApi: /Strava may monitor and collect data about .* any business purpose, internal or external/,
@@ -58,6 +60,8 @@ const ATTESE: Record<
     permessiVecchi: /earlier version of the app keep the broader permissions/,
     nonUnite: /not saved, combined with your other data/,
     pulsante: "“Disconnect”",
+    titolare: /independent controller/,
+    profilo: /summary of your profile .* discards it/,
   },
   ES: {
     usoApi: /Strava puede supervisar y recopilar datos sobre el uso .* cualquier finalidad empresarial, interna o externa/,
@@ -65,6 +69,8 @@ const ATTESE: Record<
     permessiVecchi: /versión anterior de la app conservan los permisos/,
     nonUnite: /no se guardan, no se combinan con tus otros datos/,
     pulsante: "«Desconectar»",
+    titolare: /responsable independiente/,
+    profilo: /resumen de tu perfil .* lo descarta/,
   },
   DE: {
     usoApi: /Strava kann Daten darüber erfassen und auswerten, .* beliebige interne oder externe Geschäftszwecke/,
@@ -72,6 +78,8 @@ const ATTESE: Record<
     permessiVecchi: /früheren App-Version verbunden .* weiter reichenden Berechtigungen/,
     nonUnite: /weder gespeichert noch mit Ihren anderen Daten zusammengeführt/,
     pulsante: "„Trennen“",
+    titolare: /eigenständiger Verantwortlicher/,
+    profilo: /Kurzfassung Ihres Profils .* verwirft sie/,
   },
   PT: {
     usoApi: /O Strava pode monitorar e coletar dados sobre o uso .* qualquer finalidade comercial, interna ou externa/,
@@ -79,6 +87,8 @@ const ATTESE: Record<
     permessiVecchi: /versão anterior do app mantém as permissões/,
     nonUnite: /não são salvas, combinadas com os seus outros dados/,
     pulsante: "“Desligar”",
+    titolare: /controlador independente/,
+    profilo: /resumo do seu perfil .* o descarta/,
   },
   FR: {
     usoApi: /Strava peut surveiller et collecter des données sur l'utilisation .* toute finalité commerciale, interne ou externe/,
@@ -86,6 +96,8 @@ const ATTESE: Record<
     permessiVecchi: /version antérieure de l'application conservent les autorisations/,
     nonUnite: /ni enregistrées, ni combinées avec vos autres données/,
     pulsante: "«\u00a0Déconnecter\u00a0»",
+    titolare: /responsable de traitement indépendant/,
+    profilo: /résumé de votre profil .* l'écarte/,
   },
 };
 
@@ -124,8 +136,18 @@ describe("privacy: il collegamento Strava", () => {
         expect(b).not.toContain("\u2014");
       });
 
-      it("elenca Strava tra le terze parti", () => {
-        expect(corpo(lingua)).toContain('["Strava (Strava, Inc.)"');
+      it("Strava e' titolare autonomo, quindi non sta fra i nostri responsabili", () => {
+        expect(bloccoStrava(lingua)).toMatch(ATTESE[lingua].titolare);
+        expect(corpo(lingua)).not.toContain('["Strava (Strava, Inc.)"');
+      });
+
+      it("7.3: dice che il profilo ricevuto allo scambio viene scartato", () => {
+        expect(bloccoStrava(lingua)).toMatch(ATTESE[lingua].profilo);
+      });
+
+      it("Vercel: la regione dichiarata e' quella in cui girano le funzioni", () => {
+        expect(corpo(lingua)).not.toContain("fra1");
+        expect(corpo(lingua)).toMatch(/\["Vercel Inc\.", ".*Washington/);
       });
     });
   }

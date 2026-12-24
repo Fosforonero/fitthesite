@@ -51,7 +51,7 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: Request): Promise<Response> {
-  if (!checkRateLimit(extractIp(req))) {
+  if (!checkRateLimit(`strava-revoke:${extractIp(req)}`)) {
     return esito(429, "non_confermata");
   }
 

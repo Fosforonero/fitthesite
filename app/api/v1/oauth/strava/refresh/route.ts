@@ -19,9 +19,10 @@
  *       Strava, mai il suo corpo. L'app (esito_lettura.dart) dichiara scaduto
  *       il collegamento da `stravaStatus` 400/401/403; Strava non usa
  *       `invalid_grant`, quindi il corpo non serviva a nessuna decisione.
- *   500 server_error | server_misconfigured
+ *   500 server_error | server_misconfigured (variabili mancanti, oppure Strava
+ *       rifiuta le credenziali dell'app e non il token dell'utente)
  *
- * Log: solo il tipo di un errore imprevisto, mai corpo o token.
+ * Log: solo lo stato HTTP di Strava o il tipo d'errore, mai corpo o token.
  */
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,12 @@ export async function POST(req: Request): Promise<Response> {
     return jsonOk(tokenPerApp(stravaResp));
   } catch (err) {
     if (err instanceof StravaApiError) {
+      console.warn("[strava/refresh] rifiutato", `stato=${err.stravaStatus}`);
+      // Credenziali di FitMesh rifiutate: guasto nostro, non collegamento
+      // scaduto. Le app pubblicate trattano questo codice come transitorio.
+      if (err.credenzialiAppRifiutate) {
+        return jsonError(500, "server_misconfigured");
+      }
       return jsonError(502, "strava_api_error", {
         stravaStatus: err.stravaStatus,
       });

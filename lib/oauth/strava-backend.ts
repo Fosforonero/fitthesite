@@ -200,4 +200,20 @@ export class StravaApiError extends Error {
     super(`Strava API error ${stravaStatus}: ${stravaBody}`);
     this.name = "StravaApiError";
   }
+
+  /**
+   * Vero se Strava rifiuta l'app (errore sulla risorsa «Application») e non il
+   * token dell'utente. Corpo assente o di altra forma: falso.
+   */
+  get credenzialiAppRifiutate(): boolean {
+    try {
+      const corpo = JSON.parse(this.stravaBody) as { errors?: unknown };
+      return (
+        Array.isArray(corpo?.errors) &&
+        corpo.errors.some((e) => (e as { resource?: unknown } | null)?.resource === "Application")
+      );
+    } catch {
+      return false;
+    }
+  }
 }

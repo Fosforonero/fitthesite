@@ -18,7 +18,7 @@ import { checkRateLimit, extractIp } from "@/lib/oauth/strava-backend";
 import { leggiDisponibilitaStrava, stravaAmmesso } from "@/lib/oauth/strava-disponibilita";
 
 export async function GET(req: Request): Promise<Response> {
-  if (!checkRateLimit(extractIp(req))) {
+  if (!checkRateLimit(`strava-disponibilita:${extractIp(req)}`)) {
     return json(429, { error: "rate_limit_exceeded" });
   }
   const auth = await requireUser(req);

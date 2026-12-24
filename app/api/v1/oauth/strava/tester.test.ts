@@ -48,11 +48,11 @@ const RISPOSTA_STRAVA = {
 };
 
 let ipCounter = 0;
-function req(rotta: string, body: unknown, jwt: string | null, metodo = "POST"): Request {
+function req(rotta: string, body: unknown, jwt: string | null, metodo = "POST", ip?: string): Request {
   ipCounter++;
   const headers: Record<string, string> = {
     "content-type": "application/json",
-    "x-forwarded-for": `10.35.0.${ipCounter % 250}`,
+    "x-forwarded-for": ip ?? `10.35.0.${ipCounter % 250}`,
   };
   if (jwt !== null) headers.authorization = `Bearer ${jwt}`;
   return new Request(`https://www.fitmesh.fit/api/v1/oauth/strava/${rotta}`, {
@@ -197,6 +197,45 @@ describe("rinnovo e revoca restano aperti a chi e' gia' collegato", () => {
     const res = await refresh(req("refresh", { refresh_token: "RINNOVO-vecchio" }, null));
     expect(res.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("refresh: credenziali di FitMesh rifiutate = guasto nostro (500), non collegamento scaduto", async () => {
+    const avviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockImplementation(async () =>
+      new Response(
+        JSON.stringify({ message: "Authorization Error", errors: [{ resource: "Application", field: "", code: "invalid" }] }),
+        { status: 401 },
+      ),
+    );
+    const res = await refresh(req("refresh", { refresh_token: "RINNOVO-segreto" }, null));
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "server_misconfigured" });
+    expect(JSON.stringify(avviso.mock.calls)).toContain("stato=401");
+    expect(JSON.stringify(avviso.mock.calls)).not.toContain("RINNOVO-segreto");
+    avviso.mockRestore();
+  });
+
+  it("refresh: token dell'utente rifiutato resta strava_api_error con lo stato", async () => {
+    const avviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockImplementation(async () =>
+      new Response(
+        JSON.stringify({ message: "Bad Request", errors: [{ resource: "RefreshToken", field: "refresh_token", code: "invalid" }] }),
+        { status: 400 },
+      ),
+    );
+    const res = await refresh(req("refresh", { refresh_token: "RINNOVO-x" }, null));
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "strava_api_error", details: { stravaStatus: 400 } });
+    avviso.mockRestore();
+  });
+
+  it("la revoca non consuma il limite condiviso di disponibilita e rinnovo", async () => {
+    const ip = "10.35.1.1";
+    for (let i = 0; i < 11; i++) await disponibilita(req("disponibilita", null, JWT_TESTER, "GET", ip));
+    expect((await disponibilita(req("disponibilita", null, JWT_TESTER, "GET", ip))).status).toBe(429);
+    fetchMock.mockImplementation(async () => new Response("", { status: 200 }));
+    const res = await revoke(req("revoke", { token: "RINNOVO-x", token_type_hint: "refresh_token" }, JWT_TESTER, "POST", ip));
+    expect(res.status).toBe(200);
   });
 
   it("revoke di un account fuori elenco: revocata (scollegarsi non dipende dall'elenco)", async () => {

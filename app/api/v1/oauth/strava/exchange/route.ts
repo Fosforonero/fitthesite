@@ -12,8 +12,9 @@
  * server): `Authorization: Bearer <JWT Supabase dell'utente>` obbligatorio, e
  * l'account deve essere in STRAVA_TESTER_USER_IDS oppure
  * STRAVA_APERTURA_PUBBLICA="true" (lib/oauth/strava-disponibilita.ts). Fuori
- * elenco Strava non viene chiamato: nessun posto atleta speso. Rinnovo e
- * revoca non hanno questo cancello.
+ * elenco questa rotta non chiama Strava. Il consenso dato nel browser puo' gia'
+ * esistere (app fino alla 3.10, che non mandano il JWT): si toglie da
+ * strava.com/settings/apps. Rinnovo e revoca non hanno questo cancello.
  *
  * Body (JSON):
  *   { code: string, redirect_uri: string, code_verifier?: string }
@@ -95,6 +96,7 @@ export async function POST(req: Request): Promise<Response> {
     return jsonOk(tokenPerApp(stravaResp));
   } catch (err) {
     if (err instanceof StravaApiError) {
+      console.warn("[strava/exchange] rifiutato", `stato=${err.stravaStatus}`);
       return jsonError(502, "strava_api_error", {
         stravaStatus: err.stravaStatus,
       });
