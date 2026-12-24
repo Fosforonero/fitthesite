@@ -53,7 +53,7 @@ const COPY = {
     blurb100: {
       title: "100 parole",
       body:
-        "FitMesh Sync è un'app Android e iOS sviluppata in Italia da Matteo Pizzi (Fosforonero) per riunire nell'app i dati di salute giornalieri. Su Android legge i dati autorizzati da Health Connect (tra cui Galaxy Watch tramite Samsung Health, Pixel Watch / Wear OS e Xiaomi Mi Band) e si collega a Suunto tramite login account (solo Android: allenamenti e metriche giornaliere su richiesta, senza tracce GPS né sync automatica in background); su iOS legge da Apple Salute; su entrambe le piattaforme si collega via Bluetooth a un anello Colmi compatibile. I dati di Garmin, Fitbit, Polar, Oura e Withings sono letti solo indirettamente tramite Health Connect o Apple Salute, senza collegamento diretto. Privacy-first: zero broker dati. Disponibile su Google Play e App Store da giugno 2026 (incluse tutte le storefront UE).",
+        "FitMesh Sync è un'app Android e iOS sviluppata in Italia da Matteo Pizzi (Fosforonero) per riunire nell'app i dati di salute giornalieri. Su Android legge i dati autorizzati da Health Connect (tra cui Galaxy Watch tramite Samsung Health, Pixel Watch / Wear OS e Xiaomi Mi Band); su iOS legge da Apple Salute; su entrambe le piattaforme si collega via Bluetooth a un anello Colmi compatibile. I dati di Garmin, Fitbit, Polar, Oura e Withings sono letti solo indirettamente tramite Health Connect o Apple Salute, senza collegamento diretto. Privacy-first: zero broker dati. Disponibile su Google Play e App Store da giugno 2026 (incluse tutte le storefront UE).",
     },
     blurb200: {
       title: "200 parole (profilo completo)",
@@ -138,7 +138,7 @@ const COPY = {
     blurb100: {
       title: "100 words",
       body:
-        "FitMesh Sync is an Android and iOS app developed in Italy by Matteo Pizzi (Fosforonero) to bring daily health data together in the app. On Android it reads authorized data from Health Connect (including Galaxy Watch via Samsung Health, Pixel Watch / Wear OS, and Xiaomi Mi Band) and connects to Suunto via account login (Android only: workouts and daily metrics on demand, with no GPS tracks or automatic background sync); on iOS it reads from Apple Health; on both platforms it connects over Bluetooth to a compatible Colmi ring. Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect or Apple Health, with no direct connection. Privacy-first: no data brokers. Available on Google Play and the App Store since June 2026 (including all EU storefronts).",
+        "FitMesh Sync is an Android and iOS app developed in Italy by Matteo Pizzi (Fosforonero) to bring daily health data together in the app. On Android it reads authorized data from Health Connect (including Galaxy Watch via Samsung Health, Pixel Watch / Wear OS, and Xiaomi Mi Band); on iOS it reads from Apple Health; on both platforms it connects over Bluetooth to a compatible Colmi ring. Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect or Apple Health, with no direct connection. Privacy-first: no data brokers. Available on Google Play and the App Store since June 2026 (including all EU storefronts).",
     },
     blurb200: {
       title: "200 words (full profile)",
@@ -223,7 +223,7 @@ const COPY = {
     blurb100: {
       title: "100 palabras",
       body:
-        "FitMesh Sync es una app para Android e iOS desarrollada en Italia por Matteo Pizzi (Fosforonero) para reunir en la app los datos de salud diarios. En Android lee los datos autorizados de Health Connect (incluidos Galaxy Watch a través de Samsung Health, Pixel Watch / Wear OS y Xiaomi Mi Band) y se conecta a Suunto mediante inicio de sesión de cuenta (solo en Android: entrenamientos y métricas diarias bajo demanda, sin rutas GPS ni sincronización automática en segundo plano); en iOS lee de Apple Salud; en ambas plataformas se conecta por Bluetooth a un anillo Colmi compatible. Los datos de Garmin, Fitbit, Polar, Oura y Withings se leen únicamente de forma indirecta a través de Health Connect o Apple Salud, sin conexión directa. Privacy-first: cero intermediarios de datos. Disponible en Google Play y App Store desde junio de 2026 (incluidas todas las tiendas de la UE).",
+        "FitMesh Sync es una app para Android e iOS desarrollada en Italia por Matteo Pizzi (Fosforonero) para reunir en la app los datos de salud diarios. En Android lee los datos autorizados de Health Connect (incluidos Galaxy Watch a través de Samsung Health, Pixel Watch / Wear OS y Xiaomi Mi Band); en iOS lee de Apple Salud; en ambas plataformas se conecta por Bluetooth a un anillo Colmi compatible. Los datos de Garmin, Fitbit, Polar, Oura y Withings se leen únicamente de forma indirecta a través de Health Connect o Apple Salud, sin conexión directa. Privacy-first: cero intermediarios de datos. Disponible en Google Play y App Store desde junio de 2026 (incluidas todas las tiendas de la UE).",
     },
     blurb200: {
       title: "200 palabras (perfil completo)",
@@ -308,7 +308,7 @@ const COPY = {
     blurb100: {
       title: "100 Wörter",
       body:
-        "FitMesh Sync ist eine Android- und iOS-App, die in Italien von Matteo Pizzi (Fosforonero) entwickelt wurde, um tägliche Gesundheitsdaten in der App zusammenzuführen. Unter Android liest sie autorisierte Daten aus Health Connect (einschließlich Galaxy Watch über Samsung Health, Pixel Watch / Wear OS und Xiaomi Mi Band) und verbindet sich über einen Account-Login mit Suunto (nur Android: Workouts und tägliche Messwerte auf Abruf, ohne GPS-Routen oder automatische Hintergrundsynchronisierung); unter iOS liest sie aus Apple Health; auf beiden Plattformen verbindet sie sich über Bluetooth mit einem kompatiblen Colmi-Ring. Daten von Garmin, Fitbit, Polar, Oura und Withings werden nur indirekt über Health Connect oder Apple Health gelesen, ohne direkte Verbindung. Privacy-First: keine Datenbroker. Verfügbar bei Google Play und im App Store seit Juni 2026 (einschließlich aller EU-Storefronts).",
+        "FitMesh Sync ist eine Android- und iOS-App, die in Italien von Matteo Pizzi (Fosforonero) entwickelt wurde, um tägliche Gesundheitsdaten in der App zusammenzuführen. Unter Android liest sie autorisierte Daten aus Health Connect (einschließlich Galaxy Watch über Samsung Health, Pixel Watch / Wear OS und Xiaomi Mi Band); unter iOS liest sie aus Apple Health; auf beiden Plattformen verbindet sie sich über Bluetooth mit einem kompatiblen Colmi-Ring. Daten von Garmin, Fitbit, Polar, Oura und Withings werden nur indirekt über Health Connect oder Apple Health gelesen, ohne direkte Verbindung. Privacy-First: keine Datenbroker. Verfügbar bei Google Play und im App Store seit Juni 2026 (einschließlich aller EU-Storefronts).",
     },
     blurb200: {
       title: "200 Wörter (vollständiges Profil)",
@@ -393,7 +393,7 @@ const COPY = {
     blurb100: {
       title: "100 palavras",
       body:
-        "FitMesh Sync é uma aplicação para Android e iOS desenvolvida em Itália por Matteo Pizzi (Fosforonero) para reunir na aplicação os dados de saúde diários. No Android, lê os dados autorizados do Health Connect (incluindo Galaxy Watch via Samsung Health, Pixel Watch / Wear OS e Xiaomi Mi Band) e liga-se ao Suunto através de início de sessão na conta (apenas Android: treinos e métricas diárias a pedido, sem percursos GPS nem sincronização automática em segundo plano); no iOS, lê do Apple Saúde; em ambas as plataformas, liga-se via Bluetooth a um anel Colmi compatível. Os dados da Garmin, Fitbit, Polar, Oura e Withings são lidos apenas indiretamente através do Health Connect ou Apple Saúde, sem ligação direta. Privacy-first: zero intermediários de dados. Disponível no Google Play e na App Store desde junho de 2026 (incluindo todas as storefronts da UE).",
+        "FitMesh Sync é uma aplicação para Android e iOS desenvolvida em Itália por Matteo Pizzi (Fosforonero) para reunir na aplicação os dados de saúde diários. No Android, lê os dados autorizados do Health Connect (incluindo Galaxy Watch via Samsung Health, Pixel Watch / Wear OS e Xiaomi Mi Band); no iOS, lê do Apple Saúde; em ambas as plataformas, liga-se via Bluetooth a um anel Colmi compatível. Os dados da Garmin, Fitbit, Polar, Oura e Withings são lidos apenas indiretamente através do Health Connect ou Apple Saúde, sem ligação direta. Privacy-first: zero intermediários de dados. Disponível no Google Play e na App Store desde junho de 2026 (incluindo todas as storefronts da UE).",
     },
     blurb200: {
       title: "200 palavras (perfil completo)",
@@ -478,7 +478,7 @@ const COPY = {
     blurb100: {
       title: "100 mots",
       body:
-        "FitMesh Sync est une application Android et iOS développée en Italie par Matteo Pizzi (Fosforonero) pour rassembler les données de santé quotidiennes dans l'application. Sur Android, elle lit les données autorisées depuis Health Connect (notamment Galaxy Watch via Samsung Health, Pixel Watch / Wear OS et Xiaomi Mi Band) et se connecte à Suunto via une connexion au compte (Android uniquement : entraînements et métriques quotidiennes à la demande, sans tracés GPS ni synchronisation automatique en arrière-plan) ; sur iOS, elle lit depuis Apple Santé ; sur les deux plateformes, elle se connecte via Bluetooth à une bague Colmi compatible. Les données de Garmin, Fitbit, Polar, Oura et Withings sont lues uniquement de manière indirecte via Health Connect ou Apple Santé, sans connexion directe. Respectueuse de la vie privée : aucun courtier de données. Disponible sur Google Play et l'App Store depuis juin 2026 (y compris toutes les boutiques de l'UE).",
+        "FitMesh Sync est une application Android et iOS développée en Italie par Matteo Pizzi (Fosforonero) pour rassembler les données de santé quotidiennes dans l'application. Sur Android, elle lit les données autorisées depuis Health Connect (notamment Galaxy Watch via Samsung Health, Pixel Watch / Wear OS et Xiaomi Mi Band) ; sur iOS, elle lit depuis Apple Santé ; sur les deux plateformes, elle se connecte via Bluetooth à une bague Colmi compatible. Les données de Garmin, Fitbit, Polar, Oura et Withings sont lues uniquement de manière indirecte via Health Connect ou Apple Santé, sans connexion directe. Respectueuse de la vie privée : aucun courtier de données. Disponible sur Google Play et l'App Store depuis juin 2026 (y compris toutes les boutiques de l'UE).",
     },
     blurb200: {
       title: "200 mots (profil complet)",
@@ -563,7 +563,7 @@ const COPY = {
     blurb100: {
       title: "100 słów",
       body:
-        "FitMesh Sync to aplikacja na Androida i iOS stworzona we Włoszech przez Matteo Pizziego (Fosforonero), aby zbierać codzienne dane zdrowotne w aplikacji. Na Androidzie odczytuje autoryzowane dane z Health Connect (w tym Galaxy Watch przez Samsung Health, Pixel Watch / Wear OS i Xiaomi Mi Band) oraz łączy się z Suunto poprzez logowanie do konta (tylko Android: treningi i codzienne wskaźniki na żądanie, bez tras GPS i bez automatycznej synchronizacji w tle); na iOS odczytuje dane z Apple Zdrowie; na obu platformach łączy się przez Bluetooth z kompatybilnym pierścieniem Colmi. Dane z Garmin, Fitbit, Polar, Oura i Withings są odczytywane wyłącznie pośrednio przez Health Connect lub Apple Zdrowie, bez bezpośredniego połączenia. Prywatność na pierwszym miejscu: zero brokerów danych. Dostępna w Google Play i App Store od czerwca 2026 roku (w tym we wszystkich sklepach w UE).",
+        "FitMesh Sync to aplikacja na Androida i iOS stworzona we Włoszech przez Matteo Pizziego (Fosforonero), aby zbierać codzienne dane zdrowotne w aplikacji. Na Androidzie odczytuje autoryzowane dane z Health Connect (w tym Galaxy Watch przez Samsung Health, Pixel Watch / Wear OS i Xiaomi Mi Band); na iOS odczytuje dane z Apple Zdrowie; na obu platformach łączy się przez Bluetooth z kompatybilnym pierścieniem Colmi. Dane z Garmin, Fitbit, Polar, Oura i Withings są odczytywane wyłącznie pośrednio przez Health Connect lub Apple Zdrowie, bez bezpośredniego połączenia. Prywatność na pierwszym miejscu: zero brokerów danych. Dostępna w Google Play i App Store od czerwca 2026 roku (w tym we wszystkich sklepach w UE).",
     },
     blurb200: {
       title: "200 slow (pelny profil)",
@@ -648,7 +648,7 @@ const COPY = {
     blurb100: {
       title: "100 kelime",
       body:
-        "FitMesh Sync; günlük sağlık verilerini uygulama içinde bir araya getirmek amacıyla İtalya'da Matteo Pizzi (Fosforonero) tarafından geliştirilmiş bir Android ve iOS uygulamasıdır. Android'de Health Connect üzerinden izin verilen verileri okur (Samsung Health aracılığıyla Galaxy Watch, Pixel Watch / Wear OS ve Xiaomi Mi Band dahil) ve hesap girişiyle Suunto'ya bağlanır (yalnızca Android: GPS rotaları veya arka planda otomatik senkronizasyon olmaksızın, isteğe bağlı antrenmanlar ve günlük metrikler); iOS'te Apple Sağlık'tan okur; her iki platformda da Bluetooth üzerinden uyumlu bir Colmi yüzüğüne bağlanır. Garmin, Fitbit, Polar, Oura ve Withings verileri yalnızca Health Connect veya Apple Sağlık aracılığıyla dolaylı olarak okunur, doğrudan bir bağlantı yoktur. Gizlilik odaklı: veri komisyoncusu yok. Haziran 2026'dan beri Google Play ve App Store'da mevcuttur (tüm AB mağazaları dahil).",
+        "FitMesh Sync; günlük sağlık verilerini uygulama içinde bir araya getirmek amacıyla İtalya'da Matteo Pizzi (Fosforonero) tarafından geliştirilmiş bir Android ve iOS uygulamasıdır. Android'de Health Connect üzerinden izin verilen verileri okur (Samsung Health aracılığıyla Galaxy Watch, Pixel Watch / Wear OS ve Xiaomi Mi Band dahil); iOS'te Apple Sağlık'tan okur; her iki platformda da Bluetooth üzerinden uyumlu bir Colmi yüzüğüne bağlanır. Garmin, Fitbit, Polar, Oura ve Withings verileri yalnızca Health Connect veya Apple Sağlık aracılığıyla dolaylı olarak okunur, doğrudan bir bağlantı yoktur. Gizlilik odaklı: veri komisyoncusu yok. Haziran 2026'dan beri Google Play ve App Store'da mevcuttur (tüm AB mağazaları dahil).",
     },
     blurb200: {
       title: "200 kelime (tam profil)",
@@ -733,7 +733,7 @@ const COPY = {
     blurb100: {
       title: "100 woorden",
       body:
-        "FitMesh Sync is een Android- en iOS-app, in Italië ontwikkeld door Matteo Pizzi (Fosforonero), die dagelijkse gezondheidsdata in de app samenbrengt. Op Android leest de app de geautoriseerde data uit Health Connect (waaronder Galaxy Watch via Samsung Health, Pixel Watch / Wear OS en Xiaomi Mi Band) en maakt de app via een accountlogin verbinding met Suunto (alleen Android: trainingen en dagelijkse statistieken op aanvraag, zonder GPS-routes en zonder automatische synchronisatie op de achtergrond); op iOS leest de app uit Apple Gezondheid; op beide platforms maakt de app via Bluetooth verbinding met een compatibele Colmi-ring. Data van Garmin, Fitbit, Polar, Oura en Withings wordt alleen indirect gelezen via Health Connect of Apple Gezondheid, zonder directe koppeling. Privacy-first: geen databrokers. Beschikbaar op Google Play en in de App Store sinds juni 2026 (inclusief alle EU-winkels).",
+        "FitMesh Sync is een Android- en iOS-app, in Italië ontwikkeld door Matteo Pizzi (Fosforonero), die dagelijkse gezondheidsdata in de app samenbrengt. Op Android leest de app de geautoriseerde data uit Health Connect (waaronder Galaxy Watch via Samsung Health, Pixel Watch / Wear OS en Xiaomi Mi Band); op iOS leest de app uit Apple Gezondheid; op beide platforms maakt de app via Bluetooth verbinding met een compatibele Colmi-ring. Data van Garmin, Fitbit, Polar, Oura en Withings wordt alleen indirect gelezen via Health Connect of Apple Gezondheid, zonder directe koppeling. Privacy-first: geen databrokers. Beschikbaar op Google Play en in de App Store sinds juni 2026 (inclusief alle EU-winkels).",
     },
     blurb200: {
       title: "200 woorden (volledig profiel)",
@@ -819,7 +819,7 @@ const COPY = {
     blurb100: {
       title: "100語（標準紹介）",
       body:
-        "FitMesh Syncは、Matteo Pizzi（Fosforonero）がイタリアで開発した、毎日の健康データをアプリ内にまとめるAndroid・iOSアプリです。Androidでは、Health Connectで許可されたデータ（Samsung Health経由のGalaxy Watch、Pixel Watch / Wear OS、Xiaomi Mi Bandなど）を読み取り、アカウントログインでSuuntoと連携します（Androidのみ：ワークアウトと日次指標をリクエスト時に取得、GPSトラックおよびバックグラウンドでの自動同期は非対応）。iOSではApple ヘルスケアから読み取ります。両プラットフォームで、互換性のあるColmiリングとBluetoothで接続します。Garmin、Fitbit、Polar、Oura、Withingsのデータは、Health ConnectまたはApple ヘルスケアを介して間接的にのみ読み取り、直接連携はしていません。プライバシーファースト：データブローカーなし。2026年6月よりGoogle PlayとApp Storeで提供中（EU全ストアを含む）。",
+        "FitMesh Syncは、Matteo Pizzi（Fosforonero）がイタリアで開発した、毎日の健康データをアプリ内にまとめるAndroid・iOSアプリです。Androidでは、Health Connectで許可されたデータ（Samsung Health経由のGalaxy Watch、Pixel Watch / Wear OS、Xiaomi Mi Bandなど）を読み取ります。iOSではApple ヘルスケアから読み取ります。両プラットフォームで、互換性のあるColmiリングとBluetoothで接続します。Garmin、Fitbit、Polar、Oura、Withingsのデータは、Health ConnectまたはApple ヘルスケアを介して間接的にのみ読み取り、直接連携はしていません。プライバシーファースト：データブローカーなし。2026年6月よりGoogle PlayとApp Storeで提供中（EU全ストアを含む）。",
     },
     blurb200: {
       title: "200語（フルプロフィール）",
@@ -905,7 +905,7 @@ const COPY = {
     blurb100: {
       title: "100단어 (표준 소개)",
       body:
-        "FitMesh Sync는 Matteo Pizzi(Fosforonero)가 이탈리아에서 개발한 Android 및 iOS 앱으로, 매일의 건강 데이터를 앱 안에 모아 줍니다. Android에서는 Health Connect에서 허용된 데이터(Samsung Health를 통한 Galaxy Watch, Pixel Watch / Wear OS, Xiaomi Mi Band 등)를 읽고, 계정 로그인으로 Suunto와 연결됩니다(Android 전용: 운동 기록과 일일 지표를 요청 시 가져오며, GPS 경로와 백그라운드 자동 동기화는 지원하지 않음). iOS에서는 Apple 건강에서 데이터를 읽습니다. 두 플랫폼 모두에서 호환되는 Colmi 링과 블루투스로 연결됩니다. Garmin, Fitbit, Polar, Oura, Withings의 데이터는 Health Connect 또는 Apple 건강을 통해 간접적으로만 읽으며, 직접 연결은 없습니다. 프라이버시 우선: 데이터 브로커 없음. 2026년 6월부터 Google Play와 App Store에서 이용 가능(EU 전체 스토어 포함).",
+        "FitMesh Sync는 Matteo Pizzi(Fosforonero)가 이탈리아에서 개발한 Android 및 iOS 앱으로, 매일의 건강 데이터를 앱 안에 모아 줍니다. Android에서는 Health Connect에서 허용된 데이터(Samsung Health를 통한 Galaxy Watch, Pixel Watch / Wear OS, Xiaomi Mi Band 등)를 읽습니다. iOS에서는 Apple 건강에서 데이터를 읽습니다. 두 플랫폼 모두에서 호환되는 Colmi 링과 블루투스로 연결됩니다. Garmin, Fitbit, Polar, Oura, Withings의 데이터는 Health Connect 또는 Apple 건강을 통해 간접적으로만 읽으며, 직접 연결은 없습니다. 프라이버시 우선: 데이터 브로커 없음. 2026년 6월부터 Google Play와 App Store에서 이용 가능(EU 전체 스토어 포함).",
     },
     blurb200: {
       title: "200단어 (전체 프로필)",
@@ -991,7 +991,7 @@ const COPY = {
     blurb100: {
       title: "100 ord",
       body:
-        "FitMesh Sync är en Android- och iOS-app som utvecklats i Italien av Matteo Pizzi (Fosforonero) för att samla dagliga hälsodata i appen. På Android läser den auktoriserad data från Health Connect (inklusive Galaxy Watch via Samsung Health, Pixel Watch / Wear OS och Xiaomi Mi Band) och ansluter till Suunto via kontoinloggning (endast Android: träningspass och dagliga mätvärden på begäran, utan GPS-spår eller automatisk bakgrundssynkronisering); på iOS läser den från Apple Hälsa; på båda plattformarna ansluter den via Bluetooth till en kompatibel Colmi-ring. Data från Garmin, Fitbit, Polar, Oura och Withings läses endast indirekt via Health Connect eller Apple Hälsa, utan direktanslutning. Integritetsfokuserad: inga datamäklare. Tillgänglig på Google Play och App Store sedan juni 2026 (inklusive alla butiker inom EU).",
+        "FitMesh Sync är en Android- och iOS-app som utvecklats i Italien av Matteo Pizzi (Fosforonero) för att samla dagliga hälsodata i appen. På Android läser den auktoriserad data från Health Connect (inklusive Galaxy Watch via Samsung Health, Pixel Watch / Wear OS och Xiaomi Mi Band); på iOS läser den från Apple Hälsa; på båda plattformarna ansluter den via Bluetooth till en kompatibel Colmi-ring. Data från Garmin, Fitbit, Polar, Oura och Withings läses endast indirekt via Health Connect eller Apple Hälsa, utan direktanslutning. Integritetsfokuserad: inga datamäklare. Tillgänglig på Google Play och App Store sedan juni 2026 (inklusive alla butiker inom EU).",
     },
     blurb200: {
       title: "200 ord (fullständig profil)",
@@ -1076,7 +1076,7 @@ const COPY = {
     blurb100: {
       title: "100 ord",
       body:
-        "FitMesh Sync er en Android- og iOS-app udviklet i Italien af Matteo Pizzi (Fosforonero) til at samle daglige sundhedsdata i appen. På Android læser den autoriserede data fra Health Connect (herunder Galaxy Watch via Samsung Health, Pixel Watch / Wear OS og Xiaomi Mi Band) og opretter forbindelse til Suunto via kontologin (kun Android: træningspas og daglige målinger efter anmodning, uden GPS-ruter eller automatisk baggrundssynkronisering); på iOS læser den fra Apple Sundhed; på begge platforme opretter den forbindelse via Bluetooth til en kompatibel Colmi-ring. Data fra Garmin, Fitbit, Polar, Oura og Withings læses udelukkende indirekte via Health Connect eller Apple Sundhed, uden direkte forbindelse. Privatlivsfokuseret: ingen datamæglere. Tilgængelig på Google Play og App Store siden juni 2026 (inklusive alle EU-storefronts).",
+        "FitMesh Sync er en Android- og iOS-app udviklet i Italien af Matteo Pizzi (Fosforonero) til at samle daglige sundhedsdata i appen. På Android læser den autoriserede data fra Health Connect (herunder Galaxy Watch via Samsung Health, Pixel Watch / Wear OS og Xiaomi Mi Band); på iOS læser den fra Apple Sundhed; på begge platforme opretter den forbindelse via Bluetooth til en kompatibel Colmi-ring. Data fra Garmin, Fitbit, Polar, Oura og Withings læses udelukkende indirekte via Health Connect eller Apple Sundhed, uden direkte forbindelse. Privatlivsfokuseret: ingen datamæglere. Tilgængelig på Google Play og App Store siden juni 2026 (inklusive alle EU-storefronts).",
     },
     blurb200: {
       title: "200 ord (fuld profil)",
@@ -1161,7 +1161,7 @@ const COPY = {
     blurb100: {
       title: "100 ord",
       body:
-        "FitMesh Sync er en Android- og iOS-app utviklet i Italia av Matteo Pizzi (Fosforonero) for å samle daglige helsedata i appen. På Android leser den autoriserte data fra Health Connect (inkludert Galaxy Watch via Samsung Health, Pixel Watch / Wear OS og Xiaomi Mi Band) og kobler til Suunto via kontoinnlogging (kun Android: treningsøkter og daglige målinger på forespørsel, uten GPS-spor eller automatisk bakgrunnssynkronisering); på iOS leser den fra Apple Helse; på begge plattformer kobler den til en kompatibel Colmi-ring via Bluetooth. Data fra Garmin, Fitbit, Polar, Oura og Withings leses kun indirekte via Health Connect eller Apple Helse, uten direkte tilkobling. Personvernfokusert: ingen datameglere. Tilgjengelig på Google Play og App Store siden juni 2026 (inkludert alle butikker i EU).",
+        "FitMesh Sync er en Android- og iOS-app utviklet i Italia av Matteo Pizzi (Fosforonero) for å samle daglige helsedata i appen. På Android leser den autoriserte data fra Health Connect (inkludert Galaxy Watch via Samsung Health, Pixel Watch / Wear OS og Xiaomi Mi Band); på iOS leser den fra Apple Helse; på begge plattformer kobler den til en kompatibel Colmi-ring via Bluetooth. Data fra Garmin, Fitbit, Polar, Oura og Withings leses kun indirekte via Health Connect eller Apple Helse, uten direkte tilkobling. Personvernfokusert: ingen datameglere. Tilgjengelig på Google Play og App Store siden juni 2026 (inkludert alle butikker i EU).",
     },
     blurb200: {
       title: "200 ord (fullstendig profil)",
@@ -1246,7 +1246,7 @@ const COPY = {
     blurb100: {
       title: "100 sanaa",
       body:
-        "FitMesh Sync on Android- ja iOS-sovellus, jonka Matteo Pizzi (Fosforonero) on kehittänyt Italiassa kokoamaan päivittäiset terveystiedot sovellukseen. Androidilla se lukee valtuutetut tiedot Health Connectista (mukaan lukien Galaxy Watch Samsung Healthin kautta, Pixel Watch / Wear OS ja Xiaomi Mi Band) ja muodostaa yhteyden Suuntoon tilikirjautumisen kautta (vain Android: harjoitukset ja päivittäiset mittarit pyynnöstä, ilman GPS-reittejä tai automaattista taustasynkronointia); iOS:llä se lukee tiedot Apple Terveydestä; molemmilla alustoilla se muodostaa Bluetooth-yhteyden yhteensopivaan Colmi-sormukseen. Garminin, Fitbitin, Polarin, Ouran ja Withingsin tiedot luetaan vain epäsuorasti Health Connectin tai Apple Terveyden kautta ilman suoraa yhteyttä. Yksityisyys edellä: ei datanvälittäjiä. Saatavilla Google Playssa ja App Storessa kesäkuusta 2026 lähtien (mukaan lukien kaikki EU-kauppapaikat).",
+        "FitMesh Sync on Android- ja iOS-sovellus, jonka Matteo Pizzi (Fosforonero) on kehittänyt Italiassa kokoamaan päivittäiset terveystiedot sovellukseen. Androidilla se lukee valtuutetut tiedot Health Connectista (mukaan lukien Galaxy Watch Samsung Healthin kautta, Pixel Watch / Wear OS ja Xiaomi Mi Band); iOS:llä se lukee tiedot Apple Terveydestä; molemmilla alustoilla se muodostaa Bluetooth-yhteyden yhteensopivaan Colmi-sormukseen. Garminin, Fitbitin, Polarin, Ouran ja Withingsin tiedot luetaan vain epäsuorasti Health Connectin tai Apple Terveyden kautta ilman suoraa yhteyttä. Yksityisyys edellä: ei datanvälittäjiä. Saatavilla Google Playssa ja App Storessa kesäkuusta 2026 lähtien (mukaan lukien kaikki EU-kauppapaikat).",
     },
     blurb200: {
       title: "200 sanaa (täysi esittely)",

@@ -20,7 +20,7 @@ export const post: BlogPost = {
   slug: "google-health-google-fit",
   category: "guides",
   publishedAt: "2026-06-22",
-  updatedAt: "2026-10-21",
+  updatedAt: "2026-12-24",
   readMinutes: 9,
   hero: {
     kicker: {
@@ -836,63 +836,48 @@ secondaryKeywords: {
           it: [
             "Usi più ecosistemi insieme (per esempio Garmin e Samsung Health, o un anello Colmi oltre allo smartwatch): FitMesh li mostra in un'unica dashboard.",
             "Vuoi una cronologia consultabile fino a un anno indietro (7/30/90/365 giorni) in un'unica vista, non sparsa tra più app.",
-            // P1.9 FASE 2 (2026-09-01): errore fattuale grave corretto —
-            // la versione precedente dichiarava "già attiva" la lettura
-            // Strava senza il vincolo di accesso limitato, e descriveva un
-            // flusso di ri-autorizzazione per la scrittura come se
-            // funzionasse davvero, mentre resta non verificato su device
-            // reale (docs/seo/capability-promotion-checklist.md, gate 1/9).
-            "Vuoi mandare i tuoi allenamenti a Strava anche da fonti che Google Health non collega direttamente (come Garmin): la sincronizzazione in lettura con Strava funziona, ma l'accesso è limitato: nuove connessioni richiedono l'approvazione di Strava. L'app non espone oggi l'autorizzazione necessaria per inviare a Strava i singoli allenamenti registrati in FitMesh.",
+            // 14/12/2026: tolto il punto «manda gli allenamenti a Strava».
+            // FitMesh non invia a Strava: l'unico flusso e' l'anteprima privata.
           ],
           en: [
             "You use more than one ecosystem together (say, Garmin and Samsung Health, or a Colmi ring alongside a smartwatch): FitMesh shows them in one dashboard.",
             "You want a history you can look back through up to a year (7/30/90/365 days) in one view, not spread across multiple apps.",
-            "You want to send your workouts to Strava even from sources Google Health doesn't connect to directly (like Garmin): read syncing with Strava works, but access is limited: new connections require Strava's approval. The published app doesn't yet expose the authorization needed to send individual FitMesh-recorded workouts to Strava.",
           ],
           es: [
             "Usas más de un ecosistema a la vez (por ejemplo, Garmin y Samsung Health, o un anillo Colmi junto a un smartwatch): FitMesh los muestra en un único panel.",
             "Quieres un historial que puedas consultar hasta un año atrás (7/30/90/365 días) en una sola vista, no repartido entre varias apps.",
-            "Quieres enviar tus entrenamientos a Strava incluso desde fuentes con las que Google Health no se conecta directamente (como Garmin): la sincronización de lectura con Strava funciona, pero el acceso es limitado — las nuevas conexiones requieren la aprobación de Strava. La app publicada aún no ofrece la autorización necesaria para enviar a Strava los entrenamientos individuales registrados en FitMesh.",
           ],
           de: [
             "Du nutzt mehrere Ökosysteme gleichzeitig (zum Beispiel Garmin und Samsung Health, oder einen Colmi-Ring zusätzlich zur Smartwatch): FitMesh zeigt sie in einem einzigen Dashboard.",
             "Du willst einen einsehbaren Verlauf bis zu einem Jahr zurück (7/30/90/365 Tage) in einer einzigen Ansicht, statt verstreut über mehrere Apps.",
-            "Du willst deine Trainings auch an Strava senden, wenn sie aus Quellen stammen, die Google Health nicht direkt anbindet (wie Garmin): Das Lesen der Strava-Synchronisierung funktioniert, der Zugang ist aber eingeschränkt — neue Verbindungen bedürfen der Freigabe durch Strava. Die veröffentlichte App bietet noch keine Möglichkeit, das Senden einzelner in FitMesh aufgezeichneter Trainings an Strava zu autorisieren.",
           ],
           pt: [
             "Você usa mais de um ecossistema junto (por exemplo, Garmin e Samsung Health, ou um anel Colmi além do smartwatch): o FitMesh mostra tudo em um único painel.",
             "Você quer um histórico consultável de até um ano para trás (7/30/90/365 dias) em uma única tela, em vez de espalhado entre vários apps.",
-            "Você quer enviar seus treinos para o Strava mesmo a partir de fontes que o Google Saúde não conecta diretamente (como o Garmin): a sincronização de leitura com o Strava funciona, mas o acesso é limitado — novas conexões dependem da aprovação da Strava. O app publicado ainda não oferece a autorização necessária para enviar ao Strava os treinos registrados no FitMesh.",
           ],
           fr: [
             "Vous utilisez plusieurs écosystèmes ensemble (par exemple Garmin et Samsung Health, ou une bague Colmi en plus de votre montre connectée) : FitMesh les affiche dans un seul tableau de bord.",
             "Vous voulez un historique consultable jusqu'à un an en arrière (7/30/90/365 jours) dans une seule vue, pas éparpillé entre plusieurs apps.",
-            "Vous voulez envoyer vos entraînements vers Strava même depuis des sources que Google Health ne connecte pas directement (comme Garmin) : la synchronisation en lecture avec Strava fonctionne, mais l'accès est limité — les nouvelles connexions nécessitent l'approbation de Strava. L'application publiée n'offre pas encore l'autorisation nécessaire pour envoyer vers Strava les entraînements individuels enregistrés dans FitMesh.",
           ],
           pl: [
             "Korzystasz z kilku ekosystemów jednocześnie (na przykład Garmin i Samsung Health, albo pierścień Colmi obok smartwatcha): FitMesh pokazuje je na jednym pulpicie.",
             "Chcesz mieć historię z możliwością przeglądania do roku wstecz (7/30/90/365 dni) w jednym widoku, a nie rozproszoną między kilkoma aplikacjami.",
-            "Chcesz wysyłać swoje treningi do Strava także ze źródeł, których Google Health nie łączy bezpośrednio (jak Garmin): synchronizacja odczytu ze Strava działa, ale dostęp jest ograniczony — nowe połączenia wymagają zatwierdzenia przez Stravę. Opublikowana aplikacja nie udostępnia jeszcze autoryzacji potrzebnej do wysyłania do Strava pojedynczych treningów zarejestrowanych w FitMesh.",
           ],
           tr: [
             "Birden fazla ekosistemi birlikte kullanıyorsanız (örneğin Garmin ve Samsung Health, ya da akıllı saatin yanında bir Colmi yüzüğü): FitMesh hepsini tek bir panoda gösterir.",
             "Tek bir görünümde, birden fazla uygulamaya dağılmadan, bir yıl öncesine kadar (7/30/90/365 gün) geriye dönük incelenebilir bir geçmiş istiyorsanız.",
-            "Google Health'in doğrudan bağlanmadığı kaynaklardan (Garmin gibi) antrenmanlarınızı da Strava'ya göndermek istiyorsanız: Strava ile okuma senkronizasyonu çalışır, ancak erişim sınırlıdır — yeni bağlantılar Strava'nın onayına tabidir. Yayınlanan uygulama, FitMesh'te kaydedilen tek tek antrenmanların Strava'ya gönderilmesi için gereken yetkilendirmeyi henüz sunmuyor.",
           ],
           nl: [
             "Je gebruikt meerdere ecosystemen samen (bijvoorbeeld Garmin en Samsung Health, of een Colmi-ring naast je smartwatch): FitMesh toont ze in één dashboard.",
             "Je wilt een doorzoekbare geschiedenis tot een jaar terug (7/30/90/365 dagen) in één overzicht, niet verspreid over meerdere apps.",
-            "Je wilt je trainingen ook naar Strava sturen vanuit bronnen die Google Health niet rechtstreeks koppelt (zoals Garmin): het lezen van je Strava-gegevens werkt, maar de toegang is beperkt — nieuwe koppelingen vereisen goedkeuring van Strava. De gepubliceerde app biedt nog geen manier om het versturen van individuele in FitMesh geregistreerde trainingen naar Strava te autoriseren.",
           ],
           ja: [
             "複数のエコシステムを併用している場合(例えば Garmin と Samsung Health、あるいはスマートウォッチに加えて Colmi リングなど):FitMesh はそれらを一つのダッシュボードにまとめて表示します。",
             "最大1年前まで(7日/30日/90日/365日)さかのぼれる履歴を、複数のアプリに分散させず一つのビューで確認したい場合。",
-            "Garmin のように Google Health が直接連携しないソースからのワークアウトも Strava に送信したい場合:Strava との読み取り同期は機能しますが、アクセスは限定的です——新規接続にはStravaの承認が必要です。公開中のアプリには、FitMeshに記録した個々のワークアウトをStravaへ送信するための認可を行う手段がまだありません。",
           ],
           ko: [
             "여러 생태계를 함께 사용하는 경우(예: Garmin과 Samsung Health, 또는 스마트워치 외에 Colmi 링까지): FitMesh는 이를 하나의 대시보드에 모아 보여줍니다.",
             "최대 1년 전까지(7일/30일/90일/365일) 여러 앱에 흩어지지 않고 한 화면에서 조회할 수 있는 기록을 원하는 경우.",
-            "Google Health가 직접 연결하지 않는 출처(Garmin 등)의 운동 기록도 Strava로 보내고 싶은 경우: Strava와의 읽기 동기화는 작동하지만 접근은 제한적입니다 — 새로운 연결은 Strava의 승인이 필요합니다. 배포된 앱은 FitMesh에 기록된 개별 운동을 Strava로 전송하는 데 필요한 인증 권한을 아직 제공하지 않습니다.",
           ],
         },
     },

@@ -7840,8 +7840,8 @@
       "da": "Løsningen: en hub, der kommunikerer med alt"
     },
     "body.6.text": {
-      "sv": "FitMesh ligger i mitten. Den hämtar data från Health Connect (Galaxy Watch, Pixel Watch, Fitbit och alla kompatibla bärbara enheter), från molntjänstleverantörer som Garmin och Suunto, samt direkt via Bluetooth från smarta ringar som Colmi R02/R03. Allt samlas i **en enda översiktssida**, som är tillgänglig från samma konto på [både Android och iPhone](/en/lp/due-telefoni) (iOS-appen finns på App Store, inklusive alla 27 EU-länder).",
-      "da": "FitMesh sidder i midten. Den henter data fra Health Connect (Galaxy Watch, Pixel Watch, Fitbit og alle kompatible wearables), fra cloududbydere som Garmin og Suunto samt direkte via Bluetooth fra smartringe som f.eks. Colmi R02/R03. Alt samles i **ét enkelt dashboard**, som du kan få adgang til fra den samme konto på [både Android og iPhone](/en/lp/due-telefoni) (iOS-appen findes på App Store, inklusive alle 27 EU-lande)."
+      "sv": "FitMesh ligger i mitten. Den hämtar data från Health Connect (Galaxy Watch, Pixel Watch, Fitbit och alla kompatibla bärbara enheter), samt direkt via Bluetooth från smarta ringar som Colmi R02/R03. Allt samlas i **en enda översiktssida**, som är tillgänglig från samma konto på [både Android och iPhone](/en/lp/due-telefoni) (iOS-appen finns på App Store, inklusive alla 27 EU-länder).",
+      "da": "FitMesh sidder i midten. Den henter data fra Health Connect (Galaxy Watch, Pixel Watch, Fitbit og alle kompatible wearables) samt direkte via Bluetooth fra smartringe som f.eks. Colmi R02/R03. Alt samles i **ét enkelt dashboard**, som du kan få adgang til fra den samme konto på [både Android og iPhone](/en/lp/due-telefoni) (iOS-appen findes på App Store, inklusive alle 27 EU-lande)."
     },
     "body.7.caption": {
       "sv": "Varje enhetstyp fyller en specifik funktion: FitMesh sammanför dem alla",
@@ -7912,8 +7912,8 @@
       "da": "Hvilke enheder kan jeg tilslutte til FitMesh?"
     },
     "faq.0.a": {
-      "sv": "Alla Health Connect-kompatibla bärbara enheter (Galaxy Watch, Pixel Watch, Fitbit och andra), molntjänstleverantörer som Garmin och Suunto, samt Colmi R02/R03-smarteringar via direkt Bluetooth. Den fullständiga listan finns på sidan [integrationer](/integrations).",
-      "da": "Alle Health Connect-kompatible wearables (Galaxy Watch, Pixel Watch, Fitbit og andre), cloud-udbydere som Garmin og Suunto samt Colmi R02/R03-smartringe via direkte Bluetooth. Den fulde liste findes på siden [integrationer](/integrations)."
+      "sv": "Alla Health Connect-kompatibla bärbara enheter (Galaxy Watch, Pixel Watch, Fitbit och andra) samt Colmi R02/R03-smarteringar via direkt Bluetooth. Den fullständiga listan finns på sidan [integrationer](/integrations).",
+      "da": "Alle Health Connect-kompatible wearables (Galaxy Watch, Pixel Watch, Fitbit og andre) samt Colmi R02/R03-smartringe via direkte Bluetooth. Den fulde liste findes på siden [integrationer](/integrations)."
     },
     "faq.1.q": {
       "sv": "Räknar FitMesh samman stegen från två enheter?",
@@ -8194,10 +8194,10 @@
       "no": "Stress 0-100: målingen smartklokken din ikke gir via Health Connect"
     },
     "body.19.text": {
-      "sv": "Colmi-ringen beräknar ett stressvärde mellan 0 och 100, baserat på hjärtfrekvensvariabiliteten (HRV) och den aktuella hjärtfrekvensen. Låga värden indikerar återhämtning och avslappning, medan höga värden indikerar fysiologisk aktivering till följd av fysisk ansträngning, kognitiv stress eller otillräcklig sömn.",
-      "da": "Colmi-ringen beregner en stressscore fra 0 til 100, der er baseret på hjertefrekvensvariabilitet (HRV) og den aktuelle hjertefrekvens. Lave værdier indikerer restitution og afslapning, mens høje værdier indikerer fysiologisk aktivering som følge af fysisk anstrengelse, kognitiv stress eller utilstrækkelig søvn.",
-      "fi": "Colmi-sormus laskee stressipisteet 0:sta 100:aan, jotka johdetaan sykevälin vaihtelusta (HRV) ja hetkellisestä sykkeestä. Matalat arvot kertovat palautumisesta ja rentoutumisesta; korkeat arvot kertovat fysiologisesta aktivoitumisesta, joka johtuu fyysisestä rasituksesta, kognitiivisesta kuormituksesta tai riittämättömästä unesta.",
-      "no": "Colmi-ringen beregner en stresscore fra 0 til 100, utledet fra pulsvariabilitet (HRV) og øyeblikkelig puls. Lave verdier indikerer restitusjon og avslapning; høye verdier indikerer fysiologisk aktivering fra fysisk anstrengelse, kognitivt stress eller utilstrekkelig søvn."
+      "sv": "Colmi-ringen ger ett stressindex från 0 till 100 som beräknas av ringens egen programvara. Colmi publicerar inte formeln, så FitMesh visar värdet som det kommer från ringen. Använd det för att följa hur det förändras över tid, inte som ett mått på hur du mår.",
+      "da": "Colmi-ringen giver et stressindeks fra 0 til 100, som ringens egen firmware beregner. Colmi offentliggør ikke formlen, så FitMesh viser værdien, som den kommer fra ringen. Brug den til at følge ændringer over tid, ikke som et mål for, hvordan du har det.",
+      "fi": "Colmi-sormus antaa stressi-indeksin 0–100, jonka sormuksen oma laiteohjelmisto laskee. Colmi ei julkaise kaavaa, joten FitMesh näyttää arvon sellaisena kuin se tulee sormuksesta. Seuraa sillä muutoksia ajan mittaan, älä käytä sitä tunnetilan mittarina.",
+      "no": "Colmi-ringen gir en stressindeks fra 0 til 100, beregnet av ringens egen fastvare. Colmi publiserer ikke formelen, så FitMesh viser verdien slik den kommer fra ringen. Bruk den til å følge endringer over tid, ikke som et mål på hvordan du har det."
     },
     "body.20.title": {
       "sv": "Varför din smartklocka inte erbjuder den här funktionen via Health Connect",
@@ -11281,11 +11281,11 @@
         "[Wear OS / Pixel Watch](/en/sync/wear-os): inbyggt via Fitbit-appen + HC.",
         "[Pixel Watch dedikerad](/en/sync/pixel-watch): specifik guide för Fitbit-appkedjan.",
         "[Xiaomi Mi Band / Watch](/en/sync/xiaomi-mi-band): inbyggt via Mi Fitness + HC (Mi Band 7+).",
-        "[Fitbit](/en/sync/fitbit): fungerar idag via HC, Web API OAuth på färdplanen för tredje kvartalet 2026.",
-        "[Garmin](/en/sync/garmin): grundläggande mätvärden idag via HC, Body Battery/Training Load kommer under tredje kvartalet 2026.",
-        "[Polar](/en/sync/polar): Basic-versionen lanseras idag via HC, Accesslink OAuth kommer under fjärde kvartalet 2026.",
-        "[Withings](/en/sync/withings): Basic idag via HC, API v2 OAuth ingår i utvecklingsplanen för fjärde kvartalet 2026.",
-        "[Strava](/en/sync/strava): OAuth aktivt för läsning, men åtkomsten är begränsad — nya anslutningar kräver godkännande från Strava.",
+        "[Fitbit](/en/sync/fitbit): fungerar idag via HC.",
+        "[Garmin](/en/sync/garmin): grundläggande mätvärden idag via HC.",
+        "[Polar](/en/sync/polar): Basic-versionen lanseras idag via HC.",
+        "[Withings](/en/sync/withings): Basic idag via HC.",
+        "[Strava](/en/sync/strava): en privat förhandsvisning, endast läsning, av dina senaste aktiviteter i appen. De slås inte ihop med andra data, och nya anslutningar beror på det antal platser Strava har godkänt.",
         "[Oura Ring](/en/sync/oura): Gen2 utan prenumeration, Gen3/Ring 4 kräver aktivt medlemskap för synkronisering via Health Connect.",
         "[Huawei](/en/sync/huawei): ingen direkt FitMesh-integration, ingen officiell Health Connect-sökväg dokumenterad i registret; tredjeparts-bryggor utvärderas från fall till fall."
       ],
@@ -11294,11 +11294,11 @@
         "[Wear OS / Pixel Watch](/en/sync/wear-os): indbygget via Fitbit-appen + HC.",
         "[Pixel Watch dedikeret](/en/sync/pixel-watch): specifik guide til Fitbit-app-kæden.",
         "[Xiaomi Mi Band / Watch](/en/sync/xiaomi-mi-band): indbygget via Mi Fitness + HC (Mi Band 7+).",
-        "[Fitbit](/en/sync/fitbit): virker i dag via HC, Web API OAuth på roadmap for Q3 2026.",
-        "[Garmin](/en/sync/garmin): basale i dag via HC, Body Battery/Training Load kommer i Q3 2026.",
-        "[Polar](/en/sync/polar): basale i dag via HC, Accesslink OAuth kommer i Q4 2026.",
-        "[Withings](/en/sync/withings): basale i dag via HC, API v2 OAuth på roadmap for Q4 2026.",
-        "[Strava](/en/sync/strava): OAuth aktivt til læsning, men adgangen er begrænset — nye forbindelser kræver godkendelse fra Strava.",
+        "[Fitbit](/en/sync/fitbit): virker i dag via HC.",
+        "[Garmin](/en/sync/garmin): basale i dag via HC.",
+        "[Polar](/en/sync/polar): basale i dag via HC.",
+        "[Withings](/en/sync/withings): basale i dag via HC.",
+        "[Strava](/en/sync/strava): en privat forhåndsvisning, kun læsning, af dine seneste aktiviteter i appen. De slås ikke sammen med andre data, og nye forbindelser afhænger af det antal pladser, Strava har godkendt.",
         "[Oura Ring](/en/sync/oura): Gen2 uden abonnement, Gen3/Ring 4 kræver aktivt medlemskab for synkronisering via Health Connect.",
         "[Huawei](/en/sync/huawei): ingen direkte FitMesh-integration, ingen officiel Health Connect-sti dokumenteret i registret; tredjeparts-broer vurderes fra sag til sag."
       ],
@@ -11307,11 +11307,11 @@
         "[Wear OS / Pixel Watch](/en/sync/wear-os): natiivisti Fitbit-sovelluksen + HC:n kautta.",
         "[Pixel Watch erikseen](/en/sync/pixel-watch): erityinen Fitbit-sovelluksen ketjuohje.",
         "[Xiaomi Mi Band / Watch](/en/sync/xiaomi-mi-band): natiivisti Mi Fitness + HC:n kautta (Mi Band 7+).",
-        "[Fitbit](/en/sync/fitbit): toimii tänään HC:n kautta, Web API OAuth Q3 2026 -tiekartalla.",
-        "[Garmin](/en/sync/garmin): perustiedot tänään HC:n kautta, Body Battery/Training Load tulossa Q3 2026.",
-        "[Polar](/en/sync/polar): perustiedot tänään HC:n kautta, Accesslink OAuth tulossa Q4 2026.",
-        "[Withings](/en/sync/withings): perustiedot tänään HC:n kautta, API v2 OAuth Q4 2026 -tiekartalla.",
-        "[Strava](/en/sync/strava): OAuth aktiivinen lukua varten, mutta pääsy on rajoitettu — uudet yhteydet vaativat Stravan hyväksynnän.",
+        "[Fitbit](/en/sync/fitbit): toimii tänään HC:n kautta.",
+        "[Garmin](/en/sync/garmin): perustiedot tänään HC:n kautta.",
+        "[Polar](/en/sync/polar): perustiedot tänään HC:n kautta.",
+        "[Withings](/en/sync/withings): perustiedot tänään HC:n kautta.",
+        "[Strava](/en/sync/strava): yksityinen, vain luettava esikatselu viimeaikaisista harjoituksistasi sovelluksessa. Niitä ei yhdistetä muihin tietoihin, ja uudet yhteydet riippuvat Stravan hyväksymästä paikkamäärästä.",
         "[Oura Ring](/en/sync/oura): Gen2 ilman tilausta, Gen3/Ring 4 vaatii aktiivisen jäsenyyden Health Connect -synkronointiin.",
         "[Huawei](/en/sync/huawei): ei suoraa FitMesh-integraatiota, ei virallista Health Connect -reittiä dokumentoituna rekisterissä; kolmannen osapuolen siltoja arvioidaan tapauskohtaisesti."
       ],
@@ -11320,11 +11320,11 @@
         "[Wear OS / Pixel Watch](/en/sync/wear-os): naturlig via Fitbit-appen + HC.",
         "[Pixel Watch dedikert](/en/sync/pixel-watch): spesifikk guide for Fitbit-app-kjeden.",
         "[Xiaomi Mi Band / Watch](/en/sync/xiaomi-mi-band): naturlig via Mi Fitness + HC (Mi Band 7+).",
-        "[Fitbit](/en/sync/fitbit): fungerer i dag via HC, Web API OAuth på veikartet for Q3 2026.",
-        "[Garmin](/en/sync/garmin): grunnleggende i dag via HC, Body Battery/Training Load kommer Q3 2026.",
-        "[Polar](/en/sync/polar): grunnleggende i dag via HC, Accesslink OAuth kommer Q4 2026.",
-        "[Withings](/en/sync/withings): grunnleggende i dag via HC, API v2 OAuth på veikartet for Q4 2026.",
-        "[Strava](/en/sync/strava): OAuth aktivt for lesing, men tilgangen er begrenset — nye tilkoblinger krever godkjenning fra Strava.",
+        "[Fitbit](/en/sync/fitbit): fungerer i dag via HC.",
+        "[Garmin](/en/sync/garmin): grunnleggende i dag via HC.",
+        "[Polar](/en/sync/polar): grunnleggende i dag via HC.",
+        "[Withings](/en/sync/withings): grunnleggende i dag via HC.",
+        "[Strava](/en/sync/strava): en privat forhåndsvisning, kun lesing, av de siste aktivitetene dine i appen. De slås ikke sammen med andre data, og nye tilkoblinger avhenger av antallet plasser Strava har godkjent.",
         "[Oura Ring](/en/sync/oura): Gen2 uten abonnement, Gen3/Ring 4 krever aktivt medlemskap for synkronisering via Health Connect.",
         "[Huawei](/en/sync/huawei): ingen direkte FitMesh-integrasjon, ingen offisiell Health Connect-sti dokumentert i registeret; tredjeparts-broer vurderes fra sak til sak."
       ]
@@ -11584,10 +11584,10 @@
       "no": "Har du allerede en smartklokke og vil bare ha et ryddig dashbord?"
     },
     "body.36.body": {
-      "sv": "FitMesh Sync läser från Health Connect (alla Android-wearables, inklusive Garmin, Polar, Withings) och har redan ett aktivt OAuth med Strava (åtkomsten är begränsad — nya anslutningar kräver Stravas godkännande). OAuth för Oura är fortfarande på väg. 30 sekunders installation, inga annonser, inga spårare.",
-      "da": "FitMesh Sync læser fra Health Connect (alle Android-wearables, inklusive Garmin, Polar, Withings) og har allerede en aktiv OAuth-forbindelse med Strava (adgangen er begrænset — nye forbindelser kræver Stravas godkendelse). OAuth til Oura er stadig på vej. 30 sekunders opsætning, ingen reklamer, ingen trackere.",
-      "fi": "FitMesh Sync lukee Health Connect -palvelusta (kaikki Android-puettavat, mukaan lukien Garmin, Polar, Withings) ja sillä on jo aktiivinen OAuth-yhteys Stravaan (pääsy on rajoitettu — uudet yhteydet vaativat Stravan hyväksynnän). OAuth Ouralle on vielä tulossa. 30 sekunnin käyttöönotto, ei mainoksia, ei seurantaa.",
-      "no": "FitMesh Sync leser fra Health Connect (alle bærbare Android-enheter, inkludert Garmin, Polar, Withings) og har allerede en aktiv OAuth-tilkobling med Strava (tilgangen er begrenset — nye tilkoblinger krever godkjenning fra Strava). OAuth for Oura kommer fortsatt. 30 sekunders oppsett, ingen annonser, ingen sporere."
+      "sv": "FitMesh Sync läser från Health Connect (alla Android-wearables, inklusive Garmin, Polar, Withings) och visar en privat förhandsvisning av dina Strava-aktiviteter (begränsad åtkomst). OAuth för Oura är fortfarande på väg. 30 sekunders installation, inga annonser, inga spårare.",
+      "da": "FitMesh Sync læser fra Health Connect (alle Android-wearables, inklusive Garmin, Polar, Withings) og viser en privat forhåndsvisning af dine Strava-aktiviteter (begrænset adgang). OAuth til Oura er stadig på vej. 30 sekunders opsætning, ingen reklamer, ingen trackere.",
+      "fi": "FitMesh Sync lukee Health Connect -palvelusta (kaikki Android-puettavat, mukaan lukien Garmin, Polar, Withings) ja näyttää Strava-harjoituksistasi yksityisen esikatselun (rajoitettu käyttö). OAuth Ouralle on vielä tulossa. 30 sekunnin käyttöönotto, ei mainoksia, ei seurantaa.",
+      "no": "FitMesh Sync leser fra Health Connect (alle bærbare Android-enheter, inkludert Garmin, Polar, Withings) og viser en privat forhåndsvisning av Strava-aktivitetene dine (begrenset tilgang). OAuth for Oura kommer fortsatt. 30 sekunders oppsett, ingen annonser, ingen sporere."
     },
     "body.36.ctaLabel": {
       "sv": "Se alla integrationer",
@@ -12946,7 +12946,7 @@
     },
     "body.13.items": {
       "sv": [
-        "**FitMesh Sync**: hämtar data från Health Connect (alla Android-kompatibla bärbara enheter), med redan aktivt OAuth för Garmin, Polar och Withings (Oura kommer snart). Strava har begränsad åtkomst: läsningen fungerar för redan anslutna konton, nya anslutningar kräver Stravas godkännande. Webbaserad kontrollpanel + Android-app. Engångspris.",
+        "**FitMesh Sync**: inbyggd mobilapp som läser och synkroniserar via Health Connect på Android och Apple Hälsa på iPhone. 14 dagars gratis provperiod, inga annonser, inga kommersiella spårare.",
         "**Welltory**: App för iOS och Android med kontrollpanel och HRV-baserad coaching. Premiumtjänst med prenumeration.",
         "**Heads Up Health**: en teknisk översiktspanel som stöder över 50 källor, däribland CGM- och laboratoriedata. Utvecklad för biohackare. Abonnemang.",
         "**Bearable**: app för att följa symtom och humör med import av hälsodata. Med särskilt fokus på psykisk hälsa. Freemium.",

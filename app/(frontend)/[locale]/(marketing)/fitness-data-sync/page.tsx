@@ -306,32 +306,32 @@ const DASHBOARD_BODY: Localized = {
 };
 const HOW_TITLE: Localized = { it: "Come funziona FitMesh", en: "How FitMesh works", es: "Cómo funciona FitMesh", de: "So funktioniert FitMesh" };
 const HOW_BODY: Localized = {
-  it: "Il flusso tipico è: il tuo wearable o la sua app companion scrive dati su un archivio salute di piattaforma (Health Connect su Android) oppure FitMesh li legge direttamente (Apple Health e l'anello Colmi su iOS, o un provider connesso via OAuth come Strava). FitMesh legge da ogni fonte che hai connesso, risolve le sovrapposizioni tra loro e mostra il risultato in un'unica dashboard. Se attivi l'opzione, FitMesh può scrivere il suo risultato deduplicato indietro su Health Connect o Apple Health, oppure esportare singoli allenamenti verso una piattaforma di allenamento, solo per le destinazioni specifiche elencate come supportate nella tabella sotto.",
-  en: "The typical flow is: your wearable or its companion app writes data to a platform health store (Health Connect on Android) or FitMesh reads it directly (Apple Health and the Colmi ring on iOS, or an OAuth-connected provider like Strava). FitMesh reads from every source you've connected, resolves overlaps between them, and shows the result in one dashboard. If you opt in, FitMesh can write its deduplicated result back to Health Connect or Apple Health, or export individual workouts to a training platform, only for the specific destinations listed as supporting that in the table below.",
-  es: "El flujo típico es: tu wearable o su app complementaria escribe datos en un almacén de salud de la plataforma (Health Connect en Android) o FitMesh los lee directamente (Apple Health y el anillo Colmi en iOS, o un proveedor conectado por OAuth como Strava). FitMesh lee de cada fuente que hayas conectado, resuelve las superposiciones entre ellas y muestra el resultado en un solo panel. Si activas la opción, FitMesh puede escribir su resultado deduplicado de vuelta en Health Connect o Apple Health, o exportar entrenamientos individuales a una plataforma de entrenamiento, solo para los destinos específicos indicados como compatibles en la tabla de abajo.",
-  de: "Der typische Ablauf: Dein Wearable oder seine Companion-App schreibt Daten in einen plattformweiten Gesundheitsspeicher (Health Connect auf Android) oder FitMesh liest sie direkt (Apple Health und der Colmi-Ring auf iOS oder ein OAuth-verbundener Anbieter wie Strava). FitMesh liest aus jeder verbundenen Quelle, löst Überschneidungen zwischen ihnen auf und zeigt das Ergebnis in einem Dashboard. Wenn du zustimmst, kann FitMesh sein dedupliziertes Ergebnis zurück in Health Connect oder Apple Health schreiben oder einzelne Workouts an eine Trainingsplattform exportieren, nur für die spezifischen Ziele, die in der Tabelle unten als unterstützt aufgeführt sind.",
+  it: "Il flusso tipico è: il tuo wearable o la sua app companion scrive dati su un archivio salute di piattaforma (Health Connect su Android) oppure FitMesh li legge direttamente (Apple Health e l'anello Colmi su iOS, o un provider connesso via OAuth). FitMesh legge da ogni fonte che hai connesso, risolve le sovrapposizioni tra loro e mostra il risultato in un'unica dashboard. Se attivi l'opzione, FitMesh può scrivere il suo risultato deduplicato indietro su Health Connect o Apple Health, oppure esportare singoli allenamenti verso una piattaforma di allenamento, solo per le destinazioni specifiche elencate come supportate nella tabella sotto.",
+  en: "The typical flow is: your wearable or its companion app writes data to a platform health store (Health Connect on Android) or FitMesh reads it directly (Apple Health and the Colmi ring on iOS, or an OAuth-connected provider). FitMesh reads from every source you've connected, resolves overlaps between them, and shows the result in one dashboard. If you opt in, FitMesh can write its deduplicated result back to Health Connect or Apple Health, or export individual workouts to a training platform, only for the specific destinations listed as supporting that in the table below.",
+  es: "El flujo típico es: tu wearable o su app complementaria escribe datos en un almacén de salud de la plataforma (Health Connect en Android) o FitMesh los lee directamente (Apple Health y el anillo Colmi en iOS, o un proveedor conectado por OAuth). FitMesh lee de cada fuente que hayas conectado, resuelve las superposiciones entre ellas y muestra el resultado en un solo panel. Si activas la opción, FitMesh puede escribir su resultado deduplicado de vuelta en Health Connect o Apple Health, o exportar entrenamientos individuales a una plataforma de entrenamiento, solo para los destinos específicos indicados como compatibles en la tabla de abajo.",
+  de: "Der typische Ablauf: Dein Wearable oder seine Companion-App schreibt Daten in einen plattformweiten Gesundheitsspeicher (Health Connect auf Android) oder FitMesh liest sie direkt (Apple Health und der Colmi-Ring auf iOS oder ein OAuth-verbundener Anbieter). FitMesh liest aus jeder verbundenen Quelle, löst Überschneidungen zwischen ihnen auf und zeigt das Ergebnis in einem Dashboard. Wenn du zustimmst, kann FitMesh sein dedupliziertes Ergebnis zurück in Health Connect oder Apple Health schreiben oder einzelne Workouts an eine Trainingsplattform exportieren, nur für die spezifischen Ziele, die in der Tabelle unten als unterstützt aufgeführt sind.",
 };
 const HOW_STEPS: LocalizedList = {
   it: [
-    "Wearable o app companion (Samsung Health, Garmin Connect, Strava, ...)",
+    "Wearable o app companion (Samsung Health, Garmin Connect, ...)",
     "Health Connect (Android) o Apple Health / Bluetooth diretto (iOS)",
     "FitMesh legge, deduplica e fonde i dati",
     "Dashboard, e opzionalmente: write-back o export, solo dove supportato",
   ],
   en: [
-    "Wearable or companion app (Samsung Health, Garmin Connect, Strava, ...)",
+    "Wearable or companion app (Samsung Health, Garmin Connect, ...)",
     "Health Connect (Android) or Apple Health / direct Bluetooth (iOS)",
     "FitMesh reads, deduplicates, and fuses the data",
     "Dashboard, and optionally: write-back or export, only where supported",
   ],
   es: [
-    "Wearable o app complementaria (Samsung Health, Garmin Connect, Strava, ...)",
+    "Wearable o app complementaria (Samsung Health, Garmin Connect, ...)",
     "Health Connect (Android) o Apple Health / Bluetooth directo (iOS)",
     "FitMesh lee, deduplica y fusiona los datos",
     "Panel, y opcionalmente: write-back o export, solo donde esté disponible",
   ],
   de: [
-    "Wearable oder Companion-App (Samsung Health, Garmin Connect, Strava, ...)",
+    "Wearable oder Companion-App (Samsung Health, Garmin Connect, ...)",
     "Health Connect (Android) oder Apple Health / direktes Bluetooth (iOS)",
     "FitMesh liest, dedupliziert und fusioniert die Daten",
     "Dashboard, und optional: Write-back oder Export, nur wo unterstützt",
@@ -440,28 +440,28 @@ const DOESNT_TITLE: Localized = {
 const DOESNT_ITEMS: LocalizedList = {
   it: [
     "Non sincronizza ogni app fitness con ogni altra. Controlla la tabella di compatibilità per la fonte o destinazione specifica di cui hai bisogno.",
-    "Inviare allenamenti: verso Strava l'app pubblicata non espone ancora l'autorizzazione necessaria; verso TrainingPeaks o RideWithGPS è ancora in sviluppo, non disponibile oggi. Salvare gli export direttamente su Google Drive è anch'esso in sviluppo; usa il foglio di condivisione nel frattempo.",
+    "Inviare allenamenti: verso Strava FitMesh non ne invia; verso TrainingPeaks o RideWithGPS è ancora in sviluppo, non disponibile oggi. Salvare gli export direttamente su Google Drive è anch'esso in sviluppo; usa il foglio di condivisione nel frattempo.",
     "Il write-back verso Health Connect e Apple Health non copre ogni metrica (nessuna scrittura HRV su nessuna delle due piattaforme, nessuna scrittura del peso su Android).",
     "Il timing del write-back differisce per piattaforma: Health Connect (Android) esporta una volta per attivazione dell'interruttore, non continuamente; Apple Health (iOS) ri-esporta dopo ogni sync riuscito.",
     "L'export in formato FIT non è disponibile (licenza); GPX e TCX sì.",
   ],
   en: [
     "It doesn't sync every fitness app to every other fitness app. Check the compatibility table for the specific source or destination you need.",
-    "Sending workouts: to Strava, the published app doesn't yet expose the authorization needed; to TrainingPeaks or RideWithGPS it's still in development, not available today. Saving exports directly to Google Drive is also in development; use the share sheet instead.",
+    "Sending workouts: FitMesh does not send them to Strava; to TrainingPeaks or RideWithGPS it's still in development, not available today. Saving exports directly to Google Drive is also in development; use the share sheet instead.",
     "Write-back to Health Connect and Apple Health doesn't cover every metric (no HRV write on either platform, no weight write on Android).",
     "Write-back timing differs by platform: Health Connect (Android) exports once per toggle activation, not continuously; Apple Health (iOS) re-exports after every successful sync.",
     "FIT file export isn't available (licensing); GPX and TCX are.",
   ],
   es: [
     "No sincroniza cada app de fitness con cualquier otra. Consulta la tabla de compatibilidad para la fuente o destino específico que necesitas.",
-    "Enviar entrenamientos: a Strava, la app publicada aún no ofrece la autorización necesaria; a TrainingPeaks o RideWithGPS todavía está en desarrollo, no disponible hoy. Guardar exportaciones directamente en Google Drive también está en desarrollo; usa la hoja de compartir mientras tanto.",
+    "Enviar entrenamientos: FitMesh no los envía a Strava; a TrainingPeaks o RideWithGPS todavía está en desarrollo, no disponible hoy. Guardar exportaciones directamente en Google Drive también está en desarrollo; usa la hoja de compartir mientras tanto.",
     "El write-back hacia Health Connect y Apple Health no cubre todas las métricas (sin escritura de HRV en ninguna de las dos plataformas, sin escritura de peso en Android).",
     "El momento del write-back difiere según la plataforma: Health Connect (Android) exporta una vez por activación del interruptor, no continuamente; Apple Health (iOS) vuelve a exportar después de cada sincronización exitosa.",
     "La exportación en formato FIT no está disponible (licencia); GPX y TCX sí.",
   ],
   de: [
     "Es synchronisiert nicht jede Fitness-App mit jeder anderen. Prüfe die Kompatibilitätstabelle für die spezifische Quelle oder das Ziel, das du brauchst.",
-    "Das Senden von Workouts: An Strava bietet die veröffentlichte App noch keine Möglichkeit, dies zu autorisieren; an TrainingPeaks oder RideWithGPS ist es noch in Entwicklung, heute nicht verfügbar. Das direkte Speichern von Exporten in Google Drive ist ebenfalls in Entwicklung; nutze stattdessen das Freigabeblatt.",
+    "Das Senden von Workouts: An Strava sendet FitMesh keine; an TrainingPeaks oder RideWithGPS ist es noch in Entwicklung, heute nicht verfügbar. Das direkte Speichern von Exporten in Google Drive ist ebenfalls in Entwicklung; nutze stattdessen das Freigabeblatt.",
     "Write-back zu Health Connect und Apple Health deckt nicht jede Metrik ab (kein HRV-Schreiben auf beiden Plattformen, kein Gewichts-Schreiben auf Android).",
     "Das Write-back-Timing unterscheidet sich je nach Plattform: Health Connect (Android) exportiert einmal pro Schalteraktivierung, nicht fortlaufend; Apple Health (iOS) exportiert nach jeder erfolgreichen Synchronisierung erneut.",
     "FIT-Datei-Export ist nicht verfügbar (Lizenzierung); GPX und TCX schon.",
@@ -472,25 +472,25 @@ const SETUP_STEPS: LocalizedList = {
   it: [
     "Scarica FitMesh e accedi.",
     "Concedi il permesso a Health Connect (Android) o Apple Health (iOS) quando richiesto.",
-    "Connetti eventuali provider aggiuntivi che usi (Strava, Garmin e altri) dalle Impostazioni.",
+    "Connetti eventuali provider aggiuntivi che usi (Garmin e altri) dalle Impostazioni.",
     "Opzionalmente attiva il write-back verso Health Connect o Apple Health una volta soddisfatto di ciò che mostra la dashboard.",
   ],
   en: [
     "Download FitMesh and sign in.",
     "Grant Health Connect (Android) or Apple Health (iOS) permission when prompted.",
-    "Connect any additional providers you use (Strava, Garmin, and others) from Settings.",
+    "Connect any additional providers you use (Garmin and others) from Settings.",
     "Optionally turn on write-back to Health Connect or Apple Health once you're happy with what the dashboard shows.",
   ],
   es: [
     "Descarga FitMesh e inicia sesión.",
     "Concede el permiso de Health Connect (Android) o Apple Health (iOS) cuando se te solicite.",
-    "Conecta cualquier proveedor adicional que uses (Strava, Garmin y otros) desde Ajustes.",
+    "Conecta cualquier proveedor adicional que uses (Garmin y otros) desde Ajustes.",
     "Opcionalmente activa el write-back hacia Health Connect o Apple Health una vez que estés satisfecho con lo que muestra el panel.",
   ],
   de: [
     "Lade FitMesh herunter und melde dich an.",
     "Erteile bei Aufforderung die Berechtigung für Health Connect (Android) oder Apple Health (iOS).",
-    "Verbinde alle weiteren von dir genutzten Anbieter (Strava, Garmin und andere) über die Einstellungen.",
+    "Verbinde alle weiteren von dir genutzten Anbieter (Garmin und andere) über die Einstellungen.",
     "Aktiviere optional das Write-back zu Health Connect oder Apple Health, sobald du mit der Dashboard-Anzeige zufrieden bist.",
   ],
 };

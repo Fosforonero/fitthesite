@@ -18,6 +18,7 @@ import {
   SEE_ALL_INTEGRATIONS,
   NOT_AVAILABLE_A11Y,
 } from "@/lib/providers/data";
+import { privatePreviewCopy } from "@/lib/providers/private-preview-copy";
 import { providerPlatforms } from "@/lib/providers/platforms";
 import {
   isProviderVariantIndexable,
@@ -156,8 +157,9 @@ export async function generateMetadata({
 
   // Title compatto (≤65c) per Bing/Google. Description copre il claim
   // "dashboard salute personale" più descrittivo. Vedi fitmesh-growth SKILL.
-  const title =
-    lc === "it"
+  const title = p.privatePreview
+    ? privatePreviewCopy(lc).metaTitle
+    : lc === "it"
       ? `Sincronizza ${p.name} a FitMesh Sync`
       : lc === "es"
         ? `Sincroniza ${p.name} con FitMesh Sync`
@@ -301,6 +303,9 @@ export default async function ProviderLanding({
   };
 
   const isPromotional = p.promotionalVisibility !== false;
+  // Anteprima privata: niente store (i posti sono limitati), niente lista
+  // d'attesa di un «lancio», niente promessa di dashboard.
+  const preview = p.privatePreview ? privatePreviewCopy(lc) : null;
 
   const faqLd =
     isPromotional && p.faqs.length > 0
@@ -433,9 +438,13 @@ export default async function ProviderLanding({
             </div>
 
             <h1 className="mt-5 font-display text-display-xl font-semibold tracking-tightest text-text-primary">
-              {t(`Sincronizza ${p.name}`, `Sync ${p.name}`, `Sincroniza ${p.name}`, `Synchroniseer ${p.name}`, `${p.name}を同期する`, `${p.name} 동기화`)}{" "}
+              {preview
+                ? p.name
+                : t(`Sincronizza ${p.name}`, `Sync ${p.name}`, `Sincroniza ${p.name}`, `Synchroniseer ${p.name}`, `${p.name}を同期する`, `${p.name} 동기화`)}{" "}
               <span className="text-brand-gradient">
-                {t("alla tua dashboard", "to your dashboard", "con tu panel", "naar je dashboard", "ダッシュボードへ", "대시보드로")}
+                {preview
+                  ? preview.headline
+                  : t("alla tua dashboard", "to your dashboard", "con tu panel", "naar je dashboard", "ダッシュボードへ", "대시보드로")}
               </span>
             </h1>
 
@@ -444,7 +453,7 @@ export default async function ProviderLanding({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              {isNotAvailable || !isPromotional ? (
+              {isNotAvailable || !isPromotional || preview ? (
                 <Link
                   href={`/${lc}/integrations`}
                   className="inline-flex items-center px-5 py-3 rounded-pill btn-cta text-sm font-semibold"
@@ -476,7 +485,7 @@ export default async function ProviderLanding({
                   )}
                 </a>
               )}
-              {!isLiveBasic && !isNotAvailable && (
+              {!isLiveBasic && !isNotAvailable && !preview && (
                 <Link
                   href={`/${lc}/integrations`}
                   className="inline-flex items-center px-5 py-3 rounded-pill border border-divider text-text-primary font-medium hover:bg-white/5 transition"
@@ -1144,7 +1153,9 @@ export default async function ProviderLanding({
       {/* FINAL CTA */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-20 text-center">
         <h2 className="font-display text-display font-semibold tracking-tightest text-text-primary">
-          {isNotAvailable
+          {preview
+            ? preview.whereTitle
+            : isNotAvailable
             ? (NOT_AVAILABLE_CTA_TITLE[lc] ?? NOT_AVAILABLE_CTA_TITLE.en)
             : isLive
             ? t("Pronto a iniziare?", "Ready to start?", "¿Listo para empezar?", "Klaar om te beginnen?", "始める準備はできましたか？", "시작할 준비가 되셨나요?")
@@ -1154,7 +1165,9 @@ export default async function ProviderLanding({
           {/* P1.8C: era "...e in 30 secondi i tuoi dati sono live" — stesso
               bug di tempo assoluto non sostenuto del bottone hero sopra,
               corretto una volta per tutti i provider. */}
-          {isNotAvailable
+          {preview
+            ? preview.whereBody
+            : isNotAvailable
             ? notAvailableDescription(p.name, lc)
             : isLive
             ? t(
@@ -1175,7 +1188,7 @@ export default async function ProviderLanding({
               )}
         </p>
         <div className="mt-8 flex justify-center">
-          {isNotAvailable || !isPromotional ? (
+          {isNotAvailable || !isPromotional || preview ? (
             <Link
               href={`/${lc}/integrations`}
               className="inline-flex items-center px-6 py-3 rounded-pill btn-cta text-sm font-semibold"
