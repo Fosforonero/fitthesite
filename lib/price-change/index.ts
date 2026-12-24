@@ -70,7 +70,7 @@ export function isPriceChangeLocaleComplete(lc: Locale): boolean {
 function placeholders(lc: Locale): Record<string, string> {
   const copy = PRICE_CHANGE_COPY[lc];
   const price = (raw: string) =>
-    copy["format.price"]!.replace("{n}", raw.replace(".", copy["format.decimal"]!));
+    copy["format.price"]!.replaceAll("{n}", raw.replace(".", copy["format.decimal"]!));
   return {
     newLifetime: price(NEW_PRICE_LIFETIME_RAW),
     newSub: price(NEW_PRICE_SUB_6M_RAW),

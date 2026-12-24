@@ -102,7 +102,7 @@ if (!/free to download/i.test(txt)) {
 // Sprint "Commercial Truth Reconciliation": i prezzi in llms.txt sono una
 // cifra EUR di riferimento applicata a ogni storefront senza conversione
 // verificata (vedi appOffers() sotto) — il testo deve dirlo esplicitamente,
-// non presentare €3,99/€4,99/€1,19 come fatto valido ovunque.
+// non presentare €5,99/€1,99 come fatto valido ovunque.
 if (!/not a verified 1:1 conversion/i.test(txt)) {
   problems.push("[llms.txt] Missing the EUR-reference-price hedge ('not a verified 1:1 conversion') — prices must not be presented as a verified fact for every storefront/currency.");
 }
@@ -384,14 +384,14 @@ const FOUNDER_REVIEW_DEAD_PHRASES: { label: string; needle: string }[] = [
 ];
 
 // 7c. Prezzi Android/iOS: cifre esatte, non sole di riferimento generiche.
-if (PRICING_FACTS.lifetimeAndroid.amount !== "3.99") {
-  problems.push(`[product-facts] PRICING_FACTS.lifetimeAndroid.amount is "${PRICING_FACTS.lifetimeAndroid.amount}", expected "3.99".`);
+if (PRICING_FACTS.lifetimeAndroid.amount !== "5.99") {
+  problems.push(`[product-facts] PRICING_FACTS.lifetimeAndroid.amount is "${PRICING_FACTS.lifetimeAndroid.amount}", expected "5.99".`);
 }
-if (PRICING_FACTS.lifetimeIos.amount !== "4.99") {
-  problems.push(`[product-facts] PRICING_FACTS.lifetimeIos.amount is "${PRICING_FACTS.lifetimeIos.amount}", expected "4.99".`);
+if (PRICING_FACTS.lifetimeIos.amount !== "5.99") {
+  problems.push(`[product-facts] PRICING_FACTS.lifetimeIos.amount is "${PRICING_FACTS.lifetimeIos.amount}", expected "5.99".`);
 }
-if (PRICING_FACTS.subSixMonths.amount !== "1.19") {
-  problems.push(`[product-facts] PRICING_FACTS.subSixMonths.amount is "${PRICING_FACTS.subSixMonths.amount}", expected "1.19".`);
+if (PRICING_FACTS.subSixMonths.amount !== "1.99") {
+  problems.push(`[product-facts] PRICING_FACTS.subSixMonths.amount is "${PRICING_FACTS.subSixMonths.amount}", expected "1.99".`);
 }
 
 // 7d. Strava: P1.9 FASE 2 (2026-09-01) — CORREZIONE del controllo stesso.

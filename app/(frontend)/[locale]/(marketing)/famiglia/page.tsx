@@ -129,7 +129,7 @@ const COPY = {
     pricing_kicker: "Quanto costa",
     pricing_h2: "Mesh Famiglia fino a 8 membri con Pro",
     pricing_body:
-      "La Mesh Famiglia e' una funzione di FitMesh Pro: arriva fino a 8 membri, con storico esteso e priorita' sync. Ogni persona prova tutte le funzioni gratis per 14 giorni (anche chi si unisce alla Mesh); poi attiva FitMesh Pro a vita (acquisto unico: €3,99 su Android · €4,99 su iPhone, prezzo di lancio) oppure l'abbonamento a €1,19 ogni 6 mesi.",
+      "La Mesh Famiglia e' una funzione di FitMesh Pro: arriva fino a 8 membri, con storico esteso e priorita' sync. Ogni persona prova tutte le funzioni gratis per 14 giorni (anche chi si unisce alla Mesh); poi attiva FitMesh Pro a vita (acquisto unico: €5,99 su Android e iPhone) oppure l'abbonamento a €1,99 ogni 6 mesi.",
     faq_kicker: "Domande comuni",
     faq_h2: "Dubbi e risposte",
     faqs: [
@@ -161,7 +161,7 @@ const COPY = {
       {
         q: "Quante persone posso invitare?",
         a:
-          "La Mesh Famiglia arriva fino a 8 membri (incluso te) con FitMesh Pro. Ognuno prova tutto gratis per 14 giorni, poi attiva il Pro: a vita (€3,99 Android · €4,99 iPhone) oppure €1,19 ogni 6 mesi.",
+          "La Mesh Famiglia arriva fino a 8 membri (incluso te) con FitMesh Pro. Ognuno prova tutto gratis per 14 giorni, poi attiva il Pro: a vita (€5,99) oppure €1,99 ogni 6 mesi.",
       },
     ],
     final_cta_h2: "Inizia oggi: 3 minuti per creare il primo gruppo",
@@ -245,7 +245,7 @@ const COPY = {
     pricing_kicker: "What it costs",
     pricing_h2: "Family Mesh up to 8 members with Pro",
     pricing_body:
-      "Family Mesh is a FitMesh Pro feature: it holds up to 8 members, with extended history and sync priority. Everyone gets all features free for 14 days (including anyone who joins the Mesh); then they activate FitMesh Pro for life (one-time: €3.99 on Android · €4.99 on iPhone, launch price) or the subscription at €1.19 every 6 months.",
+      "Family Mesh is a FitMesh Pro feature: it holds up to 8 members, with extended history and sync priority. Everyone gets all features free for 14 days (including anyone who joins the Mesh); then they activate FitMesh Pro for life (one-time: €5.99 ($5.99) on Android and iPhone) or the subscription at €1.99 ($1.99) every 6 months.",
     faq_kicker: "Common questions",
     faq_h2: "FAQs",
     faqs: [
@@ -277,7 +277,7 @@ const COPY = {
       {
         q: "How many people can I invite?",
         a:
-          "Family Mesh holds up to 8 members (including you) with FitMesh Pro. Everyone gets all features free for 14 days, then activates Pro: for life (€3.99 Android · €4.99 iPhone) or €1.19 every 6 months.",
+          "Family Mesh holds up to 8 members (including you) with FitMesh Pro. Everyone gets all features free for 14 days, then activates Pro: for life (€5.99 ($5.99)) or €1.99 ($1.99) every 6 months.",
       },
     ],
     final_cta_h2: "Start today: 3 minutes to create your first group",
@@ -361,7 +361,7 @@ const COPY = {
     pricing_kicker: "Cuánto cuesta",
     pricing_h2: "Mesh Familia hasta 8 miembros con Pro",
     pricing_body:
-      "La Mesh Familia es una función de FitMesh Pro: llega hasta 8 miembros, con historial ampliado y sincronización prioritaria. Cada persona prueba todas las funciones gratis durante 14 días (también quien se une a la Mesh); luego activa FitMesh Pro de por vida (pago único: 3,99 € en Android · 4,99 € en iPhone, precio de lanzamiento) o la suscripción de 1,19 € cada 6 meses.",
+      "La Mesh Familia es una función de FitMesh Pro: llega hasta 8 miembros, con historial ampliado y sincronización prioritaria. Cada persona prueba todas las funciones gratis durante 14 días (también quien se une a la Mesh); luego activa FitMesh Pro de por vida (pago único: 5,99 € en Android y iPhone) o la suscripción de 1,99 € cada 6 meses.",
     faq_kicker: "Preguntas frecuentes",
     faq_h2: "Dudas y respuestas",
     faqs: [
@@ -393,7 +393,7 @@ const COPY = {
       {
         q: "¿A cuántas personas puedo invitar?",
         a:
-          "La Mesh Familia llega hasta 8 miembros (incluido tú) con FitMesh Pro. Cada persona prueba todo gratis durante 14 días y luego activa Pro: de por vida (3,99 € Android · 4,99 € iPhone) o 1,19 € cada 6 meses.",
+          "La Mesh Familia llega hasta 8 miembros (incluido tú) con FitMesh Pro. Cada persona prueba todo gratis durante 14 días y luego activa Pro: de por vida (5,99 €) o 1,99 € cada 6 meses.",
       },
     ],
     final_cta_h2: "Empieza hoy: 3 minutos para crear tu primer grupo",
@@ -477,7 +477,7 @@ const COPY = {
     pricing_kicker: "Was es kostet",
     pricing_h2: "Mesh Familie bis zu 8 Mitglieder mit Pro",
     pricing_body:
-      "Die Mesh Familie ist eine FitMesh-Pro-Funktion: Sie umfasst bis zu 8 Mitglieder, mit erweitertem Verlauf und Sync-Priorität. Jede Person testet alle Funktionen 14 Tage lang kostenlos (auch wer der Mesh beitritt); danach aktiviert sie FitMesh Pro auf Lebenszeit (Einmalkauf: 3,99 € auf Android · 4,99 € auf iPhone, Einführungspreis) oder das Abonnement für 1,19 € alle 6 Monate.",
+      "Die Mesh Familie ist eine FitMesh-Pro-Funktion: Sie umfasst bis zu 8 Mitglieder, mit erweitertem Verlauf und Sync-Priorität. Jede Person testet alle Funktionen 14 Tage lang kostenlos (auch wer der Mesh beitritt); danach aktiviert sie FitMesh Pro auf Lebenszeit (Einmalkauf: 5,99 € auf Android und iPhone) oder das Abonnement für 1,99 € alle 6 Monate.",
     faq_kicker: "Häufige Fragen",
     faq_h2: "Fragen und Antworten",
     faqs: [
@@ -509,7 +509,7 @@ const COPY = {
       {
         q: "Wie viele Personen kann ich einladen?",
         a:
-          "Die Mesh Familie umfasst bis zu 8 Mitglieder (inkl. du) mit FitMesh Pro. Jede Person testet alles 14 Tage lang kostenlos und aktiviert danach Pro: auf Lebenszeit (3,99 € Android · 4,99 € iPhone) oder 1,19 € alle 6 Monate.",
+          "Die Mesh Familie umfasst bis zu 8 Mitglieder (inkl. du) mit FitMesh Pro. Jede Person testet alles 14 Tage lang kostenlos und aktiviert danach Pro: auf Lebenszeit (5,99 €) oder 1,99 € alle 6 Monate.",
       },
     ],
     final_cta_h2: "Starte heute: 3 Minuten bis zur ersten Gruppe",
@@ -593,7 +593,7 @@ const COPY = {
     pricing_kicker: "Quanto custa",
     pricing_h2: "Mesh Família com até 8 membros no Pro",
     pricing_body:
-      "A Mesh Família é um recurso do FitMesh Pro: chega a até 8 membros, com histórico estendido e prioridade de sincronização. Cada pessoa testa todos os recursos grátis por 14 dias (inclusive quem entra na Mesh); depois ativa o FitMesh Pro vitalício (compra única: €3,99 no Android · €4,99 no iPhone, preço de lançamento) ou a assinatura de €1,19 a cada 6 meses.",
+      "A Mesh Família é um recurso do FitMesh Pro: chega a até 8 membros, com histórico estendido e prioridade de sincronização. Cada pessoa testa todos os recursos grátis por 14 dias (inclusive quem entra na Mesh); depois ativa o FitMesh Pro vitalício (compra única: €5,99 no Android e no iPhone) ou a assinatura de €1,99 a cada 6 meses.",
     faq_kicker: "Perguntas frequentes",
     faq_h2: "Dúvidas e respostas",
     faqs: [
@@ -625,7 +625,7 @@ const COPY = {
       {
         q: "Quantas pessoas posso convidar?",
         a:
-          "A Mesh Família chega a até 8 membros (incluindo você) com FitMesh Pro. Cada pessoa testa tudo grátis por 14 dias e depois ativa o Pro: vitalício (€3,99 Android · €4,99 iPhone) ou €1,19 a cada 6 meses.",
+          "A Mesh Família chega a até 8 membros (incluindo você) com FitMesh Pro. Cada pessoa testa tudo grátis por 14 dias e depois ativa o Pro: vitalício (€5,99) ou €1,99 a cada 6 meses.",
       },
     ],
     final_cta_h2: "Comece hoje: 3 minutos para criar seu primeiro grupo",
@@ -709,7 +709,7 @@ const COPY = {
     pricing_kicker: "Combien ça coûte",
     pricing_h2: "Mesh Famille jusqu'à 8 membres avec Pro",
     pricing_body:
-      "La Mesh Famille est une fonction de FitMesh Pro: elle va jusqu'à 8 membres, avec un historique étendu et la priorité de synchronisation. Chaque personne essaie toutes les fonctions gratuitement pendant 14 jours (y compris ceux qui rejoignent la Mesh); ensuite elle active FitMesh Pro à vie (achat unique: 3,99 € sur Android · 4,99 € sur iPhone, prix de lancement) ou l'abonnement à 1,19 € tous les 6 mois.",
+      "La Mesh Famille est une fonction de FitMesh Pro: elle va jusqu'à 8 membres, avec un historique étendu et la priorité de synchronisation. Chaque personne essaie toutes les fonctions gratuitement pendant 14 jours (y compris ceux qui rejoignent la Mesh); ensuite elle active FitMesh Pro à vie (achat unique: 5,99 € sur Android et iPhone) ou l'abonnement à 1,99 € tous les 6 mois.",
     faq_kicker: "Questions fréquentes",
     faq_h2: "Questions et réponses",
     faqs: [
@@ -741,7 +741,7 @@ const COPY = {
       {
         q: "Combien de personnes puis-je inviter?",
         a:
-          "La Mesh Famille va jusqu'à 8 membres (vous inclus) avec FitMesh Pro. Chacun essaie tout gratuitement pendant 14 jours, puis active Pro: à vie (3,99 € Android · 4,99 € iPhone) ou 1,19 € tous les 6 mois.",
+          "La Mesh Famille va jusqu'à 8 membres (vous inclus) avec FitMesh Pro. Chacun essaie tout gratuitement pendant 14 jours, puis active Pro: à vie (5,99 €) ou 1,99 € tous les 6 mois.",
       },
     ],
     final_cta_h2: "Commencez aujourd'hui: 3 minutes pour créer votre premier groupe",
@@ -825,7 +825,7 @@ const COPY = {
     pricing_kicker: "Ile kosztuje",
     pricing_h2: "Mesh Rodzina do 8 członków z Pro",
     pricing_body:
-      "Mesh Rodzina to funkcja FitMesh Pro: obejmuje do 8 członków, z rozszerzoną historią oraz priorytetową synchronizacją. Każda osoba testuje wszystkie funkcje za darmo przez 14 dni (również osoby dołączające do Mesh); potem aktywuje FitMesh Pro dożywotnio (jednorazowy zakup: 3,99 EUR na Androidzie · 4,99 EUR na iPhonie, cena startowa) albo subskrypcję za 1,19 EUR co 6 miesięcy.",
+      "Mesh Rodzina to funkcja FitMesh Pro: obejmuje do 8 członków, z rozszerzoną historią oraz priorytetową synchronizacją. Każda osoba testuje wszystkie funkcje za darmo przez 14 dni (również osoby dołączające do Mesh); potem aktywuje FitMesh Pro dożywotnio (jednorazowy zakup: 5,99 EUR na Androidzie i iPhonie) albo subskrypcję za 1,99 EUR co 6 miesięcy.",
     faq_kicker: "Częste pytania",
     faq_h2: "Wątpliwości i odpowiedzi",
     faqs: [
@@ -857,7 +857,7 @@ const COPY = {
       {
         q: "Ile osób mogę zaprosić?",
         a:
-          "Mesh Rodzina obejmuje do 8 członków (włączając Ciebie) z FitMesh Pro. Każda osoba testuje wszystko za darmo przez 14 dni, a potem aktywuje Pro: dożywotnio (3,99 EUR Android · 4,99 EUR iPhone) albo 1,19 EUR co 6 miesięcy.",
+          "Mesh Rodzina obejmuje do 8 członków (włączając Ciebie) z FitMesh Pro. Każda osoba testuje wszystko za darmo przez 14 dni, a potem aktywuje Pro: dożywotnio (5,99 EUR) albo 1,99 EUR co 6 miesięcy.",
       },
     ],
     final_cta_h2: "Zacznij dziś: 3 minuty na stworzenie pierwszej grupy",
@@ -941,7 +941,7 @@ const COPY = {
     pricing_kicker: "Ne kadar tutar",
     pricing_h2: "Mesh Aile, Pro ile 8 üyeye kadar",
     pricing_body:
-      "Mesh Aile bir FitMesh Pro özelliğidir: 8 üyeye kadar çıkar, genişletilmiş geçmiş ve senkronizasyon önceliği sunar. Her kişi tüm özellikleri 14 gün boyunca ücretsiz dener (Mesh'e katılanlar dahil); ardından FitMesh Pro'yu ömür boyu etkinleştirir (tek seferlik satın alma: Android'de 3,99 EUR · iPhone'da 4,99 EUR, lansman fiyatı) ya da 6 ayda bir 1,19 EUR aboneliği seçer.",
+      "Mesh Aile bir FitMesh Pro özelliğidir: 8 üyeye kadar çıkar, genişletilmiş geçmiş ve senkronizasyon önceliği sunar. Her kişi tüm özellikleri 14 gün boyunca ücretsiz dener (Mesh'e katılanlar dahil); ardından FitMesh Pro'yu ömür boyu etkinleştirir (tek seferlik satın alma: Android ve iPhone'da 5,99 EUR) ya da 6 ayda bir 1,99 EUR aboneliği seçer.",
     faq_kicker: "Sık sorulan sorular",
     faq_h2: "Sorular ve yanıtlar",
     faqs: [
@@ -973,7 +973,7 @@ const COPY = {
       {
         q: "Kaç kişi davet edebilirim?",
         a:
-          "Mesh Aile, FitMesh Pro ile 8 üyeye kadar çıkar (siz dahil). Her kişi her şeyi 14 gün boyunca ücretsiz dener, sonra Pro'yu etkinleştirir: ömür boyu (3,99 EUR Android · 4,99 EUR iPhone) ya da 6 ayda bir 1,19 EUR.",
+          "Mesh Aile, FitMesh Pro ile 8 üyeye kadar çıkar (siz dahil). Her kişi her şeyi 14 gün boyunca ücretsiz dener, sonra Pro'yu etkinleştirir: ömür boyu (5,99 EUR) ya da 6 ayda bir 1,99 EUR.",
       },
     ],
     final_cta_h2: "Bugün başlayın: ilk grubu oluşturmak 3 dakika",
