@@ -51,7 +51,7 @@ describe("testi dell'annuncio", () => {
           expect(placeholders(raw), key).toEqual(placeholders(PRICE_CHANGE_COPY.it[key]!));
         }
         expect(raw, key).not.toMatch(/[–—]/);
-        expect(raw, key).not.toMatch(/14[.,]99|7[.,]99|3[.,]99|4[.,]99|1[.,]19/);
+        expect(raw, key).not.toMatch(/9[.,]99|2[.,]99|3[.,]99|4[.,]99|1[.,]19/);
         if (key !== "format.price") expect(priceChangeText(key, lc), key).not.toMatch(/[{}]/);
       }
     }
@@ -64,11 +64,11 @@ describe("testi dell'annuncio", () => {
       const cells = JSON.stringify(
         table?.type === "table" ? table.rows.map((r) => (r as Record<string, string[]>)[lc]) : [],
       );
-      for (const n of ["3.99", "4.99", "1.19", "14.99", "7.99"]) {
+      for (const n of ["3.99", "4.99", "1.19", "9.99", "2.99"]) {
         expect(cells, n).toContain(n.replace(".", sep!));
       }
-      expect(priceChangeText("terms.body", lc)).toContain(`14${sep}99`);
-      expect(priceChangeText("notice.amounts", lc)).toContain(`7${sep}99`);
+      expect(priceChangeText("terms.body", lc)).toContain(`9${sep}99`);
+      expect(priceChangeText("notice.amounts", lc)).toContain(`2${sep}99`);
     }
   });
 

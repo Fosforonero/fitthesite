@@ -18,13 +18,13 @@ const SITE_URL = "https://www.fitmesh.fit";
  * lasciare una data falsa: rappresenta quando il contenuto legale è
  * davvero cambiato, non quando è stato scritto il codice.
  */
-const LEGAL_DATE_ISO = "2026-12-23";
-const LAST_UPDATED_IT = "23 dicembre 2026";
-const LAST_UPDATED_EN = "December 23, 2026";
-const LAST_UPDATED_ES = "23 de diciembre de 2026";
-const LAST_UPDATED_DE = "23. Dezember 2026";
-const LAST_UPDATED_PT = "23 de dezembro de 2026";
-const LAST_UPDATED_FR = "23 décembre 2026";
+const LEGAL_DATE_ISO = "2026-12-24";
+const LAST_UPDATED_IT = "24 dicembre 2026";
+const LAST_UPDATED_EN = "December 24, 2026";
+const LAST_UPDATED_ES = "24 de diciembre de 2026";
+const LAST_UPDATED_DE = "24. Dezember 2026";
+const LAST_UPDATED_PT = "24 de dezembro de 2026";
+const LAST_UPDATED_FR = "24 décembre 2026";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },

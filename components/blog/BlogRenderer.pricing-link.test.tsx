@@ -36,6 +36,6 @@ it("coreano: dopo un importo in 유로 la particella e' 가", () => {
   const html = renderToStaticMarkup(
     <BlogRenderer sections={BLOG_POSTS_BY_SLUG[PRICE_CHANGE_ARTICLE_SLUG].body} locale="ko" />,
   );
-  expect(html).toContain("14.99유로가 됩니다");
+  expect(html).toContain("9.99유로가 됩니다");
   expect(html).not.toMatch(/유로(이 |은|을|과|으로)/);
 });

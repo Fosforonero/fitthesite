@@ -1,6 +1,6 @@
 /**
  * lib/price-change: fonte unica dell'annuncio sui prezzi del 15 gennaio 2027
- * (decisione di Matteo del 23/12/2026).
+ * (importi decisi da Matteo il 24/12/2026).
  *
  * - data di fine avviso: ./window.ts
  * - importi nuovi: le due costanti qui sotto; importi attuali: lib/pricing.ts
@@ -40,9 +40,9 @@ import sv from "./copy/sv.json";
 import tr from "./copy/tr.json";
 
 /** Sblocco a vita dal 15/01/2027, Android e iPhone. */
-export const NEW_PRICE_LIFETIME_RAW = "14.99";
-/** Abbonamento annuale dal 15/01/2027. */
-export const NEW_PRICE_YEARLY_RAW = "7.99";
+export const NEW_PRICE_LIFETIME_RAW = "9.99";
+/** Abbonamento dal 15/01/2027: resta semestrale, solo Android. */
+export const NEW_PRICE_SUB_6M_RAW = "2.99";
 
 export const PRICE_CHANGE_ARTICLE_SLUG = "nuovi-prezzi-fitmesh-pro-2027";
 
@@ -73,7 +73,7 @@ function placeholders(lc: Locale): Record<string, string> {
     copy["format.price"]!.replace("{n}", raw.replace(".", copy["format.decimal"]!));
   return {
     newLifetime: price(NEW_PRICE_LIFETIME_RAW),
-    newYearly: price(NEW_PRICE_YEARLY_RAW),
+    newSub: price(NEW_PRICE_SUB_6M_RAW),
     oldLifetimeAndroid: price(PRICE_LIFETIME_ANDROID_RAW),
     oldLifetimeIos: price(PRICE_LIFETIME_IOS_RAW),
     oldSub: price(PRICE_SUB_6M_RAW),
