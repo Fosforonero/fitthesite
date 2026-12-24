@@ -74,7 +74,7 @@ export const post: BlogPost = {
   slug: "sleep-score-regolarita-ritmo-circadiano",
   category: "guides",
   publishedAt: "2026-07-30",
-  updatedAt: "2026-07-30",
+  updatedAt: "2026-12-24",
   hero: {
     kicker: { it: "Guida", en: "Guide", de: "Ratgeber" },
     title: {
@@ -326,9 +326,9 @@ export const post: BlogPost = {
     {
       q: { it: "FitMesh calcola un suo Sleep Score?", en: "Does FitMesh calculate its own Sleep Score?", de: "Berechnet FitMesh einen eigenen Sleep Score?" },
       a: {
-        it: "No: questo articolo descrive come funzionano gli Sleep Score di terze parti e collega al calcolatore FitMesh Labs per l'unica metrica pienamente trasparente, l'efficienza del sonno. FitMesh non emette un punteggio composito proprietario.",
-        en: "No: this article describes how third-party Sleep Scores work and links to the FitMesh Labs calculator for the one fully transparent metric, sleep efficiency. FitMesh does not issue a proprietary composite score.",
-        de: "Nein: Dieser Artikel beschreibt, wie die Sleep Scores von Drittanbietern funktionieren, und verlinkt auf den FitMesh Labs Rechner für die einzige vollständig transparente Kennzahl, die Schlafeffizienz. FitMesh vergibt keinen eigenen zusammengesetzten Punktwert.",
+        it: "Sì. L'app mostra una qualità del sonno da 0 a 100: l'efficienza pesa per il 40%, la quota di sonno profondo e REM per il 30%, la durata per il 30%. La regolarità degli orari oggi non entra nel calcolo. Non è confrontabile con gli Sleep Score di altre piattaforme, che usano formule diverse. Se vuoi vedere solo l'efficienza, puoi calcolarla con FitMesh Labs.",
+        en: "Yes. The app shows a sleep quality value from 0 to 100: efficiency counts for 40%, the share of deep and REM sleep for 30%, and duration for 30%. How regular your bedtimes are isn't part of the calculation today. It can't be compared with Sleep Scores from other platforms, which use different formulas. If you only want efficiency, you can calculate it with FitMesh Labs.",
+        de: "Ja. Die App zeigt eine Schlafqualität von 0 bis 100: Die Effizienz zählt 40 %, der Anteil von Tief- und REM-Schlaf 30 %, die Dauer 30 %. Wie regelmäßig deine Schlafzeiten sind, fließt derzeit nicht ein. Mit den Sleep Scores anderer Plattformen ist der Wert nicht vergleichbar, weil sie andere Formeln verwenden. Nur die Effizienz kannst du mit FitMesh Labs berechnen.",
       },
     },
   ],

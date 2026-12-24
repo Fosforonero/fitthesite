@@ -190,11 +190,11 @@
   "showcase": {
     "kicker": "The app",
     "heading": "See FitMesh in action",
-    "sub": "Real screens from the Android app, straight from the phone.",
+    "sub": "Screens from the Android app, version 3.12.1, with sample data.",
     "captions": {
-      "sleep": "Sleep stages & heart health",
-      "trends": "Steps & calories trends",
-      "vitals": "SpO₂ & advanced metrics"
+      "sleep": "Sleep: stages, interruptions and quality",
+      "trends": "Steps, energy and sleep trends",
+      "vitals": "Heart and breathing"
     }
   }
 }

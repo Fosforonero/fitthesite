@@ -216,28 +216,16 @@ describe("P0.22-C Catalog & Integration Matrix Coherence Guardrails", () => {
   describe("Suunto Catalog & Neutral Guardrails", () => {
     const suunto = PROVIDERS_BY_SLUG["suunto"];
 
-    it("has status 'live'", () => {
+    // 24/12/2026: il collegamento Suunto non e' offerto a nessuno. La scheda
+    // resta raggiungibile ma non lo promette (stesso trattamento di Huawei).
+    it("has status 'not-available' and is not promoted", () => {
       expect(suunto).toBeDefined();
-      expect(suunto.status).toBe("live");
-      expect(suunto.status).not.toBe("coming-soon");
-      expect(suunto.status).not.toBe("not-available");
+      expect(suunto.status).toBe("not-available");
+      expect(suunto.promotionalVisibility).toBe(false);
     });
 
-    it("supports verified metrics (steps, hr, sleep, calories, workouts) and distance is strictly false", () => {
-      const supportedKeys = suunto.dataTypes.filter((d) => d.supported).map((d) => d.key);
-      expect(supportedKeys.sort()).toEqual(["calories", "hr", "sleep", "steps", "workouts"].sort());
-
-      const workouts = suunto.dataTypes.find((d) => d.key === "workouts");
-      expect(workouts?.supported).toBe(true);
-
-      const distance = suunto.dataTypes.find((d) => d.key === "distance");
-      expect(distance?.supported).toBe(false);
-
-      const vo2max = suunto.dataTypes.find((d) => d.key === "vo2max");
-      expect(vo2max?.supported).toBe(false);
-
-      const spo2 = suunto.dataTypes.find((d) => d.key === "spo2");
-      expect(spo2?.supported).toBe(false);
+    it("does not claim any supported data type", () => {
+      expect(suunto.dataTypes.filter((d) => d.supported)).toEqual([]);
     });
 
     it("has no setupGuide", () => {
@@ -272,12 +260,21 @@ describe("P0.22-C Catalog & Integration Matrix Coherence Guardrails", () => {
       expect(allText).not.toMatch(/client_secret|basic auth/i);
     });
 
-    it("is indexable across all 11 provider catalog locales with neutral copy", () => {
+    it("is not indexable in any provider catalog locale while unavailable", () => {
       for (const lc of PROVIDER_LOCALES) {
         expect(
           isProviderVariantIndexable(suunto, lc),
-          `suunto variant ${lc} should be indexable`,
-        ).toBe(true);
+          `suunto variant ${lc} should not be indexable`,
+        ).toBe(false);
+      }
+    });
+  });
+
+  describe("Nessuna data promessa per i collegamenti diretti", () => {
+    it("le schede dei provider non promettono un trimestre", () => {
+      for (const p of PROVIDERS) {
+        const testo = JSON.stringify({ tagline: p.tagline, longDesc: p.longDesc, techNote: p.techNote, faqs: p.faqs });
+        expect(testo, `${p.slug} promette una data`).not.toMatch(/Q[1-4]\s*20\d\d/);
       }
     });
   });
@@ -321,15 +318,15 @@ describe("P0.22-C Catalog & Integration Matrix Coherence Guardrails", () => {
   });
 
   describe("Product Facts SSOT Consistency", () => {
-    it("includes Oura on both Android and iOS, and Suunto strictly on Android (Decision 7C)", () => {
+    it("includes Oura on both Android and iOS, and Suunto on neither while unavailable", () => {
       expect(SUPPORTED_PROVIDERS_ANDROID).toContain("Oura Ring");
       expect(SUPPORTED_PROVIDERS_IOS).toContain("Oura Ring");
-      expect(SUPPORTED_PROVIDERS_ANDROID).toContain("Suunto");
+      expect(SUPPORTED_PROVIDERS_ANDROID).not.toContain("Suunto");
       expect(SUPPORTED_PROVIDERS_IOS).not.toContain("Suunto");
     });
 
     it("maintains expected platform count totals", () => {
-      expect(SUPPORTED_PROVIDERS_ANDROID).toHaveLength(14);
+      expect(SUPPORTED_PROVIDERS_ANDROID).toHaveLength(13);
       expect(SUPPORTED_PROVIDERS_IOS).toHaveLength(3);
     });
   });

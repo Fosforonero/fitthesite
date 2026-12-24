@@ -132,27 +132,27 @@ function androidScreenshots(locale: Locale) {
       "FitMesh Sync dashboard: steps, heart rate, calories, sleep and Recovery Index",
     ],
     sleep: [
-      "Sonno con fasi (profondo, REM, leggero) e salute del cuore",
-      "Sleep stages (deep, REM, light) and heart health",
+      "Sonno: fasi (profondo, REM, leggero), interruzioni e qualità",
+      "Sleep: stages (deep, REM, light), interruptions and quality",
     ],
     week: [
       "Confronto settimanale: passi, sonno, calorie e battito medio",
       "Week-over-week comparison: steps, sleep, calories and average heart rate",
     ],
     trends: [
-      "Trend di passi e calorie negli ultimi 7 giorni",
-      "Steps and calories trends over the last 7 days",
+      "Trend di passi, energia e sonno negli ultimi 7 giorni",
+      "Steps, energy and sleep trends over the last 7 days",
     ],
     vitals: [
-      "SpO₂, piani saliti e metriche avanzate",
-      "SpO₂, floors climbed and advanced metrics",
+      "Salute del cuore: battito, HRV, SpO₂, temperatura e frequenza respiratoria",
+      "Heart health: heart rate, HRV, SpO₂, temperature and respiratory rate",
     ],
   };
   return Object.entries(captions).map(([name, [capIt, capEn]]) => ({
     "@type": "ImageObject",
     url: `${SITE_URL}/screens/${sl}/${name}.jpg`,
     caption: locale === "it" ? capIt : capEn,
-    width: 720,
-    height: 1440,
+    width: 1080,
+    height: 2160,
   }));
 }

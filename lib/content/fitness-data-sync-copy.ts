@@ -15,22 +15,10 @@
  * Le altre 11 locale del sito NON sono in scope (vedi FDS_LOCALES in
  * app/.../fitness-data-sync/page.tsx) — cadono su EN via tl().
  *
- * Verità commerciale alla base di questo contenuto (verificata nel codice
- * dell'app, non assunta): Strava legge in modo affidabile per gli account
- * già connessi, ma l'accesso a NUOVE connessioni è limitato (approvazione
- * Strava, P1.9 FASE 2 2026-09-01 — non era così finché non corretto qui);
- * l'invio verso Strava non è raggiungibile nella release pubblica
- * (v3.9.8+189): uploadActivity() esiste ed è cablato in
- * settings_screen.dart, ma buildWriteAuthorizationUrl() non è mai invocato
- * da nessuna UI — nessun utente reale ottiene lo scope activity:write. Mai
- * "in sviluppo" nel testo pubblico: quella parola presume un impegno
- * attivo non verificato, solo la presenza di codice inutilizzato lo è.
- * TrainingPeaks non è ancora funzionante
- * end-to-end; Health Connect e Apple Health hanno write-back reale,
- * opt-in, off di default, con timing diverso per piattaforma (Android:
- * export singolo per attivazione toggle; iOS: re-export a ogni sync). Data
- * di verifica: 2026-07-12. Checklist di promozione "in development" → "live":
- * docs/seo/capability-promotion-checklist.md.
+ * Strava (verificato nel codice dell'app il 14/12/2026): solo lettura con
+ * activity:read, anteprima privata in «Fonti dati», nessuna fusione,
+ * esportazione o invio. L'accesso a nuove connessioni dipende dai posti
+ * approvati da Strava.
  */
 
 import type { Locale } from "@/lib/i18n";
@@ -131,41 +119,38 @@ export const DETAILED_COMPATIBILITY: CompatibilityRow[] = [
     },
     direction: "read",
     dataTypes: {
-      it: "Corse, uscite in bici, nuotate, camminate, tracciato GPS, ritmo, calorie, frequenza cardiaca",
-      en: "Runs, rides, swims, walks, GPS track, pace, calories, heart rate",
-      es: "Carreras, salidas en bici, natación, caminatas, trazado GPS, ritmo, calorías, frecuencia cardíaca",
-      de: "Läufe, Radtouren, Schwimmen, Spaziergänge, GPS-Track, Tempo, Kalorien, Herzfrequenz",
+      it: "Attività degli ultimi 30 giorni: nome, sport, data e ora, durata, distanza, frequenza cardiaca media",
+      en: "Activities from the last 30 days: name, sport, date and time, duration, distance, average heart rate",
+      es: "Actividades de los últimos 30 días: nombre, deporte, fecha y hora, duración, distancia, frecuencia cardíaca media",
+      de: "Aktivitäten der letzten 30 Tage: Name, Sportart, Datum und Uhrzeit, Dauer, Distanz, durchschnittliche Herzfrequenz",
     },
     authMethod: {
-      it: "OAuth2 (scope: read, activity:read_all, profile:read_all)",
-      en: "OAuth2 (scope: read, activity:read_all, profile:read_all)",
-      es: "OAuth2 (scope: read, activity:read_all, profile:read_all)",
-      de: "OAuth2 (Scope: read, activity:read_all, profile:read_all)",
+      it: "OAuth2 (sola lettura)",
+      en: "OAuth2 (read only)",
+      es: "OAuth2 (solo lectura)",
+      de: "OAuth2 (nur Lesezugriff)",
     },
     defaultState: {
-      it: "Opt-in — l'utente si connette manualmente in Impostazioni",
-      en: "Opt-in — user connects manually in Settings",
-      es: "Opt-in — el usuario se conecta manualmente en Ajustes",
-      de: "Opt-in — Nutzer verbindet sich manuell in den Einstellungen",
+      it: "Solo per chi si è già collegato: i nuovi collegamenti oggi sono chiusi",
+      en: "Only for accounts already connected: new connections are currently closed",
+      es: "Solo para cuentas ya conectadas: las nuevas conexiones están cerradas por ahora",
+      de: "Nur für bereits verbundene Konten: Neue Verbindungen sind derzeit geschlossen",
     },
     syncFrequency: {
-      it: "Recuperato a ogni sync dell'app",
-      en: "Fetched on each app sync",
-      es: "Se obtiene en cada sincronización de la app",
-      de: "Wird bei jeder App-Synchronisierung abgerufen",
+      it: "Quando apri o aggiorni l'anteprima",
+      en: "When you open or refresh the preview",
+      es: "Cuando abres o actualizas la vista previa",
+      de: "Wenn du die Vorschau öffnest oder aktualisierst",
     },
-    // P1.9 FASE 2 (2026-09-01): era "live" — corretto in base a
-    // docs/seo/capability-promotion-checklist.md ("già live e verificato"
-    // vale SOLO per la lettura di account già connessi; nuove connessioni
-    // restano soggette ad approvazione Strava, nessun numero pubblicato).
+    // 14/12/2026: l'unico flusso Strava e' l'anteprima privata in «Fonti dati».
     status: "limited-beta",
     limitations: {
-      it: "Accesso limitato: la lettura funziona per gli account già collegati, ma le nuove connessioni sono soggette all'approvazione di Strava. L'app pubblicata non espone ancora l'autorizzazione necessaria per inviare a Strava gli allenamenti registrati da FitMesh.",
-      en: "Limited access: reading works for accounts already connected, but new connections are subject to Strava's approval. The published app doesn't yet expose the authorization needed to send FitMesh-recorded workouts back to Strava.",
-      es: "Acceso limitado: la lectura funciona para las cuentas ya conectadas, pero las nuevas conexiones están sujetas a la aprobación de Strava. La app publicada aún no ofrece la autorización necesaria para enviar a Strava los entrenamientos registrados por FitMesh.",
-      de: "Eingeschränkter Zugang: Das Lesen funktioniert für bereits verbundene Konten, neue Verbindungen bedürfen jedoch der Freigabe durch Strava. Die veröffentlichte App bietet noch keine Möglichkeit, von FitMesh aufgezeichnete Workouts an Strava zu senden.",
+      it: "Solo anteprima privata nell'app: le attività Strava non entrano nella dashboard né nelle esportazioni, e FitMesh non invia allenamenti a Strava. Oggi i nuovi collegamenti sono chiusi.",
+      en: "Private preview inside the app only: Strava activities do not go into the dashboard or into exports, and FitMesh does not send workouts to Strava. New connections are currently closed.",
+      es: "Solo vista previa privada dentro de la app: las actividades de Strava no entran en el panel ni en las exportaciones, y FitMesh no envía entrenamientos a Strava. Por ahora las nuevas conexiones están cerradas.",
+      de: "Nur private Vorschau in der App: Strava-Aktivitäten gelangen weder ins Dashboard noch in Exporte, und FitMesh sendet keine Workouts an Strava. Neue Verbindungen sind derzeit geschlossen.",
     },
-    lastVerified: "2026-09-01",
+    lastVerified: "2026-12-14",
     detailHref: "/sync/strava",
   },
   {
@@ -470,29 +455,6 @@ export const OTHER_PROVIDERS_COMPATIBILITY: CompatibilityRow[] = [
     detailHref: "/sync/withings",
   },
   {
-    source: "Suunto",
-    platform: ANDROID_ONLY,
-    connectionMethod: { it: "OAuth", en: "OAuth", es: "OAuth", de: "OAuth" },
-    direction: "read",
-    dataTypes: {
-      it: "Allenamenti, frequenza cardiaca",
-      en: "Workouts, heart rate",
-      es: "Entrenamientos, frecuencia cardíaca",
-      de: "Workouts, Herzfrequenz",
-    },
-    authMethod: { it: "OAuth2", en: "OAuth2", es: "OAuth2", de: "OAuth2" },
-    defaultState: OPT_IN,
-    syncFrequency: EVERY_SYNC,
-    status: "beta",
-    limitations: {
-      it: "In fase di test attivo.",
-      en: "In active testing.",
-      es: "En pruebas activas.",
-      de: "In aktivem Test.",
-    },
-    lastVerified: "2026-07-12",
-  },
-  {
     source: "Oura Ring",
     platform: ANDROID_ONLY,
     connectionMethod: {
@@ -673,10 +635,10 @@ export const FITNESS_DATA_SYNC_FAQ: FaqEntry[] = [
       de: "Kann FitMesh meine Daten in andere Apps schreiben?",
     },
     a: {
-      it: "In modo limitato e opt-in. FitMesh può scrivere i suoi dati deduplicati e fusi su Health Connect (Android) e Apple Health (iOS), disattivato di default finché non lo attivi in Impostazioni. Inviare singoli allenamenti è una capacità separata e più ristretta: verso Strava l'app pubblicata non espone ancora l'autorizzazione necessaria; verso TrainingPeaks o piattaforme simili è ancora in sviluppo. Non è una funzione generica \"sync ovunque\": controlla la tabella di compatibilità per ciò che è effettivamente disponibile oggi per la destinazione che hai in mente.",
-      en: "In a limited, opt-in way. FitMesh can write its deduplicated, fused data back to Health Connect (Android) and Apple Health (iOS), off by default until you turn it on in Settings. Sending individual workouts is a separate, narrower capability: to Strava, the published app doesn't yet expose the authorization needed; to TrainingPeaks or similar platforms it's still in development. This isn't a general-purpose \"sync to anywhere\" feature: check the compatibility table for what's actually available today for the destination you have in mind.",
-      es: "De forma limitada y opt-in. FitMesh puede escribir sus datos deduplicados y fusionados de vuelta en Health Connect (Android) y Apple Health (iOS), desactivado por defecto hasta que lo actives en Ajustes. Enviar entrenamientos individuales es una capacidad separada y más limitada: hacia Strava, la app publicada aún no ofrece la autorización necesaria; hacia TrainingPeaks o plataformas similares sigue en desarrollo. Esto no es una función genérica de \"sincronizar a cualquier lugar\": consulta la tabla de compatibilidad para ver qué está realmente disponible hoy para el destino que tienes en mente.",
-      de: "Auf begrenzte, Opt-in-Weise. FitMesh kann seine deduplizierten, fusionierten Daten zurück in Health Connect (Android) und Apple Health (iOS) schreiben, standardmäßig deaktiviert, bis du es in den Einstellungen aktivierst. Das Senden einzelner Workouts ist eine separate, engere Fähigkeit: An Strava bietet die veröffentlichte App noch keine Möglichkeit, dies zu autorisieren; an TrainingPeaks oder ähnliche Plattformen befindet es sich noch in Entwicklung. Das ist keine allgemeine \"Sync überallhin\"-Funktion: Prüfe die Kompatibilitätstabelle, was für das gewünschte Ziel heute tatsächlich verfügbar ist.",
+      it: "In modo limitato e opt-in. FitMesh può scrivere i suoi dati deduplicati e fusi su Health Connect (Android) e Apple Health (iOS), disattivato di default finché non lo attivi in Impostazioni. Inviare singoli allenamenti è una capacità separata e più ristretta: verso Strava FitMesh non invia allenamenti (il collegamento è di sola lettura); verso TrainingPeaks o piattaforme simili è ancora in sviluppo. Non è una funzione generica \"sync ovunque\": controlla la tabella di compatibilità per ciò che è effettivamente disponibile oggi per la destinazione che hai in mente.",
+      en: "In a limited, opt-in way. FitMesh can write its deduplicated, fused data back to Health Connect (Android) and Apple Health (iOS), off by default until you turn it on in Settings. Sending individual workouts is a separate, narrower capability: to Strava, FitMesh does not send workouts (the connection is read-only); to TrainingPeaks or similar platforms it's still in development. This isn't a general-purpose \"sync to anywhere\" feature: check the compatibility table for what's actually available today for the destination you have in mind.",
+      es: "De forma limitada y opt-in. FitMesh puede escribir sus datos deduplicados y fusionados de vuelta en Health Connect (Android) y Apple Health (iOS), desactivado por defecto hasta que lo actives en Ajustes. Enviar entrenamientos individuales es una capacidad separada y más limitada: hacia Strava, FitMesh no envía entrenamientos (la conexión es de solo lectura); hacia TrainingPeaks o plataformas similares sigue en desarrollo. Esto no es una función genérica de \"sincronizar a cualquier lugar\": consulta la tabla de compatibilidad para ver qué está realmente disponible hoy para el destino que tienes en mente.",
+      de: "Auf begrenzte, Opt-in-Weise. FitMesh kann seine deduplizierten, fusionierten Daten zurück in Health Connect (Android) und Apple Health (iOS) schreiben, standardmäßig deaktiviert, bis du es in den Einstellungen aktivierst. Das Senden einzelner Workouts ist eine separate, engere Fähigkeit: An Strava sendet FitMesh keine Workouts (die Verbindung ist nur lesend); an TrainingPeaks oder ähnliche Plattformen befindet es sich noch in Entwicklung. Das ist keine allgemeine \"Sync überallhin\"-Funktion: Prüfe die Kompatibilitätstabelle, was für das gewünschte Ziel heute tatsächlich verfügbar ist.",
     },
   },
 ];

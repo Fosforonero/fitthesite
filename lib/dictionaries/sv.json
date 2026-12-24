@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "Appen",
     "heading": "Se FitMesh i praktiken",
-    "sub": "Riktiga skärmar från Android-appen, direkt från telefonen.",
+    "sub": "Skärmar från Android-appen 3.12.1 med exempeldata.",
     "captions": {
-      "sleep": "Sömnfaser & hjärthälsa",
-      "trends": "Trender för steg & kalorier",
-      "vitals": "SpO₂ & avancerade mått"
+      "sleep": "Sömn: faser, avbrott och kvalitet",
+      "trends": "Trender för steg, energi och sömn",
+      "vitals": "Hjärta och andning"
     }
   }
 }
