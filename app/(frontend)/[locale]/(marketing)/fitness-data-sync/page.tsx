@@ -563,6 +563,8 @@ export default async function FitnessDataSyncPage({
     url: `${SITE_URL}${path}`,
     inLanguage: schemaLanguage(lc),
     isAccessibleForFree: true,
+    // La tabella si può riusare citando FitMesh.
+    license: "https://creativecommons.org/licenses/by/4.0/",
     creator: organizationCompactRef(),
     keywords: [
       "Health Connect",
