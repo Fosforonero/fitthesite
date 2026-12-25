@@ -96,6 +96,18 @@ const fino = (chiave = K) =>
 const proprietari = () =>
   sql(`select coalesce(string_agg(owner_user_id::text, ','), '') from private.billing_purchase_claims where ownership_key='${K}'`);
 
+/**
+ * Quanto vive un abbonamento che deve scadere DAVVERO durante la prova. Ogni
+ * lettura del database e' un `docker exec`: con 2,5 secondi, su una macchina
+ * carica, scadeva prima ancora di essere letto come attivo. L'orologio del
+ * database non si finge, quindi si lascia margine e si aspetta la scadenza
+ * vera, non un tempo fisso. I casi che lo usano dichiarano il loro timeout.
+ */
+const VITA_BREVE = 8_000;
+const TIMEOUT_SCADENZA = 40_000;
+const oltre = (scadenza: number) =>
+  new Promise<void>((ok) => setTimeout(ok, Math.max(0, scadenza - Date.now()) + 300));
+
 const lifetime = (extra: Extra = {}) =>
   tx({
     originalTransactionId: L, transactionId: L, productId: LIFETIME,
@@ -134,13 +146,14 @@ describe.skipIf(!databaseRaggiungibile())("abbonamento Apple: rotte vere, databa
   });
 
   it("scade da solo: nessuna notifica, nessuna scrittura, il Pro finisce", async () => {
-    await acquista(A, tx({ expiresDate: Date.now() + 2500 }));
+    const scadenza = Date.now() + VITA_BREVE;
+    await acquista(A, tx({ expiresDate: scadenza }));
     expect(accesso().pro).toBe(true);
-    await new Promise((r) => setTimeout(r, 2800));
+    await oltre(scadenza);
     expect(registro()).toBe("active");
     expect(accesso()).toMatchObject({ kind: "none", pro: false });
     expect(sql(`select public.user_has_active_entitlement('${A}')`)).toBe("f");
-  });
+  }, TIMEOUT_SCADENZA);
 
   it("Google resta com'e': la stessa scadenza passata non toglie il Pro", () => {
     sql(`begin; select set_config('billing.projection','on',true);
@@ -183,9 +196,10 @@ describe.skipIf(!databaseRaggiungibile())("abbonamento Apple: rotte vere, databa
   });
 
   it("mancato pagamento: grazia, poi fine della grazia, poi recupero", async () => {
-    const scaduta = { purchaseDate: Date.now() - 181 * GIORNO, expiresDate: Date.now() - 60_000 };
-    await acquista(A, tx({ ...scaduta, expiresDate: Date.now() + 700 }));
-    await new Promise((r) => setTimeout(r, 900));
+    const scaduta = { purchaseDate: Date.now() - 181 * GIORNO, expiresDate: Date.now() + VITA_BREVE };
+    await acquista(A, tx(scaduta));
+    expect(accesso().pro).toBe(true);
+    await oltre(scaduta.expiresDate);
     expect(accesso().pro).toBe(false);
     const t = tx({ purchaseDate: scaduta.purchaseDate, expiresDate: Date.now() - 200, signedDate: Date.now() });
     const finoGrazia = Date.now() + 16 * GIORNO;
@@ -198,15 +212,17 @@ describe.skipIf(!databaseRaggiungibile())("abbonamento Apple: rotte vere, databa
     expect(accesso().pro).toBe(false);
     await avvisa({ tipo: "DID_RENEW", sottotipo: "BILLING_RECOVERY", tx: tx({ transactionId: `${K}8`, purchaseDate: Date.now(), signedDate: Date.now() + 20 }), rinnovo: rin({ signedDate: Date.now() + 20 }) });
     expect(accesso().pro).toBe(true);
-  });
+  }, TIMEOUT_SCADENZA);
 
   it("EXPIRED: il Pro finisce", async () => {
-    await acquista(A, tx({ expiresDate: Date.now() + 400 }));
-    await new Promise((r) => setTimeout(r, 500));
+    const scadenza = Date.now() + VITA_BREVE;
+    await acquista(A, tx({ expiresDate: scadenza }));
+    expect(accesso().pro).toBe(true);
+    await oltre(scadenza);
     await avvisa({ tipo: "EXPIRED", sottotipo: "VOLUNTARY", tx: tx({ expiresDate: Date.now() - 50, signedDate: Date.now() }), rinnovo: rin({ autoRenewStatus: 0 }) });
     expect(registro()).toBe("expired");
     expect(accesso().pro).toBe(false);
-  });
+  }, TIMEOUT_SCADENZA);
 
   it("rimborso, doppia consegna, e rimborso annullato", async () => {
     const t = tx();
