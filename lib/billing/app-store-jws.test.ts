@@ -516,3 +516,50 @@ describe("tabella di decisione sulla transazione verificata", () => {
     expect(APPLE_APP_APPLE_ID).toBe(6779751708);
   });
 });
+
+describe("abbonamento: tipo, scadenza e difese comuni", () => {
+  const SUB = "fitmesh_pro_sub";
+  const abbonamento = (o: Partial<JWSTransactionDecodedPayload> = {}) =>
+    validPayload({
+      productId: SUB,
+      type: Type.AUTO_RENEWABLE_SUBSCRIPTION,
+      expiresDate: 1_770_000_000_000,
+      ...o,
+    });
+  const motivo = (p: JWSTransactionDecodedPayload, prodotto = SUB) => {
+    const e = evaluateDecodedTransaction(p, prodotto);
+    return e.kind === "rejected" ? e.reason : e.kind;
+  };
+
+  it("attivo: porta la scadenza firmata", () => {
+    const e = evaluateDecodedTransaction(abbonamento(), SUB);
+    expect(e).toMatchObject({ kind: "ok", tx: { expiresDateMs: 1_770_000_000_000 } });
+  });
+
+  it("prodotto e tipo non si scambiano, in nessuno dei due versi", () => {
+    expect(motivo(abbonamento({ type: Type.NON_CONSUMABLE }))).toBe("jws_wrong_type");
+    expect(motivo(abbonamento({ type: Type.NON_RENEWING_SUBSCRIPTION }))).toBe("jws_wrong_type");
+    expect(motivo(validPayload({ type: Type.AUTO_RENEWABLE_SUBSCRIPTION }), LIFETIME)).toBe("jws_wrong_type");
+    expect(motivo(abbonamento(), LIFETIME)).toBe("jws_wrong_product");
+    expect(motivo(validPayload())).toBe("jws_wrong_product");
+    expect(motivo(validPayload({ productId: "altro" }), "altro")).toBe("jws_wrong_type");
+  });
+
+  it("Sandbox respinta, revoca riconosciuta, app diversa respinta", () => {
+    expect(motivo(abbonamento({ environment: Environment.SANDBOX }))).toBe("jws_sandbox_not_allowed");
+    expect(motivo(abbonamento({ revocationDate: 1 }))).toBe("revoked");
+    expect(motivo(abbonamento({ bundleId: "altra.app" }))).toBe("jws_wrong_app");
+  });
+
+  it("senza scadenza, data d'acquisto o firma datata: difetto, non rifiuto", () => {
+    for (const campo of ["expiresDate", "purchaseDate", "signedDate"] as const) {
+      expect(motivo(abbonamento({ [campo]: undefined })), campo).toBe("jws_incomplete");
+    }
+  });
+
+  it("superato da un cambio di piano: il periodo finisce alla firma", () => {
+    expect(evaluateDecodedTransaction(abbonamento({ isUpgraded: true }), SUB)).toMatchObject({
+      tx: { expiresDateMs: 1_754_400_500_000 },
+    });
+  });
+});

@@ -203,7 +203,8 @@ fi
 [ "$FAIL" -eq 0 ] && echo "elenco rollback allineato al disco: $(echo "$SU_DISCO" | wc -l | tr -d ' ') file ($(echo "$CON_PRECONDIZIONE" | wc -l | tr -d ' ') con precondizione, provati a parte)"
 
 SENZA_TRANSAZIONE=$(
-  for f in 20260902060000_billing_riacquisizione_tombstone_rollback.sql \
+  for f in 20261224200000_billing_abbonamento_apple_rollback.sql \
+           20260902060000_billing_riacquisizione_tombstone_rollback.sql \
            20260816120000_billing_consuma_pending_senza_ramo_irraggiungibile_rollback.sql \
            20260815120000_billing_autorita_unica_revoche_rollback.sql \
            20260814160000_billing_sandbox_scadenza_effettiva_rollback.sql \

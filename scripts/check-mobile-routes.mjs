@@ -22,6 +22,10 @@ const ADMIN_ALLOWLIST = new Set([
   "app/api/cron/sync-trigger/route.ts",
   "app/api/v1/auth/devices/codes/route.ts",
   "app/api/v1/billing/validate-purchase/route.ts",
+  // App Store Server Notifications V2 (24/12/2026): Apple non ha una sessione
+  // utente. L'autorizzazione e' la firma sul payload, verificata prima di
+  // creare il client; le RPC che chiama sono concesse al solo service_role.
+  "app/api/v1/billing/notifications/apple/route.ts",
   "app/api/v1/family-events/webhook/route.ts",
   // Contatori pubblici aggregati (nessun dato utente, nessun contesto RLS):
   // service_role serve per contare/incrementare righe cross-utente.
@@ -32,6 +36,8 @@ const ADMIN_ALLOWLIST = new Set([
   // revoca un diritto senza che nessun percorso server prolunghi `active_until`
   // al rinnovo introduce «ha pagato il rinnovo e perde Pro», ed e' l'esito che
   // la decisione esiste per non introdurre.
+  // (Dal 24/12/2026 quella Apple esiste di nuovo, vedi sopra: le notifiche di
+  // rinnovo ora prolungano `active_until`, quindi quella ragione non vale piu'.)
   //
   // Una voce di allowlist che nomina un file inesistente non fa fallire
   // niente — `walk()` cammina i file reali — e proprio per questo restava a

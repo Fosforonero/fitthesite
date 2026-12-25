@@ -89,6 +89,11 @@ REGISTRO=(
   "F|trg_billing_purchase_claims_immutable (assente in produzione)|20260825130100_billing_autorita_canonica.sql|trg_billing_purchase_claims_immutable"
   "F|billing_purchase_states_forward_only (assente in produzione)|20260825130100_billing_autorita_canonica.sql|billing_purchase_states_forward_only"
   "F|trg_billing_cancello_sandbox (assente in produzione)|20260825130100_billing_autorita_canonica.sql|trg_billing_cancello_sandbox"
+  # 24/12/2026: l'abbonamento Apple di sei mesi.
+  "C|billing_apple_abbonamenti (assente in produzione)|20261224200000_billing_abbonamento_apple.sql|billing_apple_abbonamenti"
+  "A|record_apple_subscription_evidence (assente in produzione)|20261224200000_billing_abbonamento_apple.sql|record_apple_subscription_evidence"
+  "A|apple_purchase_owner (assente in produzione)|20261224200000_billing_abbonamento_apple.sql|apple_purchase_owner"
+  "L|entitlement_core corpo (scadenza vincolante per apple_iap)|20261224200000_billing_abbonamento_apple.sql|b.active_until > v_now"
   # F5 — le notifiche degli store. Qui c'erano tre voci: la tabella
   # `billing_store_notifications` e le due RPC `apri_notifica_store` /
   # `chiudi_notifica_store`. Sono uscite dalla 190 il 31/08/2026 con i due
