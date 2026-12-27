@@ -48,7 +48,7 @@
   "article.steps.heading": "Android'de dünkü adım sayısı neden eksik görünüyor?",
   "article.steps.answer": "Yayındaki sürümde, biten bir günün toplamı o gün yapılan son okumada kalabiliyor ve sonraki adımlar eksik oluyor. Düzeltme, uygulamayı açtığınızda biten en fazla yedi günü yeniden okuyor. Bir test telefonunda işe yaradı, ancak henüz yayımlanmadı.",
   "article.backup.heading": "FitMesh verileri nasıl yedeklenecek?",
-  "article.backup.answer": "Şifreli bir dosyayı istediğiniz yere kaydeder, başka bir telefonda açarsınız. Uygulamanın oluşturduğu kurtarma kodu ve aynı FitMesh hesabı gerekir. Kodu kaybederseniz dosya bir daha açılamaz.",
+  "article.backup.answer": "Şifreli bir dosyayı istediğiniz yere kaydeder, başka bir telefonda açarsınız. Seçtiğiniz parola ve aynı FitMesh hesabı gerekir. Parolayı unutursanız dosya bir daha açılamaz.",
   "article.backup.limits": "Özelliğin adı «Yedekleme ve aktarma» ve etkin Pro sahipleri içindir. Ücretsiz denemeye dahil değildir.",
   "article.sync.heading": "FitMesh verileri telefonlarım arasında eşitleyecek mi?",
   "article.sync.answer": "Evet, 3.13.0 ve etkin Pro ile. Her telefonda aynı Google hesabıyla «Google Drive'ı bağla» seçeneğine dokunun; verileriniz şifreli olarak eşitlenir. FitMesh ne verileri ne de anahtarı alır. 3.12.1'de veriler her telefonun kendisinde kalır.",

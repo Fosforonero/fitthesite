@@ -48,7 +48,7 @@
   "article.steps.heading": "Pourquoi peut-il manquer des pas de la veille sur Android ?",
   "article.steps.answer": "Dans la version publique, le total d'un jour terminé peut rester bloqué à la dernière lecture de ce jour, et les pas faits ensuite n'apparaissent pas. Le correctif relit les jours terminés à l'ouverture de l'application, dans la limite de sept. Il a fonctionné sur un téléphone de test et n'est pas encore public.",
   "article.backup.heading": "Comment fonctionnera la sauvegarde des données FitMesh ?",
-  "article.backup.answer": "Vous enregistrez un fichier chiffré où vous voulez et l'ouvrez sur un autre téléphone. Il faut le code de récupération créé par l'application et le même compte FitMesh. Si vous perdez le code, le fichier ne peut plus être ouvert.",
+  "article.backup.answer": "Vous enregistrez un fichier chiffré où vous voulez et l'ouvrez sur un autre téléphone. Il faut le mot de passe que vous avez choisi et le même compte FitMesh. Si vous oubliez le mot de passe, le fichier ne peut plus être ouvert.",
   "article.backup.limits": "La fonction s'appelle « Sauvegarde et transfert » et s'adresse aux personnes ayant Pro actif. Elle n'est pas comprise dans l'essai gratuit.",
   "article.sync.heading": "FitMesh va-t-il synchroniser mes données entre mes téléphones ?",
   "article.sync.answer": "Oui, avec la 3.13.0 et Pro actif. Touchez « Connecter Google Drive » sur chaque téléphone, avec le même compte Google, et vos données se synchronisent chiffrées. FitMesh ne reçoit ni les données ni la clé. Dans la 3.12.1, les données restent sur chaque téléphone.",

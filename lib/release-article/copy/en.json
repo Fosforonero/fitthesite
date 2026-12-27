@@ -48,7 +48,7 @@
   "article.steps.heading": "Why can yesterday's steps be too low on Android?",
   "article.steps.answer": "In the public version, the total for a finished day can stay at the last reading taken that day, so any steps after it are missing. The fix rereads finished days when you open the app, up to seven of them. It worked on one test phone and is not public yet.",
   "article.backup.heading": "How will FitMesh data backup work?",
-  "article.backup.answer": "You save an encrypted file wherever you like and open it on another phone. You need the recovery code created by the app and the same FitMesh account. If you lose the code, the file can no longer be opened.",
+  "article.backup.answer": "You save an encrypted file wherever you like and open it on another phone. You need the password you chose and the same FitMesh account. If you forget the password, the file can no longer be opened.",
   "article.backup.limits": "It is called \"Backup and transfer\" and is for people with an active Pro. It is not part of the free trial.",
   "article.sync.heading": "Will FitMesh sync data between my phones?",
   "article.sync.answer": "Yes, with 3.13.0 and an active Pro. Tap \"Connect Google Drive\" on each phone, with the same Google account, and your data syncs encrypted. FitMesh receives neither the data nor the key. In 3.12.1 the data stays on each phone.",

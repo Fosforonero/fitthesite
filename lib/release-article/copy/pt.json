@@ -48,7 +48,7 @@
   "article.steps.heading": "Por que os passos de ontem podem ficar abaixo do real no Android?",
   "article.steps.answer": "Na versão pública, o total de um dia encerrado pode ficar parado na última leitura daquele dia, e os passos dados depois não aparecem. A correção relê os dias encerrados quando você abre o app, até sete deles. Funcionou em um celular de teste e ainda não é pública.",
   "article.backup.heading": "Como vai funcionar o backup dos dados do FitMesh?",
-  "article.backup.answer": "Você salva um arquivo criptografado onde quiser e o abre em outro celular. São necessários o código de recuperação criado pelo app e a mesma conta FitMesh. Se você perder o código, o arquivo não poderá mais ser aberto.",
+  "article.backup.answer": "Você salva um arquivo criptografado onde quiser e o abre em outro celular. São necessárias a senha que você escolheu e a mesma conta FitMesh. Se você esquecer a senha, o arquivo não poderá mais ser aberto.",
   "article.backup.limits": "A opção se chama “Cópia de segurança e transferência” e é para quem tem o Pro ativo. Ela não faz parte do teste gratuito.",
   "article.sync.heading": "O FitMesh vai sincronizar os dados entre os meus celulares?",
   "article.sync.answer": "Sim, com a 3.13.0 e o Pro ativo. Toque em “Associar o Google Drive” em cada celular, com a mesma conta Google, e os dados são sincronizados criptografados. O FitMesh não recebe nem os dados nem a chave. Na 3.12.1 os dados ficam em cada celular.",

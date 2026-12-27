@@ -48,7 +48,7 @@
   "article.steps.heading": "Warum zeigt FitMesh auf Android für gestern zu wenige Schritte?",
   "article.steps.answer": "In der öffentlichen Version kann die Summe eines vergangenen Tages auf dem Stand der letzten Abfrage dieses Tages stehen bleiben. Spätere Schritte fehlen dann. Die Korrektur liest beim Öffnen der App bis zu sieben vergangene Tage neu ein. Auf einem Testhandy hat das funktioniert, veröffentlicht ist sie noch nicht.",
   "article.backup.heading": "Wie kann ich meine FitMesh-Daten künftig sichern?",
-  "article.backup.answer": "Du speicherst eine verschlüsselte Datei, wo du möchtest, und öffnest sie auf einem anderen Handy. Dafür brauchst du den von der App erstellten Wiederherstellungscode und dasselbe FitMesh-Konto. Ohne den Code lässt sich die Datei nicht mehr öffnen.",
+  "article.backup.answer": "Du speicherst eine verschlüsselte Datei, wo du möchtest, und öffnest sie auf einem anderen Handy. Dafür brauchst du dein selbst gewähltes Passwort und dasselbe FitMesh-Konto. Ohne das Passwort lässt sich die Datei nicht mehr öffnen.",
   "article.backup.limits": "Die Funktion heißt „Sicherung und Übertragung“ und ist für alle mit aktivem Pro. In der kostenlosen Testphase ist sie nicht enthalten.",
   "article.sync.heading": "Gleicht FitMesh Daten zwischen mehreren Handys ab?",
   "article.sync.answer": "Ja, mit 3.13.0 und aktivem Pro. Tippe auf jedem Handy auf „Google Drive verbinden“, mit demselben Google-Konto, und deine Daten werden verschlüsselt synchronisiert. FitMesh erhält weder die Daten noch den Schlüssel. In 3.12.1 bleiben die Daten auf dem jeweiligen Handy.",

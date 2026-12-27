@@ -48,7 +48,7 @@
   "article.steps.heading": "Miksi FitMesh näyttää eiliseltä liian vähän askelia Androidilla?",
   "article.steps.answer": "Julkisessa versiossa päättyneen päivän summa voi jäädä päivän viimeiseen lukemaan, jolloin sen jälkeen otetut askeleet puuttuvat. Korjaus lukee päättyneet päivät uudelleen, kun avaat sovelluksen, enintään seitsemältä päivältä. Se on toiminut yhdessä testipuhelimessa, eikä sitä ole vielä julkaistu.",
   "article.backup.heading": "Miten FitMeshin tiedot varmuuskopioidaan?",
-  "article.backup.answer": "Tallennat salatun tiedoston haluamaasi paikkaan ja avaat sen toisella puhelimella. Tarvitset sovelluksen luoman palautuskoodin ja saman FitMesh-tilin. Jos koodi katoaa, tiedostoa ei voi enää avata.",
+  "article.backup.answer": "Tallennat salatun tiedoston haluamaasi paikkaan ja avaat sen toisella puhelimella. Tarvitset valitsemasi salasanan ja saman FitMesh-tilin. Jos unohdat salasanan, tiedostoa ei voi enää avata.",
   "article.backup.limits": "Toiminnon nimi on ”Varmuuskopio ja siirto”, ja se on tarkoitettu aktiivisen Pron käyttäjille. Se ei kuulu ilmaiseen kokeiluun.",
   "article.sync.heading": "Synkronoiko FitMesh tiedot puhelimesta toiseen?",
   "article.sync.answer": "Kyllä, versiossa 3.13.0 ja aktiivisella Prolla. Napauta kummassakin puhelimessa ”Yhdistä Google Drive” samalla Google-tilillä, niin tiedot synkronoituvat salattuina. FitMesh ei saa tietoja eikä avainta. Versiossa 3.12.1 tiedot pysyvät kussakin puhelimessa.",

@@ -48,7 +48,7 @@
   "article.steps.heading": "¿Por qué pueden faltar pasos de ayer en Android?",
   "article.steps.answer": "En la versión pública, el total de un día terminado puede quedarse en la última lectura de ese día, y los pasos posteriores no aparecen. La corrección vuelve a leer los días terminados al abrir la app, hasta un máximo de siete. Ha funcionado en un teléfono de prueba y todavía no es pública.",
   "article.backup.heading": "¿Cómo será la copia de seguridad de FitMesh?",
-  "article.backup.answer": "Guardas un archivo cifrado donde quieras y lo abres en otro teléfono. Hacen falta el código de recuperación que crea la app y la misma cuenta de FitMesh. Si pierdes el código, el archivo ya no se puede abrir.",
+  "article.backup.answer": "Guardas un archivo cifrado donde quieras y lo abres en otro teléfono. Hacen falta la contraseña que elegiste y la misma cuenta de FitMesh. Si olvidas la contraseña, el archivo ya no se puede abrir.",
   "article.backup.limits": "La opción se llama «Copia de seguridad y transferencia» y es para quien tiene Pro activo. No está incluida en la prueba gratuita.",
   "article.sync.heading": "¿FitMesh sincronizará los datos entre mis teléfonos?",
   "article.sync.answer": "Sí, con la 3.13.0 y Pro activo. Toca «Conectar Google Drive» en cada teléfono, con la misma cuenta de Google, y los datos se sincronizan cifrados. FitMesh no recibe ni los datos ni la clave. En la 3.12.1 los datos se quedan en cada teléfono.",

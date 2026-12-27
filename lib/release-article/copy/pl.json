@@ -48,7 +48,7 @@
   "article.steps.heading": "Dlaczego na Androidzie wczorajsza liczba kroków jest za niska?",
   "article.steps.answer": "W wersji publicznej suma z zakończonego dnia może zatrzymać się na ostatnim odczycie z tego dnia, a późniejszych kroków wtedy brakuje. Poprawka przy otwarciu aplikacji ponownie odczytuje do siedmiu zakończonych dni. Zadziałała na jednym telefonie testowym i nie jest jeszcze publiczna.",
   "article.backup.heading": "Jak będzie działać kopia zapasowa danych FitMesh?",
-  "article.backup.answer": "Zapisujesz zaszyfrowany plik w dowolnym miejscu i otwierasz go na innym telefonie. Potrzebny jest kod odzyskiwania utworzony przez aplikację i to samo konto FitMesh. Bez kodu pliku nie da się już otworzyć.",
+  "article.backup.answer": "Zapisujesz zaszyfrowany plik w dowolnym miejscu i otwierasz go na innym telefonie. Potrzebne są wybrane przez Ciebie hasło i to samo konto FitMesh. Bez hasła pliku nie da się już otworzyć.",
   "article.backup.limits": "Funkcja nazywa się „Kopia zapasowa i przenoszenie” i jest dla osób z aktywnym Pro. Nie wchodzi w skład bezpłatnego okresu próbnego.",
   "article.sync.heading": "Czy FitMesh zsynchronizuje dane między moimi telefonami?",
   "article.sync.answer": "Tak, w wersji 3.13.0 z aktywnym Pro. Na każdym telefonie dotknij „Połącz Dysk Google”, używając tego samego konta Google, a dane zsynchronizują się w postaci zaszyfrowanej. FitMesh nie otrzymuje ani danych, ani klucza. W 3.12.1 dane pozostają na danym telefonie.",

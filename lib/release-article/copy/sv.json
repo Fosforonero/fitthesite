@@ -48,7 +48,7 @@
   "article.steps.heading": "Varför visar FitMesh för få steg för gårdagen på Android?",
   "article.steps.answer": "I den publika versionen kan summan för en avslutad dag stanna vid dagens sista avläsning, och då saknas stegen du tog efter den. Rättelsen läser om avslutade dagar när du öppnar appen, högst sju dagar bakåt. Den har fungerat på en testtelefon och är inte släppt än.",
   "article.backup.heading": "Hur säkerhetskopierar jag mina data i FitMesh?",
-  "article.backup.answer": "Du sparar en krypterad fil där du vill och öppnar den på en annan telefon. Du behöver återställningskoden som appen skapar och samma FitMesh-konto. Utan koden går filen inte längre att öppna.",
+  "article.backup.answer": "Du sparar en krypterad fil där du vill och öppnar den på en annan telefon. Du behöver lösenordet du valde och samma FitMesh-konto. Glömmer du lösenordet går filen inte längre att öppna.",
   "article.backup.limits": "Funktionen heter \"Säkerhetskopia och överföring\" och är för dig med aktivt Pro. Den ingår inte i den kostnadsfria provperioden.",
   "article.sync.heading": "Kommer FitMesh att synka data mellan mina telefoner?",
   "article.sync.answer": "Ja, med 3.13.0 och aktivt Pro. Tryck på \"Anslut Google Drive\" på varje telefon, med samma Google-konto, så synkas dina data krypterat. FitMesh tar varken emot data eller nyckel. I 3.12.1 stannar data på respektive telefon.",
