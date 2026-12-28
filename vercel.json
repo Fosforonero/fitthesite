@@ -9,6 +9,42 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "redirects": [
     {
+      "source": "/sitemap.xml",
+      "has": [{ "type": "host", "value": "fitmesh.fit" }],
+      "destination": "https://www.fitmesh.fit/sitemap.xml",
+      "statusCode": 308
+    },
+    {
+      "source": "/sitemap-index.xml",
+      "has": [{ "type": "host", "value": "fitmesh.fit" }],
+      "destination": "https://www.fitmesh.fit/sitemap-index.xml",
+      "statusCode": 308
+    },
+    {
+      "source": "/sitemaps/:path*",
+      "has": [{ "type": "host", "value": "fitmesh.fit" }],
+      "destination": "https://www.fitmesh.fit/sitemaps/:path*",
+      "statusCode": 308
+    },
+    {
+      "source": "/robots.txt",
+      "has": [{ "type": "host", "value": "fitmesh.fit" }],
+      "destination": "https://www.fitmesh.fit/robots.txt",
+      "statusCode": 308
+    },
+    {
+      "source": "/llms.txt",
+      "has": [{ "type": "host", "value": "fitmesh.fit" }],
+      "destination": "https://www.fitmesh.fit/llms.txt",
+      "statusCode": 308
+    },
+    {
+      "source": "/llms-full.txt",
+      "has": [{ "type": "host", "value": "fitmesh.fit" }],
+      "destination": "https://www.fitmesh.fit/llms-full.txt",
+      "statusCode": 308
+    },
+    {
       "source": "/api/:path*",
       "has": [{ "type": "host", "value": "fitmesh.fit" }],
       "destination": "https://www.fitmesh.fit/api/:path*",

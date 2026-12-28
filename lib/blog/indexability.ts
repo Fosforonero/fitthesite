@@ -224,6 +224,9 @@ export const REDIRECT_INCOMPLETE_LOCALE_SLUGS = new Set<string>([
   // lib/price-change/copy: ogni lingua smette di reindirizzare quando il suo
   // file e' completo.
   "nuovi-prezzi-fitmesh-pro-2027",
+  // 28/12/2026: calorie diverse tra smartwatch e app, pubblicazione iniziale
+  // in 7 mercati core (it/en/de/fr/es/ja/ko); redirect 307 verso /en/ per le altre 8.
+  "calorie-diverse-smartwatch-app-perche",
 ]);
 
 /**

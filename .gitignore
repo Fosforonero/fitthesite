@@ -28,6 +28,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Generated static sitemaps (rebuilt before `next build`)
+/public/sitemap-index.xml
+/public/sitemaps/
+
 # Local env files
 .env*.local
 .env

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
 import type { CtaPlacement } from "@/lib/analytics/cta";
 import { resolvePricingLocale } from "@/lib/content/pricing-page-copy";
@@ -241,13 +242,18 @@ export function LabsCta({
             <div className="mt-3">
               <Link
                 href={`/${resolvePricingLocale(locale)}/pricing`}
-                className="text-xs text-brand-aqua hover:underline underline-offset-4"
+                className="text-xs text-brand-aqua hover:underline underline-offset-4 transition-colors duration-150 ease-out motion-reduce:transition-none"
               >
                 {locale === "it"
                   ? "14 giorni di prova Pro · Vedi prezzi →"
                   : "14-day Pro trial · See pricing →"}
               </Link>
             </div>
+            <PriceChangeNotice
+              locale={locale}
+              variant="short"
+              className="mt-5 max-w-2xl mx-auto"
+            />
           </>
         )}
       </div>

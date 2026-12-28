@@ -26,4 +26,22 @@ describe("ProTrialFunnelBanner", () => {
       expect(html, `${lc} integrations link`).toContain(`href="/${lc}/integrations"`);
     }
   });
+
+  it("mostra l'avviso cambio prezzi in variante short (senza importi) prima della scadenza", async () => {
+    const { vi } = await import("vitest");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-28T10:00:00+01:00"));
+    try {
+      const html = renderToStaticMarkup(
+        <ProTrialFunnelBanner
+          locale="it"
+          ctaLocation={CTA_PLACEMENTS.blogBottomTrial}
+        />,
+      );
+      expect(html).toContain('data-price-change-notice="short"');
+      expect(html).not.toMatch(/(€\s?\d|\d\s?€)/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
