@@ -310,6 +310,8 @@ export const POST_COVER: Record<string, CoverType> = {
   "fitmesh-ultratleta-apple-watch-garmin-polar": "ultraAthleteDay",
   // 19/10/2026: confronto Apple Watch vs Galaxy Watch, cover dedicata.
   "apple-watch-galaxy-watch-dati-fitmesh": "watchDataComparison",
+  // 28/12/2026: calorie diverse tra smartwatch/app e doppi conteggi (riusa illustrazione due smartwatch).
+  "calorie-diverse-smartwatch-app-perche": "multipleWatchDuplicates",
 };
 
 /** Tipo cover del post: assegnazione esplicita, altrimenti default per categoria. */

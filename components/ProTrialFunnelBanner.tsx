@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
 import type { CtaPlacement } from "@/lib/analytics/cta";
 import { resolvePricingLocale } from "@/lib/content/pricing-page-copy";
@@ -150,7 +151,7 @@ export default function ProTrialFunnelBanner({
 
   return (
     <aside
-      className={`rounded-card border border-brand-aqua/25 bg-gradient-to-br from-brand-aqua/10 to-brand-green/5 p-6 sm:p-8 ${className}`}
+      className={`rounded-card border border-brand-aqua/25 bg-bg-card p-6 sm:p-8 ${className}`}
     >
       <p className="text-[10px] uppercase tracking-[0.22em] text-brand-aqua font-semibold">
         {copy.kicker}
@@ -158,32 +159,33 @@ export default function ProTrialFunnelBanner({
       <h2 className="mt-2 font-display text-xl sm:text-2xl font-semibold text-text-primary tracking-tight">
         {copy.heading}
       </h2>
-      <div className="mt-4 flex flex-wrap gap-2 text-xs text-text-primary">
+      <ol className="mt-4 flex flex-wrap gap-2 text-xs text-text-primary">
         {copy.steps.map((step, i) => (
-          <span
+          <li
             key={i}
-            className="inline-flex items-center px-3 py-1 rounded-pill border border-white/10 bg-white/5"
+            className="inline-flex items-center px-3 py-1 rounded-pill border border-divider bg-white/[0.03]"
           >
             {step}
-          </span>
+          </li>
         ))}
-      </div>
-      <p className="mt-4 text-sm text-text-secondary leading-relaxed">
+      </ol>
+      <p className="mt-4 text-sm text-text-secondary leading-relaxed max-w-2xl">
         {copy.body}
       </p>
+      <PriceChangeNotice locale={locale} variant="short" className="mt-5" />
       <div className="mt-6">
         <StoreButtonsRow locale={locale} ctaLocation={ctaLocation} />
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
         <Link
           href={pricingHref}
-          className="text-brand-aqua hover:text-brand-green underline-offset-4 hover:underline transition font-medium"
+          className="text-brand-aqua hover:text-brand-green underline-offset-4 hover:underline transition-colors duration-150 ease-out motion-reduce:transition-none font-medium"
         >
           {copy.pricingLink}
         </Link>
         <Link
           href={`/${locale}/integrations`}
-          className="text-text-secondary hover:text-text-primary underline-offset-4 hover:underline transition"
+          className="text-text-secondary hover:text-text-primary underline-offset-4 hover:underline transition-colors duration-150 ease-out motion-reduce:transition-none"
         >
           {copy.integrationsLink}
         </Link>

@@ -134,6 +134,7 @@ import { post as fitmeshUltratletaAppleWatchGarminPolar } from "./posts/fitmesh-
 // 19/10/2026: confronto Apple Watch vs Galaxy Watch (solo IT/EN, redirect 307
 // verso /en/ per le altre lingue via REDIRECT_INCOMPLETE_LOCALE_SLUGS).
 import { post as appleWatchGalaxyWatchDatiFitmesh } from "./posts/apple-watch-galaxy-watch-dati-fitmesh";
+import { post as calorieDiverseSmartwatchAppPerche } from "./posts/calorie-diverse-smartwatch-app-perche";
 
 const RAW_POSTS: BlogPost[] = [
   nuoviPrezziFitmeshPro2027,
@@ -228,6 +229,7 @@ const RAW_POSTS: BlogPost[] = [
   galaxyWatchSleepTrackingHealthConnect,
   fitmeshUltratletaAppleWatchGarminPolar,
   appleWatchGalaxyWatchDatiFitmesh,
+  calorieDiverseSmartwatchAppPerche,
 ];
 
 /** Ordinati per data publish desc (più recente prima). */

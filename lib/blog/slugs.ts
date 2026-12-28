@@ -957,6 +957,19 @@ export const BLOG_SLUGS: Record<string, SlugSet> = {
     ja: "apple-watch-galaxy-watch-fitmesh-data",
     ko: "apple-watch-galaxy-watch-fitmesh-data",
   },
+  // 28/12/2026: calorie diverse tra smartwatch e app (7 mercati core).
+  "calorie-diverse-smartwatch-app-perche": {
+    en: "why-smartwatch-calories-differ-across-apps",
+    es: "calorias-diferentes-smartwatch-apps-por-que",
+    de: "kalorien-smartwatch-apps-unterschiede",
+    pt: "why-smartwatch-calories-differ-across-apps",
+    fr: "calories-differentes-montre-connectee-apps",
+    pl: "why-smartwatch-calories-differ-across-apps",
+    tr: "why-smartwatch-calories-differ-across-apps",
+    nl: "why-smartwatch-calories-differ-across-apps",
+    ja: "smartwatch-calorie-chigai-apps",
+    ko: "smartwatch-kalori-chai-apps",
+  },
   // Release 3.12.0 (build 193): slug versionato identico in tutte le lingue.
   "fitmesh-sync-3-12-0": {
     en: "fitmesh-sync-3-12-0",

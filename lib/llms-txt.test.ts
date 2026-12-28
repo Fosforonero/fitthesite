@@ -83,3 +83,11 @@ describe("llms.txt: Family Mesh e' in sviluppo, non disponibile, nessuna data", 
     expect(enCopy.availability_body).toMatch(/haven'?t announced/i);
   });
 });
+
+describe("llms.txt: pricing change keeps 6-month subscription", () => {
+  it("does not claim the subscription becomes yearly on January 15, 2027", () => {
+    const txt = generateLlmsTxt();
+    expect(txt).not.toMatch(/becomes yearly|annual subscription|yearly subscription/i);
+    expect(txt).toMatch(/January 15, 2027[\s\S]*6-month/i);
+  });
+});

@@ -28,3 +28,7 @@ Run the review in `.fitmesh/governance/workflows/EDITORIAL-REVIEW.md`. If the
 copy asserts anything about what the product does, supports, protects or is
 required to do, run `.fitmesh/governance/workflows/CLAIM-REVIEW.md` as well.
 <!-- FITMESH-GOVERNANCE:END -->
+
+## UI, Funnel & Anti-AI-Slop Rules
+
+For landing pages, conversion funnels, UI polish, and SEO/GEO/AEO content reviews, also follow [`docs/ui-funnel-anti-slop-rules.md`](docs/ui-funnel-anti-slop-rules.md) (complementing `docs/blog-style-guide.md`; governance standards above always win if stricter).
