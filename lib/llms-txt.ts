@@ -131,6 +131,9 @@ export function generateLlmsTxt(): string {
     "- Topics covered: Health Connect setup guides, comparison between wearable ecosystems, sync troubleshooting, multi-source data aggregation, family monitoring use cases.",
   );
   lines.push(
+    `- [FitMesh Sync 3.13.0, coming soon: what's new and changelog (EN)](${SITE_URL}/en/blog/fitmesh-sync-3-13-0) / [IT](${IT("/blog/fitmesh-sync-3-13-0")}): in store review as of December 29, 2026, not yet installable; the public version is 3.12.1`,
+  );
+  lines.push(
     `- [FitMesh Sync 3.12.1: fixes, build 194 in testing and planned work (EN)](${SITE_URL}/en/blog/fitmesh-sync-build-194) / [IT](${IT("/blog/fitmesh-sync-build-194")}): current release per store and what is not public yet`,
   );
   lines.push("");

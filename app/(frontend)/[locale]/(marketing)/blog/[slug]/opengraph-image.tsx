@@ -12,6 +12,7 @@ const DEDICATED_SOCIAL_IMAGES: Record<string, string> = {
   "fitmesh-sync-3-11-0": "fitmesh-sync-3-11-0.png",
   "fitmesh-sync-3-12-0": "fitmesh-sync-3-12-0.png",
   "fitmesh-sync-build-194": "fitmesh-sync-3-12-1.png",
+  "fitmesh-sync-3-13-0": "fitmesh-sync-3-13-0.png",
   "huawei-health-health-connect-sincronizzazione": "huawei-health-path.png",
   "passi-non-si-sincronizzano-galaxy-watch": "galaxy-watch-steps-troubleshooting.png",
 };
