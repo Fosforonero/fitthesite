@@ -19,6 +19,7 @@ import { post as novitaGiorniPassati } from "./posts/novita-giorni-passati";
 import { post as fitmeshSync311 } from "./posts/fitmesh-sync-3-11-0";
 import { post as fitmeshSync312 } from "./posts/fitmesh-sync-3-12-0";
 import { post as fitmeshSyncBuild194 } from "./posts/fitmesh-sync-build-194";
+import { post as fitmeshSync3130 } from "./posts/fitmesh-sync-3-13-0";
 import { post as nuoviPrezziFitmeshPro2027 } from "./posts/nuovi-prezzi-fitmesh-pro-2027";
 import { post as nuovaAppleHealthRendeInutiliAltreApp } from "./posts/nuova-apple-health-rende-inutili-altre-app";
 import { post as guidaSyncWearable2026 } from "./posts/guida-sync-wearable-2026";
@@ -137,6 +138,7 @@ import { post as appleWatchGalaxyWatchDatiFitmesh } from "./posts/apple-watch-ga
 import { post as calorieDiverseSmartwatchAppPerche } from "./posts/calorie-diverse-smartwatch-app-perche";
 
 const RAW_POSTS: BlogPost[] = [
+  fitmeshSync3130,
   nuoviPrezziFitmeshPro2027,
   guidaSyncWearable2026,
   scegliereSmartwatchDati2026,

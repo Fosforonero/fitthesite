@@ -101,8 +101,10 @@ it("release 193: IT/EN/DE/FR/ES/PT indicizzabili, altre lingue noindex con avvis
   }
 });
 
-it("release 3.12.1: hreflang e FAQPage coerenti con la pagina in tutte le 15 lingue, nessun ripiego inglese", async () => {
-  const slug = "fitmesh-sync-build-194";
+it.each([
+  ["fitmesh-sync-build-194", ["2026-12-09", "2026-12-27"], 5],
+  ["fitmesh-sync-3-13-0", ["2026-12-29", "2026-12-29"], 6],
+] as const)("%s: hreflang e FAQPage coerenti con la pagina in tutte le 15 lingue, nessun ripiego inglese", async (slug, dates, faqCount) => {
   const text = (h: string) => h.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/ \(EN\)/g, "");
   for (const locale of locales) {
     const html = await render(locale, slug);
@@ -115,12 +117,12 @@ it("release 3.12.1: hreflang e FAQPage coerenti con la pagina in tutte le 15 lin
     expect(visible, `${locale}: markdown grezzo visibile`).not.toMatch(/\]\((\/|https?:)|\*\*/);
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, raw]) => JSON.parse(raw));
     const article = ld.find((d) => d["@type"] === "BlogPosting");
-    expect([article?.datePublished, article?.dateModified], locale).toEqual(["2026-12-09", "2026-12-27"]);
+    expect([article?.datePublished, article?.dateModified], locale).toEqual([...dates]);
     expect(ld.some((d) => d["@type"] === "BreadcrumbList"), locale).toBe(true);
     expect(JSON.stringify(ld), locale).not.toContain('"Offer"');
     const shown = [...visible.matchAll(/<details[\s\S]*?<span>([\s\S]*?)<\/span>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p><\/details>/g)].map(([, q, a]) => [text(q), text(a)]);
     const faq = ld.find((d) => d["@type"] === "FAQPage");
-    expect(shown.length, locale).toBe(5);
+    expect(shown.length, locale).toBe(faqCount);
     expect(faq?.mainEntity.map((e: { name: string; acceptedAnswer: { text: string } }) => [e.name, e.acceptedAnswer.text]), locale).toEqual(shown);
   }
 });

@@ -57,7 +57,8 @@ export type CoverType =
   | "smartwatchChoiceTrail"
   | "watchDataComparison"
   | "activeOlderAdults"
-  | "olderAdultsCityWalk";
+  | "olderAdultsCityWalk"
+  | "fitmeshSync3130";
 
 export const COVER_W = 1200;
 export const COVER_H = 675;
@@ -169,6 +170,8 @@ export const COVER_FILE: Record<CoverType, string> = {
   // 27/10/2026: cover dedicate per i due articoli anziani dopo pubblicazione PR #120
   activeOlderAdults: "active-older-adults-smartwatch.webp",
   olderAdultsCityWalk: "older-adults-city-walk-smartwatch.webp",
+  // 29/12/2026: copertina dell'articolo di lancio della 3.13.0.
+  fitmeshSync3130: "fitmesh-sync-3-13-0-cover.webp",
 };
 
 /**
@@ -254,6 +257,7 @@ export const POST_COVER: Record<string, CoverType> = {
   "gdpr-dati-fitness-smartwatch": "privacy",
   "fitmesh-gratis-prezzo-founder": "dashboard",
   "nuovi-prezzi-fitmesh-pro-2027": "dashboard",
+  "fitmesh-sync-3-13-0": "fitmeshSync3130",
   "anello-colmi-r02-affidabile": "ring",
   "cambiare-smartwatch-senza-perdere-dati": "multidevice",
   // P1.8S-IMG FASE 9 (2026-08-06): cover dedicata (how-fitmesh-works.webp)

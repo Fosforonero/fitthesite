@@ -6,6 +6,18 @@
 type SlugSet = { en: string; es: string; de: string; pt: string; fr: string; pl: string; tr: string; nl: string; ja: string; ko: string };
 
 export const BLOG_SLUGS: Record<string, SlugSet> = {
+  "fitmesh-sync-3-13-0": {
+    en: "fitmesh-sync-3-13-0",
+    es: "fitmesh-sync-3-13-0",
+    de: "fitmesh-sync-3-13-0",
+    pt: "fitmesh-sync-3-13-0",
+    fr: "fitmesh-sync-3-13-0",
+    pl: "fitmesh-sync-3-13-0",
+    tr: "fitmesh-sync-3-13-0",
+    nl: "fitmesh-sync-3-13-0",
+    ja: "fitmesh-sync-3-13-0",
+    ko: "fitmesh-sync-3-13-0",
+  },
   "nuovi-prezzi-fitmesh-pro-2027": {
     en: "fitmesh-pro-pricing-2027",
     es: "nuevos-precios-fitmesh-pro-2027",

@@ -163,6 +163,8 @@ describe("Nessuna regressione sui post NON toccati da P1.3M (nessuno di loro usa
     "dati-anello-smart-apple-salute",
     "google-health-google-fit",
     "health-connect-not-syncing",
+    // 29/12/2026: solo le immagini cambiano (schermate italiane in it, inglesi altrove).
+    "fitmesh-sync-3-13-0",
   ]);
 
   it("per ogni post NON toccato da P1.3M/P1.5B-C, filterBlogContentForLocale non rimuove NULLA (stesso output di prima)", () => {
