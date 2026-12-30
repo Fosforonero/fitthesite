@@ -5,6 +5,7 @@ import { LegalPage, Section, Callout } from "@/components/legal/LegalLayout";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { LegalJsonLd } from "@/components/seo/LegalJsonLd";
 import { TraderIdentity } from "@/components/legal/TraderIdentity";
+import { TRADER } from "@/lib/legal/trader";
 
 const SITE_URL = "https://www.fitmesh.fit";
 /**
@@ -18,13 +19,13 @@ const SITE_URL = "https://www.fitmesh.fit";
  * lasciare una data falsa: rappresenta quando il contenuto legale è
  * davvero cambiato, non quando è stato scritto il codice.
  */
-const LEGAL_DATE_ISO = "2026-12-24";
-const LAST_UPDATED_IT = "24 dicembre 2026";
-const LAST_UPDATED_EN = "December 24, 2026";
-const LAST_UPDATED_ES = "24 de diciembre de 2026";
-const LAST_UPDATED_DE = "24. Dezember 2026";
-const LAST_UPDATED_PT = "24 de dezembro de 2026";
-const LAST_UPDATED_FR = "24 décembre 2026";
+const LEGAL_DATE_ISO = "2026-12-31";
+const LAST_UPDATED_IT = "31 dicembre 2026";
+const LAST_UPDATED_EN = "December 31, 2026";
+const LAST_UPDATED_ES = "31 de diciembre de 2026";
+const LAST_UPDATED_DE = "31. Dezember 2026";
+const LAST_UPDATED_PT = "31 de dezembro de 2026";
+const LAST_UPDATED_FR = "31 décembre 2026";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -143,7 +144,7 @@ function TermsIT() {
           I presenti Termini di Servizio ("Termini") regolano l'uso dell'app FitMesh Sync
           (<em>com.fitmeshsync.app</em>), del sito{" "}
           <code className="text-brand-aqua font-mono text-[0.85em]">fitmesh.fit</code>{" "}
-          e dei servizi correlati (collettivamente, il "Servizio"), forniti da Matteo Pizzi.
+          e dei servizi correlati (collettivamente, il "Servizio"), forniti da {TRADER.legalName}.
         </p>
         <p>Utilizzando il Servizio, accetti integralmente questi Termini.</p>
       </Section>
@@ -216,7 +217,7 @@ function TermsIT() {
       </Section>
 
       <Section title="6. Acquisti in-app">
-        <p>FitMesh Sync è un servizio a pagamento. Ogni persona ha a disposizione una prova gratuita di 14 giorni con tutte le funzionalità Pro attive (inclusa la Mesh Famiglia fino a 8 membri); chi si unisce a una Mesh ha la propria prova di 14 giorni. Al termine dei 14 giorni l'accesso alle funzionalità richiede un acquisto: non esiste un piano gratuito permanente. Gli acquisti sono gestiti tramite gli store (Google Play Billing su Android, App Store su iPhone):</p>
+        <p>FitMesh Sync è un servizio a pagamento. Ogni persona ha a disposizione una prova gratuita di 14 giorni. Al termine dei 14 giorni l'accesso alle funzionalità richiede un acquisto: non esiste un piano gratuito permanente. Gli acquisti sono gestiti tramite gli store (Google Play Billing su Android, App Store su iPhone):</p>
         <ul className="space-y-2 mt-3">
           <li className="flex gap-2"><span className="text-brand-aqua mt-0.5">•</span>
             <span><strong className="text-text-primary">Abbonamento, €1,99 ogni 6 mesi:</strong> mantiene attive tutte le funzionalità Pro finché l'abbonamento è in corso. Si rinnova automaticamente ogni 6 mesi e puoi disdirlo in qualsiasi momento dalle impostazioni del tuo store.</span>
@@ -316,13 +317,6 @@ function TermsIT() {
           <a href="mailto:hello@fitmesh.fit" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">hello@fitmesh.fit</a>
           {": rispondiamo entro 30 giorni."}
         </p>
-        <p>
-          Per i consumatori UE è disponibile la piattaforma ODR:{" "}
-          <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">
-            ec.europa.eu/consumers/odr
-          </a>
-          .
-        </p>
       </Section>
 
       <Section title="13. Legge applicabile e foro competente">
@@ -355,7 +349,7 @@ function TermsEN() {
           These Terms of Service ("Terms") govern your use of the FitMesh Sync app
           (<em>com.fitmeshsync.app</em>), the{" "}
           <code className="text-brand-aqua font-mono text-[0.85em]">fitmesh.fit</code>{" "}
-          website and related services (together, the "Service"), provided by Matteo Pizzi.
+          website and related services (together, the "Service"), provided by {TRADER.legalName}.
         </p>
         <p>By using the Service, you accept these Terms in full.</p>
       </Section>
@@ -426,7 +420,7 @@ function TermsEN() {
       </Section>
 
       <Section title="6. In-app purchases">
-        <p>FitMesh Sync is a paid service. Every person gets a 14-day free trial with all Pro features active (including the Family Mesh of up to 8 members); anyone joining a Mesh gets their own 14-day trial. After the 14 days, access to the features requires a purchase: there is no permanent free plan. Purchases are handled through the stores (Google Play Billing on Android, App Store on iPhone):</p>
+        <p>FitMesh Sync is a paid service. Every person gets a 14-day free trial. After the 14 days, access to the features requires a purchase: there is no permanent free plan. Purchases are handled through the stores (Google Play Billing on Android, App Store on iPhone):</p>
         <ul className="space-y-2 mt-3">
           <li className="flex gap-2"><span className="text-brand-aqua mt-0.5">•</span>
             <span><strong className="text-text-primary">Subscription, €1.99 ($1.99) every 6 months:</strong> keeps all Pro features active for as long as the subscription is running. It renews automatically every 6 months and you can cancel it at any time from your store settings.</span>
@@ -524,13 +518,6 @@ function TermsEN() {
           <a href="mailto:hello@fitmesh.fit" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">hello@fitmesh.fit</a>
           {": we respond within 30 days."}
         </p>
-        <p>
-          EU consumers may also use the ODR platform:{" "}
-          <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">
-            ec.europa.eu/consumers/odr
-          </a>
-          .
-        </p>
       </Section>
 
       <Section title="13. Governing law and jurisdiction">
@@ -563,7 +550,7 @@ function TermsES() {
           Estos Términos del Servicio ("Términos") rigen el uso de la app FitMesh Sync
           (<em>com.fitmeshsync.app</em>), del sitio{" "}
           <code className="text-brand-aqua font-mono text-[0.85em]">fitmesh.fit</code>{" "}
-          y de los servicios relacionados (en conjunto, el "Servicio"), proporcionados por Matteo Pizzi.
+          y de los servicios relacionados (en conjunto, el "Servicio"), proporcionados por {TRADER.legalName}.
         </p>
         <p>Al usar el Servicio, aceptas estos Términos en su totalidad.</p>
       </Section>
@@ -638,7 +625,7 @@ function TermsES() {
       </Section>
 
       <Section title="6. Compras en la app">
-        <p>FitMesh Sync es un servicio de pago. Cada persona dispone de una prueba gratuita de 14 días con todas las funciones Pro activas (incluida la Mesh Familia de hasta 8 miembros); quien se une a una Mesh tiene su propia prueba de 14 días. Transcurridos los 14 días, el acceso a las funciones requiere una compra: no existe un plan gratuito permanente. Las compras se gestionan a través de las tiendas (Google Play Billing en Android, App Store en iPhone):</p>
+        <p>FitMesh Sync es un servicio de pago. Cada persona dispone de una prueba gratuita de 14 días. Transcurridos los 14 días, el acceso a las funciones requiere una compra: no existe un plan gratuito permanente. Las compras se gestionan a través de las tiendas (Google Play Billing en Android, App Store en iPhone):</p>
         <ul className="space-y-2 mt-3">
           <li className="flex gap-2"><span className="text-brand-aqua mt-0.5">•</span>
             <span><strong className="text-text-primary">Suscripción, 1,99 € cada 6 meses:</strong> mantiene activas todas las funciones Pro mientras la suscripción esté vigente. Se renueva automáticamente cada 6 meses y puedes cancelarla en cualquier momento desde los ajustes de tu tienda.</span>
@@ -740,13 +727,6 @@ function TermsES() {
           <a href="mailto:hello@fitmesh.fit" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">hello@fitmesh.fit</a>
           {": respondemos en un plazo de 30 días."}
         </p>
-        <p>
-          Los consumidores de la UE también pueden recurrir a la plataforma ODR:{" "}
-          <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">
-            ec.europa.eu/consumers/odr
-          </a>
-          .
-        </p>
       </Section>
 
       <Section title="13. Ley aplicable y jurisdicción">
@@ -779,7 +759,7 @@ function TermsDE() {
           Diese Nutzungsbedingungen ("Bedingungen") regeln die Nutzung der App FitMesh Sync
           (<em>com.fitmeshsync.app</em>), der Website{" "}
           <code className="text-brand-aqua font-mono text-[0.85em]">fitmesh.fit</code>{" "}
-          und der damit verbundenen Dienste (zusammen der "Dienst"), bereitgestellt von Matteo Pizzi.
+          und der damit verbundenen Dienste (zusammen der "Dienst"), bereitgestellt von {TRADER.legalName}.
         </p>
         <p>Durch die Nutzung des Dienstes akzeptierst du diese Bedingungen vollständig.</p>
       </Section>
@@ -855,7 +835,7 @@ function TermsDE() {
       </Section>
 
       <Section title="6. In-App-Käufe">
-        <p>FitMesh Sync ist ein kostenpflichtiger Dienst. Jede Person erhält eine 14-tägige kostenlose Testphase mit allen Pro-Funktionen (einschließlich der Familien-Mesh mit bis zu 8 Mitgliedern); wer einer Mesh beitritt, erhält seine eigene 14-tägige Testphase. Nach den 14 Tagen erfordert der Zugriff auf die Funktionen einen Kauf: Es gibt keinen dauerhaft kostenlosen Plan. Käufe werden über die Stores abgewickelt (Google Play Billing auf Android, App Store auf iPhone):</p>
+        <p>FitMesh Sync ist ein kostenpflichtiger Dienst. Jede Person erhält eine 14-tägige kostenlose Testphase. Nach den 14 Tagen erfordert der Zugriff auf die Funktionen einen Kauf: Es gibt keinen dauerhaft kostenlosen Plan. Käufe werden über die Stores abgewickelt (Google Play Billing auf Android, App Store auf iPhone):</p>
         <ul className="space-y-2 mt-3">
           <li className="flex gap-2"><span className="text-brand-aqua mt-0.5">•</span>
             <span><strong className="text-text-primary">Abonnement, 1,99 € alle 6 Monate:</strong> hält alle Pro-Funktionen aktiv, solange das Abonnement läuft. Es verlängert sich automatisch alle 6 Monate und du kannst es jederzeit in den Einstellungen deines Stores kündigen.</span>
@@ -957,13 +937,6 @@ function TermsDE() {
           <a href="mailto:hello@fitmesh.fit" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">hello@fitmesh.fit</a>
           {": Wir antworten innerhalb von 30 Tagen."}
         </p>
-        <p>
-          EU-Verbraucher können auch die OS-Plattform nutzen:{" "}
-          <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">
-            ec.europa.eu/consumers/odr
-          </a>
-          .
-        </p>
       </Section>
 
       <Section title="13. Anwendbares Recht und Gerichtsstand">
@@ -996,7 +969,7 @@ function TermsPT() {
           Estes Termos de Serviço ("Termos") regem o uso do aplicativo FitMesh Sync
           (<em>com.fitmeshsync.app</em>), do site{" "}
           <code className="text-brand-aqua font-mono text-[0.85em]">fitmesh.fit</code>{" "}
-          e dos serviços relacionados (coletivamente, o "Serviço"), fornecidos por Matteo Pizzi.
+          e dos serviços relacionados (coletivamente, o "Serviço"), fornecidos por {TRADER.legalName}.
         </p>
         <p>Ao usar o Serviço, você aceita integralmente estes Termos.</p>
       </Section>
@@ -1072,7 +1045,7 @@ function TermsPT() {
       </Section>
 
       <Section title="6. Compras no aplicativo">
-        <p>O FitMesh Sync é um serviço pago. Cada pessoa tem direito a um período de avaliação gratuito de 14 dias com todas as funcionalidades Pro ativas (incluindo a Mesh Família de até 8 membros); quem entra em uma Mesh tem o seu próprio período de 14 dias. Após os 14 dias, o acesso às funcionalidades exige uma compra: não existe um plano gratuito permanente. As compras são gerenciadas pelas lojas (Google Play Billing no Android, App Store no iPhone):</p>
+        <p>O FitMesh Sync é um serviço pago. Cada pessoa tem direito a um período de avaliação gratuito de 14 dias. Após os 14 dias, o acesso às funcionalidades exige uma compra: não existe um plano gratuito permanente. As compras são gerenciadas pelas lojas (Google Play Billing no Android, App Store no iPhone):</p>
         <ul className="space-y-2 mt-3">
           <li className="flex gap-2"><span className="text-brand-aqua mt-0.5">•</span>
             <span><strong className="text-text-primary">Assinatura, €1,99 a cada 6 meses:</strong> mantém todas as funcionalidades Pro ativas enquanto a assinatura estiver vigente. Renova-se automaticamente a cada 6 meses e você pode cancelá-la a qualquer momento nas configurações da sua loja.</span>
@@ -1172,13 +1145,6 @@ function TermsPT() {
           <a href="mailto:hello@fitmesh.fit" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">hello@fitmesh.fit</a>
           {": respondemos em até 30 dias."}
         </p>
-        <p>
-          Consumidores da UE também podem recorrer à plataforma ODR:{" "}
-          <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">
-            ec.europa.eu/consumers/odr
-          </a>
-          .
-        </p>
       </Section>
 
       <Section title="13. Lei aplicável e foro competente">
@@ -1211,7 +1177,7 @@ function TermsFR() {
           Les présentes Conditions d'utilisation ("Conditions") régissent l'utilisation de
           l'application FitMesh Sync (<em>com.fitmeshsync.app</em>), du site{" "}
           <code className="text-brand-aqua font-mono text-[0.85em]">fitmesh.fit</code>{" "}
-          et des services associés (collectivement, le "Service"), fournis par Matteo Pizzi.
+          et des services associés (collectivement, le "Service"), fournis par {TRADER.legalName}.
         </p>
         <p>En utilisant le Service, vous acceptez pleinement ces Conditions.</p>
       </Section>
@@ -1288,7 +1254,7 @@ function TermsFR() {
       </Section>
 
       <Section title="6. Achats intégrés">
-        <p>FitMesh Sync est un service payant. Chaque personne bénéficie d'une période d'essai gratuite de 14 jours avec toutes les fonctionnalités Pro actives (y compris la Mesh Famille jusqu'à 8 membres) ; toute personne qui rejoint une Mesh dispose de sa propre période d'essai de 14 jours. Au terme des 14 jours, l'accès aux fonctionnalités nécessite un achat : il n'existe pas de formule gratuite permanente. Les achats sont gérés via les stores (Google Play Billing sur Android, App Store sur iPhone) :</p>
+        <p>FitMesh Sync est un service payant. Chaque personne bénéficie d'une période d'essai gratuite de 14 jours. Au terme des 14 jours, l'accès aux fonctionnalités nécessite un achat : il n'existe pas de formule gratuite permanente. Les achats sont gérés via les stores (Google Play Billing sur Android, App Store sur iPhone) :</p>
         <ul className="space-y-2 mt-3">
           <li className="flex gap-2"><span className="text-brand-aqua mt-0.5">•</span>
             <span><strong className="text-text-primary">Abonnement, 1,99 € tous les 6 mois :</strong> maintient toutes les fonctionnalités Pro actives tant que l'abonnement est en cours. Il se renouvelle automatiquement tous les 6 mois et vous pouvez le résilier à tout moment depuis les paramètres de votre store.</span>
@@ -1391,13 +1357,6 @@ function TermsFR() {
           Nous cherchons toujours à résoudre les litiges à l'amiable. Contactez-nous à l'adresse{" "}
           <a href="mailto:hello@fitmesh.fit" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">hello@fitmesh.fit</a>
           {" : nous répondons dans un délai de 30 jours."}
-        </p>
-        <p>
-          Les consommateurs de l'UE peuvent également recourir à la plateforme RLL :{" "}
-          <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener" className="text-brand-aqua hover:text-brand-blue underline underline-offset-4">
-            ec.europa.eu/consumers/odr
-          </a>
-          .
         </p>
       </Section>
 
