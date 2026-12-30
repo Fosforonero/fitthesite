@@ -9,10 +9,10 @@ import TrustBadges from "@/components/TrustBadges";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 import { WebSiteJsonLd } from "@/components/seo/WebSiteJsonLd";
-import { PROVIDERS, statusLabel } from "@/lib/providers/data";
+import { ConnectionsTable } from "@/components/integrations/ConnectionsTable";
+import { CONNECTIONS_COPY } from "@/lib/integrations/connections";
 import { getBlogPostsBySlug } from "@/lib/blog/payload-source";
 import { blogLinkHref, isBlogVariantIndexable } from "@/lib/blog/indexability";
-import { providerLinkHref } from "@/lib/providers/indexability";
 import { tl, type BlogPost } from "@/lib/blog/types";
 import { tlOwn } from "@/lib/content/localized-own";
 import { ultraGuideBlock } from "@/lib/content/ultra-guide-block";
@@ -36,7 +36,6 @@ import { HOME_META_TITLES, HOME_META_DESCRIPTIONS, HOME_OG_IMAGE_ALT, homeMetaDe
  */
 import {
   HOME_COMPLETE_LOCALES as COMPLETE_BODY_LOCALES,
-  FITNESS_DATA_SYNC_COMPLETE_LOCALES,
 } from "@/lib/content/static-page-locales";
 import { HOMEPAGE_COPY, tli } from "@/lib/content/homepage-copy";
 import { LABS_TEASER_COPY } from "@/lib/content/labs-teaser-copy";
@@ -160,26 +159,6 @@ export default async function Home({
   const aiHeading = tlOwn(HOME_AI_COPY.heading, lc);
   const aiBody = tlOwn(HOME_AI_COPY.body, lc);
   const aiLinkLabel = tlOwn(HOME_AI_COPY.linkLabel, lc);
-  // MICRO-GATE P0.13A: era `/${lc}/fitness-data-sync` incondizionato —
-  // route esiste solo per FITNESS_DATA_SYNC_COMPLETE_LOCALES (it/en/de/es),
-  // 404 per le altre 11 (trovato dal crawl esaustivo). Stesso fix già
-  // applicato a integrations/page.tsx e BlogRenderer.tsx in questo sprint.
-  const fitnessDataSyncHref = FITNESS_DATA_SYNC_COMPLETE_LOCALES.includes(lc)
-    ? `/${lc}/fitness-data-sync`
-    : "/en/fitness-data-sync";
-
-  // U-TICKER-01: sotto «Compatibile con» solo provider con accesso disponibile
-  // oggi (stati live, live-basic, live-bridge del registro): nessun provider
-  // ad accesso limitato o non disponibile, senza la condizione accanto.
-  const TICKER_STATUSES: readonly string[] = ["live", "live-basic", "live-bridge"];
-  const tickerBase = PROVIDERS.filter(
-    (pv) => TICKER_STATUSES.includes(pv.status) && pv.promotionalVisibility !== false,
-  );
-  const tickerProviders = [
-    ...tickerBase,
-    ...tickerBase, // duplicate for seamless marquee
-  ];
-
   // JSON-LD WebPage specifico per la home: linka esplicitamente l'@graph
   // (Org + WebSite) via @id reference, e dichiara primaryImageOfPage +
   // isPartOf per knowledge graph cleaner.
@@ -367,44 +346,6 @@ export default async function Home({
       </section>
 
       {/* ════════════════════════════════════════════════════════════════
-       *  LOGO CLOUD — marquee infinito dei provider supportati.
-       *  Niente loghi reali (rischio TM); usiamo i monogrammi colorati
-       *  consistenti col resto del sito. Effetto "ecosistema vivo".
-       *  ════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden border-y border-white/[0.05] bg-white/[0.015] py-8 mt-20 sm:mt-28" data-reveal>
-        <p className="text-center text-[10px] uppercase tracking-[0.28em] text-text-muted font-semibold mb-6">
-          {tl(HOMEPAGE_COPY.worksWithKicker, lc)}
-        </p>
-        <div
-          className="relative flex gap-10 sm:gap-14 animate-marquee whitespace-nowrap"
-          style={{ width: "max-content" }}
-        >
-          {tickerProviders.map((p, i) => (
-            <div
-              key={`${p.slug}-${i}`}
-              className="flex items-center gap-3 opacity-80 hover:opacity-100 transition-opacity"
-            >
-              <span
-                className="w-9 h-9 rounded-full flex items-center justify-center font-display text-xs font-bold text-white flex-shrink-0"
-                style={{
-                  background: `linear-gradient(135deg, ${p.brandColor}, ${p.brandColor}b0)`,
-                  boxShadow: `0 4px 14px -6px ${p.brandColor}aa`,
-                }}
-              >
-                {p.initial}
-              </span>
-              <span className="font-display text-sm font-medium text-text-secondary tracking-tight">
-                {p.name}
-              </span>
-            </div>
-          ))}
-        </div>
-        {/* Fade gutter on both sides for elegance */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-bg to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-bg to-transparent" />
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════
        *  SHOWCASE — mockup app reali (multi-device, famiglia, insights),
        *  stessi componenti React di /mockups/<screen> scalati via CSS.
        *  ════════════════════════════════════════════════════════════ */}
@@ -476,77 +417,29 @@ export default async function Home({
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════════════
-       *  INTEGRATIONS PREVIEW — drives SEO to /sync/[provider]
-       *  ════════════════════════════════════════════════════════════ */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 mt-28 sm:mt-36" data-reveal>
-        <div className="flex items-end justify-between gap-4 flex-wrap mb-10">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-brand-aqua font-semibold">
-              {tl(HOMEPAGE_COPY.integrationsKicker, lc)}
-            </p>
-            <h2 className="mt-4 font-display text-display font-semibold tracking-tightest text-text-primary max-w-2xl text-balance">
-              {tl(HOMEPAGE_COPY.integrationsHeading, lc)}
-            </h2>
-            <Link
-              href={fitnessDataSyncHref}
-              className="group mt-3 inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-brand-aqua transition"
-            >
-              {tl(HOMEPAGE_COPY.integrationsDashboardTeaser, lc)}
-              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-            </Link>
-          </div>
+      {/* Dispositivi e app: la stessa tabella di /integrations, senza le righe
+       *  secondarie. Dati e testi in lib/integrations/connections.ts. */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 mt-28 sm:mt-36 grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4">
+          <h2
+            id="dispositivi"
+            className="font-display text-display font-semibold tracking-tightest text-text-primary text-balance"
+          >
+            {CONNECTIONS_COPY.heading[lc]}
+          </h2>
+          <p className="mt-5 text-text-secondary leading-relaxed">{CONNECTIONS_COPY.intro[lc]}</p>
           <Link
             href={`/${lc}/integrations`}
-            className="group inline-flex items-center gap-1.5 text-sm text-brand-aqua hover:text-brand-green transition"
+            className="mt-6 inline-block text-brand-aqua underline decoration-brand-aqua/40 underline-offset-4 transition-colors duration-200 hover:decoration-brand-aqua motion-reduce:transition-none"
           >
-            {tl(HOMEPAGE_COPY.seeAll, lc)}
-            <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            {CONNECTIONS_COPY.seeAll[lc]}
           </Link>
         </div>
-
-        <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-          {PROVIDERS.filter((p) => p.promotionalVisibility !== false).map((p) => {
-            const st = statusLabel(p.status, lc);
-            // Sprint P0.13: providerLinkHref — lc-diretto → EN-fallback →
-            // nascondi la card (mai un link verso una pagina noindex).
-            const providerHref = providerLinkHref(p, lc);
-            if (!providerHref) return null;
-            return (
-              <Link
-                key={p.slug}
-                href={providerHref}
-                prefetch={false}
-                className="group card p-4 hover:-translate-y-1 transition-all flex flex-col items-center text-center gap-2 relative overflow-hidden"
-              >
-                <div
-                  aria-hidden
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                  style={{
-                    background: `radial-gradient(140px 80px at 50% 0%, ${p.brandColor}22, transparent 70%)`,
-                  }}
-                />
-                <span
-                  className="relative w-12 h-12 rounded-full flex items-center justify-center font-display text-base font-bold text-white transition-transform duration-300 group-hover:scale-110"
-                  style={{
-                    background: `linear-gradient(135deg, ${p.brandColor}, ${p.brandColor}cc)`,
-                    boxShadow: `0 6px 16px -8px ${p.brandColor}88`,
-                  }}
-                >
-                  {p.initial}
-                </span>
-                <p className="relative text-xs font-medium text-text-primary leading-tight">
-                  {p.name}
-                </p>
-                <span
-                  className="relative text-[9px] uppercase tracking-wider font-semibold"
-                  style={{ color: st.color }}
-                >
-                  {st.text}
-                </span>
-              </Link>
-            );
-          })}
+        <div className="lg:col-span-8">
+          <ConnectionsTable locale={lc} homeOnly captionId="dispositivi" />
+          <p className="mt-5 max-w-[70ch] text-sm leading-relaxed text-text-secondary">
+            {CONNECTIONS_COPY.limit[lc]}
+          </p>
         </div>
       </section>
 

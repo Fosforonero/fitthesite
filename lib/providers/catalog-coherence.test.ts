@@ -160,15 +160,25 @@ describe("P0.22-C Catalog & Integration Matrix Coherence Guardrails", () => {
   describe("Huawei Health Catalog & Neutral Guardrails", () => {
     const huawei = PROVIDERS_BY_SLUG["huawei"];
 
-    it("has status 'not-available'", () => {
+    // 30/12/2026: con la 3.13.0 il collegamento e' aperto su Android a chi ha
+    // Pro, in prova, entro i 100 posti ammessi da HUAWEI.
+    it("has status 'limited-beta', on Android only, and states the limits", () => {
       expect(huawei).toBeDefined();
-      expect(huawei.status).toBe("not-available");
-      expect(huawei.status).not.toBe("coming-soon");
-      expect(huawei.status).not.toBe("roadmap-q4");
+      expect(huawei.status).toBe("limited-beta");
+      expect(huawei.platforms).toEqual(["android"]);
+      for (const lc of PROVIDER_LOCALES) {
+        expect((huawei.longDesc as Record<string, string>)[lc], lc).toMatch(/100/);
+        expect((huawei.techNote as Record<string, string>)[lc], lc).toMatch(/Pro/);
+        expect(huawei.installRequirements?.title[lc], lc).toBeTruthy();
+        expect(huawei.installRequirements?.body[lc], lc).toMatch(/HMS Core/);
+        expect(huawei.installRequirements?.body[lc], lc).not.toMatch(/\*\*/);
+      }
     });
 
-    it("has zero supported data types", () => {
-      expect(huawei.dataTypes.every((d) => !d.supported)).toBe(true);
+    it("claims only the four data types the app reads", () => {
+      expect(huawei.dataTypes.filter((d) => d.supported).map((d) => d.key).sort()).toEqual(
+        ["hr", "sleep", "steps", "workouts"],
+      );
     });
 
     it("has no setupGuide", () => {
@@ -190,12 +200,9 @@ describe("P0.22-C Catalog & Integration Matrix Coherence Guardrails", () => {
       expect(allText).not.toMatch(/AppGallery/i);
     });
 
-    it("is not indexable across catalog locales (promotionalVisibility: false)", () => {
+    it("is indexable in every catalog locale, where its copy is complete", () => {
       for (const lc of PROVIDER_LOCALES) {
-        expect(
-          isProviderVariantIndexable(huawei, lc),
-          `huawei variant ${lc} should not be indexable`,
-        ).toBe(false);
+        expect(isProviderVariantIndexable(huawei, lc), `huawei ${lc}`).toBe(true);
       }
     });
 
@@ -282,9 +289,10 @@ describe("P0.22-C Catalog & Integration Matrix Coherence Guardrails", () => {
   describe("Universal not-available Status Invariants", () => {
     const notAvailableProviders = PROVIDERS.filter((p) => p.status === "not-available");
 
-    it("ensures at least Huawei is not-available", () => {
+    it("ensures at least Suunto is not-available", () => {
       const slugs = notAvailableProviders.map((p) => p.slug);
-      expect(slugs).toContain("huawei");
+      expect(slugs).toContain("suunto");
+      expect(slugs).not.toContain("huawei");
     });
 
     it("strictly requires ZERO supported data types on all not-available providers", () => {

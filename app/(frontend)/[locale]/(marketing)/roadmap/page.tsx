@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { locales, type Locale, ogLocale, localeAlternates } from "@/lib/i18n";
 import { getBlogPostBySlug } from "@/lib/blog/payload-source";
 import { blogLinkHref } from "@/lib/blog/indexability";
+import { CONNECTIONS, CONNECTION_VALUE_LABEL } from "@/lib/integrations/connections";
 import { SITE_URL } from "@/lib/product-facts";
 
 /**
@@ -97,6 +98,12 @@ function tlr(text: LocalizedText, lc: Locale): string {
   return (text as Record<string, string>)[lc] ?? text.en;
 }
 
+const sameTitle = (name: string): LocalizedText =>
+  Object.fromEntries(locales.map((l) => [l, name])) as LocalizedText;
+/** Stato del collegamento: la stessa frase della tabella in /integrations. */
+const connectionNote = (id: string): LocalizedText =>
+  CONNECTIONS.find((r) => r.id === id)!.note as LocalizedText;
+
 interface RoadmapItem {
   /** Assente = nessun chip di stato (voce solo descrittiva nella colonna Future). */
   status?: RoadmapStatus;
@@ -182,24 +189,8 @@ const COLUMNS: RoadmapColumn[] = [
       },
       {
         status: "live",
-        title: { it: "Samsung Health + Galaxy Watch", en: "Samsung Health + Galaxy Watch", es: "Samsung Health + Galaxy Watch", de: "Samsung Health + Galaxy Watch", pt: "Samsung Health + Galaxy Watch", fr: "Samsung Health + Galaxy Watch", pl: "Samsung Health + Galaxy Watch", tr: "Samsung Health + Galaxy Watch", nl: "Samsung Health + Galaxy Watch", ja: "Samsung Health + Galaxy Watch", ko: "Samsung Health + Galaxy Watch", sv: "Samsung Health + Galaxy Watch", da: "Samsung Health + Galaxy Watch", no: "Samsung Health + Galaxy Watch", fi: "Samsung Health + Galaxy Watch" },
-        desc: {
-          it: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. Setup in 5 minuti, latenza tipica 5–15 minuti.",
-          en: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. 5-minute setup, typical 5–15 minute latency.",
-          es: "Galaxy Watch 4/5/6/7/Ultra a través de Samsung Health → Health Connect. Configuración en 5 minutos, latencia habitual de 5 a 15 minutos.",
-          de: "Galaxy Watch 4/5/6/7/Ultra über Samsung Health → Health Connect. Einrichtung in 5 Minuten, typische Latenz 5–15 Minuten.",
-          pt: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. Configuração em 5 minutos, latência típica de 5 a 15 minutos.",
-          fr: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. Configuration en 5 minutes, latence typique de 5 à 15 minutes.",
-          pl: "Galaxy Watch 4/5/6/7/Ultra przez Samsung Health → Health Connect. Konfiguracja w 5 minut, typowe opóźnienie 5-15 minut.",
-          tr: "Galaxy Watch 4/5/6/7/Ultra, Samsung Health → Health Connect üzerinden. 5 dakikada kurulum, tipik gecikme 5-15 dakika.",
-          nl: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. Instelling in 5 minuten, typische latentie 5–15 minuten.",
-          ja: "Galaxy Watch 4/5/6/7/Ultra を Samsung Health 経由で Health Connect に連携。セットアップ5分、通常の遅延は5〜15分。",
-          ko: "Galaxy Watch 4/5/6/7/Ultra를 Samsung Health → Health Connect로 연결. 5분 설정, 일반적인 지연 5–15분.",
-          sv: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. Klart på 5 minuter, vanligtvis 5–15 minuters fördröjning.",
-          da: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. 5 minutters opsætning, typisk 5-15 minutters forsinkelse.",
-          no: "Galaxy Watch 4/5/6/7/Ultra via Samsung Health → Health Connect. Oppsett på 5 minutter, typisk 5-15 minutters forsinkelse.",
-          fi: "Galaxy Watch 4/5/6/7/Ultra Samsung Healthin kautta Health Connectiin. Käyttöönotto 5 minuutissa, viive tyypillisesti 5–15 minuuttia.",
-        },
+        title: sameTitle("Samsung Health"),
+        desc: connectionNote("samsung"),
       },
       {
         status: "live",
@@ -418,111 +409,42 @@ const COLUMNS: RoadmapColumn[] = [
     ],
   },
   {
-    id: "q3-2026",
+    id: "direct-connections",
     kicker: { it: "Pianificato", en: "Planned", es: "Planificado", de: "Geplant", pt: "Planejado", fr: "Planifié", pl: "Planowane", tr: "Planlanan", nl: "Gepland", ja: "予定", ko: "계획됨", sv: "Planerat", da: "Planlagt", no: "Planlagt", fi: "Suunniteltu" },
-    title: { it: "Integrazioni OAuth native", en: "Native OAuth integrations", es: "Integraciones OAuth nativas", de: "Native OAuth-Integrationen", pt: "Integrações OAuth nativas", fr: "Intégrations OAuth natives", pl: "Natywne integracje OAuth", tr: "Yerel OAuth entegrasyonları", nl: "Native OAuth-integraties", ja: "ネイティブOAuth連携", ko: "네이티브 OAuth 연동", sv: "Inbyggda OAuth-integrationer", da: "Native OAuth-integrationer", no: "Native OAuth-integrasjoner", fi: "Natiivit OAuth-integraatiot" },
+    title: CONNECTION_VALUE_LABEL.direct,
     caption: {
-      it: "Integrazioni che richiedono OAuth ufficiale e approvazione partner. Date soggette ai loro processi.",
-      en: "Integrations that require official OAuth and partner approval. Dates subject to their processes.",
-      es: "Integraciones que requieren OAuth oficial y aprobación del partner. Fechas sujetas a sus procesos.",
-      de: "Integrationen, die offizielle OAuth-Genehmigung und Partner-Zustimmung erfordern. Termine abhängig von deren Prozessen.",
-      pt: "Integrações que exigem OAuth oficial e aprovação do parceiro. Datas sujeitas aos processos deles.",
-      fr: "Intégrations nécessitant un OAuth officiel et une approbation partenaire. Dates soumises à leurs processus.",
-      pl: "Integracje wymagające oficjalnego OAuth i zatwierdzenia przez partnera. Daty zależą od ich procesów.",
-      tr: "Resmi OAuth ve ortak onayı gerektiren entegrasyonlar. Tarihler ortakların süreçlerine göre değişebilir.",
-      nl: "Integraties die officiële OAuth en partnergoedkeuring vereisen. Datums zijn afhankelijk van hun processen.",
-      ja: "公式OAuthとパートナー承認が必要な連携。日程はパートナーのプロセスに依存します。",
-      ko: "공식 OAuth 및 파트너 승인이 필요한 연동. 일정은 파트너 프로세스에 따릅니다.",
-      sv: "Integrationer som kräver officiell OAuth och godkännande från partnern. Datum beror på deras processer.",
-      da: "Integrationer, der kræver officiel OAuth og partnergodkendelse. Datoer afhænger af deres processer.",
-      no: "Integrasjoner som krever offisiell OAuth-godkjenning fra partnerne. Datoene avhenger av deres prosesser.",
-      fi: "Integraatiot, jotka edellyttävät virallista OAuthia ja kumppanin hyväksyntää. Aikataulut riippuvat heidän omista prosesseistaan.",
+      it: "Dipendono anche dalle autorizzazioni dei produttori, quindi non diamo una data.",
+      en: "These also depend on approval from the manufacturers, so we give no date.",
+      es: "Dependen también de la autorización de los fabricantes, así que no damos una fecha.",
+      de: "Sie hängen auch von der Freigabe der Hersteller ab, deshalb nennen wir kein Datum.",
+      pt: "Dependem também da autorização dos fabricantes, por isso não damos uma data.",
+      fr: "Elles dépendent aussi de l'accord des fabricants, nous ne donnons donc pas de date.",
+      pl: "Zależą też od zgody producentów, dlatego nie podajemy daty.",
+      tr: "Üreticilerin onayına da bağlı olduğu için tarih vermiyoruz.",
+      nl: "Ze hangen ook af van toestemming van de fabrikanten, daarom noemen we geen datum.",
+      ja: "メーカーの承認にも左右されるため、時期はお伝えしていません。",
+      ko: "제조사의 승인에도 달려 있어 날짜는 안내하지 않습니다.",
+      sv: "De beror också på tillverkarnas godkännande, så vi anger inget datum.",
+      da: "De afhænger også af producenternes godkendelse, så vi angiver ingen dato.",
+      no: "De avhenger også av produsentenes godkjenning, så vi oppgir ingen dato.",
+      fi: "Ne riippuvat myös valmistajien hyväksynnästä, joten emme anna päivämäärää.",
     },
     accent: "#38BDF8",
     items: [
       {
-        status: "planned",
-        title: { it: "Garmin Health API: OAuth", en: "Garmin Health API: OAuth", es: "Garmin Health API: OAuth", de: "Garmin Health API: OAuth", pt: "Garmin Health API: OAuth", fr: "Garmin Health API: OAuth", pl: "Garmin Health API: OAuth", tr: "Garmin Health API: OAuth", nl: "Garmin Health API: OAuth", ja: "Garmin Health API: OAuth", ko: "Garmin Health API: OAuth", sv: "Garmin Health API: OAuth", da: "Garmin Health API: OAuth", no: "Garmin Health API: OAuth", fi: "Garmin Health API: OAuth" },
-        desc: {
-          it: "Body Battery, Training Load, Recovery Time, Stress Score, GPS dettagliato. Collegamento in preparazione, non ancora pubblico.",
-          en: "Body Battery, Training Load, Recovery Time, Stress Score, detailed GPS. The connection is being prepared and is not public yet.",
-          es: "Body Battery, Training Load, Recovery Time, Stress Score y GPS detallado. Conexión en preparación, todavía no es pública.",
-          de: "Body Battery, Training Load, Recovery Time, Stress Score, detailliertes GPS. Die Verbindung ist in Vorbereitung und noch nicht öffentlich.",
-          pt: "Body Battery, Training Load, Recovery Time, Stress Score, GPS detalhado. Conexão em preparação, ainda não pública.",
-          fr: "Body Battery, Training Load, Recovery Time, Stress Score, GPS détaillé. Connexion en préparation, pas encore publique.",
-          pl: "Body Battery, Training Load, Recovery Time, Stress Score, szczegółowy GPS. Połączenie w przygotowaniu, jeszcze niepubliczne.",
-          tr: "Body Battery, Training Load, Recovery Time, Stress Score, ayrıntılı GPS. Bağlantı hazırlanıyor, henüz herkese açık değil.",
-          nl: "Body Battery, trainingsbelasting, hersteltijd, stressscore, gedetailleerde GPS. De koppeling is in voorbereiding en nog niet openbaar.",
-          ja: "ボディバッテリー、トレーニング負荷、回復時間、ストレススコア、詳細GPS。接続は準備中で、まだ公開していません。",
-          ko: "Body Battery, 트레이닝 부하, 회복 시간, 스트레스 점수, 상세 GPS. 연결을 준비 중이며 아직 공개되지 않았습니다.",
-          sv: "Body Battery, Training Load, Recovery Time, Stress Score, detaljerad GPS. Anslutningen förbereds och är inte offentlig ännu.",
-          da: "Body Battery, Training Load, Recovery Time, Stress Score, detaljeret GPS. Forbindelsen er under forberedelse og endnu ikke offentlig.",
-          no: "Body Battery, Training Load, Recovery Time, Stress Score, detaljert GPS. Tilkoblingen er under forberedelse og ikke offentlig ennå.",
-          fi: "Body Battery, Training Load, Recovery Time, Stress Score ja tarkka GPS. Yhteyttä valmistellaan, eikä se ole vielä julkinen.",
-        },
+        status: "in-progress",
+        title: sameTitle("Garmin"),
+        desc: connectionNote("garmin"),
       },
       {
-        status: "planned",
-        title: { it: "Polar Accesslink: OAuth", en: "Polar Accesslink: OAuth", es: "Polar Accesslink: OAuth", de: "Polar Accesslink: OAuth", pt: "Polar Accesslink: OAuth", fr: "Polar Accesslink: OAuth", pl: "Polar Accesslink: OAuth", tr: "Polar Accesslink: OAuth", nl: "Polar Accesslink: OAuth", ja: "Polar Accesslink: OAuth", ko: "Polar Accesslink: OAuth", sv: "Polar Accesslink: OAuth", da: "Polar Accesslink: OAuth", no: "Polar Accesslink: OAuth", fi: "Polar Accesslink: OAuth" },
-        desc: {
-          it: "Recovery Pro, Nightly Recharge, ZoneOptimizer e BPM secondo per secondo dai cardio H10.",
-          en: "Recovery Pro, Nightly Recharge, ZoneOptimizer and per-second heart rate from H10 chest straps.",
-          es: "Recovery Pro, Nightly Recharge, ZoneOptimizer y frecuencia cardíaca segundo a segundo desde el H10.",
-          de: "Recovery Pro, Nightly Recharge, ZoneOptimizer und sekundenweise Herzfrequenz vom H10-Brustgurt.",
-          pt: "Recovery Pro, Nightly Recharge, ZoneOptimizer e frequência cardíaca segundo a segundo dos sensores H10.",
-          fr: "Recovery Pro, Nightly Recharge, ZoneOptimizer et fréquence cardiaque seconde par seconde depuis le capteur H10.",
-          pl: "Recovery Pro, Nightly Recharge, ZoneOptimizer i tętno co sekundę z pasków H10.",
-          tr: "Recovery Pro, Nightly Recharge, ZoneOptimizer ve H10 göğüs bantlarından saniyede bir kalp hızı.",
-          nl: "Recovery Pro, Nightly Recharge, ZoneOptimizer en seconde-voor-seconde BPM van cardio H10.",
-          ja: "Recovery Pro、Nightly Recharge、ZoneOptimizer、H10カーディオの毎秒BPM。",
-          ko: "Recovery Pro, Nightly Recharge, ZoneOptimizer 및 H10 카디오의 초당 BPM.",
-          sv: "Recovery Pro, Nightly Recharge, ZoneOptimizer och puls per sekund från H10-bröstband.",
-          da: "Recovery Pro, Nightly Recharge, ZoneOptimizer og puls pr. sekund fra H10-brystremme.",
-          no: "Recovery Pro, Nightly Recharge, ZoneOptimizer og puls per sekund fra H10-brystbelter.",
-          fi: "Recovery Pro, Nightly Recharge, ZoneOptimizer sekä sekuntikohtainen syke H10-sykevyöltä.",
-        },
+        status: "in-progress",
+        title: sameTitle("Polar"),
+        desc: connectionNote("polar"),
       },
       {
-        status: "planned",
-        title: { it: "Oura Ring: OAuth", en: "Oura Ring: OAuth", es: "Oura Ring: OAuth", de: "Oura Ring: OAuth", pt: "Oura Ring: OAuth", fr: "Oura Ring: OAuth", pl: "Oura Ring: OAuth", tr: "Oura Ring: OAuth", nl: "Oura Ring: OAuth", ja: "Oura Ring: OAuth", ko: "Oura Ring: OAuth", sv: "Oura Ring: OAuth", da: "Oura Ring: OAuth", no: "Oura Ring: OAuth", fi: "Oura Ring: OAuth" },
-        desc: {
-          it: "Readiness, Activity, HRV notturno, temperatura corporea. Particolarmente utile combinato a Galaxy Watch o Garmin.",
-          en: "Readiness, Activity, overnight HRV, body temperature. Especially useful when combined with Galaxy Watch or Garmin.",
-          es: "Readiness, Activity, HRV nocturno y temperatura corporal. Especialmente útil combinado con Galaxy Watch o Garmin.",
-          de: "Readiness, Activity, nächtliche HRV, Körpertemperatur. Besonders nützlich in Kombination mit Galaxy Watch oder Garmin.",
-          pt: "Readiness, Activity, HRV noturno, temperatura corporal. Especialmente útil combinado com Galaxy Watch ou Garmin.",
-          fr: "Readiness, Activity, HRV nocturne, température corporelle. Particulièrement utile combiné à Galaxy Watch ou Garmin.",
-          pl: "Readiness, Activity, nocny HRV, temperatura ciała. Szczególnie przydatne w połączeniu z Galaxy Watch lub Garmin.",
-          tr: "Readiness, Activity, gece HRV değeri, vücut sıcaklığı. Galaxy Watch veya Garmin ile birlikte kullanıldığında özellikle yararlı.",
-          nl: "Gereedheid, activiteit, nachtelijk HRV, lichaamstemperatuur. Bijzonder nuttig gecombineerd met Galaxy Watch of Garmin.",
-          ja: "準備スコア、活動量、夜間HRV、体温。Galaxy WatchやGarminと組み合わせると特に有効。",
-          ko: "준비도, 활동량, 야간 HRV, 체온. Galaxy Watch 또는 Garmin과 조합 시 특히 유용.",
-          sv: "Readiness, Activity, HRV under natten, kroppstemperatur. Särskilt användbart i kombination med Galaxy Watch eller Garmin.",
-          da: "Readiness, aktivitet, natlig HRV, kropstemperatur. Særligt nyttig i kombination med Galaxy Watch eller Garmin.",
-          no: "Readiness, Activity, HRV om natten, kroppstemperatur. Spesielt nyttig i kombinasjon med Galaxy Watch eller Garmin.",
-          fi: "Readiness, Activity, yöllinen HRV ja kehon lämpötila. Erityisen hyödyllinen yhdessä Galaxy Watchin tai Garminin kanssa.",
-        },
-      },
-      {
-        status: "planned",
-        title: { it: "Withings: OAuth", en: "Withings: OAuth", es: "Withings: OAuth", de: "Withings: OAuth", pt: "Withings: OAuth", fr: "Withings: OAuth", pl: "Withings: OAuth", tr: "Withings: OAuth", nl: "Withings: OAuth", ja: "Withings: OAuth", ko: "Withings: OAuth", sv: "Withings: OAuth", da: "Withings: OAuth", no: "Withings: OAuth", fi: "Withings: OAuth" },
-        desc: {
-          it: "ECG dettagliato + rilevamento FA, Sleep Mat con fasi, Pulse Wave Velocity, trend lungo periodo composizione corporea.",
-          en: "Detailed ECG + AFib detection, Sleep Mat with stages, Pulse Wave Velocity, long-term body composition trends.",
-          es: "ECG detallado + detección de fibrilación auricular, Sleep Mat con fases, Pulse Wave Velocity y tendencias de composición corporal a largo plazo.",
-          de: "Detailliertes EKG + Vorhofflimmern-Erkennung, Sleep Mat mit Schlafphasen, Pulswellengeschwindigkeit, langfristige Trends zur Körperzusammensetzung.",
-          pt: "ECG detalhado + detecção de fibrilação atrial, Sleep Mat com fases, Pulse Wave Velocity, tendências de composição corporal a longo prazo.",
-          fr: "ECG détaillé + détection de fibrillation atriale, Sleep Mat avec phases, Pulse Wave Velocity, tendances de composition corporelle à long terme.",
-          pl: "Szczegółowe EKG + wykrywanie migotania przedsionków, Sleep Mat z fazami, Pulse Wave Velocity, długoterminowe trendy składu ciała.",
-          tr: "Ayrıntılı EKG + AFib tespiti, fazları olan Sleep Mat, Nabız Dalgası Hızı, uzun vadeli vücut kompozisyonu trendleri.",
-          nl: "Gedetailleerd ECG + AF-detectie, slaapmat met fases, Pulse Wave Velocity, langetermijntrend lichaamssamenstelling.",
-          ja: "詳細ECG＋AFib検出、睡眠マットのフェーズ、脈波速度、長期体組成トレンド。",
-          ko: "상세 ECG + AFib 감지, 수면 매트 단계, 맥파 속도, 장기 체성분 트렌드.",
-          sv: "Detaljerat EKG med förmaksflimmerdetektering, sömnmatta med sömnstadier, Pulse Wave Velocity och långsiktiga trender för kroppssammansättning.",
-          da: "Detaljeret EKG + AFib-detektion, Sleep Mat med søvnstadier, Pulse Wave Velocity, langsigtede tendenser i kropssammensætning.",
-          no: "Detaljert EKG med AFib-deteksjon, Sleep Mat med søvnstadier, Pulse Wave Velocity, langsiktige trender i kroppssammensetning.",
-          fi: "Tarkka EKG + eteisvärinän tunnistus, Sleep Mat -unenseurantamatto univaiheineen, Pulse Wave Velocity sekä kehonkoostumuksen pitkän aikavälin trendit.",
-        },
+        status: "in-progress",
+        title: sameTitle("HUAWEI Health"),
+        desc: connectionNote("huawei"),
       },
     ],
   },

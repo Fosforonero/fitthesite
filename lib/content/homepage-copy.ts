@@ -116,23 +116,6 @@ export const HOMEPAGE_COPY = {
     fi: "Tuettua puettavaa laitetta",
   } satisfies Localized,
 
-  worksWithKicker: {
-    it: "Compatibile con",
-    en: "Works with",
-    es: "Compatible con",
-    de: "Funktioniert mit",
-    pt: "Compatível com",
-    fr: "Compatible avec",
-    pl: "Współpracuje z",
-    tr: "Şunlarla Çalışır",
-    nl: "Werkt met",
-    ja: "対応",
-    ko: "지원 기기",
-    sv: "Fungerar med",
-    da: "Fungerer med",
-    no: "Fungerer med",
-    fi: "Toimii näiden kanssa",
-  } satisfies Localized,
 
   howItWorksKicker: {
     it: "Come funziona",
@@ -266,41 +249,7 @@ export const HOMEPAGE_COPY = {
     ],
   } as LocalizedItems<StepItem[]>,
 
-  integrationsKicker: {
-    it: "Integrazioni",
-    en: "Integrations",
-    es: "Integraciones",
-    de: "Integrationen",
-    pt: "Integrações",
-    fr: "Intégrations",
-    pl: "Integracje",
-    tr: "Entegrasyonlar",
-    nl: "Integraties",
-    ja: "連携",
-    ko: "연동",
-    sv: "Integrationer",
-    da: "Integrationer",
-    no: "Integrasjoner",
-    fi: "Integraatiot",
-  } satisfies Localized,
 
-  integrationsHeading: {
-    it: "Funziona con quello che hai già.",
-    en: "Works with what you already have.",
-    es: "Funciona con lo que ya tienes.",
-    de: "Funktioniert mit dem, was du schon hast.",
-    pt: "Funciona com o que já tens.",
-    fr: "Compatible avec ce que vous avez déjà.",
-    pl: "Działa z tym, co już masz.",
-    tr: "Elindekiyle çalışır.",
-    nl: "Werkt met wat je al hebt.",
-    ja: "今使っているものと、そのままつながる。",
-    ko: "지금 쓰는 기기와 바로 연동됩니다.",
-    sv: "Fungerar med det du redan har.",
-    da: "Fungerer med det, du allerede har.",
-    no: "Fungerer med det du allerede har.",
-    fi: "Toimii sen kanssa, mikä sinulla jo on.",
-  } satisfies Localized,
 
   seeAll: {
     it: "Vedi tutte",
@@ -320,18 +269,6 @@ export const HOMEPAGE_COPY = {
     fi: "Katso kaikki",
   } satisfies Localized,
 
-  /**
-   * Sprint P0.2 Fase 6 (2026-07-12): teaser sotto integrationsHeading, link a
-   * /fitness-data-sync. Tradotto solo it/en/de/es (stesso scope della
-   * landing, vedi FITNESS_DATA_SYNC_COMPLETE_LOCALES) — le altre locale
-   * cadono su en via tl().
-   */
-  integrationsDashboardTeaser: {
-    it: "Vuoi sapere cosa è live e cosa è ancora in sviluppo?",
-    en: "Want to know what's live and what's still in development?",
-    es: "¿Quieres saber qué está en vivo y qué sigue en desarrollo?",
-    de: "Möchtest du wissen, was live ist und was sich noch in Entwicklung befindet?",
-  } satisfies Localized,
 
   orLabel: {
     it: "oppure",

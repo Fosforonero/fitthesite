@@ -9,6 +9,8 @@
  */
 
 import type { Locale } from "@/lib/i18n";
+import { HUAWEI_COPY } from "@/lib/providers/huawei-copy";
+import { SAMSUNG_COPY } from "@/lib/providers/samsung-copy";
 
 export type ProviderStatus =
   | "live" // Supportato nativamente (es. Galaxy Watch via Samsung Health → HC)
@@ -83,7 +85,7 @@ export interface Provider {
   /**
    * Visibilita promozionale (griglia home, /integrations, marquee, sitemap, link llms.txt).
    * Default: true (o campo omesso). Impostato a false per provider esclusi
-   * promozionalmente (Fitbit, Polar, Oura, Withings, Huawei).
+   * promozionalmente (Fitbit, Polar, Oura, Withings, Suunto).
    */
   promotionalVisibility?: boolean;
   /**
@@ -92,6 +94,11 @@ export interface Provider {
    * dashboard» e non raccoglie iscrizioni a un lancio.
    */
   privatePreview?: boolean;
+  /**
+   * Accesso limitato ma installabile oggi (HUAWEI Health): la scheda mostra il
+   * pulsante dello store e, sotto, che cosa serve, invece della lista d'attesa.
+   */
+  installRequirements?: { title: Record<Locale, string>; body: Record<Locale, string> };
   /**
    * Piattaforme FitMesh su cui questo provider è effettivamente leggibile.
    * Default (campo omesso) = `["android"]`, per compatibilità con i provider
@@ -110,7 +117,7 @@ export interface Provider {
    * dalle pagine /sync/[provider]/[model] per non mostrare copy "Health
    * Connect" generico su provider che non ci passano.
    */
-  syncMechanism?: "health-connect" | "direct-ble" | "healthkit" | "system-bridge";
+  syncMechanism?: "health-connect" | "direct-ble" | "healthkit" | "system-bridge" | "direct-app";
   /** Colore brand del provider (esadecimale). Usato per il monogramma badge. */
   brandColor: string;
   /** Lettera o emoji per il monogramma (no logo proprietario per ora). */
@@ -253,7 +260,7 @@ export const PROVIDERS: Provider[] = [
     name: "Galaxy Watch",
     vendor: "Samsung",
     category: "smartwatch",
-    status: "live-bridge",
+    status: "live",
     brandColor: "#1428A0",
     initial: "G",
     tagline: {
@@ -269,32 +276,8 @@ export const PROVIDERS: Provider[] = [
       ja: "Galaxy Watch 4/5/6/7/UltraのデータをFitMeshアプリで表示。",
       ko: "Galaxy Watch 4/5/6/7/Ultra 데이터를 FitMesh 앱에서 확인할 수 있습니다.",
     },
-    longDesc: {
-      it: "FitMesh Sync legge i dati del tuo Samsung Galaxy Watch da Health Connect, se Samsung Health è collegato a Health Connect, e mostra nell'app quelli disponibili: passi, battito, sonno, allenamenti, calorie. La dashboard web personale non è ancora disponibile. Nessuna vendita dei tuoi dati a terzi, niente account social, niente pubblicità.",
-      en: "FitMesh Sync reads your Samsung Galaxy Watch data from Health Connect, if Samsung Health is connected to Health Connect, and shows what is available in the app: steps, heart rate, sleep, workouts, calories. The personal web dashboard is not yet available. No selling your data to third parties, no social accounts, no ads.",
-      es: "FitMesh Sync lee los datos de tu Samsung Galaxy Watch desde Health Connect, donde Samsung Health los guarda, y muestra en la app los que están disponibles: pasos, frecuencia cardíaca, sueño, entrenamientos, calorías. El panel web personal aún no está disponible. Sin venta de tus datos a terceros, sin cuentas sociales, sin publicidad.",
-      de: "FitMesh Sync liest die Daten deiner Samsung Galaxy Watch aus Health Connect, wo Samsung Health sie speichert, und zeigt in der App an, was verfügbar ist: Schritte, Herzfrequenz, Schlaf, Trainings, Kalorien. Das persönliche Web-Dashboard ist noch nicht verfügbar. Kein Verkauf deiner Daten an Dritte, keine sozialen Konten, keine Werbung.",
-      pt: "O FitMesh Sync lê os dados da sua Samsung Galaxy Watch a partir do Health Connect, onde o Samsung Health os guarda, e mostra no app os que estiverem disponíveis: passos, frequência cardíaca, sono, treinos, calorias. O painel web pessoal ainda não está disponível. Sem venda dos seus dados a terceiros, sem contas sociais, sem anúncios.",
-      fr: "FitMesh Sync lit les données de votre Samsung Galaxy Watch depuis Health Connect, où Samsung Health les enregistre, et affiche dans l'application celles qui sont disponibles : pas, fréquence cardiaque, sommeil, séances d'entraînement, calories. Le tableau de bord web personnel n'est pas encore disponible. Aucune vente de vos données à des tiers, aucun compte social, aucune publicité.",
-      pl: "FitMesh Sync odczytuje dane Samsung Galaxy Watch z Health Connect, gdzie zapisuje je Samsung Health, i wyświetla w aplikacji to, co jest dostępne: kroki, tętno, sen, treningi, kalorie. Osobisty panel internetowy nie jest jeszcze dostępny. Bez sprzedaży Twoich danych stronom trzecim, bez kont społecznościowych, bez reklam.",
-      tr: "FitMesh Sync, Samsung Galaxy Watch verilerinizi Samsung Health'in verileri kaydettiği Health Connect'ten okur ve mevcut olanları uygulamada gösterir: adımlar, kalp atışı, uyku, antrenmanlar, kalori. Kişisel web paneli henüz kullanılabilir değil. Verilerinizin üçüncü taraflara satışı yok, sosyal hesaplar yok, reklam yok.",
-      nl: "FitMesh Sync leest de gegevens van je Samsung Galaxy Watch uit Health Connect, waar Samsung Health ze opslaat, en toont in de app wat beschikbaar is: stappen, hartslag, slaap, trainingen, calorieën. Het persoonlijke webdashboard is nog niet beschikbaar. Geen verkoop van je gegevens aan derden, geen sociale accounts, geen advertenties.",
-      ja: "FitMesh Syncは、Samsung Healthの保存先であるHealth ConnectからSamsung Galaxy Watchのデータを読み取り、利用できるものをアプリに表示します：歩数、心拍数、睡眠、ワークアウト、カロリー。個人用のウェブダッシュボードはまだ利用できません。データを第三者に販売することは一切ありません。ソーシャルアカウントも広告もありません。",
-      ko: "FitMesh Sync는 Samsung Health가 데이터를 저장하는 Health Connect에서 Samsung Galaxy Watch 데이터를 읽어 사용 가능한 항목을 앱에 표시합니다: 걸음 수, 심박수, 수면, 운동, 칼로리. 개인 웹 대시보드는 아직 제공되지 않습니다. 데이터를 제3자에게 판매하지 않습니다. 소셜 계정도 광고도 없습니다.",
-    },
-    techNote: {
-      it: "Connessione nativa via Health Connect, non richiede login OAuth. I dati restano sul telefono e vengono inviati solo al backend Supabase del tuo account FitMesh.",
-      en: "Native connection via Health Connect, no OAuth login required. Data stays on your phone and is only sent to your FitMesh account's Supabase backend.",
-      es: "Conexión nativa a través de Health Connect, sin necesidad de inicio de sesión OAuth. Los datos permanecen en tu dispositivo y solo se envían al backend Supabase de tu cuenta FitMesh.",
-      de: "Native Verbindung über Health Connect, kein OAuth-Login erforderlich. Die Daten bleiben auf deinem Smartphone und werden nur an das Supabase-Backend deines FitMesh-Kontos gesendet.",
-      pt: "Conexão nativa via Health Connect, sem necessidade de login OAuth. Os dados ficam no seu telefone e são enviados apenas ao backend Supabase da sua conta FitMesh.",
-      fr: "Connexion native via Health Connect, aucune connexion OAuth requise. Les données restent sur votre téléphone et ne sont envoyées qu'au backend Supabase de votre compte FitMesh.",
-      pl: "Natywne połączenie przez Health Connect, bez logowania OAuth. Dane pozostają na telefonie i są wysyłane tylko do backendu Supabase Twojego konta FitMesh.",
-      tr: "Health Connect üzerinden yerel bağlantı, OAuth girişi gerekmez. Veriler telefonunuzda kalır ve yalnızca FitMesh hesabınızın Supabase arka ucuna gönderilir.",
-      nl: "Native verbinding via Health Connect, geen OAuth-login vereist. Gegevens blijven op je telefoon en worden alleen naar het Supabase-backend van je FitMesh-account verzonden.",
-      ja: "Health Connect経由のネイティブ接続で、OAuthログインは不要。データはスマートフォンに残り、FitMeshアカウントのSupabaseバックエンドにのみ送信されます。",
-      ko: "Health Connect를 통한 네이티브 연결로 OAuth 로그인이 필요 없습니다. 데이터는 기기에 남아 있으며 FitMesh 계정의 Supabase 백엔드에만 전송됩니다.",
-    },
+    longDesc: SAMSUNG_COPY.longDesc,
+    techNote: SAMSUNG_COPY.techNote,
     dataTypes: STD_DATA_TYPES({ vo2max: false, spo2: true }),
     faqs: [
       {
@@ -5380,65 +5363,30 @@ export const PROVIDERS: Provider[] = [
   },
   {
     slug: "huawei",
-    name: "Huawei Health",
-    vendor: "Huawei",
+    name: "HUAWEI Health",
+    vendor: "HUAWEI",
     category: "wearable",
-    status: "not-available",
-    promotionalVisibility: false,
+    // Dalla 3.13.0, solo Android: aperto a chi ha Pro, entro i 100 posti che
+    // HUAWEI ammette durante la prova. Testi in huawei-copy.ts.
+    status: "limited-beta",
+    installRequirements: { title: HUAWEI_COPY.requirementsTitle, body: HUAWEI_COPY.requirementsBody },
+    platforms: ["android"],
+    syncMechanism: "direct-app",
     brandColor: "#CF0A2C",
     initial: "H",
-    tagline: {
-      it: "Huawei Health: integrazione non disponibile.",
-      en: "Huawei Health: integration not available.",
-      es: "Huawei Health: integración no disponible.",
-      de: "Huawei Health: Integration nicht verfügbar.",
-      pt: "Huawei Health: integração não disponível.",
-      fr: "Huawei Health : intégration non disponible.",
-      pl: "Huawei Health: integracja niedostępna.",
-      tr: "Huawei Health: entegrasyon mevcut değil.",
-      nl: "Huawei Health: integratie niet beschikbaar.",
-      ja: "Huawei Health: 連携は利用できません。",
-      ko: "Huawei Health: 연동을 이용할 수 없습니다.",
-    },
-    longDesc: {
-      it: "Al momento FitMesh non importa dati da Huawei Health. Per visualizzare i dispositivi attualmente supportati, consulta l'elenco completo delle integrazioni.",
-      en: "FitMesh does not currently import data from Huawei Health. To see currently supported devices, check the complete list of integrations.",
-      es: "Actualmente FitMesh no importa datos de Huawei Health. Para ver los dispositivos compatibles, consulta la lista completa de integraciones.",
-      de: "FitMesh importiert derzeit keine Daten aus Huawei Health. Eine Übersicht der aktuell unterstützten Geräte findest du in der Liste aller Integrationen.",
-      pt: "No momento, o FitMesh não importa dados do Huawei Health. Para ver os dispositivos suportados, consulte a lista completa de integrações.",
-      fr: "Actuellement, FitMesh n'importe aucune donnée depuis Huawei Health. Pour consulter les appareils pris en charge, découvrez la liste complète des intégrations.",
-      pl: "FitMesh nie importuje obecnie danych z Huawei Health. Aby sprawdzić obsługiwane urządzenia, zobacz pełną listę integracji.",
-      tr: "FitMesh şu anda Huawei Health'ten veri aktarmamaktadır. Desteklenen cihazları görmek için entegrasyon listesine göz atın.",
-      nl: "FitMesh importeert momenteel geen gegevens uit Huawei Health. Bekijk het overzicht van alle integraties om te zien welke apparaten worden ondersteund.",
-      ja: "現在、FitMeshはHuawei Healthからのデータ取り込みに対応していません。対応デバイスは連携一覧でご確認ください。",
-      ko: "현재 FitMesh는 Huawei Health 데이터 가져오기를 지원하지 않습니다. 지원되는 기기 목록은 전체 연동 페이지에서 확인하실 수 있습니다.",
-    },
-    techNote: {
-      it: "Nessun collegamento disponibile con Huawei Health.",
-      en: "No integration available for Huawei Health.",
-      es: "Sin conexión disponible para Huawei Health.",
-      de: "Keine Anbindung an Huawei Health verfügbar.",
-      pt: "Nenhuma conexão disponível com o Huawei Health.",
-      fr: "Aucune connexion disponible avec Huawei Health.",
-      pl: "Brak dostępnego połączenia z Huawei Health.",
-      tr: "Huawei Health ile bağlantı bulunmamaktadır.",
-      nl: "Geen koppeling beschikbaar met Huawei Health.",
-      ja: "Huawei Healthとの連携はありません。",
-      ko: "Huawei Health와의 연동이 제공되지 않습니다.",
-    },
+    tagline: HUAWEI_COPY.tagline,
+    longDesc: HUAWEI_COPY.reads,
+    techNote: HUAWEI_COPY.notOnlyForThis,
     dataTypes: STD_DATA_TYPES({
-      steps: false,
-      hr: false,
-      sleep: false,
+      steps: true,
+      hr: true,
+      sleep: true,
       calories: false,
       distance: false,
-      workouts: false,
-      vo2max: false,
-      spo2: false,
+      workouts: true,
     }),
     faqs: [
-      {
-        q: {
+      { q: {
           it: "Posso collegare il mio orologio Huawei a FitMesh?",
           en: "Can I connect my Huawei watch to FitMesh?",
           es: "¿Puedo conectar mi reloj Huawei a FitMesh?",
@@ -5450,48 +5398,38 @@ export const PROVIDERS: Provider[] = [
           nl: "Kan ik mijn Huawei-horloge verbinden met FitMesh?",
           ja: "Huaweiの時計をFitMeshに接続できますか？",
           ko: "Huawei 시계를 FitMesh에 연결할 수 있나요?",
+        }, a: HUAWEI_COPY.reads },
+      {
+        q: {
+          it: "Dove restano i dati letti da HUAWEI Health?",
+          en: "Where does the data read from HUAWEI Health stay?",
+          es: "¿Dónde quedan los datos leídos de HUAWEI Health?",
+          de: "Wo bleiben die aus HUAWEI Health gelesenen Daten?",
+          pt: "Onde ficam os dados lidos do HUAWEI Health?",
+          fr: "Où restent les données lues dans HUAWEI Health ?",
+          pl: "Gdzie pozostają dane odczytane z HUAWEI Health?",
+          tr: "HUAWEI Health'ten okunan veriler nerede kalır?",
+          nl: "Waar blijven de gegevens die uit HUAWEI Health worden gelezen?",
+          ja: "HUAWEI Healthから読み取ったデータはどこに残りますか？",
+          ko: "HUAWEI Health에서 읽은 데이터는 어디에 저장되나요?",
         },
-        a: {
-          it: "No. Al momento FitMesh non importa dati da Huawei Health o dai dispositivi Huawei.",
-          en: "No. FitMesh does not currently import data from Huawei Health or Huawei devices.",
-          es: "No. Actualmente FitMesh no importa datos de Huawei Health ni de dispositivos Huawei.",
-          de: "Nein. FitMesh importiert derzeit keine Daten von Huawei Health oder Huawei-Geräten.",
-          pt: "Não. No momento, o FitMesh não importa dados do Huawei Health ou de dispositivos Huawei.",
-          fr: "Non. FitMesh n'importe actuellement aucune donnée depuis Huawei Health ou les appareils Huawei.",
-          pl: "Nie. FitMesh nie importuje obecnie danych z Huawei Health ani urządzeń Huawei.",
-          tr: "Hayır. FitMesh şu anda Huawei Health veya Huawei cihazlarından veri aktarmamaktadır.",
-          nl: "Nee. FitMesh importeert momenteel geen gegevens uit Huawei Health of van Huawei-apparaten.",
-          ja: "いいえ。現在FitMeshはHuawei HealthやHuaweiデバイスからのデータ取り込みに対応していません。",
-          ko: "아니요. 현재 FitMesh는 Huawei Health 또는 Huawei 기기에서 데이터를 가져오지 않습니다.",
-        },
+        a: HUAWEI_COPY.dataStays,
       },
       {
         q: {
-          it: "Quali alternative sono disponibili?",
-          en: "Which alternatives are supported?",
-          es: "¿Qué alternativas están disponibles?",
-          de: "Welche Alternativen werden unterstützt?",
-          pt: "Quais alternativas são suportadas?",
-          fr: "Quelles alternatives sont prises en charge ?",
-          pl: "Jakie alternatywy są obsługiwane?",
-          tr: "Hangi alternatifler destekleniyor?",
-          nl: "Welke alternatieven worden ondersteund?",
-          ja: "利用可能な代替手段はありますか？",
-          ko: "어떤 대안을 사용할 수 있나요?",
+          it: "Se compro Pro posso collegare HUAWEI Health?",
+          en: "If I buy Pro, can I connect HUAWEI Health?",
+          es: "Si compro Pro, ¿puedo conectar HUAWEI Health?",
+          de: "Kann ich HUAWEI Health verbinden, wenn ich Pro kaufe?",
+          pt: "Se comprar o Pro, posso ligar o HUAWEI Health?",
+          fr: "Si j'achète Pro, puis-je connecter HUAWEI Health ?",
+          pl: "Czy po zakupie Pro mogę połączyć HUAWEI Health?",
+          tr: "Pro satın alırsam HUAWEI Health'i bağlayabilir miyim?",
+          nl: "Kan ik HUAWEI Health koppelen als ik Pro koop?",
+          ja: "Proを購入すればHUAWEI Healthを接続できますか？",
+          ko: "Pro를 구매하면 HUAWEI Health를 연결할 수 있나요?",
         },
-        a: {
-          it: "Puoi usare FitMesh con smartwatch e anelli compatibili con Health Connect o Apple Salute, come Garmin, Fitbit, Polar, Withings, Pixel Watch e Oura.",
-          en: "You can use FitMesh with smartwatches and rings compatible with Health Connect or Apple Health, such as Garmin, Fitbit, Polar, Withings, Pixel Watch, and Oura.",
-          es: "Puedes usar FitMesh con relojes y anillos compatibles con Health Connect o Apple Health, como Garmin, Fitbit, Polar, Withings, Pixel Watch y Oura.",
-          de: "Du kannst FitMesh mit Smartwatches und Ringen nutzen, die Health Connect oder Apple Health unterstützen, darunter Garmin, Fitbit, Polar, Withings, Pixel Watch und Oura.",
-          pt: "Você pode usar o FitMesh com smartwatches e anéis compatíveis com Health Connect ou Apple Health, como Garmin, Fitbit, Polar, Withings, Pixel Watch e Oura.",
-          fr: "Vous pouvez utiliser FitMesh avec les montres et bagues connectées compatibles Health Connect ou Apple Santé, comme Garmin, Fitbit, Polar, Withings, Pixel Watch et Oura.",
-          pl: "Możesz używać FitMesh ze smartwatchami i pierścieniami zgodnymi z Health Connect lub Apple Zdrowie, takimi jak Garmin, Fitbit, Polar, Withings, Pixel Watch czy Oura.",
-          tr: "FitMesh'i Garmin, Fitbit, Polar, Withings, Pixel Watch ve Oura gibi Health Connect veya Apple Health ile uyumlu akıllı saatler ve yüzüklerle kullanabilirsiniz.",
-          nl: "Je kunt FitMesh gebruiken met smartwatches en ringen die compatibel zijn met Health Connect of Apple Gezondheid, zoals Garmin, Fitbit, Polar, Withings, Pixel Watch en Oura.",
-          ja: "Garmin、Fitbit、Polar、Withings、Pixel Watch、Ouraなど、Health ConnectやAppleヘルスケアに対応したデバイスでFitMeshをご利用いただけます。",
-          ko: "Garmin, Fitbit, Polar, Withings, Pixel Watch, Oura 등 Health Connect 또는 Apple 건강과 호환되는 기기에서 FitMesh를 사용하실 수 있습니다.",
-        },
+        a: HUAWEI_COPY.notOnlyForThis,
       },
     ],
     seoKeywords: {
@@ -5546,10 +5484,7 @@ export const PROVIDERS: Provider[] = [
         "huawei band 데이터 내보내기",
       ],
     },
-    relatedBlogSlugs: ["huawei-health-health-connect-sincronizzazione", "guida-sync-wearable-2026", "come-funziona-health-connect"],
   },
-
-  // ── Phone-only (no wearable required) ───────────────────────────────────
   {
     slug: "smartphone-android",
     name: "Smartphone Android",

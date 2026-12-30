@@ -39,7 +39,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia", () => {
-  const EXCLUDED_SLUGS = ["fitbit", "polar", "oura", "withings", "huawei"] as const;
+  const EXCLUDED_SLUGS = ["fitbit", "polar", "oura", "withings"] as const;
 
   describe("Punto 1: Visibilita promozionale dei provider", () => {
     it("i provider esclusi hanno promotionalVisibility: false in data.ts", () => {
@@ -55,7 +55,8 @@ describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia"
       expect(PROVIDERS_BY_SLUG["polar"].status).toBe("live-basic");
       expect(PROVIDERS_BY_SLUG["oura"].status).toBe("live-bridge");
       expect(PROVIDERS_BY_SLUG["withings"].status).toBe("live-basic");
-      expect(PROVIDERS_BY_SLUG["huawei"].status).toBe("not-available");
+      // 30/12/2026: aperto in prova su Android con la 3.13.0.
+      expect(PROVIDERS_BY_SLUG["huawei"].status).toBe("limited-beta");
       expect(PROVIDERS_BY_SLUG["suunto"].status).toBe("not-available");
       expect(PROVIDERS_BY_SLUG["strava"].status).toBe("limited-beta");
     });
@@ -75,22 +76,20 @@ describe("SPRINT SITE-TRUST-01: Contratto FONTI AMMESSE e Correzioni di Fiducia"
         expect(doc.querySelector(`a[href*="/sync/${slug}"]`), `Link a ${slug} non deve essere presente in /integrations`).toBeNull();
       }
     });
-    it("Galaxy Watch ha stato live-bridge e piattaforma Android", () => {
+    it("Galaxy Watch ha stato live e piattaforma Android", () => {
       const gw = PROVIDERS_BY_SLUG["galaxy-watch"];
-      expect(gw.status).toBe("live-bridge");
+      expect(gw.status).toBe("live");
       expect(providerPlatforms(gw)).toEqual(["android"]);
     });
 
-    it("Galaxy Watch non presenta un collegamento diretto Samsung Health", () => {
+    it("Galaxy Watch nomina entrambe le strade e non promette scrittura in Samsung Health", () => {
       const gw = PROVIDERS_BY_SLUG["galaxy-watch"];
-      const allText = JSON.stringify({
-        longDesc: gw.longDesc,
-        techNote: gw.techNote,
-        faqs: gw.faqs,
-      });
+      const allText = JSON.stringify({ longDesc: gw.longDesc, techNote: gw.techNote });
       expect(allText).toMatch(/Health Connect/i);
-      expect(allText).not.toMatch(/collegamento diretto a Samsung Health/i);
-      expect(allText).not.toMatch(/direct connection to Samsung Health/i);
+      expect(gw.longDesc.it).toMatch(/collegamento diretto, su Android/);
+      expect(gw.longDesc.en).toMatch(/direct connection, on Android/);
+      expect(gw.techNote.en).toMatch(/writes nothing to Samsung Health/);
+      expect(allText).not.toMatch(/Supabase/);
     });
   });
 
