@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "Appen",
     "heading": "Se FitMesh i bruk",
-    "sub": "Skjermbilder fra Android-appen 3.12.1 med eksempeldata.",
+    "sub": "Skjermbilder fra Android-appen 3.13.0 med eksempeldata.",
     "captions": {
       "sleep": "Søvn: faser, avbrudd og kvalitet",
       "trends": "Trender for skritt, energi og søvn",
-      "vitals": "Hjerte og pust"
+      "heart": "Puls og skritt, time for time"
     }
   }
 }

@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "De app",
     "heading": "Zie FitMesh in actie",
-    "sub": "Schermen van de Android-app 3.12.1 met voorbeeldgegevens.",
+    "sub": "Schermen van de Android-app 3.13.0 met voorbeeldgegevens.",
     "captions": {
       "sleep": "Slaap: fasen, onderbrekingen en kwaliteit",
       "trends": "Trends voor stappen, energie en slaap",
-      "vitals": "Hart en ademhaling"
+      "heart": "Hartslag en stappen, uur per uur"
     }
   }
 }

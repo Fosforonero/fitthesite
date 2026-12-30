@@ -190,11 +190,11 @@
   "showcase": {
     "kicker": "L'app",
     "heading": "Guarda FitMesh in azione",
-    "sub": "Schermate dell'app Android 3.12.1 con dati di esempio.",
+    "sub": "Schermate dell'app Android 3.13.0 con dati di esempio.",
     "captions": {
       "sleep": "Sonno: fasi, interruzioni e qualità",
       "trends": "Trend di passi, energia e sonno",
-      "vitals": "Cuore e respirazione"
+      "heart": "Battito e passi, ora per ora"
     }
   }
 }

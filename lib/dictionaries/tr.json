@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "Uygulama",
     "heading": "FitMesh'i aksiyonda görün",
-    "sub": "Android uygulamasının 3.12.1 sürümünden, örnek verilerle ekranlar.",
+    "sub": "Android uygulamasının 3.13.0 sürümünden, örnek verilerle ekranlar.",
     "captions": {
       "sleep": "Uyku: evreler, kesintiler ve kalite",
       "trends": "Adım, enerji ve uyku eğilimleri",
-      "vitals": "Kalp ve solunum"
+      "heart": "Saat saat nabız ve adımlar"
     }
   }
 }
