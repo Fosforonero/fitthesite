@@ -251,7 +251,7 @@ describe("P0.27 verità editoriale su pillar e guide ad alta esposizione", () =>
     expect(str).toContain("fitmesh sync è disponibile per android e ios");
   });
 
-  it("huawei-health-health-connect-sincronizzazione non promette supporto nativo FitMesh", () => {
+  it("huawei-health-health-connect-sincronizzazione dice che il collegamento FitMesh e' in prova, senza promesse", () => {
     const post = BLOG_POSTS.find((p) => p.slug === "huawei-health-health-connect-sincronizzazione");
     expect(post).toBeDefined();
     const str = JSON.stringify(post).toLowerCase();
@@ -305,7 +305,9 @@ describe("P0.27 verità editoriale su pillar e guide ad alta esposizione", () =>
     expect(str).not.toContain("호환성 대장");
 
     // 7. Presenza data di verifica e assenza link generici presentati come prova
-    expect(str).toContain("25 settembre 2026");
+    expect(post!.updatedAt).toBe("2026-12-30");
+    expect(str).toContain("in prova");
+    expect(str).toContain("100 persone");
     expect(str).not.toContain("https://consumer.huawei.com/en/support/");
     expect(str).not.toContain("https://developer.android.com/health-and-fitness/health-connect");
 

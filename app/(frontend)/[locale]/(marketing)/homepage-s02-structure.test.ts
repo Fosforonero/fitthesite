@@ -11,18 +11,18 @@ describe("home S02: struttura (A1a)", () => {
     expect(src).not.toMatch(/from "@\/lib\/pricing"/);
   });
 
-  it("«Come funziona» sta subito sotto i TrustBadges e prima del marquee", () => {
+  it("«Come funziona» sta subito sotto i TrustBadges e prima della tabella dei dispositivi", () => {
     const trust = src.indexOf("<TrustBadges");
     const how = src.indexOf("HOMEPAGE_COPY.howItWorksHeading");
-    const marquee = src.indexOf("HOMEPAGE_COPY.worksWithKicker");
+    const tabella = src.indexOf("<ConnectionsTable");
     expect(trust).toBeGreaterThan(0);
     expect(how).toBeGreaterThan(trust);
-    expect(marquee).toBeGreaterThan(how);
+    expect(tabella).toBeGreaterThan(how);
   });
 
-  it("il marquee filtra sugli stati live, live-basic, live-bridge", () => {
-    expect(src).toMatch(/TICKER_STATUSES[^;]*"live", "live-basic", "live-bridge"/);
-    expect(src).toMatch(/PROVIDERS\.filter\(/);
+  it("i dispositivi stanno in una tabella: niente marquee e niente cerchi con l'iniziale", () => {
+    expect(src).not.toMatch(/animate-marquee|\.initial\b/);
+    expect(src).toMatch(/<ConnectionsTable locale=\{lc\} homeOnly/);
   });
 
   it("le chiavi nuove della sezione prezzi si leggono senza ripiego inglese", () => {

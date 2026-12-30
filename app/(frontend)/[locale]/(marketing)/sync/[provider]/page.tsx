@@ -19,6 +19,7 @@ import {
   NOT_AVAILABLE_A11Y,
 } from "@/lib/providers/data";
 import { privatePreviewCopy } from "@/lib/providers/private-preview-copy";
+import { ConnectionFacts } from "@/components/integrations/ConnectionFacts";
 import { providerPlatforms } from "@/lib/providers/platforms";
 import {
   isProviderVariantIndexable,
@@ -234,6 +235,8 @@ export default async function ProviderLanding({
   // "isLive" = CTA primaria è Store. Sia `live` (nativo) sia `live-basic`
   // (via HC) sia `live-bridge` (bridge di sistema) sono usabili oggi.
   const isLive = p.status === "live" || p.status === "live-basic" || p.status === "live-bridge";
+  /** Si installa oggi: supportato, oppure ad accesso limitato con requisiti scritti. */
+  const canInstall = isLive || p.installRequirements !== undefined;
   const isLiveBasic = p.status === "live-basic";
   const isNotAvailable = p.status === "not-available";
   const status = statusLabel(p.status, lc);
@@ -292,7 +295,7 @@ export default async function ProviderLanding({
   const softwareLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: `FitMesh Sync — ${p.name}`,
+    name: `FitMesh Sync: ${p.name}`,
     description: tl(p.longDesc, lc),
     url: `${SITE_URL}${path}`,
     inLanguage: schemaLanguage(lc),
@@ -460,7 +463,7 @@ export default async function ProviderLanding({
                 >
                   {SEE_ALL_INTEGRATIONS[lc] ?? SEE_ALL_INTEGRATIONS.en}
                 </Link>
-              ) : isLive ? (
+              ) : canInstall ? (
                 <StoreButtonsRow locale={lc} platforms={platforms} ctaLocation={CTA_PLACEMENTS.syncProviderHero} />
               ) : (
                 <a
@@ -520,45 +523,8 @@ export default async function ProviderLanding({
             </Link>
           </div>
 
-          {/* Provider monogram card */}
-          <div className="lg:col-span-5" data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
-            <div className="card-glass p-10 flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden">
-              <div
-                aria-hidden
-                className="absolute -top-28 -right-28 w-80 h-80 rounded-full opacity-30 blur-3xl"
-                style={{ background: p.brandColor }}
-              />
-              <div
-                aria-hidden
-                className="absolute -bottom-20 -left-20 w-56 h-56 rounded-full opacity-20 blur-3xl"
-                style={{ background: p.brandColor }}
-              />
-              {/* Animated ring around the monogram */}
-              <div className="relative">
-                <div
-                  aria-hidden
-                  className="absolute inset-0 -m-3 rounded-full opacity-60 animate-pulse motion-reduce:animate-none"
-                  style={{
-                    background: `conic-gradient(from 0deg, ${p.brandColor}00, ${p.brandColor}66, ${p.brandColor}00)`,
-                    filter: "blur(6px)",
-                  }}
-                />
-                <div
-                  className="relative w-28 h-28 rounded-full flex items-center justify-center font-display text-5xl font-bold text-white"
-                  style={{
-                    background: `linear-gradient(135deg, ${p.brandColor}, ${p.brandColor}cc)`,
-                    boxShadow: `0 16px 40px -16px ${p.brandColor}88, inset 0 1px 0 rgba(255,255,255,0.25)`,
-                  }}
-                >
-                  {p.initial}
-                </div>
-              </div>
-              <p className="mt-7 font-display text-2xl font-semibold text-text-primary relative tracking-tight">
-                {p.name}
-              </p>
-              <p className="mt-1 text-sm text-text-muted relative">{p.vendor}</p>
-            </div>
-          </div>
+          {/* Come arrivano i dati, dalla stessa riga della tabella integrazioni */}
+          <ConnectionFacts slug={p.slug} lc={lc} />
         </div>
       </section>
 
@@ -1132,18 +1098,8 @@ export default async function ProviderLanding({
                 prefetch={false}
                 className="card p-5 hover:-translate-y-0.5 transition-transform"
               >
-                <div className="flex items-center gap-3">
-                  <span
-                    className="w-10 h-10 rounded-full flex items-center justify-center font-display text-base font-bold text-white"
-                    style={{ background: r.brandColor }}
-                  >
-                    {r.initial}
-                  </span>
-                  <div>
-                    <p className="font-semibold text-text-primary">{r.name}</p>
-                    <p className="text-xs text-text-muted">{statusLabel(r.status, lc).text}</p>
-                  </div>
-                </div>
+                <p className="font-semibold text-text-primary">{r.name}</p>
+                <p className="mt-1 text-xs text-text-muted">{statusLabel(r.status, lc).text}</p>
               </Link>
             ))}
           </div>
@@ -1157,6 +1113,8 @@ export default async function ProviderLanding({
             ? preview.whereTitle
             : isNotAvailable
             ? (NOT_AVAILABLE_CTA_TITLE[lc] ?? NOT_AVAILABLE_CTA_TITLE.en)
+            : p.installRequirements
+            ? p.installRequirements.title[lc]
             : isLive
             ? t("Pronto a iniziare?", "Ready to start?", "¿Listo para empezar?", "Klaar om te beginnen?", "始める準備はできましたか？", "시작할 준비가 되셨나요?")
             : t("Vuoi essere avvisato?", "Want to be notified?", "¿Quieres que te avisemos?", "Wil je een melding?", "通知を受け取りますか？", "알림을 받으시겠어요?")}
@@ -1169,6 +1127,8 @@ export default async function ProviderLanding({
             ? preview.whereBody
             : isNotAvailable
             ? notAvailableDescription(p.name, lc)
+            : p.installRequirements
+            ? p.installRequirements.body[lc]
             : isLive
             ? t(
                 "Scarica FitMesh Sync e autorizza Health Connect: i tuoi dati iniziano a comparire in dashboard al sync successivo.",
@@ -1195,7 +1155,7 @@ export default async function ProviderLanding({
             >
               {SEE_ALL_INTEGRATIONS[lc] ?? SEE_ALL_INTEGRATIONS.en}
             </Link>
-          ) : isLive ? (
+          ) : canInstall ? (
             <StoreButtonsRow locale={lc} platforms={platforms} className="justify-center" ctaLocation={CTA_PLACEMENTS.syncProviderFinalCta} />
           ) : (
             <a

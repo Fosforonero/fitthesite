@@ -5,6 +5,12 @@
  * sia nel guardrail (`tools/check-llms-consistency.ts`) senza un server vivo.
  */
 import {
+  CONNECTIONS,
+  CONNECTIONS_COPY,
+  connectionName,
+  connectionSummary,
+} from "@/lib/integrations/connections";
+import {
   SITE_URL,
   PLAY_STORE_URL,
   AVAILABILITY,
@@ -33,7 +39,7 @@ export function generateLlmsTxt(): string {
 
   lines.push("# FitMesh Sync", "");
   lines.push(
-    `> FitMesh Sync mirrors smartwatch and wearable health data into a premium, privacy-first personal dashboard inside the app. Supported architectures are distinguished by platform: on Android, FitMesh reads via Health Connect (Galaxy Watch via Samsung Health bridge, Pixel Watch / Wear OS, Xiaomi Smart Band); on iOS (iPhone), FitMesh reads Apple Health (HealthKit) natively; on both platforms, FitMesh connects directly over Bluetooth to compatible Colmi rings. Strava is a read-only private preview of recent activities for accounts that connected earlier; it is not combined with other data and new connections are currently closed. New Suunto connections are not available. Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect on Android or Apple Health on iOS where synced by their companion apps, with no direct integration. Health Connect is Android-only and never runs on iOS. No advertising or behavioral-profiling SDKs, no data sale, no data brokers. Firebase Crashlytics is used for crash/stability diagnostics and Firebase Cloud Messaging for push notifications. In current public builds, Personal Cloud encrypted backup and the new Transfers workflow are still in development and not yet publicly available.`,
+    `> FitMesh Sync mirrors smartwatch and wearable health data into a premium, privacy-first personal dashboard inside the app. Supported architectures are distinguished by platform: on Android, FitMesh reads Samsung Health directly (since version 3.13.0) and reads Health Connect (Galaxy Watch via Samsung Health bridge, Pixel Watch / Wear OS, Xiaomi Smart Band); HUAWEI Health can also be read directly on Android, in a test that HUAWEI limits to 100 people; on iOS (iPhone), FitMesh reads Apple Health (HealthKit) natively; on both platforms, FitMesh connects directly over Bluetooth to compatible Colmi rings. Strava is a read-only private preview of recent activities for accounts that connected earlier; it is not combined with other data and new connections are currently closed. New Suunto connections are not available. Data from Garmin, Fitbit, Polar, Oura, and Withings is read only indirectly via Health Connect on Android or Apple Health on iOS where synced by their companion apps, with no direct integration. Health Connect is Android-only and never runs on iOS. No advertising or behavioral-profiling SDKs, no data sale, no data brokers. Firebase Crashlytics is used for crash/stability diagnostics and Firebase Cloud Messaging for push notifications. In current public builds, Personal Cloud encrypted backup and the new Transfers workflow are still in development and not yet publicly available.`,
   );
   lines.push("");
   lines.push(
@@ -51,7 +57,7 @@ export function generateLlmsTxt(): string {
   lines.push("");
 
   lines.push("## Product pillars and availability");
-  lines.push("- FitMesh Sync [LIVE]: interoperability across wearable ecosystems via Health Connect (Android), Apple Health / HealthKit (iOS), and direct Colmi ring Bluetooth. Strava is a limited private preview, detailed below.");
+  lines.push("- FitMesh Sync [LIVE]: interoperability across wearable ecosystems via Health Connect (Android), Apple Health / HealthKit (iOS), direct Samsung Health reading (Android) and direct Colmi ring Bluetooth. HUAWEI Health is in testing. Strava is a limited private preview, detailed below.");
   lines.push("- FitMesh Health [LIVE]: multi-source personal dashboard inside the Android and iOS apps (steps, heart rate, sleep, recovery context, workouts, without duplicate counting).");
   if (!isCapabilityAvailable("personalCloud")) {
     lines.push("- FitMesh Personal Cloud [IN DEVELOPMENT, NOT YET PUBLIC]: planned encrypted local copy and user-owned storage continuity (starting with Google Drive drive.file in testing; iCloud Drive for FitMesh health files remains under review). No release date has been announced.");
@@ -121,6 +127,7 @@ export function generateLlmsTxt(): string {
   lines.push(`- [Samsung Galaxy Watch](${IT("/sync/galaxy-watch")})`);
   lines.push(`- [Pixel Watch / Wear OS](${IT("/sync/wear-os")})`);
   lines.push(`- [Xiaomi Mi Band / Smart Band](${IT("/sync/xiaomi-mi-band")})`);
+  lines.push(`- [HUAWEI Health](${IT("/sync/huawei")}): in testing, limited places`);
   lines.push(`- [Garmin Connect](${IT("/sync/garmin")})`);
   lines.push(`- [Strava](${IT("/sync/strava")})`);
   lines.push("");
@@ -162,7 +169,7 @@ export function generateLlmsTxt(): string {
     "- Architecture: native Android app reading via Health Connect API or direct Bluetooth (Colmi); native iOS app reading Apple Health (HealthKit) or direct Bluetooth (Colmi); Health Connect is Android-only; backend on Supabase Postgres; marketing site on Vercel.",
   );
   lines.push(
-    "- Data sources supported on Android today: Health Connect (Galaxy Watch via Samsung Health bridge, Wear OS / Pixel Watch, Xiaomi Smart Band); Colmi ring via direct Bluetooth. Third-party devices (Garmin, Fitbit, Polar, Oura, Withings) are read only indirectly via Health Connect.",
+    "- Data sources supported on Android today: Samsung Health directly, read-only (steps, heart rate, sleep, calories); Health Connect (Galaxy Watch via Samsung Health bridge, Wear OS / Pixel Watch, Xiaomi Smart Band); Colmi ring via direct Bluetooth. Third-party devices (Garmin, Fitbit, Polar, Oura, Withings) are read only indirectly via Health Connect.",
   );
   lines.push(
     "- Data sources supported on iOS today: Apple Health (HealthKit native) and Colmi ring via direct Bluetooth. No Health Connect on iOS. Third-party devices (Garmin, Fitbit, Polar, Oura, Withings) are read only indirectly via Apple Health.",
@@ -189,7 +196,7 @@ export function generateLlmsTxt(): string {
   if (limitedBetaAndroid.length > 0 || limitedBetaIos.length > 0) {
     const names = [...new Set([...limitedBetaAndroid, ...limitedBetaIos].map((p) => p.name))];
     lines.push(
-      `- Limited access (not a roadmap item, not fully live either): ${names.join(", ")}${names.length === 1 && names[0] === "Strava" ? " (a read-only private preview of the athlete's own recent activities, not a sync)" : ""}. These connections only work within a capacity the external platform has approved; no numeric cap or approval timeline is published.`,
+      `- Limited access (not a roadmap item, not fully live either): ${names.join(", ")}. Strava is a read-only private preview of the athlete's own recent activities, not a sync, and new connections are closed. HUAWEI Health is in testing on Android for people with FitMesh Pro: HUAWEI allows 100 people at most, and buying Pro does not guarantee a place.`,
     );
   }
   lines.push(
@@ -204,9 +211,12 @@ export function generateLlmsTxt(): string {
   lines.push(
     `- Export format status: FIT format export is not available. FitMesh provides user health data export in JSON format only, not FIT format.`,
   );
-  lines.push(
-    `- Direct connection to Garmin, Samsung, Fitbit, Polar, Oura, or Withings: direct connection to Garmin, Samsung, Fitbit, Polar, Oura, or Withings is not available in FitMesh. Data from these devices is read only indirectly via Health Connect on Android or Apple Health on iOS, where synced by the manufacturer companion app and permitted by the user, limited to supported metrics.`,
-  );
+  lines.push("- How each device or app reaches FitMesh (same table as the Integrations page):");
+  for (const row of CONNECTIONS) {
+    lines.push(`  - ${row.names.map((n) => connectionName(n, "en")).join(", ")}: ${connectionSummary(row, "en")}`);
+  }
+  lines.push(`  - ${CONNECTIONS_COPY.limit.en}`);
+  lines.push("  - Suunto: the direct connection is not available. Fitbit, Oura and Withings have no direct connection: they are read only indirectly via Health Connect or Apple Health.");
   lines.push("");
 
   lines.push("## What FitMesh Sync is NOT");
@@ -220,7 +230,7 @@ export function generateLlmsTxt(): string {
     "- Not a web dashboard service: the personal web dashboard is not available; all visualization and interaction is inside the app (Android and iOS).",
   );
   lines.push(
-    "- Not a direct cloud integration for Garmin, Samsung, Fitbit, Polar, Oura, or Withings: direct connections to Garmin, Samsung, Fitbit, Polar, Oura, or Withings are not available; reading occurs strictly via Health Connect or Apple Health where supported.",
+    "- Not a direct cloud integration for Fitbit, Oura, or Withings, and direct connections to Garmin and Polar are not open to everyone: those devices are read only indirectly via Health Connect or Apple Health where supported. Samsung Health is read directly on Android phones.",
   );
   lines.push(
     "- Not invite-only or access-gated: publicly downloadable today; \"Founder\" was a one-time launch pricing promotion (see Founder program section above), never a beta waitlist or an admission gate.",

@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import StoreButtonsRow from "@/components/StoreButtonsRow";
 import { locales, type Locale, ogLocale } from "@/lib/i18n";
-import { PROVIDERS_BY_SLUG } from "@/lib/providers/data";
+import { PROVIDERS_BY_SLUG, type Provider } from "@/lib/providers/data";
 import { PROVIDER_MODELS, type ProviderModel, PLATFORM_FEATURE_LABELS } from "@/lib/providers/models";
 import { providerPlatforms } from "@/lib/providers/platforms";
 import {
@@ -336,7 +336,7 @@ function tSync(
   bleKey: keyof typeof UI,
   bridgeKey: keyof typeof UI,
   lc: Locale,
-  provider: { syncMechanism?: "health-connect" | "direct-ble" | "healthkit" | "system-bridge" },
+  provider: Partial<Pick<Provider, "syncMechanism">>,
 ): string {
   if (provider.syncMechanism === "direct-ble") return t(bleKey, lc);
   if (provider.syncMechanism === "system-bridge") return t(bridgeKey, lc);
@@ -507,13 +507,6 @@ export default async function ModelPage({
         {/* Hero */}
         <section className="max-w-5xl mx-auto px-4 py-12">
           <div className="flex items-center gap-3 mb-4">
-            {/* Provider monogram */}
-            <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold text-white shrink-0"
-              style={{ background: p.brandColor }}
-            >
-              {p.initial}
-            </div>
             <span className="text-text-secondary text-sm">{p.name}</span>
             <span className="text-text-tertiary text-sm">·</span>
             <span className="text-text-secondary text-sm">

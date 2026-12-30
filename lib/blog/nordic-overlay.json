@@ -570,96 +570,16 @@
       "da": "Huawei Health og Health Connect: Findes der en officiel synkronisering? (2026)"
     },
     "hero.subtitle": {
-      "sv": "Huaweis officiella instruktioner beskriver ingen koppling till Health Connect, och FitMesh saknar direkt integration. Här är vad som gäller idag och hur tredjeparts-bryggor kan utvärderas från fall till fall.",
-      "da": "Huaweis officielle instruktioner beskriver ingen forbindelse til Health Connect, og FitMesh har ingen direkte integration. Her er status i dag, og hvordan tredjeparts-broer kan vurderes fra sag til sag."
+      "sv": "Huaweis instruktioner beskriver inget sätt att skicka data till Health Connect. FitMesh läser HUAWEI Health direkt, på Android, i ett test med begränsat antal platser.",
+      "da": "Huaweis vejledninger beskriver ingen måde at sende data til Health Connect på. FitMesh læser HUAWEI Health direkte, på Android, i en test med begrænsede pladser."
     },
     "metaDescription": {
-      "sv": "Huaweis officiella instruktioner beskriver ingen koppling till Health Connect och FitMesh saknar direkt integration: aktuell status och begränsningar.",
-      "da": "Huaweis officielle instruktioner beskriver ingen forbindelse til Health Connect og FitMesh mangler direkte integration: aktuel status og begrænsninger."
+      "sv": "Huaweis instruktioner beskriver inget sätt att skicka data till Health Connect. FitMesh läser HUAWEI Health direkt, på Android, i ett test med begränsat antal platser.",
+      "da": "Huaweis vejledninger beskriver ingen måde at sende data til Health Connect på. FitMesh læser HUAWEI Health direkte, på Android, i en test med begrænsede pladser."
     },
     "primaryKeyword": {
       "sv": "Huawei Health, Health Connect, Android, officiell",
       "da": "Huawei Health, Health Connect, Android, officiel"
-    },
-    "body.0.text": {
-      "sv": "Om du år 2026 har en smartklocka från Huawei – oavsett om det är en Watch GT4, en Watch 4 Pro eller en Band 9 – har du antagligen märkt att dina data inte visas i Health Connect. Det beror på att Huaweis officiella instruktioner inte beskriver någon koppling till Health Connect, och FitMesh saknar direkt integration med Huaweis tjänster i sin källkod. Den här artikeln förklarar det faktiska läget, manuella exportmetoder och hur externa bryggverktyg kan utvärderas från fall till fall.",
-      "da": "Hvis du i 2026 har et Huawei-smartwatch – hvad enten det er et Watch GT4, et Watch 4 Pro eller et Band 9 – har du sandsynligvis bemærket, at dine data ikke vises i Health Connect. Det skyldes, at Huaweis officielle instruktioner ikke beskriver nogen forbindelse til Health Connect, og FitMesh mangler direkte integration med Huaweis tjenester i sin kildekode. Denne artikel forklarer den faktiske situation, manuelle eksportmetoder og hvordan eksterne broværktøjer kan vurderes fra sag til sag."
-    },
-    "body.1.text": {
-      "sv": "Avsaknad av en officiell sökväg mellan Huawei Health och Health Connect",
-      "da": "Manglende officiel sti mellem Huawei Health og Health Connect"
-    },
-    "body.2.text": {
-      "sv": "Huawei Health och Health Connect fungerar på separata plattformar: i de användarinstruktioner och tekniska dokument som tillhandahålls av Huawei beskrivs ingen direkt anslutning till Health Connect. På samma sätt saknar FitMesh källkod drivrutiner för direkt kommunikation med Huaweis servrar eller enheter. Health Connect utgör standarden på enheten för Android, men kräver att varje tillverkare implementerar skriv-API:er. Utan en dokumenterad sökväg från tillverkaren kan data från Huawei-smartklockor inte överföras automatiskt till Health Connect eller FitMesh.",
-      "da": "Huawei Health og Health Connect fungerer på adskilte platforme: I de brugervejledninger og tekniske dokumenter, der leveres af Huawei, beskrives ingen direkte forbindelse til Health Connect. På samme måde mangler FitMeshs kildekode drivere til direkte kommunikation med Huaweis servere eller enheder. Health Connect udgør standarden på enheden for Android, men kræver, at hver producent implementerer skrive-API'er. Uden en dokumenteret sti fra producenten kan data fra Huawei-smartwatches ikke overføres automatisk til Health Connect eller FitMesh."
-    },
-    "body.3.text": {
-      "sv": "Hur synkroniseringen fungerar idag",
-      "da": "Sådan fungerer synkronisering i dag"
-    },
-    "body.4.text": {
-      "sv": "År 2026 finns det ingen officiellt dokumenterad sökväg mellan Huawei Health och Health Connect, och ingen direkt integration i FitMesh. För att överföra data måste användare från fall till fall utvärdera tredjeparts-broappar eller manuella exportprocedurer. Dessa lösningar har kända begränsningar: de kan kräva utökade behörigheter, synkroniseringen sker ofta manuellt eller halvautomatiskt och täckningen av datatyper är inte fullständig.",
-      "da": "I 2026 findes der ingen officielt dokumenteret sti mellem Huawei Health og Health Connect, og ingen direkte integration i FitMesh. For at overføre data skal brugere fra sag til sag vurdere tredjeparts-bro-apps eller manuelle eksportprocedurer. Disse løsninger har kendte begrænsninger: De kan kræve udvidede tilladelser, synkroniseringen foregår ofte manuelt eller halvautomatisk, og dækningen af datatyper er ikke fuldstændig."
-    },
-    "body.5.text": {
-      "sv": "Varför det inte finns någon inbyggd synkronisering med Health Connect",
-      "da": "Hvorfor der ikke findes en indbygget synkronisering med Health Connect"
-    },
-    "body.6.text": {
-      "sv": "Huaweis officiella instruktioner beskriver ingen överföring till Health Connect, och FitMesh saknar direkt integration med Huaweis tjänster i sin kod. Som en följd av detta överförs data från Huawei-enheter (som steg, sömn, puls, SpO2 och kalorier) inte automatiskt till Health Connect eller FitMesh, och eventuell användning av externa broverktyg måste utvärderas från fall till fall.",
-      "da": "Huaweis officielle instruktioner beskriver ingen overførsel til Health Connect, og FitMesh mangler direkte integration med Huaweis tjenester i sin kode. Som følge heraf overføres data fra Huawei-enheder (som skridt, søvn, puls, SpO2 og kalorier) ikke automatisk til Health Connect eller FitMesh, og eventuel brug af eksterne broværktøjer skal vurderes fra sag til sag."
-    },
-    "body.8.text": {
-      "sv": "Status för integrationen och framtidsutsikter",
-      "da": "Status for integrationen og fremtidsudsigter"
-    },
-    "body.9.text": {
-      "sv": "Status för integrationsverifiering (25 september 2026): för närvarande finns det ingen officiell dokumenterad sökväg för att synkronisera Huawei Health direkt med Health Connect, och FitMesh källkod innehåller ingen proprietär koppling till Huaweis tjänster. Detta konstaterande beskriver den nuvarande tekniska tillgängligheten utan att hävda att framtida integrationer är omöjliga. För att samla Huawei-data på Android måste tredjeparts-bryggor eller manuella exportprocedurer utvärderas från fall till fall, med tillhörande begränsningar för stabilitet och integritet.",
-      "da": "Status for integrationsverifikation (25. september 2026): i øjeblikket er der ingen officiel dokumenteret sti til direkte synkronisering mellem Huawei Health og Health Connect, og FitMeshs kildekode indeholder ingen proprietær forbindelse til Huaweis tjenester. Denne konstatering beskriver den aktuelle tekniske tilgængelighed uden at påstå, at fremtidige integrationer er umulige. For at samle Huawei-data på Android skal tredjeparts-broer eller manuelle eksportprocedurer vurderes fra sag til sag, med de tilhørende begrænsninger for stabilitet og privatliv."
-    },
-    "body.10.title": {
-      "sv": "Letar du efter en synkroniseringsapp för Android?",
-      "da": "Leder du efter en synkroniseringsapp til Android?"
-    },
-    "body.10.body": {
-      "sv": "FitMesh samlar dina träningsdata på Android genom att läsa data från Health Connect och direkt kompatibla källor. Upptäck enheter som stöds direkt i appen.",
-      "da": "FitMesh samler dine fitnessmålinger på Android ved at læse data fra Health Connect og direkte understøttede kilder. Se kompatible enheder direkte i appen."
-    },
-    "body.10.ctaLabel": {
-      "sv": "Ladda ner FitMesh och prova gratis",
-      "da": "Download FitMesh og prøv gratis"
-    },
-    "faq.0.q": {
-      "sv": "Skriver Huawei Health till Health Connect?",
-      "da": "Skriver Huawei Health til Health Connect?"
-    },
-    "faq.0.a": {
-      "sv": "Nej. År 2026 finns det ingen officiell sökväg dokumenterad mellan Huawei Health och Health Connect, och FitMesh har ingen direkt integration med Huaweis tjänster. Eventuell överföring av data via tredjeparts-bryggor eller manuell export måste utvärderas från fall till fall med hänsyn till gällande begränsningar.",
-      "da": "Nej. I 2026 findes der ingen officiel sti dokumenteret mellem Huawei Health og Health Connect, og FitMesh har ingen direkte integration med Huaweis tjenester. Eventuel overførsel af data via tredjeparts-broer eller manuel eksport skal vurderes fra sag til sag under hensyntagen til de gældende begrænsninger."
-    },
-    "faq.1.q": {
-      "sv": "Kan jag synkronisera data från Huawei Health till Health Connect idag?",
-      "da": "Kan jeg synkronisere data fra Huawei Health med Health Connect i dag?"
-    },
-    "faq.1.a": {
-      "sv": "Ja, det finns tredjepartsappar som försöker koppla samman Huawei Health med Health Connect. De fungerar som inofficiella mellanhänder: synkroniseringen sker ofta manuellt eller periodiskt, och inte alla datatyper (som kontinuerlig puls eller SpO2) överförs tillförlitligt.",
-      "da": "Ja, der findes tredjeparts-bro-apps, der forsøger at forbinde Huawei Health med Health Connect. De fungerer som uofficielle mellemmænd: synkroniseringen er ofte manuel eller periodisk, og ikke alle datatyper (såsom kontinuerlig puls eller SpO2) overføres pålideligt."
-    },
-    "faq.2.q": {
-      "sv": "Har FitMesh direkt stöd för Huawei Health?",
-      "da": "Understøtter FitMesh Huawei Health direkte?"
-    },
-    "faq.2.a": {
-      "sv": "Nej. FitMesh har ingen direkt integration med Huawei Health eller Huawei Health Kit. Appen integreras med källor som är kompatibla med Health Connect på Android. Huawei-enheter kan inte kommunicera direkt med FitMesh utan externa mellansteg.",
-      "da": "Nej. FitMesh har ingen direkte integration med Huawei Health eller Huawei Health Kit. Appen integreres med kilder, der er kompatible med Health Connect på Android. Huawei-enheder kan ikke kommunikere direkte med FitMesh uden eksterne mellemtrin."
-    },
-    "faq.3.q": {
-      "sv": "Kan man komma åt Huaweis data via Health Connect?",
-      "da": "Kan man få adgang til Huawei-data via Health Connect?"
-    },
-    "faq.3.a": {
-      "sv": "Inte inbyggt. I instruktionerna från Huawei beskrivs ingen officiell sökväg till Health Connect, och FitMesh saknar direkt koppling till Huawei i sin kod. Partiell överföring av data på Android kräver en utvärdering från fall till fall av tredjeparts-bryggor eller manuella exportfiler.",
-      "da": "Ikke indbygget. I instruktionerne fra Huawei beskrives ingen officiel sti til Health Connect, og FitMesh mangler direkte forbindelse til Huawei i sin kode. Delvis overførsel af data på Android kræver en vurdering fra sag til sag af tredjeparts-broer eller manuelle eksportfiler."
     },
     "secondaryKeywords": {
       "sv": [
@@ -677,15 +597,43 @@
     },
     "tldr": {
       "sv": [
-        "Huaweis officiella instruktioner beskriver ingen sökväg till Health Connect, och FitMesh källkod har ingen direkt koppling till Huaweis tjänster.",
-        "FitMesh har ingen direkt integration med Huaweis tjänster; eventuella tredjeparts-broappar måste utvärderas från fall till fall.",
-        "Utan officiell integration mellan plattformarna har manuell export och inofficiella verktyg kända begränsningar."
+        "Huaweis instruktioner beskriver inget sätt att skicka data till Health Connect.",
+        "HUAWEI har godkänt ett test av FitMesh med högst 100 personer, enbart på Android. Med ditt tillstånd läser FitMesh fyra typer av data från HUAWEI Health: steg, träningspass, puls och sömn.",
+        "Köp inte Pro bara för HUAWEI Health. Platserna kan ta slut, och ett köp garanterar inte att du får en. HUAWEI Health ingår inte i de funktioner som utlovas med Pro."
       ],
       "da": [
-        "Huaweis officielle instruktioner beskriver ingen sti til Health Connect, og FitMeshs kildekode har ingen direkte forbindelse til Huaweis tjenester.",
-        "FitMesh har ingen direkte integration med Huaweis tjenester; eventuelle tredjeparts-bro-apps skal vurderes fra sag til sag.",
-        "Uden officiel integration mellem platformene har manuel eksport og uofficielle værktøjer kendte begrænsninger."
+        "Huaweis vejledninger beskriver ingen måde at sende data til Health Connect på.",
+        "HUAWEI har godkendt en test af FitMesh med højst 100 personer, kun på Android. Med din tilladelse læser FitMesh fire typer data fra HUAWEI Health: skridt, træninger, puls og søvn.",
+        "Køb ikke Pro kun for at få HUAWEI Health. Pladserne kan slippe op, og et køb garanterer dig ikke en plads. HUAWEI Health er ikke blandt de funktioner, der loves med Pro."
       ]
+    },
+    "body.0.text": {
+      "sv": "Har du en Watch GT, en Watch 4 eller ett Band stannar steg, sömn och puls i appen HUAWEI Health. Health Connect innehåller bara det som appar skriver dit, och HUAWEI Health dokumenterar inte att den gör det.",
+      "da": "Har du et Watch GT, et Watch 4 eller et Band, bliver skridt, søvn og puls i appen HUAWEI Health. Health Connect indeholder kun det, som apps skriver dertil, og HUAWEI Health dokumenterer ikke, at den gør det."
+    },
+    "body.1.text": {
+      "sv": "Avsaknad av en officiell sökväg mellan Huawei Health och Health Connect",
+      "da": "Manglende officiel sti mellem Huawei Health og Health Connect"
+    },
+    "body.2.text": {
+      "sv": "Vissa appar från tredje part försöker kopiera data från HUAWEI Health till Health Connect. De kommer varken från Huawei eller FitMesh. Kontrollera först vilka behörigheter de ber om och vilka mätvärden de faktiskt överför.",
+      "da": "Nogle apps fra tredjepart forsøger at kopiere data fra HUAWEI Health til Health Connect. De er hverken fra Huawei eller FitMesh. Tjek først, hvilke tilladelser de beder om, og hvilke målinger de faktisk overfører."
+    },
+    "body.3.text": {
+      "sv": "Hur ansluter jag HUAWEI Health till FitMesh?",
+      "da": "Hvordan forbinder jeg HUAWEI Health til FitMesh?"
+    },
+    "body.4.text": {
+      "sv": "Det här behöver du. En Android-telefon med HMS Core, appen HUAWEI Health, ett HUAWEI ID och Pro, som prenumeration eller livstidsköp. Den kostnadsfria provperioden i FitMesh och tillfällig Pro-åtkomst räcker inte.",
+      "da": "Det skal du bruge. En Android-telefon med HMS Core, appen HUAWEI Health, et HUAWEI ID og Pro, enten som abonnement eller købt på livstid. Den gratis prøveperiode i FitMesh og midlertidig Pro-adgang er ikke nok."
+    },
+    "body.5.text": {
+      "sv": "Var stannar data som läses från HUAWEI Health?",
+      "da": "Hvor bliver data, der læses fra HUAWEI Health?"
+    },
+    "body.6.text": {
+      "sv": "Uppgifterna stannar på den telefonen, om du inte själv exporterar dem. FitMesh tar inte med dem i säkerhetskopian, i synken mellan telefoner eller i AI-sammanfattningen.",
+      "da": "Målingerne bliver på den pågældende telefon, medmindre du selv eksporterer dem. FitMesh tager dem ikke med i sikkerhedskopien, i synkroniseringen mellem telefoner eller i AI-resuméet."
     },
     "body.7.headers": {
       "sv": [
@@ -703,36 +651,36 @@
       "sv": [
         "Steg",
         "Partiell (bro-app)",
-        "Stöds inte direkt"
+        "Ja, under test"
       ],
       "da": [
         "Trin",
         "Delvis (bro-app)",
-        "Understøttes ikke direkte"
+        "Ja, under test"
       ]
     },
     "body.7.rows.1": {
       "sv": [
         "Sömn",
         "Partiell (bro-app)",
-        "Stöds inte direkt"
+        "Ja, under test"
       ],
       "da": [
         "Søvn",
         "Delvis (bro-app)",
-        "Understøttes ikke direkte"
+        "Ja, under test"
       ]
     },
     "body.7.rows.2": {
       "sv": [
         "Puls",
         "Begränsad",
-        "Stöds inte direkt"
+        "Ja, under test"
       ],
       "da": [
         "Puls",
         "Begrænset",
-        "Understøttes ikke direkte"
+        "Ja, under test"
       ]
     },
     "body.7.rows.3": {
@@ -758,6 +706,42 @@
         "Delvis",
         "Understøttes ikke direkte"
       ]
+    },
+    "body.8.title": {
+      "sv": "Letar du efter en synkroniseringsapp för Android?",
+      "da": "Leder du efter en synkroniseringsapp til Android?"
+    },
+    "body.8.body": {
+      "sv": "FitMesh samlar dina träningsdata på Android genom att läsa data från Health Connect och direkt kompatibla källor. Upptäck enheter som stöds direkt i appen.",
+      "da": "FitMesh samler dine fitnessmålinger på Android ved at læse data fra Health Connect og direkte understøttede kilder. Se kompatible enheder direkte i appen."
+    },
+    "body.8.ctaLabel": {
+      "sv": "Ladda ner FitMesh och prova gratis",
+      "da": "Download FitMesh og prøv gratis"
+    },
+    "faq.0.q": {
+      "sv": "Skriver Huawei Health till Health Connect?",
+      "da": "Skriver Huawei Health til Health Connect?"
+    },
+    "faq.0.a": {
+      "sv": "Nej. Huaweis instruktioner beskriver inget sätt att skicka data till Health Connect. FitMesh läser HUAWEI Health direkt, på Android, i ett test med begränsat antal platser.",
+      "da": "Nej. Huaweis vejledninger beskriver ingen måde at sende data til Health Connect på. FitMesh læser HUAWEI Health direkte, på Android, i en test med begrænsede pladser."
+    },
+    "faq.1.q": {
+      "sv": "Kan jag synkronisera data från Huawei Health till Health Connect idag?",
+      "da": "Kan jeg synkronisere data fra Huawei Health med Health Connect i dag?"
+    },
+    "faq.1.a": {
+      "sv": "Ja, det finns tredjepartsappar som försöker koppla samman Huawei Health med Health Connect. De fungerar som inofficiella mellanhänder: synkroniseringen sker ofta manuellt eller periodiskt, och inte alla datatyper (som kontinuerlig puls eller SpO2) överförs tillförlitligt.",
+      "da": "Ja, der findes tredjeparts-bro-apps, der forsøger at forbinde Huawei Health med Health Connect. De fungerer som uofficielle mellemmænd: synkroniseringen er ofte manuel eller periodisk, og ikke alle datatyper (såsom kontinuerlig puls eller SpO2) overføres pålideligt."
+    },
+    "faq.2.q": {
+      "sv": "Har FitMesh direkt stöd för Huawei Health?",
+      "da": "Understøtter FitMesh Huawei Health direkte?"
+    },
+    "faq.2.a": {
+      "sv": "Ja, under test. HUAWEI har godkänt ett test av FitMesh med högst 100 personer, enbart på Android. Med ditt tillstånd läser FitMesh fyra typer av data från HUAWEI Health: steg, träningspass, puls och sömn.",
+      "da": "Ja, under test. HUAWEI har godkendt en test af FitMesh med højst 100 personer, kun på Android. Med din tilladelse læser FitMesh fire typer data fra HUAWEI Health: skridt, træninger, puls og søvn."
     }
   },
   "polar-health-connect-sync": {

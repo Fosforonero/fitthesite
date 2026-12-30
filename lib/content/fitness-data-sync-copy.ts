@@ -21,6 +21,7 @@
  * approvati da Strava.
  */
 
+import { CONNECTIONS, CONNECTIONS_COPY, CONNECTION_VALUE_LABEL } from "@/lib/integrations/connections";
 import type { Locale } from "@/lib/i18n";
 
 export type Localized = {
@@ -82,6 +83,8 @@ export interface CompatibilityRow {
   lastVerified: string;
   detailHref?: string;
 }
+
+const connectionNote = (id: string): Localized => CONNECTIONS.find((r) => r.id === id)!.note!;
 
 const ANDROID_ONLY: Localized = { it: "Solo Android", en: "Android only", es: "Solo Android", de: "Nur Android" };
 const HC_PERMISSION: Localized = {
@@ -284,20 +287,15 @@ export const OTHER_PROVIDERS_COMPATIBILITY: CompatibilityRow[] = [
   {
     source: "Galaxy Watch",
     platform: ANDROID_ONLY,
-    connectionMethod: {
-      it: "Samsung Health → Health Connect",
-      en: "Samsung Health → Health Connect",
-      es: "Samsung Health → Health Connect",
-      de: "Samsung Health → Health Connect",
-    },
+    connectionMethod: { it: "Samsung Health, diretto o tramite Health Connect", en: "Samsung Health, direct or through Health Connect", es: "Samsung Health, directo o a través de Health Connect", de: "Samsung Health, direkt oder über Health Connect" },
     direction: "read",
     dataTypes: STEPS_HR_SLEEP_CAL_WORKOUTS,
-    authMethod: HC_PERMISSION,
+    authMethod: { it: "Permesso di Samsung Health o di Health Connect", en: "Samsung Health or Health Connect permission", es: "Permiso de Samsung Health o de Health Connect", de: "Berechtigung für Samsung Health oder Health Connect" },
     defaultState: OPT_IN,
     syncFrequency: EVERY_SYNC,
     status: "live",
-    limitations: ANDROID_ONLY_LIMIT,
-    lastVerified: "2026-07-12",
+    limitations: connectionNote("samsung"),
+    lastVerified: "2026-12-30",
     detailHref: "/sync/galaxy-watch",
   },
   {
@@ -363,13 +361,8 @@ export const OTHER_PROVIDERS_COMPATIBILITY: CompatibilityRow[] = [
     defaultState: OPT_IN,
     syncFrequency: EVERY_SYNC,
     status: "beta",
-    limitations: {
-      it: "Le fasi del sonno dettagliate e gli allenamenti GPS richiedono l'OAuth ufficiale della Fitbit Web API, ancora in roadmap. Le metriche base funzionano oggi via Health Connect.",
-      en: "Detailed sleep stages and GPS workouts need the official Fitbit Web API OAuth, still on the roadmap. Basic metrics work today via Health Connect.",
-      es: "Las fases del sueño detalladas y los entrenamientos con GPS necesitan el OAuth oficial de la Fitbit Web API, todavía en la hoja de ruta. Las métricas básicas funcionan hoy vía Health Connect.",
-      de: "Detaillierte Schlafphasen und GPS-Workouts benötigen das offizielle Fitbit-Web-API-OAuth, das noch auf der Roadmap steht. Basis-Metriken funktionieren heute über Health Connect.",
-    },
-    lastVerified: "2026-07-12",
+    limitations: CONNECTIONS_COPY.limit,
+    lastVerified: "2026-12-30",
     detailHref: "/sync/fitbit",
   },
   {
@@ -392,13 +385,8 @@ export const OTHER_PROVIDERS_COMPATIBILITY: CompatibilityRow[] = [
     defaultState: OPT_IN,
     syncFrequency: EVERY_SYNC,
     status: "beta",
-    limitations: {
-      it: "Body Battery, Training Load, Recovery Time e il GPS dettagliato richiedono l'OAuth ufficiale della Garmin Health API, ancora in roadmap.",
-      en: "Body Battery, Training Load, Recovery Time and detailed GPS need the official Garmin Health API OAuth, still on the roadmap.",
-      es: "Body Battery, Training Load, Recovery Time y el GPS detallado necesitan el OAuth oficial de la Garmin Health API, todavía en la hoja de ruta.",
-      de: "Body Battery, Training Load, Recovery Time und detailliertes GPS benötigen das offizielle Garmin-Health-API-OAuth, das noch auf der Roadmap steht.",
-    },
-    lastVerified: "2026-07-12",
+    limitations: connectionNote("garmin"),
+    lastVerified: "2026-12-30",
     detailHref: "/sync/garmin",
   },
   {
@@ -416,13 +404,8 @@ export const OTHER_PROVIDERS_COMPATIBILITY: CompatibilityRow[] = [
     defaultState: OPT_IN,
     syncFrequency: EVERY_SYNC,
     status: "beta",
-    limitations: {
-      it: "L'OAuth Accesslink per le metriche avanzate è in roadmap.",
-      en: "Accesslink OAuth for advanced metrics is on the roadmap.",
-      es: "El OAuth de Accesslink para métricas avanzadas está en la hoja de ruta.",
-      de: "Accesslink-OAuth für erweiterte Metriken steht auf der Roadmap.",
-    },
-    lastVerified: "2026-07-12",
+    limitations: connectionNote("polar"),
+    lastVerified: "2026-12-30",
     detailHref: "/sync/polar",
   },
   {
@@ -445,24 +428,14 @@ export const OTHER_PROVIDERS_COMPATIBILITY: CompatibilityRow[] = [
     defaultState: OPT_IN,
     syncFrequency: EVERY_SYNC,
     status: "beta",
-    limitations: {
-      it: "L'API OAuth ufficiale v2 per le metriche avanzate è in roadmap.",
-      en: "Official OAuth API v2 for advanced metrics is on the roadmap.",
-      es: "La API OAuth oficial v2 para métricas avanzadas está en la hoja de ruta.",
-      de: "Die offizielle OAuth-API v2 für erweiterte Metriken steht auf der Roadmap.",
-    },
-    lastVerified: "2026-07-12",
+    limitations: CONNECTIONS_COPY.limit,
+    lastVerified: "2026-12-30",
     detailHref: "/sync/withings",
   },
   {
     source: "Oura Ring",
     platform: ANDROID_ONLY,
-    connectionMethod: {
-      it: "OAuth (integrazione dedicata)",
-      en: "OAuth (dedicated integration)",
-      es: "OAuth (integración dedicada)",
-      de: "OAuth (dedizierte Integration)",
-    },
+    connectionMethod: { it: "App Oura → Health Connect o Apple Salute", en: "Oura app → Health Connect or Apple Health", es: "App Oura → Health Connect o Apple Salud", de: "Oura-App → Health Connect oder Apple Health" },
     direction: "read",
     dataTypes: {
       it: "Sonno, readiness, frequenza cardiaca",
@@ -470,45 +443,26 @@ export const OTHER_PROVIDERS_COMPATIBILITY: CompatibilityRow[] = [
       es: "Sueño, readiness, frecuencia cardíaca",
       de: "Schlaf, Readiness, Herzfrequenz",
     },
-    authMethod: { it: "OAuth2", en: "OAuth2", es: "OAuth2", de: "OAuth2" },
-    defaultState: { it: "N/D", en: "N/A", es: "N/D", de: "N/A" },
-    syncFrequency: { it: "N/D", en: "N/A", es: "N/D", de: "N/A" },
-    status: "roadmap",
-    limitations: {
-      it: "Non ancora collegabile tramite l'integrazione Oura dedicata di FitMesh: il client OAuth non è configurato in nessuna build reale, quindi il pulsante di connessione non compare nell'app. Se la tua app Oura scrive già su Health Connect sul telefono, la lettura generica di Health Connect di FitMesh potrebbe comunque raccogliere quei dati indipendentemente.",
-      en: "Not connectable yet through FitMesh's dedicated Oura integration: the OAuth client isn't configured in any real build, so the connect button doesn't appear in the app. If your Oura app already writes to Health Connect on your phone, FitMesh's generic Health Connect read may still pick up that data independently.",
-      es: "Todavía no se puede conectar a través de la integración dedicada de Oura de FitMesh: el cliente OAuth no está configurado en ninguna build real, por lo que el botón de conexión no aparece en la app. Si tu app de Oura ya escribe en Health Connect en tu teléfono, la lectura genérica de Health Connect de FitMesh podría seguir recogiendo esos datos de forma independiente.",
-      de: "Noch nicht über FitMeshs dedizierte Oura-Integration verbindbar: Der OAuth-Client ist in keinem realen Build konfiguriert, daher erscheint die Verbindungsschaltfläche nicht in der App. Wenn deine Oura-App bereits in Health Connect auf deinem Telefon schreibt, kann FitMeshs generisches Health-Connect-Lesen diese Daten trotzdem unabhängig erfassen.",
-    },
-    lastVerified: "2026-07-15",
+    authMethod: HC_PERMISSION,
+    defaultState: OPT_IN,
+    syncFrequency: EVERY_SYNC,
+    status: "beta",
+    limitations: CONNECTIONS_COPY.limit,
+    lastVerified: "2026-12-30",
   },
   {
-    source: "Huawei Health",
+    source: "HUAWEI Health",
     platform: ANDROID_ONLY,
-    connectionMethod: {
-      it: "Huawei Health Kit OAuth",
-      en: "Huawei Health Kit OAuth",
-      es: "Huawei Health Kit OAuth",
-      de: "Huawei Health Kit OAuth",
-    },
+    connectionMethod: CONNECTION_VALUE_LABEL.trial,
     direction: "read",
-    dataTypes: {
-      it: "Passi, frequenza cardiaca, sonno",
-      en: "Steps, heart rate, sleep",
-      es: "Pasos, frecuencia cardíaca, sueño",
-      de: "Schritte, Herzfrequenz, Schlaf",
-    },
-    authMethod: { it: "OAuth2", en: "OAuth2", es: "OAuth2", de: "OAuth2" },
-    defaultState: { it: "N/D", en: "N/A", es: "N/D", de: "N/A" },
-    syncFrequency: { it: "N/D", en: "N/A", es: "N/D", de: "N/A" },
-    status: "roadmap",
-    limitations: {
-      it: "In fase di valutazione.",
-      en: "Under evaluation.",
-      es: "En evaluación.",
-      de: "In Prüfung.",
-    },
-    lastVerified: "2026-07-12",
+    dataTypes: { it: "Passi, allenamenti, frequenza cardiaca, sonno", en: "Steps, workouts, heart rate, sleep", es: "Pasos, entrenamientos, frecuencia cardíaca, sueño", de: "Schritte, Trainings, Herzfrequenz, Schlaf" },
+    authMethod: { it: "HUAWEI ID e permesso nell'app", en: "HUAWEI ID and permission in the app", es: "HUAWEI ID y permiso en la app", de: "HUAWEI ID und Erlaubnis in der App" },
+    defaultState: OPT_IN,
+    syncFrequency: EVERY_SYNC,
+    status: "limited-beta",
+    limitations: connectionNote("huawei"),
+    lastVerified: "2026-12-30",
+    detailHref: "/sync/huawei",
   },
   {
     source: "Colmi Ring",
