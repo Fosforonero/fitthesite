@@ -7,14 +7,14 @@ import type { BlogPost } from "../types";
 const NOT_ITALIAN = locales.filter((lc) => lc !== "it");
 
 // Articolo di lancio della 3.13.0 (build 201). Testi in lib/launch-3130-article/copy.
-// Pubblicato il 29/12/2026 con la 3.13.0 ancora in revisione (deciso da Matteo): kicker,
-// subtitle, status, faq.1.a e changelog.10 lo dicono. ALL'USCITA si passa ai testi del
-// ramo 194/privacy-app-194, con i link a nuova interfaccia, cloud personale e guida Drive.
+// 31/12/2026: su Google Play c'e' la 3.13.0; su iPhone la sostituisce la 3.13.1, in attesa
+// di Apple (subtitle, status, faq.1.a, changelog.10). DOPO L'APPROVAZIONE di Apple si
+// aggiornano quelle chiavi e si uniscono i prezzi iPhone (ramo 3131/prezzi-iphone).
 export const post: BlogPost = {
   slug: "fitmesh-sync-3-13-0",
   category: "news",
   publishedAt: "2026-12-29",
-  updatedAt: "2026-12-29",
+  updatedAt: "2026-12-31",
   readMinutes: 6,
   hero: { kicker: text("kicker"), title: text("title"), subtitle: text("subtitle") },
   seoTitle: text("seoTitle"),
