@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import IntegrationsHub, { generateMetadata } from "@/app/(frontend)/[locale]/(marketing)/integrations/page";
 import { ConnectionsTable } from "@/components/integrations/ConnectionsTable";
+import { DRAWING_IDS } from "@/components/integrations/DeviceDrawing";
 import { HUAWEI_ARTICLE } from "@/lib/blog/huawei-article-copy";
 import { locales } from "@/lib/i18n";
 import { PROVIDERS_BY_SLUG } from "@/lib/providers/data";
@@ -69,6 +70,9 @@ describe("tabella dei collegamenti", () => {
     const doc = new JSDOM(`<table>${html}</table>`).window.document;
     expect(doc.querySelectorAll("tbody tr")).toHaveLength(CONNECTIONS.filter((r) => r.home).length);
     expect(html).not.toMatch(/Strava/);
+    // Una figura per riga, decorativa: il nome resta l'unico testo letto.
+    expect([...DRAWING_IDS].sort()).toEqual(CONNECTIONS.map((r) => r.id).sort());
+    expect(doc.querySelectorAll('th svg[aria-hidden="true"]')).toHaveLength(CONNECTIONS.filter((r) => r.home).length);
   });
 });
 

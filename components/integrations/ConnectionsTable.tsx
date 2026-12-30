@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeviceDrawing } from "@/components/integrations/DeviceDrawing";
 import {
   CONNECTIONS,
   CONNECTIONS_COPY,
@@ -63,34 +64,37 @@ export function ConnectionsTable({
         {rows.map((row) => (
           <tr key={row.id} id={homeOnly ? undefined : row.id} className="scroll-mt-24 border-b border-divider">
             <th scope="row" className="py-5 align-top font-normal">
-              <span className="font-display text-base sm:text-lg font-semibold leading-snug text-text-primary">
-                {row.names.map((n, i) => {
-                  const provider = n.slug ? PROVIDERS_BY_SLUG[n.slug] : undefined;
-                  const href = provider ? providerLinkHref(provider, lc) : null;
-                  const label = connectionName(n, lc);
-                  return (
-                    <span key={label}>
-                      {i > 0 && ", "}
-                      {href ? (
-                        <Link
-                          href={href}
-                          prefetch={false}
-                          className="underline decoration-divider decoration-1 underline-offset-4 transition-colors duration-200 hover:decoration-brand-aqua motion-reduce:transition-none"
-                        >
-                          {label}
-                        </Link>
-                      ) : (
-                        label
-                      )}
-                    </span>
-                  );
-                })}
-              </span>
-              {row.note && (
-                <span className="mt-1.5 block max-w-[52ch] text-[13px] sm:text-sm leading-relaxed text-text-secondary">
-                  {row.note[lc]}
+              <span className="grid grid-cols-[auto_1fr] items-center gap-x-2.5 sm:gap-x-4">
+                <DeviceDrawing id={row.id} />
+                <span className="font-display text-base sm:text-lg font-semibold leading-snug text-text-primary">
+                  {row.names.map((n, i) => {
+                    const provider = n.slug ? PROVIDERS_BY_SLUG[n.slug] : undefined;
+                    const href = provider ? providerLinkHref(provider, lc) : null;
+                    const label = connectionName(n, lc);
+                    return (
+                      <span key={label}>
+                        {i > 0 && ", "}
+                        {href ? (
+                          <Link
+                            href={href}
+                            prefetch={false}
+                            className="underline decoration-divider decoration-1 underline-offset-4 transition-colors duration-200 hover:decoration-brand-aqua motion-reduce:transition-none"
+                          >
+                            {label}
+                          </Link>
+                        ) : (
+                          label
+                        )}
+                      </span>
+                    );
+                  })}
                 </span>
-              )}
+                {row.note && (
+                  <span className="col-span-2 mt-2 max-w-[52ch] text-[13px] leading-relaxed text-text-secondary sm:col-span-1 sm:col-start-2 sm:mt-1 sm:text-sm">
+                    {row.note[lc]}
+                  </span>
+                )}
+              </span>
             </th>
             <Cell values={row.android} lc={lc} />
             <Cell values={row.ios} lc={lc} />
