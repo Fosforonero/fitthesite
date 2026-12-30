@@ -19,13 +19,13 @@ const SITE_URL = "https://www.fitmesh.fit";
  * Non lasciare una data falsa: rappresenta quando il contenuto legale è
  * davvero cambiato, non quando è stato scritto il codice.
  */
-const LEGAL_DATE_ISO = "2026-12-24";
-const LAST_UPDATED_IT = "24 dicembre 2026";
-const LAST_UPDATED_EN = "December 24, 2026";
-const LAST_UPDATED_ES = "24 de diciembre de 2026";
-const LAST_UPDATED_DE = "24. Dezember 2026";
-const LAST_UPDATED_PT = "24 de dezembro de 2026";
-const LAST_UPDATED_FR = "24 décembre 2026";
+const LEGAL_DATE_ISO = "2026-12-31";
+const LAST_UPDATED_IT = "31 dicembre 2026";
+const LAST_UPDATED_EN = "December 31, 2026";
+const LAST_UPDATED_ES = "31 de diciembre de 2026";
+const LAST_UPDATED_DE = "31. Dezember 2026";
+const LAST_UPDATED_PT = "31 de dezembro de 2026";
+const LAST_UPDATED_FR = "31 décembre 2026";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -139,20 +139,19 @@ function PrivacyIT() {
           FitMesh Sync ("noi", "nostro", "l'app") rispetta la tua privacy e si impegna a proteggere
           i tuoi dati personali. Questa Privacy Policy spiega come raccogliamo, utilizziamo e
           proteggiamo le informazioni relative alla salute quando utilizzi la nostra applicazione
-          mobile FitMesh Sync (<em>com.fitmeshsync.app</em> su Google Play).
+          mobile FitMesh Sync (<em>com.fitmeshsync.app</em> su Google Play e App Store).
         </p>
         <p>
           Base giuridica del trattamento: art. 6(1)(b) GDPR (esecuzione del servizio richiesto
           dall'utente) e art. 9(2)(a) GDPR (consenso esplicito al trattamento di dati relativi alla
-          salute, fornito tramite le autorizzazioni Health Connect/Samsung Health/Huawei Health Service Kit
+          salute, fornito tramite le autorizzazioni Health Connect/Samsung Health/Huawei Health Service Kit/Apple Salute
           all'interno dell'app).
         </p>
       </Section>
 
       <Section title="3. Informazioni che raccogliamo">
         <p>
-          FitMesh Sync raccoglie i seguenti dati relativi alla salute dal tuo dispositivo Android
-          tramite servizi autorizzati (Health Connect, Samsung Health Data SDK, Huawei Health Service Kit):
+          FitMesh Sync legge i seguenti dati relativi alla salute dal tuo telefono tramite servizi che autorizzi tu (su Android Health Connect, Samsung Health Data SDK e Huawei Health Service Kit; su iPhone Apple Salute) oppure da un anello compatibile via Bluetooth:
         </p>
         <List items={[
           ["Attività fisica", "passi, distanza percorsa, calorie bruciate (attive e totali), piani saliti"],
@@ -161,18 +160,26 @@ function PrivacyIT() {
           ["Composizione corporea", "peso, altezza, BMI (se forniti dall'utente)"],
           ["Altri parametri", "saturazione ossigeno (SpO₂), temperatura cutanea, dislivello"],
           ["Sessioni di esercizio", "tipo di attività, durata, distanza, calorie"],
+          ["Misure e logbook", "pressione, glicemia, peso e composizione corporea che inserisci tu o che autorizzi da Apple Salute; sedute in palestra con esercizi, serie, ripetizioni, carichi, sforzo percepito e note. Le sedute del logbook restano sul telefono"],
           ["Account", "indirizzo email (per autenticazione tramite Supabase Auth) e identificativo dispositivo"],
-          ["Contenuti scritti da te", "titolo e note degli allenamenti: testo libero, memorizzato sul nostro backend e collegato al tuo account"],
+          ["Contenuti scritti da te", "titolo e note degli allenamenti: testo libero, che resta sul telefono. Le versioni dell'app fino alla 3.10 potevano salvarlo sul nostro backend, collegato al tuo account"],
           ["Acquisti", "cronologia degli acquisti in-app, tentativi di acquisto e stato dell'abbonamento, collegati al tuo account"],
           ["Identificatori", "identificativo dell'installazione, token di notifica push e identificativo dell'account: sono memorizzati insieme, quindi collegati alla tua identita'"],
         ]} />
         <p className="text-text-primary font-medium">
-          I dati di salute e attivita' sono collegati al tuo account: ogni misura e' memorizzata insieme al tuo identificativo utente. Google Sign-In, se lo usi, dichiara di raccogliere per proprio conto nome, email, numero di telefono, posizione approssimativa, identificatori e dati d'uso, in parte per finalita' analitiche proprie di Google.
+          Nelle versioni attuali dell'app le nuove letture di salute restano sul telefono. I dati di salute e attività già inviati dalle versioni fino alla 3.10 sono collegati al tuo account: ogni misura è memorizzata sul server insieme al tuo identificativo utente. Google Sign-In, se lo usi, dichiara di raccogliere per proprio conto nome, email, numero di telefono, posizione approssimativa, identificatori e dati d'uso, in parte per finalita' analitiche proprie di Google.
         </p>
         <Callout>
-          Importante: questi dati vengono letti solo dai servizi di salute già presenti sul tuo
-          dispositivo e solo dopo che hai concesso esplicitamente i permessi necessari.
+          Importante: questi dati vengono letti solo dai servizi e dai dispositivi che autorizzi, dopo che hai concesso esplicitamente i permessi necessari, oppure li inserisci tu.
         </Callout>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Samsung Health (collegamento facoltativo, solo Android, sola lettura):</strong>{" "}
+          FitMesh legge soltanto i tipi che autorizzi nella schermata di Samsung Health: passi, frequenza cardiaca, sonno e riepilogo dell'attività (calorie attive e totali, distanza). Dalla versione 3.13.1 puoi autorizzare anche ossigeno nel sangue, piani saliti, temperatura cutanea, allenamenti, composizione corporea, pressione, glicemia, acqua e alimentazione, di cui legge solo le calorie assunte. Non scrive nulla in Samsung Health. I dati letti restano sul telefono e non vengono inviati ai server di FitMesh. Puoi togliere l'accesso in qualsiasi momento dall'app Samsung Health: da quel momento FitMesh non legge nuovi dati. Quelli già letti restano sul telefono finché non li rimuovi dall'app, elimini l'account o disinstalli FitMesh.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Apple Salute (facoltativo, solo iPhone):</strong>{" "}
+          FitMesh legge le categorie che autorizzi nella schermata di Apple Salute. Scrive in Apple Salute solo se attivi l'esportazione nelle impostazioni, che è spenta finché non la accendi tu, e solo per le categorie che autorizzi. I dati di Apple Salute non vengono usati per la pubblicità né venduti. Puoi cambiare i permessi in qualsiasi momento dall'app Salute.
+        </p>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (integrazione Android opzionale in sola lettura):</strong>{" "}
           quando colleghi Huawei Health su Android (versione 3.12.0), l'app richiede esclusivamente i quattro permessi di sola lettura <code>step.read</code> (passi), <code>activityrecord.read</code> (allenamenti), <code>heartrate.read</code> (frequenza cardiaca intraday) e <code>sleep.read</code> (sonno). Nessun permesso di scrittura, nessuna lettura delle calorie continue né della saturazione di ossigeno (SpO₂) è richiesta. I dati importati sono usati unicamente per la visualizzazione fitness personale (nessun fine medico, pubblicitario o di vendita) e vengono conservati solo localmente sul dispositivo (cloud salute disabilitato nella 3.12.0). Puoi scollegare Huawei Health in qualsiasi momento da Fonti in FitMesh Sync: «Scollega» agisce solo in FitMesh, che smette di leggere Huawei Health. Non cancella i dati già importati, che restano sul telefono, e non revoca l'accesso concesso in Huawei Health. Per eliminare dal telefono i dati importati usa «Esci e rimuovi i miei dati da questo telefono»; per revocare i consensi usa le impostazioni di Huawei Health / HMS Core.
@@ -190,16 +197,28 @@ function PrivacyIT() {
         <p className="text-sm text-text-muted mt-3">
           Strava può monitorare e raccogliere dati sull'uso che FitMesh fa della sua API e utilizzarli per qualsiasi finalità aziendale, interna o esterna, per esempio per migliorare i propri servizi, dare assistenza o verificare il rispetto delle sue regole. Strava tratta i dati del tuo account Strava come titolare autonomo, secondo la <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">propria informativa sulla privacy</a>, che questa pagina non modifica né sostituisce.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Backup e sincronizzazione tra telefoni (facoltativi):</strong>{" "}
+          puoi salvare i tuoi dati in un file cifrato, compresi quelli letti da Health Connect e Apple Salute, nella posizione che scegli tu: una cartella, iCloud Drive, Google Drive o un altro servizio. Il backup è protetto da una password scelta da te. FitMesh non riceve il file o la password e non può recuperarli. Il servizio che scegli conserva il file secondo le proprie regole. Se colleghi Google Drive, la sincronizzazione tra i tuoi telefoni salva copie cifrate e la chiave per aprirle nel tuo Google Drive, in uno spazio riservato a FitMesh. L'app chiede a Google il permesso solo per quello spazio e non vede gli altri tuoi file. Chi accede al tuo account Google potrebbe arrivare a queste copie, quindi proteggilo. FitMesh non riceve né le copie né la chiave. L'uso delle informazioni ricevute dalle API di Google rispetta la Google API Services User Data Policy, compresi i requisiti di uso limitato (Limited Use). I dati letti direttamente da Huawei Health non entrano in questi file. Scollegare Google Drive non cancella le copie già salvate: puoi eliminarle dalle impostazioni di Drive, in Gestisci app.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Koofr, Nextcloud, NAS e altri servizi WebDAV (facoltativi, nelle versioni recenti dell'app):</strong>{" "}
+          al posto di Google Drive puoi usare uno di questi spazi per la sincronizzazione tra i tuoi telefoni. L'app si collega direttamente al servizio, solo a indirizzi https. Il nome utente e la password per le app restano nell'archivio protetto del telefono, vengono inviati solo a quel servizio e l'app li elimina quando lo scolleghi. Le copie cifrate stanno in una cartella chiamata FitMesh, insieme alla chiave che le apre: chi può aprire quella cartella può leggere i tuoi dati, quindi non condividerla. FitMesh non riceve le copie, la chiave o la password. Il servizio conserva i file secondo le proprie condizioni. Scollegarlo non cancella le copie già salvate: puoi eliminarle tu dalla cartella.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Riepilogo per l'intelligenza artificiale e report per l'allenatore (facoltativi):</strong>{" "}
+          l'app prepara il riepilogo e il PDF sul telefono. Puoi rileggere il riepilogo prima di condividerlo; per il PDF si apre la schermata di condivisione del telefono. Sei tu a scegliere se e a chi mandarli: FitMesh non li invia da sola a un servizio di intelligenza artificiale. Nel riepilogo per l'intelligenza artificiale pressione, glicemia, peso e logbook sono già selezionati, se presenti: puoi toglierli prima di prepararlo. Dopo la condivisione, i dati sono trattati dal destinatario secondo la sua informativa.
+        </p>
       </Section>
 
       <Section title="4. Come utilizziamo i dati">
         <p>I dati raccolti vengono utilizzati esclusivamente per:</p>
         <List items={[
-          ["Sincronizzazione", "ricevere e archiviare le tue metriche di salute sul nostro backend cloud"],
+          ["Raccolta e conservazione", "riunire le tue metriche di salute sul telefono e, per i dati inviati dalle versioni fino alla 3.10, conservarle nel tuo account"],
           ["Visualizzazione", "permettere la visualizzazione dei dati sulla dashboard dell'app"],
           ["Supporto", "diagnosticare problemi tecnici quando ce li segnali via email"],
           ["Notifiche", "inviare avvisi configurabili (es. promemoria sync) tramite Firebase Cloud Messaging"],
-          ["Stabilità", "diagnosticare crash ed errori dell'app tramite Firebase Crashlytics"],
+          ["Stabilità", "diagnosticare crash ed errori dell'app tramite Firebase Crashlytics. Dalla versione 3.13.1 l'invio è spento finché non attivi «Invia segnalazioni di errore» nelle impostazioni, e puoi spegnerlo quando vuoi. Nelle versioni precedenti è attivo"],
         ]} />
         <p className="text-text-primary font-medium">
           Non vendiamo, non condividiamo e non utilizziamo i tuoi dati per pubblicità o marketing.
@@ -209,15 +228,14 @@ function PrivacyIT() {
 
       <Section title="5. Dove vengono salvati i dati">
         <p>
-          I dati sincronizzati vengono inviati al backend FitMesh Sync ospitato su:
+          L'account, gli acquisti e i dati di salute inviati dalle versioni dell'app fino alla 3.10 sono gestiti dal backend FitMesh Sync, ospitato su:
         </p>
         <List items={[
           ["Vercel Inc.", "hosting dell'API serverless fitmesh.fit (le funzioni sono eseguite negli Stati Uniti, Washington D.C.; la rete di Vercel riceve la richiesta dal punto più vicino a te)"],
           ["Supabase Inc.", "database PostgreSQL gestito + autenticazione + storage (progetto in regione EU, eu-central-1 Frankfurt)"],
         ]} />
         <p>
-          I dati rimangono sul tuo dispositivo Android in una cache locale fino al momento della
-          sincronizzazione. Dopo la conferma di ricezione, la cache locale viene svuotata.
+          Nelle versioni attuali le nuove letture di salute, gli allenamenti e il logbook restano sul telefono e non vengono inviati ai nostri server. Lo storico già presente nel tuo account può essere scaricato sul telefono quando lo chiedi tu.
         </p>
         <p className="text-sm">
           Esiste anche un meccanismo tecnico di self-host (backend Supabase alternativo scelto
@@ -251,7 +269,8 @@ function PrivacyIT() {
 
       <Section title="7. Conservazione dei dati (retention)">
         <List items={[
-          ["Metriche di salute", "conservate finché l'account utente è attivo. La cancellazione segue le procedure descritte nella pagina di cancellazione account (fitmesh.fit/delete-account), che elimina definitivamente i dati di salute associati"],
+          ["Metriche di salute sui nostri server", "letture e allenamenti più vecchi di 24 mesi vengono eliminati automaticamente. Puoi eliminare tutto prima, insieme all'account, dalla pagina di cancellazione account (fitmesh.fit/delete-account)"],
+          ["Dati sul telefono", "restano finché non li rimuovi dall'app, elimini l'account dall'app o la disinstalli. Eliminare l'account dal sito non cancella i dati rimasti sul telefono, né i backup e i file di sincronizzazione che hai salvato altrove"],
           ["Log applicativi e sync log", "conservati 90 giorni a fini di troubleshooting, poi eliminati automaticamente"],
           ["Email di contatto (privacy/support)", "conservate 24 mesi per garantire continuità del supporto, poi cancellate"],
           ["Copie di sicurezza del database", "FitMesh non crea né conserva attualmente backup separati del database. Il fornitore del database può conservare copie tecniche di ripristino della piattaforma per un massimo di 7 giorni. Eventuali dati residui presenti in tali copie dopo la cancellazione dell'account non vengono utilizzati da FitMesh per il trattamento ordinario e vengono eliminati alla scadenza del ciclo del fornitore"],
@@ -263,10 +282,12 @@ function PrivacyIT() {
         <p>FitMesh Sync richiede i seguenti permessi:</p>
         <List items={[
           ["Health Connect", "per leggere i dati di salute dal sistema operativo Android"],
-          ["Samsung Health (opzionale)", "se hai un Galaxy Watch, per dati aggiuntivi non esposti da Health Connect"],
+          ["Samsung Health (opzionale)", "per leggere direttamente passi, frequenza cardiaca, sonno, riepilogo dell'attività e, dalla versione 3.13.1, gli altri tipi che autorizzi"],
           ["Huawei Health Service Kit (opzionale, solo Android)", "per importare localmente in sola lettura passi (step.read), allenamenti (activityrecord.read), frequenza cardiaca intraday (heartrate.read) e sonno (sleep.read)"],
-          ["Accesso Internet", "per sincronizzare i dati con il backend FitMesh Sync"],
-          ["Sync in background", "per inviare dati periodicamente anche quando l'app è chiusa (best-effort: dipende dal sistema operativo)"],
+          ["Apple Salute (opzionale, solo iPhone)", "per leggere le categorie che autorizzi e, solo se attivi l'esportazione, scrivere quelle che scegli"],
+          ["Bluetooth (opzionale)", "per leggere i dati di un anello compatibile"],
+          ["Accesso Internet", "per l'account, gli acquisti, le mappe e i collegamenti online che attivi"],
+          ["Sync in background", "per aggiornare i dati sul telefono anche quando l'app è chiusa, se il sistema operativo lo consente. La sincronizzazione tra telefoni parte solo con l'app aperta"],
           ["Notifiche", "per ricevere promemoria sync e notifiche di sistema"],
           ["Esclusione ottimizzazione batteria", "per ridurre le probabilità che il sistema operativo blocchi la sync in background"],
         ]} />
@@ -279,8 +300,8 @@ function PrivacyIT() {
       <Section title="9. Sicurezza dei dati">
         <List items={[
           ["Trasporto", "tutti i dati transitano via HTTPS/TLS 1.2+ verso fitmesh.fit"],
-          ["Persistenza locale", "la cache locale viene svuotata dopo invio confermato dal server"],
-          ["Token di autenticazione", "JWT Supabase salvati in Android Keystore (flutter_secure_storage)"],
+          ["Persistenza locale", "le letture restano nell'archivio dell'app sul telefono. Backup e file di sincronizzazione sono cifrati prima di uscire dall'app"],
+          ["Token di autenticazione", "salvati nella memoria protetta del sistema: Android Keystore su Android, Portachiavi su iPhone"],
           ["Row-Level Security", "ogni utente può leggere/scrivere solo le proprie righe (policy RLS Supabase su tutte le tabelle esposte)"],
           ["Nessun tracker terzo nell'app", "non includiamo SDK di analytics, advertising o profilazione lato app"],
         ]} />
@@ -316,8 +337,9 @@ function PrivacyIT() {
         <p>FitMesh Sync utilizza i seguenti responsabili del trattamento (Data Processors):</p>
         <List items={[
           ["Health Connect (Google LLC)", "fonte dati di salute Android, letti localmente, non comunicati a Google da noi"],
-          ["Samsung Health Data SDK (Samsung Electronics)", "fonte dati Galaxy Watch, letti localmente"],
+          ["Samsung Health Data SDK (Samsung Electronics)", "fonte dati di Samsung Health su Android (sola lettura: passi, frequenza cardiaca, sonno, riepilogo dell'attività e gli altri tipi che autorizzi dalla versione 3.13.1), letti localmente"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "fonte dati Huawei Health su Android (sola lettura: step.read, activityrecord.read, heartrate.read, sleep.read), letti localmente sul dispositivo, non comunicati da noi a Huawei"],
+          ["Apple Salute (Apple Inc.)", "fonte dati di salute su iPhone, letti localmente, non comunicati da noi ad Apple salvo le categorie che scegli di scrivere in Apple Salute"],
           ["Supabase Inc.", "database PostgreSQL gestito + Auth (Francoforte, DE), DPA firmato"],
           ["Vercel Inc.", "hosting API serverless (USA, edge globale), DPA firmato + SCC"],
           ["Resend, Inc.", "delivery email transazionali (USA), DPA + SCC"],
@@ -393,19 +415,18 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           FitMesh Sync ("we", "our", "the app") respects your privacy and is committed to
           protecting your personal data. This Privacy Policy explains how we collect, use and
           safeguard health information when you use our mobile application FitMesh Sync
-          (<em>com.fitmeshsync.app</em> on Google Play).
+          (<em>com.fitmeshsync.app</em> on Google Play and the App Store).
         </p>
         <p>
           Legal basis: GDPR Art. 6(1)(b) (performance of a service requested by the user) and
           Art. 9(2)(a) (explicit consent to processing health-related data, granted through the
-          Health Connect/Samsung Health/Huawei Health Service Kit authorizations inside the app).
+          Health Connect/Samsung Health/Huawei Health Service Kit/Apple Health authorizations inside the app).
         </p>
       </Section>
 
       <Section title="3. Information we collect">
         <p>
-          FitMesh Sync reads the following health-related data from your Android device via
-          authorized services (Health Connect, Samsung Health Data SDK, Huawei Health Service Kit):
+          FitMesh Sync reads the following health-related data from your phone through services you authorize (on Android: Health Connect, Samsung Health Data SDK and Huawei Health Service Kit; on iPhone: Apple Health) or from a compatible ring over Bluetooth:
         </p>
         <List items={[
           ["Physical activity", "steps, distance travelled, calories burned (active and total), floors climbed"],
@@ -414,18 +435,26 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
           ["Body composition", "weight, height, BMI (when provided by the user)"],
           ["Other metrics", "oxygen saturation (SpO₂), skin temperature, elevation gain"],
           ["Exercise sessions", "activity type, duration, distance, calories"],
+          ["Measurements and logbook", "blood pressure, blood glucose, weight and body composition that you enter or authorize from Apple Health; gym sessions with exercises, sets, reps, loads, perceived effort and notes. Logbook sessions stay on your phone"],
           ["Account", "email address (Supabase Auth) and device identifier"],
-          ["Content you write", "workout title and notes: free text, stored on our backend and linked to your account"],
+          ["Content you write", "workout title and notes: free text that stays on your phone. App versions up to 3.10 could save it on our backend, linked to your account"],
           ["Purchases", "in-app purchase history, purchase attempts and subscription status, linked to your account"],
           ["Identifiers", "installation identifier, push notification token and account identifier: stored together, therefore linked to your identity"],
         ]} />
         <p className="text-text-primary font-medium">
-          Health and fitness data are linked to your account: every measurement is stored together with your user identifier. Google Sign-In, if you use it, declares that it collects on its own behalf name, email, phone number, coarse location, identifiers and usage data, partly for Google's own analytics purposes.
+          In current app versions, new health readings stay on your phone. Health and fitness data already sent by versions up to 3.10 is linked to your account: every measurement is stored on the server together with your user identifier. Google Sign-In, if you use it, declares that it collects on its own behalf name, email, phone number, coarse location, identifiers and usage data, partly for Google's own analytics purposes.
         </p>
         <Callout>
-          Important: this data is read only from health services already present on your device
-          and only after you have explicitly granted the required permissions.
+          Important: this data is read only from the services and devices you authorize, after you have explicitly granted the required permissions, or it is entered by you.
         </Callout>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Samsung Health (optional connection, Android only, read-only):</strong>{" "}
+          FitMesh reads only the types you authorize on the Samsung Health screen: steps, heart rate, sleep and activity summary (active and total calories, distance). From version 3.13.1 you can also authorize blood oxygen, floors climbed, skin temperature, workouts, body composition, blood pressure, blood glucose, water and nutrition, from which it reads only the calories eaten. It writes nothing to Samsung Health. The data read stays on your phone and is not sent to FitMesh servers. You can remove access at any time in the Samsung Health app: from then on, FitMesh reads no new data. Data already read stays on your phone until you remove it in the app, delete your account or uninstall FitMesh.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Apple Health (optional, iPhone only):</strong>{" "}
+          FitMesh reads the categories you authorize on the Apple Health screen. It writes to Apple Health only if you turn on export in Settings, which is off until you enable it, and only for the categories you authorize. Apple Health data is never used for advertising or sold. You can change the permissions at any time in the Health app.
+        </p>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (optional read-only Android integration):</strong>{" "}
           when you connect Huawei Health on Android (version 3.12.0), the app requests exclusively the four read-only permissions <code>step.read</code> (steps), <code>activityrecord.read</code> (workouts), <code>heartrate.read</code> (intraday heart rate), and <code>sleep.read</code> (sleep). No write permissions, no continuous calories, and no oxygen saturation (SpO₂) are requested. Imported metrics are used solely for personal fitness display inside FitMesh Sync (non-medical, never sold, never used for advertising) and are stored locally on your device only (remote health cloud sync is disabled in 3.12.0). You can disconnect Huawei Health at any time from Sources in FitMesh Sync: “Disconnect” acts only inside FitMesh, which stops reading Huawei Health. It does not delete the data already imported, which stays on your phone, and it does not revoke the access granted in Huawei Health. To delete the imported data from your phone, use “Sign out and remove my data from this phone”; to revoke consent, use the Huawei Health / HMS Core settings.
@@ -443,16 +472,28 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
         <p className="text-sm text-text-muted mt-3">
           Strava may monitor and collect data about how FitMesh uses its API and may use that data for any business purpose, internal or external, for example to improve its services, provide support or check compliance with its rules. Strava processes the data in your Strava account as an independent controller, under <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">its own privacy policy</a>, which this page does not modify or replace.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Backup and phone-to-phone sync (optional):</strong>{" "}
+          you can save your data in an encrypted file, including data read from Health Connect and Apple Health, in the location you choose: a folder, iCloud Drive, Google Drive or another service. The backup is protected by a password you choose. FitMesh does not receive the file or the password and cannot recover them. The service you choose stores the file under its own terms. If you connect Google Drive, sync between your phones saves encrypted copies, and the key that opens them, in your Google Drive, in a space reserved for FitMesh. The app asks Google for permission to that space only and cannot see your other files. Anyone who can access your Google account could reach these copies, so keep it protected. FitMesh receives neither the copies nor the key. The use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. Data read directly from Huawei Health is not included in these files. Disconnecting Google Drive does not delete copies already saved: you can delete them in Drive settings, under Manage apps.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Koofr, Nextcloud, NAS and other WebDAV services (optional, in recent app versions):</strong>{" "}
+          instead of Google Drive, you can use one of these services to sync between your phones. The app connects directly to the service, and only to https addresses. The username and app password stay in your phone's protected storage, are sent only to that service, and are deleted by the app when you disconnect it. The encrypted copies are kept in a folder called FitMesh, together with the key that opens them: anyone who can open that folder can read your data, so do not share it. FitMesh does not receive the copies, the key or the password. The service stores the files under its own terms. Disconnecting it does not delete copies already saved: you can delete them from the folder yourself.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>AI summary and coach report (optional):</strong>{" "}
+          the app prepares the summary and the PDF on your phone. You can review the summary before sharing it; for the PDF, your phone's share screen opens. You decide whether to share them and with whom: FitMesh does not send them to an AI service on its own. In the AI summary, blood pressure, blood glucose, weight and the logbook are already selected if you have them: you can remove them before preparing it. Once shared, the data is handled by the recipient under its own privacy policy.
+        </p>
       </Section>
 
       <Section title="4. How we use the data">
         <p>The collected data is used exclusively to:</p>
         <List items={[
-          ["Sync", "ingest and persist your health metrics on our cloud backend"],
+          ["Collection and storage", "bring your health metrics together on your phone and, for data sent by versions up to 3.10, keep them in your account"],
           ["Visualization", "display the data on the in-app dashboard"],
           ["Support", "diagnose technical issues when you report them by email"],
           ["Notifications", "deliver configurable reminders (e.g. sync nudges) via Firebase Cloud Messaging"],
-          ["Stability", "diagnose app crashes and errors via Firebase Crashlytics"],
+          ["Stability", "diagnose app crashes and errors via Firebase Crashlytics. From version 3.13.1, nothing is sent until you turn on “Send error reports” in the settings, and you can turn it off at any time. In earlier versions it is on"],
         ]} />
         <p className="text-text-primary font-medium">
           We never sell, share or use your data for advertising or marketing.
@@ -461,14 +502,15 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
       </Section>
 
       <Section title="5. Where data is stored">
-        <p>Synced data is sent to the FitMesh Sync backend hosted on:</p>
+        <p>
+          Your account, purchases and the health data sent by app versions up to 3.10 are handled by the FitMesh Sync backend, hosted on:
+        </p>
         <List items={[
           ["Vercel Inc.", "serverless API for fitmesh.fit (functions run in the United States, Washington, D.C.; Vercel's network receives each request at the location closest to you)"],
           ["Supabase Inc.", "managed PostgreSQL + auth + storage (EU region, eu-central-1 Frankfurt)"],
         ]} />
         <p>
-          Data stays on your Android device in a local cache until sync. After delivery is
-          confirmed, the local cache is cleared.
+          In current versions, new health readings, workouts and the logbook stay on your phone and are not sent to our servers. History already in your account can be downloaded to your phone when you ask for it.
         </p>
         <p className="text-sm">
           A technical self-hosting mechanism also exists (an alternate, user-chosen Supabase
@@ -501,7 +543,8 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
 
       <Section title="7. Data retention">
         <List items={[
-          ["Health metrics", "kept while the user account is active. Deletion follows the procedure described on the account deletion page (fitmesh.fit/delete-account), which permanently erases the associated health data"],
+          ["Health metrics on our servers", "readings and workouts older than 24 months are deleted automatically. You can delete everything sooner, together with your account, from the account deletion page (fitmesh.fit/delete-account)"],
+          ["Data on your phone", "kept until you remove it in the app, delete your account in the app or uninstall it. Deleting your account on the website does not erase data left on the phone, or backups and sync files you saved elsewhere"],
           ["Application and sync logs", "kept for 90 days for troubleshooting, then automatically purged"],
           ["Contact emails (privacy/support)", "kept for 24 months to ensure support continuity, then deleted"],
           ["Database backups", "FitMesh does not currently create or retain separate database backups. The database provider may retain platform recovery copies for up to 7 days. Any data remaining in those copies after account deletion is not used by FitMesh for normal processing and expires with the provider's backup cycle"],
@@ -513,10 +556,12 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
         <p>FitMesh Sync requires the following permissions:</p>
         <List items={[
           ["Health Connect", "to read health data from the Android operating system"],
-          ["Samsung Health (optional)", "if you own a Galaxy Watch, for extra data not exposed by Health Connect"],
+          ["Samsung Health (optional)", "to read steps, heart rate, sleep, activity summary and, from version 3.13.1, the other types you authorize directly"],
           ["Huawei Health Service Kit (optional, Android only)", "for local read-only import of steps (step.read), workouts (activityrecord.read), intraday heart rate (heartrate.read), and sleep (sleep.read)"],
-          ["Internet access", "to sync data with the FitMesh Sync backend"],
-          ["Background sync", "to send data periodically even when the app is closed (best-effort: depends on the operating system)"],
+          ["Apple Health (optional, iPhone only)", "to read the categories you authorize and, only if you turn on export, write the ones you choose"],
+          ["Bluetooth (optional)", "to read data from a compatible ring"],
+          ["Internet access", "for your account, purchases, maps and the online connections you turn on"],
+          ["Background sync", "to update the data on your phone even when the app is closed, if the operating system allows it. Phone-to-phone sync runs only while the app is open"],
           ["Notifications", "to receive sync reminders and system notices"],
           ["Battery optimization exemption", "to reduce the chance the operating system blocks background sync"],
         ]} />
@@ -529,8 +574,8 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
       <Section title="9. Data security">
         <List items={[
           ["Transport", "all data flows over HTTPS/TLS 1.2+ to fitmesh.fit"],
-          ["Local persistence", "the local cache is cleared after server-confirmed delivery"],
-          ["Auth tokens", "Supabase JWT stored in the Android Keystore (flutter_secure_storage)"],
+          ["Local persistence", "readings stay in the app's storage on your phone. Backups and sync files are encrypted before they leave the app"],
+          ["Auth tokens", "kept in the system's secure storage: Android Keystore on Android, Keychain on iPhone"],
           ["Row-Level Security", "each user can only read/write their own rows (Supabase RLS policies on every exposed table)"],
           ["No third-party trackers in the app", "no analytics, advertising or profiling SDKs are bundled in the app"],
         ]} />
@@ -566,8 +611,9 @@ function PrivacyEN({ labels }: { labels: Dictionary["cookie_banner"] }) {
         <p>FitMesh Sync uses the following data processors:</p>
         <List items={[
           ["Health Connect (Google LLC)", "Android health data source, read locally, not communicated by us to Google"],
-          ["Samsung Health Data SDK (Samsung Electronics)", "Galaxy Watch data source, read locally"],
+          ["Samsung Health Data SDK (Samsung Electronics)", "Samsung Health data source on Android (read-only: steps, heart rate, sleep, activity summary and the other types you authorize from version 3.13.1), read locally"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "Huawei Health data source on Android (read-only: step.read, activityrecord.read, heartrate.read, sleep.read), read locally on device, not sent back by us to Huawei"],
+          ["Apple Health (Apple Inc.)", "health data source on iPhone, read locally, not shared by us with Apple except for the categories you choose to write to Apple Health"],
           ["Supabase Inc.", "managed PostgreSQL + Auth (Frankfurt, DE), DPA signed"],
           ["Vercel Inc.", "serverless API hosting (US, global edge), DPA signed + SCC"],
           ["Resend, Inc.", "transactional email delivery (US), DPA + SCC"],
@@ -639,20 +685,19 @@ function PrivacyES() {
           FitMesh Sync ("nosotros", "nuestra", "la app") respeta tu privacidad y se compromete a
           proteger tus datos personales. Esta Política de privacidad explica cómo recopilamos,
           utilizamos y protegemos la información de salud cuando usas nuestra aplicación móvil
-          FitMesh Sync (<em>com.fitmeshsync.app</em> en Google Play).
+          FitMesh Sync (<em>com.fitmeshsync.app</em> en Google Play y App Store).
         </p>
         <p>
           Base jurídica del tratamiento: art. 6(1)(b) RGPD (ejecución del servicio solicitado por
           el usuario) y art. 9(2)(a) RGPD (consentimiento explícito para el tratamiento de datos
-          relativos a la salud, otorgado mediante los permisos de Health Connect/Samsung Health/Huawei Health Service Kit
+          relativos a la salud, otorgado mediante los permisos de Health Connect/Samsung Health/Huawei Health Service Kit/Apple Salud
           dentro de la app).
         </p>
       </Section>
 
       <Section title="3. Información que recopilamos">
         <p>
-          FitMesh Sync lee los siguientes datos de salud desde tu dispositivo Android a través de
-          servicios autorizados (Health Connect, Samsung Health Data SDK, Huawei Health Service Kit):
+          FitMesh Sync lee los siguientes datos de salud desde tu teléfono a través de los servicios que autorizas (en Android, Health Connect, Samsung Health Data SDK y Huawei Health Service Kit; en iPhone, Apple Salud) o desde un anillo compatible por Bluetooth:
         </p>
         <List items={[
           ["Actividad física", "pasos, distancia recorrida, calorías quemadas (activas y totales), pisos subidos"],
@@ -661,19 +706,26 @@ function PrivacyES() {
           ["Composición corporal", "peso, altura, IMC (si los facilita el usuario)"],
           ["Otros parámetros", "saturación de oxígeno (SpO₂), temperatura cutánea, desnivel"],
           ["Sesiones de entrenamiento", "tipo de actividad, duración, distancia, calorías"],
+          ["Mediciones y diario de entrenamiento", "presión arterial, glucosa, peso y composición corporal que introduces tú o que autorizas desde Apple Salud; sesiones de gimnasio con ejercicios, series, repeticiones, cargas, esfuerzo percibido y notas. Las sesiones del diario se quedan en el teléfono"],
           ["Cuenta", "dirección de correo electrónico (para autenticación mediante Supabase Auth) e identificador de dispositivo"],
-          ["Contenido escrito por ti", "título y notas de los entrenamientos: texto libre, almacenado en nuestro backend y vinculado a tu cuenta"],
+          ["Contenido escrito por ti", "título y notas de los entrenamientos: texto libre que se queda en el teléfono. Las versiones de la app hasta la 3.10 podían guardarlo en nuestro backend, vinculado a tu cuenta"],
           ["Compras", "historial de compras dentro de la app, intentos de compra y estado de la suscripción, vinculados a tu cuenta"],
           ["Identificadores", "identificador de la instalación, token de notificaciones push e identificador de la cuenta: se almacenan juntos, por lo que están vinculados a tu identidad"],
         ]} />
         <p className="text-text-primary font-medium">
-          Los datos de salud y actividad están vinculados a tu cuenta: cada medición se almacena junto con tu identificador de usuario. Google Sign-In, si lo usas, declara recopilar por su cuenta nombre, correo, número de teléfono, ubicación aproximada, identificadores y datos de uso, en parte con fines analíticos propios de Google.
+          En las versiones actuales de la app, las nuevas lecturas de salud se quedan en el teléfono. Los datos de salud y actividad que ya enviaron las versiones hasta la 3.10 están vinculados a tu cuenta: cada medición se almacena en el servidor junto con tu identificador de usuario. Google Sign-In, si lo usas, declara recopilar por su cuenta nombre, correo, número de teléfono, ubicación aproximada, identificadores y datos de uso, en parte con fines analíticos propios de Google.
         </p>
         <Callout>
-          Importante: estos datos se leen únicamente desde los servicios de salud ya presentes en
-          tu dispositivo y solo después de que hayas concedido explícitamente los permisos
-          necesarios.
+          Importante: estos datos se leen únicamente desde los servicios y dispositivos que autorizas, después de que hayas concedido explícitamente los permisos necesarios, o los introduces tú.
         </Callout>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Samsung Health (conexión opcional, solo Android, solo lectura):</strong>{" "}
+          FitMesh lee únicamente los tipos que autorizas en la pantalla de Samsung Health: pasos, frecuencia cardíaca, sueño y resumen de actividad (calorías activas y totales, distancia). Desde la versión 3.13.1 también puedes autorizar oxígeno en sangre, pisos subidos, temperatura de la piel, entrenamientos, composición corporal, presión arterial, glucosa, agua y alimentación, de la que solo lee las calorías ingeridas. No escribe nada en Samsung Health. Los datos leídos se quedan en el teléfono y no se envían a los servidores de FitMesh. Puedes retirar el acceso en cualquier momento desde la app Samsung Health: a partir de entonces, FitMesh no lee datos nuevos. Los ya leídos se quedan en el teléfono hasta que los quites desde la app, elimines la cuenta o desinstales FitMesh.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Apple Salud (opcional, solo iPhone):</strong>{" "}
+          FitMesh lee las categorías que autorizas en la pantalla de Apple Salud. Solo escribe en Apple Salud si activas la exportación en los ajustes, que está desactivada hasta que la enciendas, y solo en las categorías que autorizas. Los datos de Apple Salud no se usan con fines publicitarios ni se venden. Puedes cambiar los permisos en cualquier momento desde la app Salud.
+        </p>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (integración Android opcional de solo lectura):</strong>{" "}
           cuando conectas Huawei Health en Android (versión 3.12.0), la app solicita únicamente los cuatro permisos de solo lectura <code>step.read</code> (pasos), <code>activityrecord.read</code> (entrenamientos), <code>heartrate.read</code> (frecuencia cardíaca intradía) y <code>sleep.read</code> (sueño). No se solicitan permisos de escritura, calorías continuas ni saturación de oxígeno (SpO₂). Los datos importados se utilizan exclusivamente para mostrar tus métricas personales de fitness en FitMesh Sync (sin fines médicos, de venta ni publicitarios) y se almacenan solo localmente en tu dispositivo (la nube de salud está desactivada en la 3.12.0). Puedes desconectar Huawei Health en cualquier momento desde Fuentes en FitMesh Sync: «Desconectar» actúa solo dentro de FitMesh, que deja de leer Huawei Health. No elimina los datos ya importados, que siguen en tu teléfono, y no revoca el acceso concedido en Huawei Health. Para eliminar de tu teléfono los datos importados, usa «Cerrar sesión y quitar mis datos de este teléfono»; para revocar el acceso, usa los ajustes de Huawei Health / HMS Core.
@@ -691,16 +743,28 @@ function PrivacyES() {
         <p className="text-sm text-text-muted mt-3">
           Strava puede supervisar y recopilar datos sobre el uso que FitMesh hace de su API y utilizarlos para cualquier finalidad empresarial, interna o externa, por ejemplo para mejorar sus servicios, prestar asistencia o comprobar el cumplimiento de sus normas. Strava trata los datos de tu cuenta de Strava como responsable independiente, conforme a <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">su propia política de privacidad</a>, que esta página no modifica ni sustituye.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Copia de seguridad y sincronización entre teléfonos (opcionales):</strong>{" "}
+          puedes guardar tus datos en un archivo cifrado, incluidos los leídos de Health Connect y Apple Salud, en el lugar que elijas: una carpeta, iCloud Drive, Google Drive u otro servicio. La copia está protegida con una contraseña que eliges tú. FitMesh no recibe el archivo ni la contraseña y no puede recuperarlos. El servicio que elijas conserva el archivo según sus propias condiciones. Si conectas Google Drive, la sincronización entre tus teléfonos guarda copias cifradas y la clave que las abre en tu Google Drive, en un espacio reservado para FitMesh. La app pide permiso a Google solo para ese espacio y no ve tus demás archivos. Quien acceda a tu cuenta de Google podría llegar a estas copias, así que protégela. FitMesh no recibe ni las copias ni la clave. El uso de la información recibida de las API de Google cumple la Google API Services User Data Policy, incluidos los requisitos de uso limitado (Limited Use). Los datos leídos directamente de Huawei Health no se incluyen en estos archivos. Desconectar Google Drive no borra las copias ya guardadas: puedes eliminarlas en los ajustes de Drive, en Gestionar aplicaciones.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Koofr, Nextcloud, NAS y otros servicios WebDAV (opcionales, en las versiones recientes de la app):</strong>{" "}
+          en lugar de Google Drive, puedes usar uno de estos espacios para sincronizar tus teléfonos. La app se conecta directamente al servicio y solo a direcciones https. El nombre de usuario y la contraseña de aplicación se guardan en el almacenamiento protegido del teléfono, se envían solo a ese servicio y la app los elimina cuando lo desconectas. Las copias cifradas están en una carpeta llamada FitMesh, junto con la clave que las abre: quien pueda abrir esa carpeta puede leer tus datos, así que no la compartas. FitMesh no recibe las copias, la clave ni la contraseña. El servicio conserva los archivos según sus propias condiciones. Desconectarlo no borra las copias ya guardadas: puedes eliminarlas tú desde la carpeta.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Resumen para inteligencia artificial e informe para el entrenador (opcionales):</strong>{" "}
+          la app prepara el resumen y el PDF en el teléfono. Puedes revisar el resumen antes de compartirlo; para el PDF se abre la pantalla de compartir del teléfono. Tú decides si los compartes y con quién: FitMesh no los envía por su cuenta a ningún servicio de inteligencia artificial. En el resumen para inteligencia artificial, la presión arterial, la glucosa, el peso y el diario de entrenamiento ya aparecen seleccionados, si existen: puedes quitarlos antes de prepararlo. Una vez compartidos, el destinatario trata los datos según su propia política de privacidad.
+        </p>
       </Section>
 
       <Section title="4. Cómo utilizamos los datos">
         <p>Los datos recopilados se utilizan exclusivamente para:</p>
         <List items={[
-          ["Sincronización", "recibir y almacenar tus métricas de salud en nuestro backend en la nube"],
+          ["Recopilación y almacenamiento", "reunir tus métricas de salud en el teléfono y, en el caso de los datos enviados por versiones hasta la 3.10, conservarlas en tu cuenta"],
           ["Visualización", "mostrar los datos en el panel de la app"],
           ["Soporte", "diagnosticar problemas técnicos cuando nos los comunicas por correo electrónico"],
           ["Notificaciones", "enviarte recordatorios configurables (p. ej., avisos de sincronización) mediante Firebase Cloud Messaging"],
-          ["Estabilidad", "diagnosticar fallos y errores de la app mediante Firebase Crashlytics"],
+          ["Estabilidad", "diagnosticar fallos y errores de la app mediante Firebase Crashlytics. Desde la versión 3.13.1, el envío está desactivado hasta que actives «Enviar informes de errores» en los ajustes, y puedes desactivarlo cuando quieras. En las versiones anteriores está activado"],
         ]} />
         <p className="text-text-primary font-medium">
           No vendemos, compartimos ni utilizamos tus datos con fines publicitarios o de marketing.
@@ -710,15 +774,14 @@ function PrivacyES() {
 
       <Section title="5. Dónde se almacenan los datos">
         <p>
-          Los datos sincronizados se envían al backend de FitMesh Sync alojado en:
+          Tu cuenta, las compras y los datos de salud enviados por versiones de la app hasta la 3.10 los gestiona el backend de FitMesh Sync, alojado en:
         </p>
         <List items={[
           ["Vercel Inc.", "alojamiento de la API serverless de fitmesh.fit (las funciones se ejecutan en Estados Unidos, Washington D. C.; la red de Vercel recibe la solicitud en el punto más cercano a ti)"],
           ["Supabase Inc.", "base de datos PostgreSQL gestionada + autenticación + almacenamiento (proyecto en región UE, eu-central-1 Fráncfort)"],
         ]} />
         <p>
-          Los datos permanecen en tu dispositivo Android en una caché local hasta el momento de la
-          sincronización. Tras confirmar la recepción, la caché local se vacía.
+          En las versiones actuales, las nuevas lecturas de salud, los entrenamientos y el diario de entrenamiento se quedan en el teléfono y no se envían a nuestros servidores. El historial que ya está en tu cuenta se puede descargar en el teléfono cuando tú lo pidas.
         </p>
         <p className="text-sm">
           También existe un mecanismo técnico de self-hosting (backend Supabase alternativo
@@ -752,7 +815,8 @@ function PrivacyES() {
 
       <Section title="7. Conservación de los datos">
         <List items={[
-          ["Métricas de salud", "conservadas mientras la cuenta del usuario esté activa. La eliminación sigue el proceso descrito en la página de eliminación de cuenta (fitmesh.fit/delete-account), que borra de forma definitiva los datos de salud asociados"],
+          ["Métricas de salud en nuestros servidores", "las lecturas y los entrenamientos de más de 24 meses se eliminan automáticamente. Puedes eliminarlo todo antes, junto con la cuenta, desde la página de eliminación de cuenta (fitmesh.fit/delete-account)"],
+          ["Datos en el teléfono", "se conservan hasta que los quites desde la app, elimines la cuenta desde la app o la desinstales. Eliminar la cuenta desde la web no borra los datos que queden en el teléfono ni las copias de seguridad y los archivos de sincronización que hayas guardado en otro lugar"],
           ["Registros de aplicación y sincronización", "conservados 90 días con fines de diagnóstico y, después, eliminados automáticamente"],
           ["Correos de contacto (privacidad/soporte)", "conservados 24 meses para garantizar la continuidad del soporte y, después, eliminados"],
           ["Copias de seguridad de la base de datos", "FitMesh no crea ni conserva actualmente copias de seguridad de la base de datos independientes. El proveedor de la base de datos puede conservar copias técnicas de recuperación de la plataforma durante un máximo de 7 días. Los datos que puedan quedar en esas copias tras la eliminación de la cuenta no se utilizan para el tratamiento habitual y caducan con el ciclo de copias de seguridad del proveedor"],
@@ -764,10 +828,12 @@ function PrivacyES() {
         <p>FitMesh Sync requiere los siguientes permisos:</p>
         <List items={[
           ["Health Connect", "para leer los datos de salud del sistema operativo Android"],
-          ["Samsung Health (opcional)", "si tienes un Galaxy Watch, para obtener datos adicionales que Health Connect no expone"],
+          ["Samsung Health (opcional)", "para leer directamente pasos, frecuencia cardíaca, sueño, resumen de actividad y, desde la versión 3.13.1, los demás tipos que autorices"],
           ["Huawei Health Service Kit (opcional, solo Android)", "para importar localmente en solo lectura pasos (step.read), entrenamientos (activityrecord.read), frecuencia cardíaca intradía (heartrate.read) y sueño (sleep.read)"],
-          ["Acceso a Internet", "para sincronizar los datos con el backend de FitMesh Sync"],
-          ["Sincronización en segundo plano", "para enviar datos periódicamente incluso cuando la app está cerrada (best-effort: depende del sistema operativo)"],
+          ["Apple Salud (opcional, solo iPhone)", "para leer las categorías que autorizas y, solo si activas la exportación, escribir las que elijas"],
+          ["Bluetooth (opcional)", "para leer los datos de un anillo compatible"],
+          ["Acceso a Internet", "para la cuenta, las compras, los mapas y las conexiones en línea que actives"],
+          ["Sincronización en segundo plano", "para actualizar los datos en el teléfono incluso con la app cerrada, si el sistema operativo lo permite. La sincronización entre teléfonos solo funciona con la app abierta"],
           ["Notificaciones", "para recibir recordatorios de sincronización y avisos del sistema"],
           ["Exención de optimización de batería", "para reducir la probabilidad de que el sistema operativo bloquee la sincronización en segundo plano"],
         ]} />
@@ -780,8 +846,8 @@ function PrivacyES() {
       <Section title="9. Seguridad de los datos">
         <List items={[
           ["Transporte", "todos los datos se transmiten mediante HTTPS/TLS 1.2+ hacia fitmesh.fit"],
-          ["Persistencia local", "la caché local se vacía tras la confirmación de envío por parte del servidor"],
-          ["Tokens de autenticación", "JWT de Supabase almacenados en el Android Keystore (flutter_secure_storage)"],
+          ["Persistencia local", "las lecturas se quedan en el almacenamiento de la app en el teléfono. Las copias de seguridad y los archivos de sincronización se cifran antes de salir de la app"],
+          ["Tokens de autenticación", "guardados en el almacenamiento seguro del sistema: Android Keystore en Android, Llavero en iPhone"],
           ["Seguridad a nivel de fila (RLS)", "cada usuario solo puede leer y escribir sus propias filas (políticas RLS de Supabase en todas las tablas expuestas)"],
           ["Sin rastreadores de terceros en la app", "no incluimos SDKs de analítica, publicidad ni elaboración de perfiles en la app"],
         ]} />
@@ -813,8 +879,9 @@ function PrivacyES() {
         <p>FitMesh Sync utiliza los siguientes encargados del tratamiento:</p>
         <List items={[
           ["Health Connect (Google LLC)", "fuente de datos de salud Android, leídos localmente, no comunicados por nosotros a Google"],
-          ["Samsung Health Data SDK (Samsung Electronics)", "fuente de datos de Galaxy Watch, leídos localmente"],
+          ["Samsung Health Data SDK (Samsung Electronics)", "fuente de datos de Samsung Health en Android (solo lectura: pasos, frecuencia cardíaca, sueño, resumen de actividad y los demás tipos que autorices desde la versión 3.13.1), leídos localmente"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "fuente de datos Huawei Health en Android (solo lectura: step.read, activityrecord.read, heartrate.read, sleep.read), leídos localmente en el dispositivo, no enviados a Huawei por nosotros"],
+          ["Apple Salud (Apple Inc.)", "fuente de datos de salud en iPhone, leídos localmente, no comunicados por nosotros a Apple salvo las categorías que elijas escribir en Apple Salud"],
           ["Supabase Inc.", "PostgreSQL gestionado + Auth (Fráncfort, DE), DPA firmado"],
           ["Vercel Inc.", "alojamiento de API serverless (EE. UU., edge global), DPA firmado + CCT"],
           ["Resend, Inc.", "envío de correos transaccionales (EE. UU.), DPA + CCT"],
@@ -892,20 +959,19 @@ function PrivacyDE() {
           FitMesh Sync ("wir", "unser", "die App") respektiert Ihre Privatsphäre und verpflichtet sich
           zum Schutz Ihrer personenbezogenen Daten. Diese Datenschutzerklärung erläutert, wie wir
           Gesundheitsdaten erheben, verwenden und schützen, wenn Sie unsere mobile Anwendung
-          FitMesh Sync (<em>com.fitmeshsync.app</em> auf Google Play) nutzen.
+          FitMesh Sync (<em>com.fitmeshsync.app</em> bei Google Play und im App Store) nutzen.
         </p>
         <p>
           Rechtsgrundlage der Verarbeitung: Art. 6(1)(b) DSGVO (Erfüllung des vom Nutzer
           angeforderten Dienstes) und Art. 9(2)(a) DSGVO (ausdrückliche Einwilligung zur
-          Verarbeitung gesundheitsbezogener Daten, erteilt über die Health Connect/Samsung Health/Huawei Health Service Kit
+          Verarbeitung gesundheitsbezogener Daten, erteilt über die Health Connect/Samsung Health/Huawei Health Service Kit/Apple Health
           Berechtigungen innerhalb der App).
         </p>
       </Section>
 
       <Section title="3. Erhobene Daten">
         <p>
-          FitMesh Sync liest folgende Gesundheitsdaten von Ihrem Android-Gerät über autorisierte
-          Dienste (Health Connect, Samsung Health Data SDK, Huawei Health Service Kit):
+          FitMesh Sync liest folgende Gesundheitsdaten von Ihrem Telefon über Dienste, die Sie autorisieren (auf Android Health Connect, Samsung Health Data SDK und Huawei Health Service Kit; auf dem iPhone Apple Health), oder per Bluetooth von einem kompatiblen Ring:
         </p>
         <List items={[
           ["Körperliche Aktivität", "Schritte, zurückgelegte Distanz, verbrannte Kalorien (aktiv und gesamt), erklommene Stockwerke"],
@@ -914,19 +980,26 @@ function PrivacyDE() {
           ["Körperzusammensetzung", "Gewicht, Größe, BMI (sofern vom Nutzer angegeben)"],
           ["Weitere Parameter", "Sauerstoffsättigung (SpO₂), Hauttemperatur, Höhenunterschied"],
           ["Trainingseinheiten", "Aktivitätstyp, Dauer, Distanz, Kalorien"],
+          ["Messwerte und Trainingstagebuch", "Blutdruck, Blutzucker, Gewicht und Körperzusammensetzung, die Sie eingeben oder aus Apple Health freigeben; Krafttrainings mit Übungen, Sätzen, Wiederholungen, Gewichten, empfundener Anstrengung und Notizen. Die Einträge im Trainingstagebuch bleiben auf dem Telefon"],
           ["Konto", "E-Mail-Adresse (zur Authentifizierung über Supabase Auth) und Gerätekennung"],
-          ["Von dir verfasste Inhalte", "Titel und Notizen zu Trainings: Freitext, auf unserem Backend gespeichert und mit deinem Konto verknüpft"],
+          ["Von Ihnen verfasste Inhalte", "Titel und Notizen zu Trainings: Freitext, der auf dem Telefon bleibt. App-Versionen bis 3.10 konnten ihn auf unserem Backend speichern, verknüpft mit Ihrem Konto"],
           ["Käufe", "Verlauf der In-App-Käufe, Kaufversuche und Abonnementstatus, mit deinem Konto verknüpft"],
           ["Kennungen", "Installationskennung, Push-Benachrichtigungstoken und Kontokennung: gemeinsam gespeichert und daher mit deiner Identität verknüpft"],
         ]} />
         <p className="text-text-primary font-medium">
-          Gesundheits- und Fitnessdaten sind mit deinem Konto verknüpft: jede Messung wird zusammen mit deiner Nutzerkennung gespeichert. Google Sign-In erklärt, sofern du es nutzt, in eigenem Namen Name, E-Mail, Telefonnummer, ungefähren Standort, Kennungen und Nutzungsdaten zu erheben, teilweise für eigene Analysezwecke von Google.
+          In den aktuellen App-Versionen bleiben neue Gesundheitsmessungen auf dem Telefon. Gesundheits- und Fitnessdaten, die Versionen bis 3.10 bereits gesendet haben, sind mit Ihrem Konto verknüpft: Jede Messung wird auf dem Server zusammen mit Ihrer Nutzerkennung gespeichert. Google Sign-In erklärt, sofern Sie es nutzen, in eigenem Namen Name, E-Mail, Telefonnummer, ungefähren Standort, Kennungen und Nutzungsdaten zu erheben, teilweise für eigene Analysezwecke von Google.
         </p>
         <Callout>
-          Wichtig: Diese Daten werden ausschließlich aus bereits auf Ihrem Gerät vorhandenen
-          Gesundheitsdiensten gelesen und nur nachdem Sie die erforderlichen Berechtigungen
-          ausdrücklich erteilt haben.
+          Wichtig: Diese Daten werden ausschließlich aus Diensten und Geräten gelesen, die Sie autorisieren, und erst nachdem Sie die erforderlichen Berechtigungen ausdrücklich erteilt haben, oder Sie geben sie selbst ein.
         </Callout>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Samsung Health (optionale Verbindung, nur Android, nur Lesen):</strong>{" "}
+          FitMesh liest nur die Datentypen, die Sie im Samsung-Health-Bildschirm freigeben: Schritte, Herzfrequenz, Schlaf und Aktivitätsübersicht (aktive und gesamte Kalorien, Distanz). Ab Version 3.13.1 können Sie auch Blutsauerstoff, Stockwerke, Hauttemperatur, Trainings, Körperzusammensetzung, Blutdruck, Blutzucker, Wasser und Ernährung freigeben. Bei der Ernährung liest FitMesh nur die aufgenommenen Kalorien. In Samsung Health wird nichts geschrieben. Die gelesenen Daten bleiben auf dem Telefon und werden nicht an die Server von FitMesh gesendet. Sie können den Zugriff jederzeit in der Samsung-Health-App entziehen: Ab dann liest FitMesh keine neuen Daten. Bereits gelesene Daten bleiben auf dem Telefon, bis Sie sie in der App entfernen, Ihr Konto löschen oder FitMesh deinstallieren.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Apple Health (optional, nur iPhone):</strong>{" "}
+          FitMesh liest die Kategorien, die Sie im Apple-Health-Bildschirm freigeben. In Apple Health geschrieben wird nur, wenn Sie den Export in den Einstellungen einschalten, der bis dahin ausgeschaltet ist, und nur in den von Ihnen freigegebenen Kategorien. Daten aus Apple Health werden weder für Werbung verwendet noch verkauft. Die Berechtigungen können Sie jederzeit in der Health-App ändern.
+        </p>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (optionale Android-Nur-Lese-Integration):</strong>{" "}
           wenn Sie Huawei Health auf Android (Version 3.12.0) verbinden, fordert die App ausschließlich die vier Nur-Lese-Berechtigungen <code>step.read</code> (Schritte), <code>activityrecord.read</code> (Trainings), <code>heartrate.read</code> (Intraday-Herzfrequenz) und <code>sleep.read</code> (Schlaf) an. Es werden keine Schreibrechte, keine kontinuierlichen Kalorien und keine Sauerstoffsättigung (SpO₂) angefordert. Die importierten Werte dienen ausschließlich Ihrer persönlichen Fitness-Anzeige in FitMesh Sync (kein medizinischer Zweck, kein Verkauf, keine Werbung) und bleiben lokal auf Ihrem Gerät gespeichert (Gesundheits-Cloud in 3.12.0 deaktiviert). Sie können Huawei Health jederzeit unter Quellen in FitMesh Sync trennen: „Trennen“ wirkt nur innerhalb von FitMesh, das Huawei Health dann nicht mehr liest. Die bereits importierten Daten werden nicht gelöscht, sie bleiben auf Ihrem Telefon, und der in Huawei Health erteilte Zugriff wird nicht widerrufen. Um die importierten Daten von Ihrem Telefon zu löschen, nutzen Sie „Abmelden und meine Daten von diesem Telefon entfernen“; die Einwilligung widerrufen Sie in den Einstellungen von Huawei Health / HMS Core.
@@ -944,16 +1017,28 @@ function PrivacyDE() {
         <p className="text-sm text-text-muted mt-3">
           Strava kann Daten darüber erfassen und auswerten, wie FitMesh die Strava-API nutzt, und diese Daten für beliebige interne oder externe Geschäftszwecke verwenden, zum Beispiel um eigene Dienste zu verbessern, Support zu leisten oder die Einhaltung der eigenen Regeln zu prüfen. Strava verarbeitet die Daten Ihres Strava-Kontos als eigenständiger Verantwortlicher gemäß der <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">eigenen Datenschutzerklärung</a>, die durch diese Seite weder geändert noch ersetzt wird.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Sicherung und Abgleich zwischen Telefonen (optional):</strong>{" "}
+          Sie können Ihre Daten, einschließlich der aus Health Connect und Apple Health gelesenen, in einer verschlüsselten Datei an einem Ort Ihrer Wahl speichern: in einem Ordner, in iCloud Drive, Google Drive oder einem anderen Dienst. Die Sicherung ist durch ein von Ihnen gewähltes Passwort geschützt. FitMesh erhält weder die Datei noch das Passwort und kann sie nicht wiederherstellen. Der von Ihnen gewählte Dienst speichert die Datei nach seinen eigenen Bedingungen. Wenn Sie Google Drive verbinden, speichert der Abgleich zwischen Ihren Telefonen verschlüsselte Kopien und den zugehörigen Schlüssel in Ihrem Google Drive, in einem nur für FitMesh vorgesehenen Bereich. Die App bittet Google nur um Zugriff auf diesen Bereich und sieht Ihre anderen Dateien nicht. Wer Zugang zu Ihrem Google-Konto hat, könnte an diese Kopien gelangen. Schützen Sie es daher gut. FitMesh erhält weder die Kopien noch den Schlüssel. Die Nutzung der über Google-APIs erhaltenen Informationen entspricht der Google API Services User Data Policy, einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use). Direkt aus Huawei Health gelesene Daten sind in diesen Dateien nicht enthalten. Wenn Sie Google Drive trennen, werden bereits gespeicherte Kopien nicht gelöscht: Sie können sie in den Drive-Einstellungen unter „Apps verwalten“ löschen.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Koofr, Nextcloud, NAS und andere WebDAV-Dienste (optional, in neueren App-Versionen):</strong>{" "}
+          Statt Google Drive können Sie einen dieser Dienste für den Abgleich zwischen Ihren Telefonen verwenden. Die App verbindet sich direkt mit dem Dienst und nur mit https-Adressen. Benutzername und App-Passwort bleiben im geschützten Speicher des Telefons, werden nur an diesen Dienst gesendet und von der App gelöscht, wenn Sie ihn trennen. Die verschlüsselten Kopien liegen in einem Ordner namens FitMesh, zusammen mit dem Schlüssel, der sie öffnet: Wer diesen Ordner öffnen kann, kann Ihre Daten lesen. Geben Sie ihn daher nicht frei. FitMesh erhält weder die Kopien noch den Schlüssel oder das Passwort. Der Dienst speichert die Dateien nach seinen eigenen Bedingungen. Wenn Sie ihn trennen, werden bereits gespeicherte Kopien nicht gelöscht: Sie können sie selbst aus dem Ordner löschen.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Zusammenfassung für KI und Bericht für den Trainer (optional):</strong>{" "}
+          Die App erstellt die Zusammenfassung und das PDF auf dem Telefon. Die Zusammenfassung können Sie vor dem Teilen durchsehen; für das PDF öffnet sich das Teilen-Menü des Telefons. Sie entscheiden, ob und mit wem Sie sie teilen: FitMesh sendet sie nicht von sich aus an einen KI-Dienst. In der Zusammenfassung für KI sind Blutdruck, Blutzucker, Gewicht und Trainingstagebuch bereits ausgewählt, sofern vorhanden: Sie können sie vor dem Erstellen abwählen. Nach dem Teilen verarbeitet der Empfänger die Daten nach seiner eigenen Datenschutzerklärung.
+        </p>
       </Section>
 
       <Section title="4. Verwendung der Daten">
         <p>Die erhobenen Daten werden ausschließlich verwendet für:</p>
         <List items={[
-          ["Synchronisierung", "Empfang und Speicherung Ihrer Gesundheitsmetriken in unserem Cloud-Backend"],
+          ["Erfassung und Speicherung", "Zusammenführung Ihrer Gesundheitsmetriken auf dem Telefon und, bei Daten aus App-Versionen bis 3.10, deren Speicherung in Ihrem Konto"],
           ["Visualisierung", "Darstellung der Daten auf der Dashboard-Ansicht der App"],
           ["Support", "Diagnose technischer Probleme, wenn Sie uns diese per E-Mail melden"],
           ["Benachrichtigungen", "Versand konfigurierbarer Erinnerungen (z. B. Sync-Hinweise) über Firebase Cloud Messaging"],
-          ["Stabilität", "App-Abstürze und Fehler über Firebase Crashlytics diagnostizieren"],
+          ["Stabilität", "App-Abstürze und Fehler über Firebase Crashlytics diagnostizieren. Ab Version 3.13.1 wird nichts gesendet, bis Sie in den Einstellungen „Fehlerberichte senden“ einschalten. Sie können es jederzeit wieder ausschalten. In früheren Versionen ist das Senden eingeschaltet"],
         ]} />
         <p className="text-text-primary font-medium">
           Wir verkaufen, teilen oder verwenden Ihre Daten nicht für Werbung oder Marketing.
@@ -963,15 +1048,14 @@ function PrivacyDE() {
 
       <Section title="5. Datenspeicherung">
         <p>
-          Synchronisierte Daten werden an das FitMesh Sync-Backend gesendet, das gehostet wird bei:
+          Ihr Konto, Ihre Käufe und die von App-Versionen bis 3.10 gesendeten Gesundheitsdaten werden vom FitMesh Sync-Backend verarbeitet, das gehostet wird bei:
         </p>
         <List items={[
           ["Vercel Inc.", "Hosting der serverlosen API für fitmesh.fit (die Funktionen laufen in den USA, Washington, D.C.; das Netzwerk von Vercel nimmt die Anfrage am nächstgelegenen Standort entgegen)"],
           ["Supabase Inc.", "verwaltete PostgreSQL-Datenbank + Authentifizierung + Speicher (Projekt in EU-Region, eu-central-1 Frankfurt)"],
         ]} />
         <p>
-          Die Daten verbleiben bis zur Synchronisierung in einem lokalen Cache auf Ihrem
-          Android-Gerät. Nach Empfangsbestätigung wird der lokale Cache geleert.
+          In den aktuellen Versionen bleiben neue Gesundheitsmessungen, Trainings und das Trainingstagebuch auf dem Telefon und werden nicht an unsere Server gesendet. Den Verlauf, der bereits in Ihrem Konto liegt, können Sie auf Wunsch auf das Telefon herunterladen.
         </p>
         <p className="text-sm">
           Es gibt auch einen technischen Self-Hosting-Mechanismus (ein alternatives, selbst
@@ -1005,7 +1089,8 @@ function PrivacyDE() {
 
       <Section title="7. Datenspeicherdauer (Retention)">
         <List items={[
-          ["Gesundheitsmetriken", "gespeichert solange das Nutzerkonto aktiv ist. Die Löschung folgt dem auf der Seite zur Kontolöschung (fitmesh.fit/delete-account) beschriebenen Ablauf und löscht die zugehörigen Gesundheitsdaten endgültig"],
+          ["Gesundheitsmetriken auf unseren Servern", "Messungen und Trainings, die älter als 24 Monate sind, werden automatisch gelöscht. Sie können alles früher zusammen mit Ihrem Konto über die Seite zur Kontolöschung (fitmesh.fit/delete-account) löschen"],
+          ["Daten auf dem Telefon", "bleiben gespeichert, bis Sie sie in der App entfernen, Ihr Konto in der App löschen oder die App deinstallieren. Die Kontolöschung auf der Website entfernt weder Daten, die noch auf dem Telefon liegen, noch Sicherungen und Abgleichdateien, die Sie anderswo gespeichert haben"],
           ["Anwendungs- und Sync-Logs", "90 Tage zur Fehlerbehebung aufbewahrt, danach automatisch gelöscht"],
           ["Kontakt-E-Mails (Datenschutz/Support)", "24 Monate zur Sicherstellung des Support-Kontinuums aufbewahrt, danach gelöscht"],
           ["Datenbank-Sicherungskopien", "FitMesh erstellt oder speichert derzeit keine eigenen Datenbank-Sicherungskopien. Der Datenbankanbieter kann technische Wiederherstellungskopien der Plattform bis zu 7 Tage lang aufbewahren. Verbleibende Daten in diesen Kopien werden nach der Kontolöschung nicht von FitMesh für die normale Verarbeitung genutzt und verfallen mit dem Sicherungszyklus des Anbieters"],
@@ -1017,10 +1102,12 @@ function PrivacyDE() {
         <p>FitMesh Sync benötigt folgende Berechtigungen:</p>
         <List items={[
           ["Health Connect", "zum Lesen von Gesundheitsdaten aus dem Android-Betriebssystem"],
-          ["Samsung Health (optional)", "bei Besitz einer Galaxy Watch, für zusätzliche Daten, die Health Connect nicht bereitstellt"],
+          ["Samsung Health (optional)", "zum direkten Lesen von Schritten, Herzfrequenz, Schlaf, Aktivitätsübersicht und, ab Version 3.13.1, den weiteren von Ihnen freigegebenen Datentypen"],
           ["Huawei Health Service Kit (optional, nur Android)", "zum lokalen Nur-Lese-Import von Schritten (step.read), Trainings (activityrecord.read), Intraday-Herzfrequenz (heartrate.read) und Schlaf (sleep.read)"],
-          ["Internetzugang", "zur Synchronisierung der Daten mit dem FitMesh Sync-Backend"],
-          ["Hintergrund-Sync", "zum periodischen Senden von Daten auch wenn die App geschlossen ist (best-effort: abhängig vom Betriebssystem)"],
+          ["Apple Health (optional, nur iPhone)", "zum Lesen der von Ihnen freigegebenen Kategorien und, nur bei eingeschaltetem Export, zum Schreiben der von Ihnen gewählten"],
+          ["Bluetooth (optional)", "zum Lesen der Daten eines kompatiblen Rings"],
+          ["Internetzugang", "für Konto, Käufe, Karten und die von Ihnen aktivierten Online-Verbindungen"],
+          ["Hintergrund-Sync", "zum Aktualisieren der Daten auf dem Telefon, auch wenn die App geschlossen ist, sofern das Betriebssystem es zulässt. Der Abgleich zwischen Telefonen läuft nur bei geöffneter App"],
           ["Benachrichtigungen", "zum Empfang von Sync-Erinnerungen und Systemmeldungen"],
           ["Ausnahme von der Akkuoptimierung", "um die Wahrscheinlichkeit zu verringern, dass das Betriebssystem die Hintergrundsynchronisierung blockiert"],
         ]} />
@@ -1033,8 +1120,8 @@ function PrivacyDE() {
       <Section title="9. Datensicherheit">
         <List items={[
           ["Übertragung", "alle Daten werden über HTTPS/TLS 1.2+ an fitmesh.fit übertragen"],
-          ["Lokale Speicherung", "der lokale Cache wird nach vom Server bestätigter Zustellung geleert"],
-          ["Authentifizierungs-Token", "Supabase-JWT im Android Keystore gespeichert (flutter_secure_storage)"],
+          ["Lokale Speicherung", "Messungen bleiben im Speicher der App auf dem Telefon. Sicherungen und Abgleichdateien werden verschlüsselt, bevor sie die App verlassen"],
+          ["Authentifizierungs-Token", "im geschützten Speicher des Systems abgelegt: Android Keystore unter Android, Schlüsselbund auf dem iPhone"],
           ["Row-Level Security", "jeder Nutzer kann ausschließlich seine eigenen Datensätze lesen und schreiben (Supabase-RLS-Richtlinien auf allen exponierten Tabellen)"],
           ["Keine Drittanbieter-Tracker in der App", "es sind keine Analytics-, Werbe- oder Profilierungs-SDKs in die App integriert"],
         ]} />
@@ -1066,8 +1153,9 @@ function PrivacyDE() {
         <p>FitMesh Sync nutzt folgende Auftragsverarbeiter:</p>
         <List items={[
           ["Health Connect (Google LLC)", "Android-Gesundheitsdatenquelle, lokal gelesen, nicht von uns an Google übermittelt"],
-          ["Samsung Health Data SDK (Samsung Electronics)", "Galaxy Watch-Datenquelle, lokal gelesen"],
+          ["Samsung Health Data SDK (Samsung Electronics)", "Datenquelle Samsung Health auf Android (nur Lesen: Schritte, Herzfrequenz, Schlaf, Aktivitätsübersicht und die weiteren ab Version 3.13.1 freigegebenen Datentypen), lokal gelesen"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "Huawei-Health-Datenquelle auf Android (nur Lesen: step.read, activityrecord.read, heartrate.read, sleep.read), lokal auf dem Gerät gelesen, von uns nicht an Huawei übermittelt"],
+          ["Apple Health (Apple Inc.)", "Gesundheitsdatenquelle auf dem iPhone, lokal gelesen, von uns nicht an Apple übermittelt, außer in den Kategorien, die Sie in Apple Health schreiben lassen"],
           ["Supabase Inc.", "verwaltetes PostgreSQL + Auth (Frankfurt, DE), DPA unterzeichnet"],
           ["Vercel Inc.", "serverlose API-Hosting (USA, globale Edge), DPA unterzeichnet + SCC"],
           ["Resend, Inc.", "transaktionale E-Mail-Zustellung (USA), DPA + SCC"],
@@ -1147,20 +1235,19 @@ function PrivacyPT() {
           FitMesh Sync ("nós", "nosso", "o app") respeita sua privacidade e se compromete a proteger
           seus dados pessoais. Esta Política de Privacidade explica como coletamos, usamos e
           protegemos informações de saúde quando você usa nosso aplicativo móvel FitMesh Sync
-          (<em>com.fitmeshsync.app</em> no Google Play).
+          (<em>com.fitmeshsync.app</em> no Google Play e na App Store).
         </p>
         <p>
           Base legal do tratamento: art. 6(1)(b) do GDPR (execução do serviço solicitado pelo
           usuário) e art. 9(2)(a) do GDPR (consentimento explícito para o tratamento de dados
-          relativos à saúde, concedido por meio das permissões do Health Connect/Samsung Health/Huawei Health Service Kit
+          relativos à saúde, concedido por meio das permissões do Health Connect/Samsung Health/Huawei Health Service Kit/Apple Saúde
           dentro do app).
         </p>
       </Section>
 
       <Section title="3. Dados que coletamos">
         <p>
-          FitMesh Sync lê os seguintes dados de saúde do seu dispositivo Android por meio de
-          serviços autorizados (Health Connect, Samsung Health Data SDK, Huawei Health Service Kit):
+          FitMesh Sync lê os seguintes dados de saúde do seu telefone por meio dos serviços que você autoriza (no Android, Health Connect, Samsung Health Data SDK e Huawei Health Service Kit; no iPhone, Apple Saúde) ou de um anel compatível via Bluetooth:
         </p>
         <List items={[
           ["Atividade física", "passos, distância percorrida, calorias queimadas (ativas e totais), andares subidos"],
@@ -1169,18 +1256,26 @@ function PrivacyPT() {
           ["Composição corporal", "peso, altura, IMC (quando fornecidos pelo usuário)"],
           ["Outros parâmetros", "saturação de oxigênio (SpO₂), temperatura da pele, ganho de elevação"],
           ["Sessões de treino", "tipo de atividade, duração, distância, calorias"],
+          ["Medições e diário de treino", "pressão arterial, glicemia, peso e composição corporal que você insere ou autoriza a partir do Apple Saúde; sessões de academia com exercícios, séries, repetições, cargas, esforço percebido e notas. As sessões do diário ficam no telefone"],
           ["Conta", "endereço de e-mail (para autenticação via Supabase Auth) e identificador do dispositivo"],
-          ["Conteúdo escrito por ti", "título e notas dos treinos: texto livre, armazenado no nosso backend e associado à tua conta"],
+          ["Conteúdo escrito por você", "título e notas dos treinos: texto livre que fica no telefone. As versões do app até a 3.10 podiam salvá-lo no nosso backend, associado à sua conta"],
           ["Compras", "histórico de compras na app, tentativas de compra e estado da subscrição, associados à tua conta"],
           ["Identificadores", "identificador da instalação, token de notificações push e identificador da conta: são armazenados em conjunto, portanto associados à tua identidade"],
         ]} />
         <p className="text-text-primary font-medium">
-          Os dados de saúde e atividade estão associados à tua conta: cada medição é armazenada junto com o teu identificador de utilizador. O Google Sign-In, se o usares, declara recolher por conta própria nome, e-mail, número de telefone, localização aproximada, identificadores e dados de utilização, em parte para fins analíticos do próprio Google.
+          Nas versões atuais do app, as novas leituras de saúde ficam no telefone. Os dados de saúde e atividade já enviados pelas versões até a 3.10 estão associados à sua conta: cada medição é armazenada no servidor junto com o seu identificador de utilizador. O Google Sign-In, se você o usar, declara recolher por conta própria nome, e-mail, número de telefone, localização aproximada, identificadores e dados de utilização, em parte para fins analíticos do próprio Google.
         </p>
         <Callout>
-          Importante: esses dados são lidos apenas dos serviços de saúde já presentes no seu
-          dispositivo e somente após você ter concedido explicitamente as permissões necessárias.
+          Importante: esses dados são lidos apenas dos serviços e dispositivos que você autoriza, somente depois de você ter concedido explicitamente as permissões necessárias, ou são inseridos por você.
         </Callout>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Samsung Health (conexão opcional, apenas Android, somente leitura):</strong>{" "}
+          o FitMesh lê apenas os tipos que você autoriza na tela do Samsung Health: passos, frequência cardíaca, sono e resumo de atividade (calorias ativas e totais, distância). A partir da versão 3.13.1, você também pode autorizar oxigênio no sangue, andares subidos, temperatura da pele, treinos, composição corporal, pressão arterial, glicose, água e alimentação, da qual lê apenas as calorias consumidas. Não grava nada no Samsung Health. Os dados lidos ficam no telefone e não são enviados aos servidores do FitMesh. Você pode remover o acesso a qualquer momento no app Samsung Health: a partir daí, o FitMesh não lê novos dados. Os já lidos ficam no telefone até você removê-los no app, excluir a conta ou desinstalar o FitMesh.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Apple Saúde (opcional, apenas iPhone):</strong>{" "}
+          o FitMesh lê as categorias que você autoriza na tela do Apple Saúde. Só grava no Apple Saúde se você ativar a exportação nas configurações, que fica desativada até você ligá-la, e apenas nas categorias que você autoriza. Os dados do Apple Saúde não são usados para publicidade nem vendidos. Você pode alterar as permissões a qualquer momento no app Saúde.
+        </p>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (integração Android opcional somente leitura):</strong>{" "}
           ao conectar o Huawei Health no Android (versão 3.12.0), o app solicita exclusivamente as quatro permissões somente leitura <code>step.read</code> (passos), <code>activityrecord.read</code> (treinos), <code>heartrate.read</code> (frequência cardíaca intradia) e <code>sleep.read</code> (sono). Nenhuma permissão de escrita, calorias contínuas ou saturação de oxigênio (SpO₂) é solicitada. Os dados importados são usados apenas para exibição pessoal de fitness no FitMesh Sync (sem fins médicos, venda ou publicidade) e armazenados apenas localmente no seu dispositivo (nuvem de saúde desativada na 3.12.0). Você pode desconectar o Huawei Health a qualquer momento em Fontes no FitMesh Sync: “Desligar” atua apenas dentro do FitMesh, que deixa de ler o Huawei Health. Não apaga os dados já importados, que permanecem no seu telefone, e não revoga o acesso concedido no Huawei Health. Para apagar do telefone os dados importados, use “Terminar sessão e remover os meus dados deste telefone”; para revogar as permissões, use as configurações do Huawei Health / HMS Core.
@@ -1198,16 +1293,28 @@ function PrivacyPT() {
         <p className="text-sm text-text-muted mt-3">
           O Strava pode monitorar e coletar dados sobre o uso que o FitMesh faz da sua API e usá-los para qualquer finalidade comercial, interna ou externa, por exemplo para melhorar os próprios serviços, prestar suporte ou verificar o cumprimento das suas regras. O Strava trata os dados da sua conta Strava como controlador independente, de acordo com a <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">própria política de privacidade</a>, que esta página não altera nem substitui.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Backup e sincronização entre telefones (opcionais):</strong>{" "}
+          você pode salvar seus dados em um arquivo criptografado, incluindo os lidos do Health Connect e do Apple Saúde, no local que escolher: uma pasta, iCloud Drive, Google Drive ou outro serviço. O backup é protegido por uma senha escolhida por você. O FitMesh não recebe o arquivo nem a senha e não pode recuperá-los. O serviço que você escolher guarda o arquivo segundo suas próprias condições. Se você conectar o Google Drive, a sincronização entre os seus telefones salva cópias criptografadas e a chave que as abre no seu Google Drive, em um espaço reservado ao FitMesh. O app pede permissão ao Google apenas para esse espaço e não vê seus outros arquivos. Quem acessar a sua conta do Google poderia chegar a essas cópias, por isso proteja-a. O FitMesh não recebe nem as cópias nem a chave. O uso das informações recebidas das APIs do Google segue a Google API Services User Data Policy, incluindo os requisitos de uso limitado (Limited Use). Os dados lidos diretamente do Huawei Health não entram nesses arquivos. Desconectar o Google Drive não apaga as cópias já salvas: você pode excluí-las nas configurações do Drive, em Gerenciar apps.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Koofr, Nextcloud, NAS e outros serviços WebDAV (opcionais, nas versões recentes do app):</strong>{" "}
+          em vez do Google Drive, você pode usar um desses espaços para sincronizar os seus telefones. O app se conecta diretamente ao serviço e apenas a endereços https. O nome de usuário e a senha de aplicativo ficam no armazenamento protegido do telefone, são enviados somente a esse serviço e o app os exclui quando você o desconecta. As cópias criptografadas ficam em uma pasta chamada FitMesh, junto com a chave que as abre: quem puder abrir essa pasta pode ler os seus dados, por isso não a compartilhe. O FitMesh não recebe as cópias, a chave nem a senha. O serviço guarda os arquivos segundo as próprias condições. Desconectá-lo não apaga as cópias já salvas: você mesmo pode excluí-las da pasta.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Resumo para inteligência artificial e relatório para o treinador (opcionais):</strong>{" "}
+          o app prepara o resumo e o PDF no telefone. Você pode revisar o resumo antes de compartilhar; para o PDF, abre-se a tela de compartilhamento do telefone. Você decide se compartilha e com quem: o FitMesh não os envia por conta própria a um serviço de inteligência artificial. No resumo para inteligência artificial, pressão arterial, glicemia, peso e diário de treino já aparecem selecionados, se houver: você pode retirá-los antes de prepará-lo. Depois do compartilhamento, os dados são tratados pelo destinatário conforme a política de privacidade dele.
+        </p>
       </Section>
 
       <Section title="4. Como usamos os dados">
         <p>Os dados coletados são usados exclusivamente para:</p>
         <List items={[
-          ["Sincronização", "receber e armazenar suas métricas de saúde no nosso backend na nuvem"],
+          ["Coleta e armazenamento", "reunir suas métricas de saúde no telefone e, no caso dos dados enviados por versões até a 3.10, mantê-las na sua conta"],
           ["Visualização", "exibir os dados no painel do app"],
           ["Suporte", "diagnosticar problemas técnicos quando você os reporta por e-mail"],
           ["Notificações", "enviar lembretes configuráveis (por exemplo, avisos de sincronização) via Firebase Cloud Messaging"],
-          ["Estabilidade", "diagnosticar falhas e erros do app via Firebase Crashlytics"],
+          ["Estabilidade", "diagnosticar falhas e erros do app via Firebase Crashlytics. A partir da versão 3.13.1, o envio fica desativado até você ativar “Enviar relatórios de erros” nas configurações, e você pode desativá-lo quando quiser. Nas versões anteriores, ele está ativado"],
         ]} />
         <p className="text-text-primary font-medium">
           Não vendemos, compartilhamos nem usamos seus dados para publicidade ou marketing.
@@ -1217,15 +1324,14 @@ function PrivacyPT() {
 
       <Section title="5. Onde os dados são armazenados">
         <p>
-          Os dados sincronizados são enviados ao backend do FitMesh Sync hospedado em:
+          Sua conta, as compras e os dados de saúde enviados por versões do app até a 3.10 são tratados pelo backend do FitMesh Sync, hospedado em:
         </p>
         <List items={[
           ["Vercel Inc.", "hospedagem da API serverless de fitmesh.fit (as funções são executadas nos Estados Unidos, Washington, D.C.; a rede da Vercel recebe a solicitação no ponto mais próximo de você)"],
           ["Supabase Inc.", "banco de dados PostgreSQL gerenciado + autenticação + armazenamento (projeto na região da UE, eu-central-1 Frankfurt)"],
         ]} />
         <p>
-          Os dados permanecem no seu dispositivo Android em um cache local até o momento da
-          sincronização. Após a confirmação de recebimento, o cache local é limpo.
+          Nas versões atuais, as novas leituras de saúde, os treinos e o diário de treino ficam no telefone e não são enviados aos nossos servidores. O histórico que já está na sua conta pode ser baixado para o telefone quando você pedir.
         </p>
         <p className="text-sm">
           Também existe um mecanismo técnico de self-hosting (backend Supabase alternativo
@@ -1259,7 +1365,8 @@ function PrivacyPT() {
 
       <Section title="7. Retenção de dados">
         <List items={[
-          ["Métricas de saúde", "mantidas enquanto a conta do usuário estiver ativa. A exclusão segue o processo descrito na página de exclusão de conta (fitmesh.fit/delete-account), eliminando definitivamente os dados de saúde associados"],
+          ["Métricas de saúde nos nossos servidores", "leituras e treinos com mais de 24 meses são excluídos automaticamente. Você pode excluir tudo antes, junto com a conta, na página de exclusão de conta (fitmesh.fit/delete-account)"],
+          ["Dados no telefone", "ficam guardados até você removê-los no app, excluir a conta pelo app ou desinstalá-lo. Excluir a conta pelo site não apaga os dados que restarem no telefone nem os backups e arquivos de sincronização que você salvou em outro lugar"],
           ["Logs de aplicação e sincronização", "mantidos por 90 dias para fins de diagnóstico, depois excluídos automaticamente"],
           ["E-mails de contato (privacidade/suporte)", "mantidos por 24 meses para garantir a continuidade do suporte, depois excluídos"],
           ["Backups do banco de dados", "A FitMesh não cria nem mantém atualmente cópias de segurança separadas do banco de dados. O fornecedor do banco de dados pode manter cópias técnicas de recuperação da plataforma por até 7 dias. Os dados que permaneçam nessas cópias após a eliminação da conta não são utilizados pela FitMesh para o tratamento normal e expiram com o ciclo de backup do fornecedor"],
@@ -1271,10 +1378,12 @@ function PrivacyPT() {
         <p>FitMesh Sync requer as seguintes permissões:</p>
         <List items={[
           ["Health Connect", "para ler dados de saúde do sistema operacional Android"],
-          ["Samsung Health (opcional)", "se você possui uma Galaxy Watch, para dados adicionais não disponibilizados pelo Health Connect"],
+          ["Samsung Health (opcional)", "para ler diretamente passos, frequência cardíaca, sono, resumo de atividade e, a partir da versão 3.13.1, os outros tipos que você autorizar"],
           ["Huawei Health Service Kit (opcional, apenas Android)", "para importar localmente em somente leitura passos (step.read), treinos (activityrecord.read), frequência cardíaca intradia (heartrate.read) e sono (sleep.read)"],
-          ["Acesso à internet", "para sincronizar os dados com o backend do FitMesh Sync"],
-          ["Sincronização em segundo plano", "para enviar dados periodicamente mesmo quando o app está fechado (best-effort: depende do sistema operacional)"],
+          ["Apple Saúde (opcional, apenas iPhone)", "para ler as categorias que você autoriza e, somente se ativar a exportação, gravar as que escolher"],
+          ["Bluetooth (opcional)", "para ler os dados de um anel compatível"],
+          ["Acesso à internet", "para a conta, as compras, os mapas e as conexões on-line que você ativar"],
+          ["Sincronização em segundo plano", "para atualizar os dados no telefone mesmo com o app fechado, se o sistema operacional permitir. A sincronização entre telefones só funciona com o app aberto"],
           ["Notificações", "para receber lembretes de sincronização e avisos do sistema"],
           ["Isenção de otimização de bateria", "para reduzir a probabilidade de o sistema operacional bloquear a sincronização em segundo plano"],
         ]} />
@@ -1287,8 +1396,8 @@ function PrivacyPT() {
       <Section title="9. Segurança dos dados">
         <List items={[
           ["Transporte", "todos os dados trafegam via HTTPS/TLS 1.2+ para fitmesh.fit"],
-          ["Persistência local", "o cache local é limpo após a entrega confirmada pelo servidor"],
-          ["Tokens de autenticação", "JWT do Supabase armazenados no Android Keystore (flutter_secure_storage)"],
+          ["Persistência local", "as leituras ficam no armazenamento do app no telefone. Backups e arquivos de sincronização são criptografados antes de sair do app"],
+          ["Tokens de autenticação", "guardados no armazenamento seguro do sistema: Android Keystore no Android, Porta-chaves no iPhone"],
           ["Row-Level Security", "cada usuário pode ler e gravar apenas seus próprios registros (políticas RLS do Supabase em todas as tabelas expostas)"],
           ["Sem rastreadores de terceiros no app", "não incluímos SDKs de análise, publicidade ou criação de perfis no app"],
         ]} />
@@ -1320,8 +1429,9 @@ function PrivacyPT() {
         <p>FitMesh Sync utiliza os seguintes operadores de dados:</p>
         <List items={[
           ["Health Connect (Google LLC)", "fonte de dados de saúde Android, lidos localmente, não comunicados por nós ao Google"],
-          ["Samsung Health Data SDK (Samsung Electronics)", "fonte de dados da Galaxy Watch, lidos localmente"],
+          ["Samsung Health Data SDK (Samsung Electronics)", "fonte de dados do Samsung Health no Android (somente leitura: passos, frequência cardíaca, sono, resumo de atividade e os outros tipos que você autorizar a partir da versão 3.13.1), lidos localmente"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "fonte de dados Huawei Health no Android (somente leitura: step.read, activityrecord.read, heartrate.read, sleep.read), lidos localmente no dispositivo, não enviados à Huawei por nós"],
+          ["Apple Saúde (Apple Inc.)", "fonte de dados de saúde no iPhone, lidos localmente, não comunicados por nós à Apple, exceto as categorias que você escolher gravar no Apple Saúde"],
           ["Supabase Inc.", "PostgreSQL gerenciado + Auth (Frankfurt, DE), DPA assinado"],
           ["Vercel Inc.", "hospedagem de API serverless (EUA, edge global), DPA assinado + SCC"],
           ["Resend, Inc.", "entrega de e-mails transacionais (EUA), DPA + SCC"],
@@ -1399,20 +1509,19 @@ function PrivacyFR() {
           FitMesh Sync ("nous", "notre", "l'application") respecte votre vie privée et s'engage à
           protéger vos données personnelles. Cette Politique de confidentialité explique comment nous
           collectons, utilisons et protégeons les informations de santé lorsque vous utilisez notre
-          application mobile FitMesh Sync (<em>com.fitmeshsync.app</em> sur Google Play).
+          application mobile FitMesh Sync (<em>com.fitmeshsync.app</em> sur Google Play et l'App Store).
         </p>
         <p>
           Base légale du traitement: art. 6(1)(b) du RGPD (exécution du service demandé par
           l'utilisateur) et art. 9(2)(a) du RGPD (consentement explicite au traitement de données
-          relatives à la santé, accordé via les autorisations Health Connect/Samsung Health/Huawei Health Service Kit dans
+          relatives à la santé, accordé via les autorisations Health Connect/Samsung Health/Huawei Health Service Kit/Apple Santé dans
           l'application).
         </p>
       </Section>
 
       <Section title="3. Données collectées">
         <p>
-          FitMesh Sync lit les données de santé suivantes depuis votre appareil Android via des
-          services autorisés (Health Connect, Samsung Health Data SDK, Huawei Health Service Kit):
+          FitMesh Sync lit les données de santé suivantes depuis votre téléphone via les services que vous autorisez (sur Android, Health Connect, Samsung Health Data SDK et Huawei Health Service Kit ; sur iPhone, Apple Santé) ou depuis une bague compatible en Bluetooth :
         </p>
         <List items={[
           ["Activité physique", "pas, distance parcourue, calories brûlées (actives et totales), étages montés"],
@@ -1421,19 +1530,26 @@ function PrivacyFR() {
           ["Composition corporelle", "poids, taille, IMC (si renseignés par l'utilisateur)"],
           ["Autres paramètres", "saturation en oxygène (SpO₂), température cutanée, dénivelé"],
           ["Séances d'entraînement", "type d'activité, durée, distance, calories"],
+          ["Mesures et carnet d'entraînement", "tension artérielle, glycémie, poids et composition corporelle que vous saisissez ou autorisez depuis Apple Santé ; séances de musculation avec exercices, séries, répétitions, charges, effort perçu et notes. Les séances du carnet restent sur le téléphone"],
           ["Compte", "adresse e-mail (pour l'authentification via Supabase Auth) et identifiant de l'appareil"],
-          ["Contenus que tu rédiges", "titre et notes des séances : texte libre, stocké sur notre backend et lié à ton compte"],
+          ["Contenus que vous rédigez", "titre et notes des séances : texte libre, qui reste sur le téléphone. Les versions de l'application jusqu'à la 3.10 pouvaient l'enregistrer sur notre backend, lié à votre compte"],
           ["Achats", "historique des achats intégrés, tentatives d'achat et état de l'abonnement, liés à ton compte"],
           ["Identifiants", "identifiant d'installation, jeton de notification push et identifiant de compte : stockés ensemble, donc liés à ton identité"],
         ]} />
         <p className="text-text-primary font-medium">
-          Les données de santé et d'activité sont liées à ton compte : chaque mesure est stockée avec ton identifiant utilisateur. Google Sign-In, si tu l'utilises, déclare collecter pour son propre compte nom, e-mail, numéro de téléphone, position approximative, identifiants et données d'usage, en partie à des fins analytiques propres à Google.
+          Dans les versions actuelles de l'application, les nouvelles mesures de santé restent sur le téléphone. Les données de santé et d'activité déjà envoyées par les versions jusqu'à la 3.10 sont liées à votre compte : chaque mesure est stockée sur le serveur avec votre identifiant utilisateur. Google Sign-In, si vous l'utilisez, déclare collecter pour son propre compte nom, e-mail, numéro de téléphone, position approximative, identifiants et données d'usage, en partie à des fins analytiques propres à Google.
         </p>
         <Callout>
-          Important: ces données sont lues uniquement depuis les services de santé déjà présents
-          sur votre appareil et seulement après que vous avez accordé explicitement les
-          autorisations nécessaires.
+          Important : ces données sont lues uniquement depuis les services et appareils que vous autorisez, après que vous avez accordé explicitement les autorisations nécessaires, ou saisies par vous.
         </Callout>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Samsung Health (connexion facultative, Android uniquement, lecture seule) :</strong>{" "}
+          FitMesh lit uniquement les types que vous autorisez sur l'écran de Samsung Health : pas, fréquence cardiaque, sommeil et résumé d'activité (calories actives et totales, distance). À partir de la version 3.13.1, vous pouvez aussi autoriser l'oxygène sanguin, les étages montés, la température cutanée, les entraînements, la composition corporelle, la tension artérielle, la glycémie, l'eau et l'alimentation, dont FitMesh lit uniquement les calories consommées. Rien n'est écrit dans Samsung Health. Les données lues restent sur le téléphone et ne sont pas envoyées aux serveurs de FitMesh. Vous pouvez retirer l'accès à tout moment dans l'application Samsung Health : dès lors, FitMesh ne lit plus de nouvelles données. Celles déjà lues restent sur le téléphone jusqu'à ce que vous les retiriez dans l'application, supprimiez votre compte ou désinstalliez FitMesh.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Apple Santé (facultatif, iPhone uniquement) :</strong>{" "}
+          FitMesh lit les catégories que vous autorisez sur l'écran d'Apple Santé. L'application n'écrit dans Apple Santé que si vous activez l'export dans les réglages, désactivé tant que vous ne l'activez pas, et uniquement dans les catégories que vous autorisez. Les données d'Apple Santé ne sont ni utilisées à des fins publicitaires ni vendues. Vous pouvez modifier les autorisations à tout moment dans l'application Santé.
+        </p>
         <p className="text-sm text-text-muted mt-3">
           <strong>Huawei Health Service Kit (intégration Android optionnelle en lecture seule) :</strong>{" "}
           lorsque vous connectez Huawei Health sur Android (version 3.12.0), l'application demande exclusivement les quatre autorisations en lecture seule <code>step.read</code> (pas), <code>activityrecord.read</code> (séances d'entraînement), <code>heartrate.read</code> (fréquence cardiaque intrajournalière) et <code>sleep.read</code> (sommeil). Aucune autorisation d'écriture, de calories continues ni de saturation en oxygène (SpO₂) n'est demandée. Les données importées sont utilisées uniquement pour l'affichage fitness personnel dans FitMesh Sync (sans but médical, ni vente, ni publicité) et sont conservées uniquement localement sur votre appareil (le cloud santé est désactivé dans la 3.12.0). Vous pouvez déconnecter Huawei Health à tout moment depuis Sources dans FitMesh Sync : « Déconnecter » agit uniquement dans FitMesh, qui cesse de lire Huawei Health. Cela ne supprime pas les données déjà importées, qui restent sur votre téléphone, et ne révoque pas l'accès accordé dans Huawei Health. Pour supprimer de votre téléphone les données importées, utilisez « Me déconnecter et supprimer mes données de ce téléphone » ; pour révoquer l'accès, utilisez les paramètres Huawei Health / HMS Core.
@@ -1451,16 +1567,28 @@ function PrivacyFR() {
         <p className="text-sm text-text-muted mt-3">
           Strava peut surveiller et collecter des données sur l'utilisation que FitMesh fait de son API et s'en servir pour toute finalité commerciale, interne ou externe, par exemple pour améliorer ses services, fournir une assistance ou vérifier le respect de ses règles. Strava traite les données de votre compte Strava en tant que responsable de traitement indépendant, selon <a className="text-brand-aqua hover:text-brand-blue underline underline-offset-4" href="https://www.strava.com/legal/privacy" target="_blank" rel="noopener noreferrer">sa propre politique de confidentialité</a>, que cette page ne modifie ni ne remplace.
         </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Sauvegarde et synchronisation entre téléphones (facultatives) :</strong>{" "}
+          vous pouvez enregistrer vos données dans un fichier chiffré, y compris celles lues depuis Health Connect et Apple Santé, à l'emplacement de votre choix : un dossier, iCloud Drive, Google Drive ou un autre service. La sauvegarde est protégée par un mot de passe que vous choisissez. FitMesh ne reçoit ni le fichier ni le mot de passe et ne peut pas les récupérer. Le service que vous choisissez conserve le fichier selon ses propres conditions. Si vous connectez Google Drive, la synchronisation entre vos téléphones enregistre des copies chiffrées et la clé qui les ouvre dans votre Google Drive, dans un espace réservé à FitMesh. L'app demande à Google l'accès à cet espace uniquement et ne voit pas vos autres fichiers. Toute personne ayant accès à votre compte Google pourrait atteindre ces copies : protégez-le. FitMesh ne reçoit ni les copies ni la clé. L'utilisation des informations reçues des API Google respecte la Google API Services User Data Policy, y compris les exigences d'utilisation limitée (Limited Use). Les données lues directement depuis Huawei Health ne sont pas incluses dans ces fichiers. Déconnecter Google Drive ne supprime pas les copies déjà enregistrées : vous pouvez les supprimer dans les paramètres de Drive, rubrique Gérer les applications.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Koofr, Nextcloud, NAS et autres services WebDAV (facultatifs, dans les versions récentes de l'application) :</strong>{" "}
+          à la place de Google Drive, vous pouvez utiliser l'un de ces espaces pour synchroniser vos téléphones. L'application se connecte directement au service, uniquement à des adresses https. Le nom d'utilisateur et le mot de passe d'application restent dans le stockage protégé du téléphone, sont envoyés uniquement à ce service et sont supprimés par l'application lorsque vous le déconnectez. Les copies chiffrées se trouvent dans un dossier nommé FitMesh, avec la clé qui les ouvre : toute personne pouvant ouvrir ce dossier peut lire vos données, ne le partagez donc pas. FitMesh ne reçoit ni les copies, ni la clé, ni le mot de passe. Le service conserve les fichiers selon ses propres conditions. Le déconnecter ne supprime pas les copies déjà enregistrées : vous pouvez les supprimer vous-même dans le dossier.
+        </p>
+        <p className="text-sm text-text-muted mt-3">
+          <strong>Résumé pour l'intelligence artificielle et rapport pour le coach (facultatifs) :</strong>{" "}
+          l'application prépare le résumé et le PDF sur le téléphone. Vous pouvez relire le résumé avant de le partager ; pour le PDF, l'écran de partage du téléphone s'ouvre. Vous décidez de les partager ou non, et avec qui : FitMesh ne les envoie pas de lui-même à un service d'intelligence artificielle. Dans le résumé pour l'intelligence artificielle, la tension artérielle, la glycémie, le poids et le carnet d'entraînement sont déjà sélectionnés s'ils existent : vous pouvez les retirer avant de le préparer. Après le partage, les données sont traitées par le destinataire selon sa propre politique de confidentialité.
+        </p>
       </Section>
 
       <Section title="4. Utilisation des données">
         <p>Les données collectées sont utilisées exclusivement pour:</p>
         <List items={[
-          ["Synchronisation", "recevoir et stocker vos métriques de santé sur notre backend cloud"],
+          ["Collecte et conservation", "réunir vos métriques de santé sur le téléphone et, pour les données envoyées par les versions jusqu'à la 3.10, les conserver dans votre compte"],
           ["Visualisation", "afficher les données sur le tableau de bord de l'application"],
           ["Support", "diagnostiquer les problèmes techniques lorsque vous nous les signalez par e-mail"],
           ["Notifications", "envoyer des rappels configurables (par exemple, rappels de synchronisation) via Firebase Cloud Messaging"],
-          ["Stabilité", "diagnostiquer les plantages et erreurs de l'application via Firebase Crashlytics"],
+          ["Stabilité", "diagnostiquer les plantages et erreurs de l'application via Firebase Crashlytics. À partir de la version 3.13.1, rien n'est envoyé tant que vous n'activez pas « Envoyer les rapports d'erreur » dans les réglages, et vous pouvez désactiver cette option à tout moment. Dans les versions précédentes, l'envoi est activé"],
         ]} />
         <p className="text-text-primary font-medium">
           Nous ne vendons, ne partageons ni n'utilisons vos données à des fins publicitaires ou marketing.
@@ -1470,15 +1598,14 @@ function PrivacyFR() {
 
       <Section title="5. Stockage des données">
         <p>
-          Les données synchronisées sont envoyées au backend FitMesh Sync hébergé sur:
+          Votre compte, vos achats et les données de santé envoyées par les versions de l'application jusqu'à la 3.10 sont gérés par le backend FitMesh Sync, hébergé sur :
         </p>
         <List items={[
           ["Vercel Inc.", "hébergement de l'API serverless de fitmesh.fit (les fonctions s'exécutent aux États-Unis, à Washington, D.C. ; le réseau de Vercel reçoit la requête au point le plus proche de vous)"],
           ["Supabase Inc.", "base de données PostgreSQL gérée + authentification + stockage (projet en région UE, eu-central-1 Francfort)"],
         ]} />
         <p>
-          Les données restent sur votre appareil Android dans un cache local jusqu'au moment de
-          la synchronisation. Après confirmation de réception, le cache local est vidé.
+          Dans les versions actuelles, les nouvelles mesures de santé, les séances et le carnet d'entraînement restent sur le téléphone et ne sont pas envoyés à nos serveurs. L'historique déjà présent dans votre compte peut être téléchargé sur le téléphone à votre demande.
         </p>
         <p className="text-sm">
           Il existe aussi un mécanisme technique de self-hosting (backend Supabase alternatif
@@ -1512,7 +1639,8 @@ function PrivacyFR() {
 
       <Section title="7. Conservation des données">
         <List items={[
-          ["Métriques de santé", "conservées tant que le compte utilisateur est actif. La suppression suit la procédure décrite sur la page de suppression de compte (fitmesh.fit/delete-account), qui supprime définitivement les données de santé associées"],
+          ["Métriques de santé sur nos serveurs", "les mesures et les séances de plus de 24 mois sont supprimées automatiquement. Vous pouvez tout supprimer plus tôt, avec votre compte, depuis la page de suppression de compte (fitmesh.fit/delete-account)"],
+          ["Données sur le téléphone", "conservées jusqu'à ce que vous les retiriez dans l'application, supprimiez votre compte depuis l'application ou la désinstalliez. Supprimer le compte depuis le site n'efface ni les données restées sur le téléphone, ni les sauvegardes et fichiers de synchronisation enregistrés ailleurs"],
           ["Journaux applicatifs et de synchronisation", "conservés 90 jours à des fins de diagnostic, puis supprimés automatiquement"],
           ["E-mails de contact (confidentialité/support)", "conservés 24 mois pour assurer la continuité du support, puis supprimés"],
           ["Sauvegardes de la base de données", "FitMesh ne crée ni ne conserve actuellement de sauvegardes distinctes de la base de données. Le fournisseur de la base de données peut conserver des copies techniques de récupération de la plateforme pendant un maximum de 7 jours. Les données éventuellement restantes dans ces copies après la suppression du compte ne sont pas utilisées par FitMesh pour le traitement normal et expirent avec le cycle de sauvegarde du fournisseur"],
@@ -1524,10 +1652,12 @@ function PrivacyFR() {
         <p>FitMesh Sync requiert les autorisations suivantes:</p>
         <List items={[
           ["Health Connect", "pour lire les données de santé depuis le système d'exploitation Android"],
-          ["Samsung Health (optionnel)", "si vous possédez une Galaxy Watch, pour des données supplémentaires non exposées par Health Connect"],
+          ["Samsung Health (optionnel)", "pour lire directement les pas, la fréquence cardiaque, le sommeil, le résumé d'activité et, à partir de la version 3.13.1, les autres types que vous autorisez"],
           ["Huawei Health Service Kit (optionnel, Android uniquement)", "pour importer localement en lecture seule les pas (step.read), les séances (activityrecord.read), la fréquence cardiaque intrajournalière (heartrate.read) et le sommeil (sleep.read)"],
-          ["Accès à Internet", "pour synchroniser les données avec le backend FitMesh Sync"],
-          ["Synchronisation en arrière-plan", "pour envoyer des données périodiquement même lorsque l'application est fermée (best-effort : dépend du système d'exploitation)"],
+          ["Apple Santé (optionnel, iPhone uniquement)", "pour lire les catégories que vous autorisez et, uniquement si vous activez l'export, écrire celles que vous choisissez"],
+          ["Bluetooth (optionnel)", "pour lire les données d'une bague compatible"],
+          ["Accès à Internet", "pour le compte, les achats, les cartes et les connexions en ligne que vous activez"],
+          ["Synchronisation en arrière-plan", "pour mettre à jour les données sur le téléphone même lorsque l'application est fermée, si le système d'exploitation le permet. La synchronisation entre téléphones ne fonctionne que lorsque l'application est ouverte"],
           ["Notifications", "pour recevoir des rappels de synchronisation et des avis système"],
           ["Exemption d'optimisation de la batterie", "pour réduire le risque que le système d'exploitation bloque la synchronisation en arrière-plan"],
         ]} />
@@ -1540,8 +1670,8 @@ function PrivacyFR() {
       <Section title="9. Sécurité des données">
         <List items={[
           ["Transport", "toutes les données transitent via HTTPS/TLS 1.2+ vers fitmesh.fit"],
-          ["Persistance locale", "le cache local est vidé après livraison confirmée par le serveur"],
-          ["Jetons d'authentification", "JWT Supabase stockés dans l'Android Keystore (flutter_secure_storage)"],
+          ["Persistance locale", "les mesures restent dans le stockage de l'application sur le téléphone. Les sauvegardes et les fichiers de synchronisation sont chiffrés avant de quitter l'application"],
+          ["Jetons d'authentification", "conservés dans le stockage sécurisé du système : Android Keystore sur Android, Trousseau sur iPhone"],
           ["Sécurité au niveau des lignes (RLS)", "chaque utilisateur ne peut lire et écrire que ses propres enregistrements (politiques RLS de Supabase sur toutes les tables exposées)"],
           ["Aucun traceur tiers dans l'application", "aucun SDK d'analyse, de publicité ou de profilage n'est intégré dans l'application"],
         ]} />
@@ -1573,8 +1703,9 @@ function PrivacyFR() {
         <p>FitMesh Sync fait appel aux sous-traitants suivants:</p>
         <List items={[
           ["Health Connect (Google LLC)", "source de données de santé Android, lues localement, non communiquées par nous à Google"],
-          ["Samsung Health Data SDK (Samsung Electronics)", "source de données Galaxy Watch, lues localement"],
+          ["Samsung Health Data SDK (Samsung Electronics)", "source de données Samsung Health sur Android (lecture seule : pas, fréquence cardiaque, sommeil, résumé d'activité et les autres types que vous autorisez à partir de la version 3.13.1), lues localement"],
           ["Huawei Health Service Kit (Huawei Device Co., Ltd.)", "source de données Huawei Health sur Android (lecture seule : step.read, activityrecord.read, heartrate.read, sleep.read), lues localement sur l'appareil, non transmises à Huawei par nous"],
+          ["Apple Santé (Apple Inc.)", "source de données de santé sur iPhone, lues localement, non communiquées par nous à Apple, sauf les catégories que vous choisissez d'écrire dans Apple Santé"],
           ["Supabase Inc.", "PostgreSQL géré + Auth (Francfort, DE), DPA signé"],
           ["Vercel Inc.", "hébergement API serverless (États-Unis, edge global), DPA signé + CCT"],
           ["Resend, Inc.", "envoi d'e-mails transactionnels (États-Unis), DPA + CCT"],
