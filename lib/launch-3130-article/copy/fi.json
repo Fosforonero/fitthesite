@@ -15,7 +15,7 @@
   "tldr.3": "Treenipäiväkirjaan tallennat liikkeet, sarjat, painot ja rasituksen, ja näet edistymisesi jokaisessa liikkeessä.",
   "tldr.4": "Recovery ja Unen laatu lasketaan uudella tavalla, joten osa aiempien päivien pisteistä voi muuttua.",
   "intro": "**FitMesh Sync 3.13.0** uudistaa aloitusnäkymän ja tuo neljä indeksiä, treenipäiväkirjan salille sekä puhelinten välisen synkronoinnin Google Drivella. Sitä edelsi [versio 3.12.1]({previous}), jossa oli vain korjauksia.",
-  "status": "**Mistä päivityksen saa.** Androidille 3.13.0 on ladattavissa Google Playsta. iPhonelle versiota 3.13.0 ei julkaista, vaan sen uutuudet tulevat versiossa 3.13.1, kun Apple on hyväksynyt sen. Siihen asti App Storessa on versio 3.12.1.",
+  "status": "**Mistä päivityksen saa.** Androidille Google Playssa on nyt 3.13.1, joka sisältää myös version 3.13.0 uutuudet. iPhonelle versiota 3.13.0 ei julkaista, vaan sen uutuudet tulevat versiossa 3.13.1, kun Apple on hyväksynyt sen. Siihen asti App Storessa on versio 3.12.1.",
   "table.caption": "Version 3.13.0 tärkeimmät uudistukset ja missä ne toimivat. iPhonelle ne tulevat versiossa 3.13.1.",
   "table.head.what": "Uutta",
   "table.head.where": "Missä",

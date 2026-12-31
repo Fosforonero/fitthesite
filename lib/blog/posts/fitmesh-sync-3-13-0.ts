@@ -7,7 +7,7 @@ import type { BlogPost } from "../types";
 const NOT_ITALIAN = locales.filter((lc) => lc !== "it");
 
 // Articolo di lancio della 3.13.0 (build 201). Testi in lib/launch-3130-article/copy.
-// 31/12/2026: su Google Play c'e' la 3.13.0; su iPhone la sostituisce la 3.13.1, in attesa
+// 31/12/2026: su Google Play c'e' la 3.13.1, che contiene la 3.13.0; su iPhone la sostituisce la 3.13.1, in attesa
 // di Apple (subtitle, status, faq.1.a, changelog.10). DOPO L'APPROVAZIONE di Apple si
 // aggiornano quelle chiavi e si uniscono i prezzi iPhone (ramo 3131/prezzi-iphone).
 export const post: BlogPost = {

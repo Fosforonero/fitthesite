@@ -15,7 +15,7 @@
   "tldr.3": "I träningsdagboken sparar du övningar, set, vikter och ansträngning och ser hur du utvecklas i varje övning.",
   "tldr.4": "Recovery och Sömnkvalitet räknas ut på ett nytt sätt, så vissa poäng för tidigare dagar kan ändras.",
   "intro": "**FitMesh Sync 3.13.0** gör om startsidan och lägger till fyra index, en träningsdagbok för gymmet och synk mellan telefoner via Google Drive. Den kommer efter [version 3.12.1]({previous}), som bara innehöll rättelser.",
-  "status": "**Här finns den.** På Android laddar du ner 3.13.0 från Google Play. Version 3.13.0 släpps inte för iPhone. Där kommer nyheterna i stället med 3.13.1, när Apple har godkänt den. Fram till dess är det 3.12.1 som finns i App Store.",
+  "status": "**Här finns den.** På Android laddar du nu ner 3.13.1 från Google Play. Den innehåller även nyheterna i 3.13.0. Version 3.13.0 släpps inte för iPhone. Där kommer nyheterna i stället med 3.13.1, när Apple har godkänt den. Fram till dess är det 3.12.1 som finns i App Store.",
   "table.caption": "De viktigaste nyheterna i 3.13.0 och var de fungerar. På iPhone kommer de med 3.13.1.",
   "table.head.what": "Nyhet",
   "table.head.where": "Var",
