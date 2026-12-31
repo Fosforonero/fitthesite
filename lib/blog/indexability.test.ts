@@ -305,7 +305,7 @@ describe("P0.27 verità editoriale su pillar e guide ad alta esposizione", () =>
     expect(str).not.toContain("호환성 대장");
 
     // 7. Presenza data di verifica e assenza link generici presentati come prova
-    expect(post!.updatedAt).toBe("2026-12-30");
+    expect(post!.updatedAt).toBe("2026-12-31");
     expect(str).toContain("in prova");
     expect(str).toContain("100 persone");
     expect(str).not.toContain("https://consumer.huawei.com/en/support/");

@@ -1,3 +1,4 @@
+import { HUAWEI_IPHONE } from "@/lib/providers/huawei-iphone-copy";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/blog/payload-source", () => ({ getBlogPostBySlug: async () => undefined }));
@@ -37,12 +38,19 @@ describe("tabella dei collegamenti", () => {
     }
   });
 
-  it("Samsung e HUAWEI: solo Android, HUAWEI sempre con il limite di 100", () => {
+  it("Samsung e HUAWEI diretti solo su Android, HUAWEI con il limite di 100 e su iPhone via Apple Salute", () => {
     expect(row("samsung").android).toContain("direct");
     expect(row("samsung").ios).toEqual(["notAvailable"]);
     expect(row("huawei").android).toEqual(["trial"]);
-    expect(row("huawei").ios).toEqual(["notAvailable"]);
-    for (const lc of locales) expect(row("huawei").note![lc], lc).toMatch(/100/);
+    expect(row("huawei").ios).toEqual(["appleHealth"]);
+    for (const lc of locales) {
+      expect(row("huawei").note![lc], lc).toMatch(/100/);
+      // Su iPhone la strada e' Apple Salute, con il percorso scritto da HUAWEI.
+      const apple = CONNECTION_VALUE_LABEL.appleHealth[lc].split(" ")[0];
+      expect(row("huawei").note![lc], lc).toContain(apple);
+      expect(HUAWEI_IPHONE.answer[lc], lc).toContain(apple);
+      expect(HUAWEI_IPHONE.answer[lc], lc).toContain("Data sharing and authorization");
+    }
   });
 
   it("Garmin e Polar non risultano collegabili direttamente, Suunto non compare", () => {

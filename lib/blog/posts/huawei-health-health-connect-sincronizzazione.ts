@@ -1,11 +1,12 @@
 import type { BlogPost } from "../types";
+import { HUAWEI_IPHONE } from "@/lib/providers/huawei-iphone-copy";
 import { HUAWEI_ARTICLE } from "../huawei-article-copy";
 
 export const post: BlogPost = {
   slug: "huawei-health-health-connect-sincronizzazione",
   category: "guides",
   publishedAt: "2026-06-20",
-  updatedAt: "2026-12-30",
+  updatedAt: "2026-12-31",
   readMinutes: 3,
   // SPRINT PRE-FERIE addendum Bing (2026-08-06): title IT renderizzato
   // sopra 70 caratteri (Bing FailingUrls CSV, verificato live). H1/slug
@@ -178,6 +179,15 @@ export const post: BlogPost = {
     {
       type: "paragraph",
       text: HUAWEI_ARTICLE.dataStays,
+    },
+    {
+      type: "heading",
+      level: 2,
+      text: HUAWEI_IPHONE.question,
+    },
+    {
+      type: "paragraph",
+      text: HUAWEI_IPHONE.answer,
     },
     {
       type: "table",

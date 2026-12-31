@@ -10,6 +10,7 @@
 
 import type { Locale } from "@/lib/i18n";
 import { HUAWEI_COPY } from "@/lib/providers/huawei-copy";
+import { HUAWEI_IPHONE } from "@/lib/providers/huawei-iphone-copy";
 import { SAMSUNG_COPY } from "@/lib/providers/samsung-copy";
 
 export type ProviderStatus =
@@ -5431,6 +5432,7 @@ export const PROVIDERS: Provider[] = [
         },
         a: HUAWEI_COPY.notOnlyForThis,
       },
+      { q: HUAWEI_IPHONE.question, a: HUAWEI_IPHONE.answer },
     ],
     seoKeywords: {
       it: [

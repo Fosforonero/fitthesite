@@ -635,7 +635,15 @@
       "sv": "Uppgifterna stannar på den telefonen, om du inte själv exporterar dem. FitMesh tar inte med dem i säkerhetskopian, i synken mellan telefoner eller i AI-sammanfattningen.",
       "da": "Målingerne bliver på den pågældende telefon, medmindre du selv eksporterer dem. FitMesh tager dem ikke med i sikkerhedskopien, i synkroniseringen mellem telefoner eller i AI-resuméet."
     },
-    "body.7.headers": {
+    "body.7.text": {
+      "sv": "Kan jag använda en HUAWEI-klocka med FitMesh på iPhone?",
+      "da": "Kan jeg bruge et HUAWEI-ur med FitMesh på iPhone?"
+    },
+    "body.8.text": {
+      "sv": "Ja, via Apple Hälsa. Öppna avsnittet för datadelning i appen HUAWEI Health för iPhone (på engelska Me > Privacy management > Data sharing and authorization) och tillåt delning med Apple Hälsa. Låt sedan FitMesh läsa Apple Hälsa. HUAWEI uppger att appen kan dela fysisk aktivitet, sömn och vikt, men nämner inte puls. Vi har ännu inte testat detta med en HUAWEI-klocka, så kontrollera i Apple Hälsa vilka data som kommer in. På iPhone behöver du ingen plats i Android-testet.",
+      "da": "Ja, via Apple Sundhed. Åbn afsnittet om datadeling i appen HUAWEI Health til iPhone (på engelsk Me > Privacy management > Data sharing and authorization), og tillad deling med Apple Sundhed. Giv derefter FitMesh lov til at læse Apple Sundhed. HUAWEI oplyser, at appen kan dele fysisk aktivitet, søvn og vægt, men nævner ikke puls. Vi har endnu ikke testet det med et HUAWEI-ur, så tjek i Apple Sundhed, hvilke data der kommer ind. På iPhone behøver du ikke en plads i Android-testen."
+    },
+    "body.9.headers": {
       "sv": [
         "Datatyp",
         "Tredjeparts-brygga (utvärdering från fall till fall)",
@@ -647,7 +655,7 @@
         "Direkte FitMesh-integration"
       ]
     },
-    "body.7.rows.0": {
+    "body.9.rows.0": {
       "sv": [
         "Steg",
         "Partiell (bro-app)",
@@ -659,7 +667,7 @@
         "Ja, under test"
       ]
     },
-    "body.7.rows.1": {
+    "body.9.rows.1": {
       "sv": [
         "Sömn",
         "Partiell (bro-app)",
@@ -671,7 +679,7 @@
         "Ja, under test"
       ]
     },
-    "body.7.rows.2": {
+    "body.9.rows.2": {
       "sv": [
         "Puls",
         "Begränsad",
@@ -683,7 +691,7 @@
         "Ja, under test"
       ]
     },
-    "body.7.rows.3": {
+    "body.9.rows.3": {
       "sv": [
         "SpO2",
         "Ej tillgängligt",
@@ -695,7 +703,7 @@
         "Understøttes ikke direkte"
       ]
     },
-    "body.7.rows.4": {
+    "body.9.rows.4": {
       "sv": [
         "Kalorier",
         "Delvis",
@@ -707,15 +715,15 @@
         "Understøttes ikke direkte"
       ]
     },
-    "body.8.title": {
+    "body.10.title": {
       "sv": "Letar du efter en synkroniseringsapp för Android?",
       "da": "Leder du efter en synkroniseringsapp til Android?"
     },
-    "body.8.body": {
+    "body.10.body": {
       "sv": "FitMesh samlar dina träningsdata på Android genom att läsa data från Health Connect och direkt kompatibla källor. Upptäck enheter som stöds direkt i appen.",
       "da": "FitMesh samler dine fitnessmålinger på Android ved at læse data fra Health Connect og direkte understøttede kilder. Se kompatible enheder direkte i appen."
     },
-    "body.8.ctaLabel": {
+    "body.10.ctaLabel": {
       "sv": "Ladda ner FitMesh och prova gratis",
       "da": "Download FitMesh og prøv gratis"
     },
