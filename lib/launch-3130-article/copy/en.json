@@ -15,7 +15,7 @@
   "tldr.3": "The Logbook records exercises, sets, weights and effort, and shows your progress on each exercise.",
   "tldr.4": "Recovery and Sleep quality are calculated in a new way, so some scores for past days may change.",
   "intro": "**FitMesh Sync 3.13.0** changes the Home screen and adds four scores, a gym log and phone-to-phone sync through Google Drive. It follows [version 3.12.1]({previous}), which contained only fixes.",
-  "status": "**Where to get it.** On Android, you can download 3.13.0 from Google Play. On iPhone, 3.13.0 will not be released: its new features will arrive with 3.13.1, once Apple approves it. Until then, the App Store has 3.12.1.",
+  "status": "**Where to get it.** On Android, Google Play now has 3.13.1, which also includes the new features of 3.13.0. On iPhone, 3.13.0 will not be released: its new features will arrive with 3.13.1, once Apple approves it. Until then, the App Store has 3.12.1.",
   "table.caption": "The main additions in 3.13.0 and where they work. On iPhone, they arrive with 3.13.1.",
   "table.head.what": "What's new",
   "table.head.where": "Where",

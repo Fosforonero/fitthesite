@@ -7,13 +7,13 @@ import {
   releaseText as text,
 } from "@/lib/release-article";
 
-// Versione corrente (3.12.1, build 198, tag v3.12.1+198) e 3.13.0 in arrivo. Testi in lib/release-article/copy: qui c'e' solo la struttura.
+// Versione 3.12.1 (build 198, tag v3.12.1+198). Dal 31/12/2026 apertura e titolo rimandano alla 3.13.0; il resto e' la situazione al 27/12. Testi in lib/release-article/copy: qui c'e' solo la struttura.
 // Stato degli store al 24/12/2026: 3.12.1 su Google Play (dal 23) e App Store (dal 24).
 export const post: BlogPost = {
   slug: "fitmesh-sync-build-194",
   category: "news",
   publishedAt: "2026-12-09",
-  updatedAt: "2026-12-27",
+  updatedAt: "2026-12-31",
   readMinutes: 5,
   hero: {
     kicker: text("article.kicker"),
@@ -39,7 +39,7 @@ export const post: BlogPost = {
     "Suunto",
     "Colmi",
   ],
-  related: ["fitmesh-sync-3-12-0", "colmi-ring-fitmesh", "nuovi-prezzi-fitmesh-pro-2027"],
+  related: ["fitmesh-sync-3-13-0", "fitmesh-sync-3-12-0", "colmi-ring-fitmesh", "nuovi-prezzi-fitmesh-pro-2027"],
   body: [
     { type: "paragraph", text: text("article.intro") },
     {

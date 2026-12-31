@@ -15,7 +15,7 @@
   "tldr.3": "Le Carnet d'entraînement enregistre exercices, séries, charges et effort, et montre vos progrès pour chaque exercice.",
   "tldr.4": "Le calcul du Recovery et de la Qualité du sommeil change : certains scores des jours passés peuvent donc être différents.",
   "intro": "**FitMesh Sync 3.13.0** change l'accueil et ajoute quatre indices, un carnet pour la salle de sport et la synchronisation entre téléphones avec Google Drive. Elle fait suite à la [version 3.12.1]({previous}), qui ne contenait que des correctifs.",
-  "status": "**Où la trouver.** Sur Android, la 3.13.0 se télécharge depuis Google Play. Sur iPhone, la 3.13.0 ne sortira pas : ses nouveautés arriveront avec la 3.13.1, une fois qu'Apple l'aura validée. D'ici là, l'App Store propose la 3.12.1.",
+  "status": "**Où la trouver.** Sur Android, Google Play propose désormais la 3.13.1, qui contient aussi les nouveautés de la 3.13.0. Sur iPhone, la 3.13.0 ne sortira pas : ses nouveautés arriveront avec la 3.13.1, une fois qu'Apple l'aura validée. D'ici là, l'App Store propose la 3.12.1.",
   "table.caption": "Les principales nouveautés de la 3.13.0 et où elles fonctionnent. Sur iPhone, elles arrivent avec la 3.13.1.",
   "table.head.what": "Nouveauté",
   "table.head.where": "Où",
