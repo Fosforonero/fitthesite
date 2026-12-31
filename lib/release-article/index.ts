@@ -45,6 +45,7 @@ export const REDDIT_THREAD =
 const LINKS: Record<string, string> = {
   article: "/it/blog/fitmesh-sync-build-194",
   release3120: "/it/blog/fitmesh-sync-3-12-0",
+  next: "/it/blog/fitmesh-sync-3-13-0",
   colmi: "/it/blog/colmi-ring-fitmesh",
   prices: "/it/blog/nuovi-prezzi-fitmesh-pro-2027",
   support: "/it/support",
