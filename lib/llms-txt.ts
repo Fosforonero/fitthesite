@@ -61,6 +61,8 @@ export function generateLlmsTxt(): string {
   lines.push("- FitMesh Health [LIVE]: multi-source personal dashboard inside the Android and iOS apps (steps, heart rate, sleep, recovery context, workouts, without duplicate counting).");
   if (!isCapabilityAvailable("personalCloud")) {
     lines.push("- FitMesh Personal Cloud [IN DEVELOPMENT, NOT YET PUBLIC]: planned encrypted local copy and user-owned storage continuity (starting with Google Drive drive.file in testing; iCloud Drive for FitMesh health files remains under review). No release date has been announced.");
+  } else {
+    lines.push("- FitMesh Personal Cloud [LIVE ON ANDROID]: two separate features that keep data under the user's control. (1) Password-protected backup: an encrypted file saved wherever the user chooses; a forgotten password cannot be recovered. (2) Phone-to-phone sync through the user's own storage: Google Drive since version 3.13.0, and Koofr, Nextcloud, a NAS or another WebDAV service since version 3.13.1. The copies are encrypted and FitMesh receives neither the copies nor the key; the key is kept in the same storage, so anyone who can open that space can read the data. Both features need an active Pro plan; the free trial does not include them. HUAWEI Health data is excluded. On iPhone they arrive with 3.13.1 after Apple's approval.");
   }
   if (!isCapabilityAvailable("transfers")) {
     lines.push("- Transfers [IN DEVELOPMENT, NOT YET PUBLIC]: separate feature from backup and Personal Cloud. Planned entitlement rule once shipped: 14-day trial, then active Pro; Strava is excluded from the paid bridge. No release date has been announced.");
