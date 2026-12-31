@@ -46,7 +46,7 @@
   "article.testing.7": "**Dziennik treningowy.** Zapisujesz ćwiczenia, serie, obciążenia i wysiłek oraz śledzisz postępy w każdym ćwiczeniu.",
   "article.testing.8": "**Import wcześniejszych danych.** Poprzednie dni można odzyskać i zapisać bezpośrednio w telefonie.",
   "article.steps.heading": "Dlaczego na Androidzie wczorajsza liczba kroków jest za niska?",
-  "article.steps.answer": "W wersji publicznej suma z zakończonego dnia może zatrzymać się na ostatnim odczycie z tego dnia, a późniejszych kroków wtedy brakuje. Poprawka przy otwarciu aplikacji ponownie odczytuje do siedmiu zakończonych dni. Zadziałała na jednym telefonie testowym i nie jest jeszcze publiczna.",
+  "article.steps.answer": "Do wersji 3.12.1 suma z zakończonego dnia mogła zatrzymać się na ostatnim odczycie z tego dnia, a późniejszych kroków brakowało. Od wersji 3.13.0 aplikacja przy otwarciu ponownie odczytuje do siedmiu zakończonych dni.",
   "article.backup.heading": "Jak będzie działać kopia zapasowa danych FitMesh?",
   "article.backup.answer": "Zapisujesz zaszyfrowany plik w dowolnym miejscu i otwierasz go na innym telefonie. Potrzebne są wybrane przez Ciebie hasło i to samo konto FitMesh. Bez hasła pliku nie da się już otworzyć.",
   "article.backup.limits": "Funkcja nazywa się „Kopia zapasowa i przenoszenie” i jest dla osób z aktywnym Pro. Nie wchodzi w skład bezpłatnego okresu próbnego.",

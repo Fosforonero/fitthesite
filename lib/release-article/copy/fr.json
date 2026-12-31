@@ -46,7 +46,7 @@
   "article.testing.7": "**Carnet d'entraînement.** Vous notez exercices, séries, charges et effort, et suivez vos progrès pour chaque exercice.",
   "article.testing.8": "**Importer les données passées.** Les jours précédents peuvent être récupérés et enregistrés directement sur le téléphone.",
   "article.steps.heading": "Pourquoi peut-il manquer des pas de la veille sur Android ?",
-  "article.steps.answer": "Dans la version publique, le total d'un jour terminé peut rester bloqué à la dernière lecture de ce jour, et les pas faits ensuite n'apparaissent pas. Le correctif relit les jours terminés à l'ouverture de l'application, dans la limite de sept. Il a fonctionné sur un téléphone de test et n'est pas encore public.",
+  "article.steps.answer": "Jusqu'à la 3.12.1, le total d'un jour terminé pouvait rester bloqué à la dernière lecture de ce jour, et les pas faits ensuite n'apparaissaient pas. Depuis la 3.13.0, l'application relit les jours terminés à l'ouverture, dans la limite de sept.",
   "article.backup.heading": "Comment fonctionnera la sauvegarde des données FitMesh ?",
   "article.backup.answer": "Vous enregistrez un fichier chiffré où vous voulez et l'ouvrez sur un autre téléphone. Il faut le mot de passe que vous avez choisi et le même compte FitMesh. Si vous oubliez le mot de passe, le fichier ne peut plus être ouvert.",
   "article.backup.limits": "La fonction s'appelle « Sauvegarde et transfert » et s'adresse aux personnes ayant Pro actif. Elle n'est pas comprise dans l'essai gratuit.",

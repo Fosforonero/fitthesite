@@ -46,7 +46,7 @@
   "article.testing.7": "**Diario de entrenamiento.** Registras ejercicios, series, cargas y esfuerzo, y ves tu progreso en cada ejercicio.",
   "article.testing.8": "**Importar datos pasados.** Los días anteriores se pueden recuperar y guardar directamente en el teléfono.",
   "article.steps.heading": "¿Por qué pueden faltar pasos de ayer en Android?",
-  "article.steps.answer": "En la versión pública, el total de un día terminado puede quedarse en la última lectura de ese día, y los pasos posteriores no aparecen. La corrección vuelve a leer los días terminados al abrir la app, hasta un máximo de siete. Ha funcionado en un teléfono de prueba y todavía no es pública.",
+  "article.steps.answer": "Hasta la 3.12.1, el total de un día terminado podía quedarse en la última lectura de ese día, y los pasos posteriores no aparecían. Desde la 3.13.0, la app vuelve a leer los días terminados al abrirla, hasta un máximo de siete.",
   "article.backup.heading": "¿Cómo será la copia de seguridad de FitMesh?",
   "article.backup.answer": "Guardas un archivo cifrado donde quieras y lo abres en otro teléfono. Hacen falta la contraseña que elegiste y la misma cuenta de FitMesh. Si olvidas la contraseña, el archivo ya no se puede abrir.",
   "article.backup.limits": "La opción se llama «Copia de seguridad y transferencia» y es para quien tiene Pro activo. No está incluida en la prueba gratuita.",

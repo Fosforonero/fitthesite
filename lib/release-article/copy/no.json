@@ -46,7 +46,7 @@
   "article.testing.7": "**Treningsdagbok.** Du noterer øvelser, sett, vekter og anstrengelse og ser fremgangen i hver øvelse.",
   "article.testing.8": "**Importer tidligere data.** Tidligere dager kan hentes og lagres direkte på telefonen.",
   "article.steps.heading": "Hvorfor viser FitMesh for få skritt for i går på Android?",
-  "article.steps.answer": "I den offentlige versjonen kan totalen for en avsluttet dag bli stående på dagens siste avlesning, slik at skrittene etter den mangler. Rettingen leser avsluttede dager på nytt når du åpner appen, opptil sju dager. Den har fungert på én testtelefon og er ikke offentlig ennå.",
+  "article.steps.answer": "Til og med 3.12.1 kunne totalen for en avsluttet dag bli stående på dagens siste avlesning, slik at skrittene etter den manglet. Fra 3.13.0 leser appen avsluttede dager på nytt når du åpner den, opptil sju dager.",
   "article.backup.heading": "Hvordan sikkerhetskopierer jeg dataene mine i FitMesh?",
   "article.backup.answer": "Du lagrer en kryptert fil der du vil, og åpner den på en annen telefon. Du trenger passordet du valgte, og samme FitMesh-konto. Glemmer du passordet, kan filen ikke åpnes igjen.",
   "article.backup.limits": "Funksjonen heter «Sikkerhetskopi og overføring» og er for deg med aktivt Pro. Den er ikke med i den gratis prøveperioden.",
