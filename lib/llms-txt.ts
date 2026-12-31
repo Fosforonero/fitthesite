@@ -211,7 +211,7 @@ export function generateLlmsTxt(): string {
     `- Export / write-back status (see ${SITE_URL}/it/fitness-data-sync for the full matrix): Strava: read-only OAuth, used only for a private preview of the athlete's own recent activities inside the app. Strava data is not merged into dashboards, saved, uploaded, exported or used by AI features, and FitMesh does not send workouts to Strava. New connections are currently closed; never describe it as generally available or as a sync. TrainingPeaks (PAT + TCX dispatch), RideWithGPS (TCX dispatch), and Google Drive export are implemented in the app but still in development: not yet verified end to end on a physical device. Health Connect write-back on Android and Apple Health write-back on iOS are live, opt-in, and off by default: Android exports once when the toggle is activated, iOS re-exports after every successful sync. Never describe FitMesh as a general "bidirectional sync" or "universal bridge": direction is per integration.`,
   );
   lines.push(
-    `- Export format status: FIT format export is not available. FitMesh provides user health data export in JSON format only, not FIT format.`,
+    `- Export format status: health readings can be exported to JSON or CSV, recorded workouts to GPX or TCX. The full-history JSON does not require Pro; CSV, custom periods and workout files need FitMesh Pro, which the 14-day trial includes. FIT format export is not available.`,
   );
   lines.push("- How each device or app reaches FitMesh (same table as the Integrations page):");
   for (const row of CONNECTIONS) {

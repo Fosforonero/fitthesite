@@ -236,6 +236,10 @@ export const REDIRECT_INCOMPLETE_LOCALE_SLUGS = new Set<string>([
   "app-anello-smart-senza-abbonamento",
   "punteggio-recupero-senza-hrv",
   "esportare-dati-fitmesh-json-csv-gpx-tcx",
+  // 31/12/2026: articoli sull'uscita per iPhone riscritti in it/en. Le altre
+  // lingue promettevano la stessa dashboard sui due telefoni via cloud FitMesh.
+  "fitmesh-arriva-su-iphone",
+  "novita-fitmesh-su-app-store",
 ]);
 
 /**

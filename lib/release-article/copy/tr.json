@@ -46,7 +46,7 @@
   "article.testing.7": "**Antrenman günlüğü.** Egzersizleri, setleri, ağırlıkları ve zorlanma düzeyini kaydeder, her egzersizdeki ilerlemenizi görürsünüz.",
   "article.testing.8": "**Geçmiş verileri içe aktarma.** Önceki günler alınıp doğrudan telefona kaydedilebilir.",
   "article.steps.heading": "Android'de dünkü adım sayısı neden eksik görünüyor?",
-  "article.steps.answer": "Yayındaki sürümde, biten bir günün toplamı o gün yapılan son okumada kalabiliyor ve sonraki adımlar eksik oluyor. Düzeltme, uygulamayı açtığınızda biten en fazla yedi günü yeniden okuyor. Bir test telefonunda işe yaradı, ancak henüz yayımlanmadı.",
+  "article.steps.answer": "3.12.1 sürümüne kadar, biten bir günün toplamı o gün yapılan son okumada kalabiliyor ve sonraki adımlar eksik oluyordu. 3.13.0 sürümünden itibaren uygulama, açtığınızda biten en fazla yedi günü yeniden okuyor.",
   "article.backup.heading": "FitMesh verileri nasıl yedeklenecek?",
   "article.backup.answer": "Şifreli bir dosyayı istediğiniz yere kaydeder, başka bir telefonda açarsınız. Seçtiğiniz parola ve aynı FitMesh hesabı gerekir. Parolayı unutursanız dosya bir daha açılamaz.",
   "article.backup.limits": "Özelliğin adı «Yedekleme ve aktarma» ve etkin Pro sahipleri içindir. Ücretsiz denemeye dahil değildir.",

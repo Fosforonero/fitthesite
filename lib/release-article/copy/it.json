@@ -46,7 +46,7 @@
   "article.testing.7": "**Logbook, il diario di allenamento.** Registri esercizi, serie, carichi e sforzo, e vedi i progressi di ogni esercizio.",
   "article.testing.8": "**Importa dati passati.** I giorni precedenti si possono recuperare e salvare direttamente sul telefono.",
   "article.steps.heading": "Perché su Android i passi di ieri possono essere troppo bassi?",
-  "article.steps.answer": "Nella versione pubblica il totale di un giorno finito può restare fermo all'ultima lettura di quel giorno, e i passi fatti dopo non compaiono. La correzione rilegge i giorni finiti quando apri l'app, fino a sette. Ha funzionato su un telefono di prova e non è ancora pubblica.",
+  "article.steps.answer": "Fino alla 3.12.1 il totale di un giorno finito poteva restare fermo all'ultima lettura di quel giorno, e i passi fatti dopo non comparivano. Dalla 3.13.0 l'app rilegge i giorni finiti quando la apri, fino a sette.",
   "article.backup.heading": "Come funzionerà il backup dei dati di FitMesh?",
   "article.backup.answer": "Salvi un file cifrato dove preferisci e lo riapri su un altro telefono. Servono la password che hai scelto e lo stesso account FitMesh. Se dimentichi la password, il file non si può più aprire.",
   "article.backup.limits": "La voce si chiama «Backup e trasferimento» ed è per chi ha Pro attivo. Non è compresa nella prova gratuita.",
