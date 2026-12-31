@@ -91,3 +91,21 @@ describe("llms.txt: pricing change keeps 6-month subscription", () => {
     expect(txt).toMatch(/January 15, 2027[\s\S]*6-month/i);
   });
 });
+
+describe("llms.txt: Personal Cloud disponibile su Android, con le riserve", () => {
+  const line = generateLlmsTxt().split("\n").find((l) => l.startsWith("- FitMesh Personal Cloud"));
+
+  it("non lo descrive piu' come in sviluppo", () => {
+    expect(line).toBeDefined();
+    expect(line).not.toMatch(/in development|not yet public|no release date/i);
+    expect(line).toMatch(/LIVE ON ANDROID/);
+  });
+
+  it("dichiara versioni, Pro attivo, esclusione HUAWEI e stato su iPhone", () => {
+    expect(line).toMatch(/Google Drive since version 3\.13\.0/);
+    expect(line).toMatch(/WebDAV service since version 3\.13\.1/);
+    expect(line).toMatch(/active Pro plan; the free trial does not include them/);
+    expect(line).toMatch(/HUAWEI Health data is excluded/);
+    expect(line).toMatch(/On iPhone they arrive with 3\.13\.1 after Apple's approval/);
+  });
+});

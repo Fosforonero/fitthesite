@@ -248,9 +248,9 @@ export const CAPABILITY_STATUS: Record<
       "Non promuovere a live_verified/live_limited perche' una flag (per esempio FITMESH_WEB_DASHBOARD) e' accesa o perche' esiste il prototipo. Servono TUTTE E TRE le condizioni: (1) gate tecnico reale lato server, importato dal codice di rilascio e non riletto da process.env; (2) rilascio approvato da Matteo, con data e riferimento; (3) verifica in produzione con almeno un utente Pro idoneo e accesso verificato lato server, con evidenza conservata fuori dal repository pubblico (qui solo data, numero e impronta). I test di annuncio si aggiungono quando il gate tecnico confluisce nel ramo di rilascio. Nessuna data di rilascio: non aggiungerne una finche' non e' annunciata da Matteo.",
   },
   personalCloud: {
-    status: "in_development",
+    status: "live_limited",
     note:
-      "Cloud personale cifrato (copie cifrate sui dispositivi e, per le categorie ammesse, nello spazio scelto dall'utente; primo connettore in prova: Google Drive con ambito drive.file). iCloud Drive per file salute FitMesh resta da chiarire prima di offrirlo. Backup gestito riservato a Pro pagante, Lifetime o Founder. Nessuna data di rilascio.",
+      "Disponibile su Android: backup in un file cifrato protetto da password e sincronizzazione tra telefoni tramite Google Drive dalla 3.13.0, Koofr, Nextcloud, NAS e altri servizi WebDAV dalla 3.13.1 (attiva su Google Play dal 31/12/2026). Serve Pro attivo: la prova gratuita non basta, ne' per il backup ne' per la sincronizzazione. Riserva: su iPhone arriva con la 3.13.1, dopo l'approvazione di Apple; fino ad allora ogni testo pubblico deve dirlo. I dati di HUAWEI Health sono esclusi.",
   },
   transfers: {
     status: "in_development",
