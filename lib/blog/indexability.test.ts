@@ -247,8 +247,19 @@ describe("P0.27 verità editoriale su pillar e guide ad alta esposizione", () =>
     expect(str).not.toContain("i primi 1.000 account");
     expect(str).not.toContain("ottengono il pro a vita");
     expect(str).not.toContain("hanno ottenuto il pro a vita");
-    expect(str).toContain("l'idoneità founder era riservata a un massimo di 1.000 account registrati entro il 31 luglio 2026 con prima sincronizzazione reale entro 14 giorni dalla registrazione");
-    expect(str).toContain("fitmesh sync è disponibile per android e ios");
+    expect(str).not.toContain("founder");
+
+    // 3. Riscrittura 31/12/2026: iPhone supportato, nessuna beta, nessun invio al cloud
+    expect(str).toContain("android e su iphone");
+    for (const vecchio of ["private beta", "beta privata", "supabase", "coming soon"]) {
+      expect(str, vecchio).not.toContain(vecchio);
+    }
+    for (const lc of ["it", "en", "de", "es"] as const) {
+      expect(isBlogVariantIndexable(post!, lc), lc).toBe(true);
+    }
+    for (const lc of ["pt", "fr", "pl", "tr", "nl", "ja", "ko"] as const) {
+      expect(isBlogVariantIndexable(post!, lc), lc).toBe(false);
+    }
   });
 
   it("huawei-health-health-connect-sincronizzazione dice che il collegamento FitMesh e' in prova, senza promesse", () => {
@@ -323,7 +334,9 @@ describe("P0.27 verità editoriale su pillar e guide ad alta esposizione", () =>
     const { applyNordicOverlay } = await import("./nordic-overlay");
     const { locales } = await import("@/lib/i18n");
 
-    for (const slug of ["guida-sync-wearable-2026", "colmi-ring-fitmesh", "huawei-health-health-connect-sincronizzazione"]) {
+    // colmi-ring-fitmesh: overlay tolto il 31/12/2026 con la riscrittura della guida.
+    expect(nordicOverlay["colmi-ring-fitmesh"]).toBeUndefined();
+    for (const slug of ["guida-sync-wearable-2026", "huawei-health-health-connect-sincronizzazione"]) {
       const entry = nordicOverlay[slug];
       expect(entry, `Overlay per ${slug} deve esistere`).toBeDefined();
       const str = JSON.stringify(entry).toLowerCase();

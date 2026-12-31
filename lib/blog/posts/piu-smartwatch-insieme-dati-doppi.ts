@@ -607,6 +607,7 @@ export const post: BlogPost = {
     },
   ],
   related: [
+    "anello-smart-galaxy-watch-dati-insieme",
     "health-connect-not-syncing",
     "come-funziona-health-connect",
     "novita-fonte-del-dato",

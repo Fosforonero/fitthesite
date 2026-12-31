@@ -6044,8 +6044,8 @@ export const PROVIDERS: Provider[] = [
           ko: "어떻게 FitMesh와 Colmi Ring을 동기화하나요?",
         },
         a: {
-          it: "FitMesh supporta il Colmi Ring natively tramite una comunicazione direttamente via BLE (Bluetooth Low Energy). Apri FitMesh, vai su Strumenti → Aggiungi dispositivo, scansa per trovare il tuo Colmi Ring e segui i passaggi di pairing. Non hai bisogno di un'app di terze parti — FitMesh sincronizza direttamente dal braccialetto.",
-          en: "FitMesh has native Colmi Ring support via direct BLE (Bluetooth Low Energy) communication. Open FitMesh, go to Devices → Add device, scan for your Colmi Ring, and follow the pairing steps. No third-party app required — FitMesh syncs directly from the ring.",
+          it: "FitMesh si collega all'anello Colmi via Bluetooth, senza l'app del produttore. Apri Impostazioni e account, poi Fonti dati, tocca Collega anello e scegli il tuo dall'elenco. Per aggiornare i dati apri FitMesh con l'anello vicino.",
+          en: "FitMesh connects to the Colmi ring over Bluetooth, without the manufacturer's app. Open Settings and account, then Data sources, tap Pair ring and pick yours from the list. To update your data, open FitMesh with the ring nearby.",
           es: "FitMesh tiene soporte nativo para el Colmi Ring mediante la comunicación directa de BLE (Bluetooth Low Energy). Abra FitMesh, vaya a Dispositivos → Agregar dispositivo, escanee su Colmi Ring y siga los pasos de emparejamiento. No es necesario un tercer app — FitMesh se sincroniza directamente desde el anillo.",
           de: "FitMesh unterstützt den Colmi Ring direkt über BLE (Bluetooth Low Energy) via Native-Kommunikation. Öffnen Sie FitMesh, gehen Sie zu Geräte → Gerät hinzufügen, heben Sie Ihren Colmi Ring auf und folgen Sie den Verbindungsanweisungen. Keine dritte Parteibewerbung erforderlich – FitMesh synchronisiert direkt vom Ring aus.",
           pt: "O FitMesh tem suporte nativo ao Colmi Ring por comunicação direta via BLE (Bluetooth Low Energy). Abra o FitMesh, vá para Dispositivos → Adicionar dispositivo, procure pelo seu Colmi Ring e siga os passos de pareamento. Não é necessário um app de terceiros — o FitMesh sincroniza diretamente do anel.",
@@ -6231,7 +6231,7 @@ export const PROVIDERS: Provider[] = [
         "colmi ring fitmesh",
       ],
     },
-    relatedBlogSlugs: ["colmi-ring-fitmesh", "colmi-r02-setup", "anello-vs-smartwatch", "tracciare-sonno-anello", "novita-anello-colmi-sonno", "sleep-tracker-comparison-2026", "migliori-anelli-economici"],
+    relatedBlogSlugs: ["colmi-ring-fitmesh", "colmi-r02-setup", "app-anello-smart-senza-abbonamento", "anello-vs-smartwatch", "tracciare-sonno-anello", "novita-anello-colmi-sonno", "sleep-tracker-comparison-2026", "migliori-anelli-economici"],
   },
 
   // ── iOS / Apple Health ───────────────────────────────────────────────────

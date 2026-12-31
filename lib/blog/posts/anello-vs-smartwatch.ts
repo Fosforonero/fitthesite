@@ -461,6 +461,7 @@ export const post: BlogPost = {
     },
   ],
   related: [
+    "anello-smart-galaxy-watch-dati-insieme",
     "colmi-ring-fitmesh",
     "anello-smart-guida-completa",
     "tracciare-sonno-anello",

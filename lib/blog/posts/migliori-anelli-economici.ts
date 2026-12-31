@@ -1265,6 +1265,6 @@ export const post: BlogPost = {
       },
     },
   ],
-  related: ["colmi-ring-fitmesh", "anello-vs-smartwatch", "tracciare-sonno-anello"],
+  related: ["colmi-ring-fitmesh", "app-anello-smart-senza-abbonamento", "anello-vs-smartwatch", "tracciare-sonno-anello"],
   brandsMentioned: ["Colmi"],
 };
