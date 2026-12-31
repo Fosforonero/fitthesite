@@ -1,11 +1,11 @@
 /**
  * Guardrail alt-text informativo — SPRINT PRE-FERIE addendum Bing
- * (2026-08-06), "week.jpg" finding.
+ * (2026-08-06), "steps-3130.jpg" finding.
  *
  * Distingue, per statica analisi del sorgente (nessun rendering, nessuna
  * classificazione visiva automatica — quella richiede ispezione umana
- * dell'immagine, gia' fatta per week.jpg in questa sessione):
- *  1. Un'immagine informativa nota (week.jpg, HeroVisual.tsx) NON deve mai
+ * dell'immagine, gia' fatta per steps-3130.jpg in questa sessione):
+ *  1. Un'immagine informativa nota (steps-3130.jpg, HeroVisual.tsx) NON deve mai
  *     tornare ad avere `alt=""`: regressione specifica, zero tolleranza.
  *  2. QUALUNQUE `alt=""` che compaia in futuro in app/**\/*.tsx o
  *     components/**\/*.tsx deve avere `aria-hidden` entro le 5 righe
@@ -13,10 +13,10 @@
  *     accessibile gia' in uso nel progetto per le immagini genuinamente
  *     decorative. Un `alt=""` senza `aria-hidden` vicino e' un segnale che
  *     nessuno ha documentato la scelta come intenzionale, esattamente il
- *     tipo di caso che Bing ha segnalato per week.jpg PRIMA del fix.
+ *     tipo di caso che Bing ha segnalato per steps-3130.jpg PRIMA del fix.
  *
  * Fallisce (exit 1) se:
- *  - week.jpg in HeroVisual.tsx ha alt="" invece di weekAlt (o equivalente
+ *  - steps-3130.jpg in HeroVisual.tsx ha alt="" invece di stepsAlt (o equivalente
  *    stringa non vuota) per una o entrambe le locale it/en;
  *  - un `alt=""` sitewide non ha `aria-hidden` nelle vicinanze immediate.
  *
@@ -29,30 +29,30 @@ import path from "node:path";
 const repoRoot = path.resolve(__dirname, "..");
 const errors: string[] = [];
 
-// ── 1. Regressione specifica: week.jpg deve avere alt reale ──────────────
+// ── 1. Regressione specifica: steps-3130.jpg deve avere alt reale ──────────────
 const heroVisualPath = path.join(repoRoot, "components/HeroVisual.tsx");
 if (!fs.existsSync(heroVisualPath)) {
   errors.push(`[file-mancante] ${path.relative(repoRoot, heroVisualPath)} non trovato.`);
 } else {
   const content = fs.readFileSync(heroVisualPath, "utf8");
-  const weekLine = content.split("\n").find((l) => l.includes("week.jpg"));
-  if (!weekLine) {
-    errors.push(`[week-jpg-non-trovato] Nessuna riga con "week.jpg" in HeroVisual.tsx — componente riscritto? Verificare manualmente.`);
-  } else if (/alt=""/.test(weekLine)) {
-    errors.push(`[week-jpg-alt-vuoto] HeroVisual.tsx: "week.jpg" e' tornato ad avere alt="" — regressione del fix Bing 2026-08-06 (l'immagine mostra contenuto informativo reale: confronto settimanale, allenamenti, grafico battito).`);
-  } else if (!/alt=\{weekAlt\}/.test(weekLine)) {
-    errors.push(`[week-jpg-alt-inatteso] HeroVisual.tsx: "week.jpg" non usa piu' la variabile weekAlt attesa — verificare che l'alt resti non vuoto e localizzato (riga: "${weekLine.trim()}").`);
+  const stepsLine = content.split("\n").find((l) => l.includes("steps-3130.jpg"));
+  if (!stepsLine) {
+    errors.push(`[week-jpg-non-trovato] Nessuna riga con "steps-3130.jpg" in HeroVisual.tsx — componente riscritto? Verificare manualmente.`);
+  } else if (/alt=""/.test(stepsLine)) {
+    errors.push(`[week-jpg-alt-vuoto] HeroVisual.tsx: "steps-3130.jpg" e' tornato ad avere alt="" — regressione del fix Bing 2026-08-06 (l'immagine mostra contenuto informativo reale: passi e calorie degli ultimi 7 giorni).`);
+  } else if (!/alt=\{stepsAlt\}/.test(stepsLine)) {
+    errors.push(`[week-jpg-alt-inatteso] HeroVisual.tsx: "steps-3130.jpg" non usa piu' la variabile stepsAlt attesa — verificare che l'alt resti non vuoto e localizzato (riga: "${stepsLine.trim()}").`);
   }
-  if (!/const weekAlt/.test(content)) {
-    errors.push(`[weekalt-var-assente] HeroVisual.tsx: la costante "weekAlt" non esiste piu' — verificare che l'alt di week.jpg resti descrittivo per it/en.`);
+  if (!/const stepsAlt/.test(content)) {
+    errors.push(`[weekalt-var-assente] HeroVisual.tsx: la costante "stepsAlt" non esiste piu' — verificare che l'alt di steps-3130.jpg resti descrittivo per it/en.`);
   } else {
     // Verifica che entrambe le locale abbiano testo non vuoto e non identico
-    // a dashAlt (altrimenti sarebbe una descrizione duplicata/generica).
-    const weekAltMatch = content.match(/const weekAlt =[\s\S]*?;\n/);
-    if (weekAltMatch) {
-      const block = weekAltMatch[0];
+    // a homeAlt (altrimenti sarebbe una descrizione duplicata/generica).
+    const stepsAltMatch = content.match(/const stepsAlt =[\s\S]*?;\n/);
+    if (stepsAltMatch) {
+      const block = stepsAltMatch[0];
       if (/"\s*"/.test(block)) {
-        errors.push(`[weekalt-stringa-vuota] HeroVisual.tsx: "weekAlt" contiene una stringa vuota per almeno una locale.`);
+        errors.push(`[weekalt-stringa-vuota] HeroVisual.tsx: "stepsAlt" contiene una stringa vuota per almeno una locale.`);
       }
     }
   }
@@ -96,5 +96,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `✅ Guardrail alt-text informativo: week.jpg ha alt localizzato non vuoto, nessun alt="" sitewide privo del contesto aria-hidden richiesto (${files.length} file .tsx scansionati in app/+components/).`,
+  `✅ Guardrail alt-text informativo: steps-3130.jpg ha alt localizzato non vuoto, nessun alt="" sitewide privo del contesto aria-hidden richiesto (${files.length} file .tsx scansionati in app/+components/).`,
 );

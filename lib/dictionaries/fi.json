@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "Sovellus",
     "heading": "Katso FitMesh toiminnassa",
-    "sub": "Android-sovelluksen 3.12.1 näkymiä esimerkkitiedoilla.",
+    "sub": "Android-sovelluksen 3.13.0 näkymiä esimerkkitiedoilla.",
     "captions": {
       "sleep": "Uni: vaiheet, keskeytykset ja laatu",
       "trends": "Askelten, energian ja unen trendit",
-      "vitals": "Sydän ja hengitys"
+      "heart": "Syke ja askeleet tunneittain"
     }
   }
 }

@@ -127,25 +127,25 @@ export function MobileApplicationJsonLd({ locale }: { locale: Locale }) {
 function androidScreenshots(locale: Locale) {
   const sl = locale === "it" ? "it" : "en";
   const captions: Record<string, [string, string]> = {
-    dashboard: [
-      "Dashboard FitMesh Sync: passi, battito, calorie, sonno e Recovery Index",
-      "FitMesh Sync dashboard: steps, heart rate, calories, sleep and Recovery Index",
+    "home-3130": [
+      "Home di FitMesh Sync: i cinque indici del giorno e il Recovery Index degli ultimi 7 giorni",
+      "FitMesh Sync home: the day's five scores and the Recovery Index for the last 7 days",
     ],
-    sleep: [
+    "sleep-3130": [
       "Sonno: fasi (profondo, REM, leggero), interruzioni e qualità",
       "Sleep: stages (deep, REM, light), interruptions and quality",
     ],
-    week: [
-      "Confronto settimanale: passi, sonno, calorie e battito medio",
-      "Week-over-week comparison: steps, sleep, calories and average heart rate",
+    "steps-3130": [
+      "Passi e calorie bruciate degli ultimi 7 giorni",
+      "Steps and calories burned over the last 7 days",
     ],
-    trends: [
+    "trends-3130": [
       "Trend di passi, energia e sonno negli ultimi 7 giorni",
       "Steps, energy and sleep trends over the last 7 days",
     ],
-    vitals: [
-      "Salute del cuore: battito, HRV, SpO₂, temperatura e frequenza respiratoria",
-      "Heart health: heart rate, HRV, SpO₂, temperature and respiratory rate",
+    "heart-3130": [
+      "Battito cardiaco e passi di oggi, ora per ora",
+      "Today's heart rate and steps, hour by hour",
     ],
   };
   return Object.entries(captions).map(([name, [capIt, capEn]]) => ({
@@ -153,6 +153,6 @@ function androidScreenshots(locale: Locale) {
     url: `${SITE_URL}/screens/${sl}/${name}.jpg`,
     caption: locale === "it" ? capIt : capEn,
     width: 1080,
-    height: 2160,
+    height: 2400,
   }));
 }

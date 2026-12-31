@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "Appen",
     "heading": "Se FitMesh i aktion",
-    "sub": "Skærmbilleder fra Android-appen 3.12.1 med eksempeldata.",
+    "sub": "Skærmbilleder fra Android-appen 3.13.0 med eksempeldata.",
     "captions": {
       "sleep": "Søvn: faser, afbrydelser og kvalitet",
       "trends": "Tendenser for skridt, energi og søvn",
-      "vitals": "Hjerte og vejrtrækning"
+      "heart": "Puls og skridt, time for time"
     }
   }
 }

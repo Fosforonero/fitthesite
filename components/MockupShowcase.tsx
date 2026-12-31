@@ -1,8 +1,8 @@
 /**
  * MockupShowcase — sezione home "Guarda FitMesh in azione".
  *
- * Screenshot REALI dell'app Android (stessi asset della scheda Play Store),
- * dentro cornici phone. Vedi public/screens/*.jpg (1080×2160).
+ * Screenshot REALI dell'app Android 3.13.0 (stesse catture della scheda Play
+ * Store), dentro cornici phone. Vedi public/screens/*-3130.jpg (1080×2400).
  */
 
 import { PhoneFrame } from "@/components/HeroVisual";
@@ -10,7 +10,7 @@ import { PhoneFrame } from "@/components/HeroVisual";
 type Captions = {
   sleep: string;
   trends: string;
-  vitals: string;
+  heart: string;
 };
 
 export default function MockupShowcase({
@@ -28,9 +28,9 @@ export default function MockupShowcase({
 }) {
   const base = `/screens/${locale === "it" ? "it" : "en"}`;
   const screens = [
-    { caption: captions.sleep, src: `${base}/sleep.jpg` },
-    { caption: captions.trends, src: `${base}/trends.jpg` },
-    { caption: captions.vitals, src: `${base}/vitals.jpg` },
+    { caption: captions.sleep, src: `${base}/sleep-3130.jpg` },
+    { caption: captions.trends, src: `${base}/trends-3130.jpg` },
+    { caption: captions.heart, src: `${base}/heart-3130.jpg` },
   ];
 
   return (

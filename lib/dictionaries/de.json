@@ -176,11 +176,11 @@
   "showcase": {
     "kicker": "Die App",
     "heading": "Sieh FitMesh in Aktion",
-    "sub": "Bildschirme der Android-App 3.12.1 mit Beispieldaten.",
+    "sub": "Bildschirme der Android-App 3.13.0 mit Beispieldaten.",
     "captions": {
       "sleep": "Schlaf: Phasen, Unterbrechungen und Qualität",
       "trends": "Trends für Schritte, Energie und Schlaf",
-      "vitals": "Herz und Atmung"
+      "heart": "Puls und Schritte, Stunde für Stunde"
     }
   }
 }
