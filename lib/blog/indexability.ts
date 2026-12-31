@@ -227,6 +227,15 @@ export const REDIRECT_INCOMPLETE_LOCALE_SLUGS = new Set<string>([
   // 28/12/2026: calorie diverse tra smartwatch e app, pubblicazione iniziale
   // in 7 mercati core (it/en/de/fr/es/ja/ko); redirect 307 verso /en/ per le altre 8.
   "calorie-diverse-smartwatch-app-perche",
+  // 31/12/2026, piano traffico: guide Colmi riscritte in it/en/de/es (le altre
+  // lingue dicevano beta privata, dati al cloud e iPhone non supportato).
+  "colmi-ring-fitmesh",
+  "colmi-r02-setup",
+  // Pagine nuove, pubblicazione iniziale it/en.
+  "anello-smart-galaxy-watch-dati-insieme",
+  "app-anello-smart-senza-abbonamento",
+  "punteggio-recupero-senza-hrv",
+  "esportare-dati-fitmesh-json-csv-gpx-tcx",
 ]);
 
 /**

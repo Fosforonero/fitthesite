@@ -1197,6 +1197,7 @@ export const post: BlogPost = {
     },
   ],
   related: [
+    "esportare-dati-fitmesh-json-csv-gpx-tcx",
     "guida-sync-wearable-2026",
     "esportare-dati-fitbit-google",
     "come-funziona-health-connect",

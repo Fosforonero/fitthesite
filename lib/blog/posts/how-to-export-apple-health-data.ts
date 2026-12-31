@@ -1151,6 +1151,7 @@ export const post: BlogPost = {
     },
   ],
   related: [
+    "esportare-dati-fitmesh-json-csv-gpx-tcx",
     "fitmesh-arriva-su-iphone",
     "dati-anello-smart-apple-salute",
     "guida-sync-wearable-2026",

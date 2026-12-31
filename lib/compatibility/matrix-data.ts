@@ -1062,10 +1062,10 @@ export const COMPATIBILITY_PATHS: readonly CompatibilityPath[] = [
     },
     steps: {
       stepA: {
-        it: "Hardware Colmi testato (modelli R02, R06, R09): misurazione di passi in bucket da 15 minuti, frequenza cardiaca periodica e monitoraggio del sonno con stadi. Sensore di temperatura cutanea presente specificamente su R02 e R09 (non universale per tutti i modelli del brand).",
-        en: "Tested Colmi hardware (R02, R06, R09 models): measurement of steps in 15-minute buckets, periodic heart rate, and sleep monitoring with stages. Skin temperature sensor present specifically on R02 & R09 (not universal across all brand models).",
-        de: "Getestete Colmi-Hardware (Modelle R02, R06, R09): Erfassung von Schritten in 15-Minuten-Buckets, periodischem Puls und Schlaf mit Phasen. Hauttemperatursensor spezifisch bei R02 und R09 vorhanden.",
-        fr: "Matériel Colmi testé (modèles R02, R06, R09) : mesure des pas par tranches de 15 minutes, pouls périodique et sommeil avec phases. Capteur de température cutanée spécifique aux modèles R02 et R09.",
+        it: "Hardware Colmi testato (modelli R02, R06, R09): misurazione di passi in bucket da 15 minuti, frequenza cardiaca periodica e monitoraggio del sonno con stadi. Sensore di temperatura cutanea presente su R09 (non su tutti i modelli del marchio).",
+        en: "Tested Colmi hardware (R02, R06, R09 models): measurement of steps in 15-minute buckets, periodic heart rate, and sleep monitoring with stages. Skin temperature sensor present on the R09 (not on every model of the brand).",
+        de: "Getestete Colmi-Hardware (Modelle R02, R06, R09): Erfassung von Schritten in 15-Minuten-Buckets, periodischem Puls und Schlaf mit Phasen. Hauttemperatursensor beim R09 vorhanden, nicht bei allen Modellen.",
+        fr: "Matériel Colmi testé (modèles R02, R06, R09) : mesure des pas par tranches de 15 minutes, pouls périodique et sommeil avec phases. Capteur de température cutanée sur le R09, pas sur tous les modèles.",
       },
       stepB: {
         it: "La lettura dall'anello non richiede l'app o il cloud del produttore Colmi. L'anello comunica direttamente con FitMesh via Bluetooth Low Energy.",
@@ -1080,17 +1080,17 @@ export const COMPATIBILITY_PATHS: readonly CompatibilityPath[] = [
         fr: "Le transfert de données s'effectue via le protocole Bluetooth Low Energy (BLE) directement entre la bague et l'application FitMesh.",
       },
       stepD: {
-        it: "FitMesh Android (release 3.10.0+191) scarica i bucket temporali nativi dall'anello via BLE, applica la pipeline di decodifica e sincronizza le metriche con il backend cloud FitMesh per la dashboard web personale.",
-        en: "FitMesh Android (release 3.10.0+191) downloads native temporal buckets from the ring via BLE, applies the decoding pipeline, and syncs metrics with the FitMesh cloud backend for your personal web dashboard.",
-        de: "FitMesh Android (Release 3.10.0+191) lädt native Zeit-Buckets über BLE herunter, führt die Dekodierung aus und synchronisiert die Werte mit dem FitMesh-Cloud-Backend für das Dashboard.",
-        fr: "FitMesh Android (version 3.10.0+191) télécharge les tranches temporelles via BLE, applique le décodage et synchronise les données avec le backend cloud FitMesh pour votre tableau de bord.",
+        it: "FitMesh Android (release 3.10.0+191) scarica i bucket temporali nativi dall'anello via BLE, le decodifica e le mostra nell'app.",
+        en: "FitMesh Android (release 3.10.0+191) downloads native temporal buckets from the ring via BLE, decodes them and shows them in the app.",
+        de: "FitMesh Android (Release 3.10.0+191) lädt native Zeit-Buckets über BLE herunter, dekodiert sie und zeigt sie in der App an.",
+        fr: "FitMesh Android (version 3.10.0+191) télécharge les tranches temporelles via BLE, les décode et les affiche dans l'application.",
       },
     },
     metricsSummary: {
-      it: "Passi (bucket 15 min), frequenza cardiaca periodica, sonno con stadi, temperatura cutanea (R02/R09), stato batteria",
-      en: "Steps (15-min buckets), periodic heart rate, sleep with stages, skin temperature (R02/R09), battery status",
-      de: "Schritte (15-Min.-Buckets), periodischer Puls, Schlaf mit Phasen, Hauttemperatur (R02/R09), Batteriestand",
-      fr: "Pas (tranches 15 min), fréquence cardiaque périodique, sommeil avec phases, température cutanée (R02/R09), batterie",
+      it: "Passi (bucket 15 min), frequenza cardiaca periodica, sonno con stadi, temperatura cutanea (R09), stato batteria",
+      en: "Steps (15-min buckets), periodic heart rate, sleep with stages, skin temperature (R09), battery status",
+      de: "Schritte (15-Min.-Buckets), periodischer Puls, Schlaf mit Phasen, Hauttemperatur (R09), Batteriestand",
+      fr: "Pas (tranches 15 min), fréquence cardiaque périodique, sommeil avec phases, température cutanée (R09), batterie",
     },
     requirements: {
       it: "Smartphone Android con Bluetooth abilitato; anello Colmi carico e posizionato a portata radio durante il sync.",
