@@ -3158,8 +3158,8 @@
       "da": "Et eksempel på en app, der gør det på den rigtige måde"
     },
     "body.11.text": {
-      "sv": "FitMesh Sync är en av de Android-appar som läser data direkt från Health Connect: den tar emot data från Galaxy Watch, Garmin och alla bärbara enheter som skriver till Health Connect, sammanställer den utan dubbletter och visar den i en webbpanel som är tillgänglig via webbläsare. Data bearbetas på europeiska servrar med uttrycklig efterlevnad av GDPR. Det är inte det enda alternativet i denna kategori, men det är ett bra exempel på hur en synkroniseringsapp bör fungera tekniskt sett: ingen Bluetooth som alltid är på, ingen datautvinning, inga proprietära API:er.",
-      "da": "FitMesh Sync er en af de Android-apps, der læser direkte fra Health Connect: Den modtager data fra Galaxy Watch, Garmin og ethvert wearable, der skriver til Health Connect, samler dataene uden dubletter og viser dem i et webdashboard, der er tilgængeligt via en browser. Det er ikke den eneste mulighed i denne kategori, men det er et godt eksempel på, hvordan en synkroniseringsapp bør fungere rent teknisk: ingen Bluetooth, der altid er tændt, ingen dataudtræk, ingen proprietære API'er."
+      "sv": "FitMesh Sync är en av de Android-appar som läser data direkt från Health Connect: den tar emot data från Galaxy Watch, Garmin och alla bärbara enheter som skriver till Health Connect, sammanställer den utan dubbletter och visar den i appen. Data bearbetas på europeiska servrar med uttrycklig efterlevnad av GDPR. Det är inte det enda alternativet i denna kategori, men det är ett bra exempel på hur en synkroniseringsapp bör fungera tekniskt sett: ingen Bluetooth som alltid är på, ingen datautvinning, inga proprietära API:er.",
+      "da": "FitMesh Sync er en af de Android-apps, der læser direkte fra Health Connect: Den modtager data fra Galaxy Watch, Garmin og ethvert wearable, der skriver til Health Connect, samler dataene uden dubletter og viser dem i appen. Det er ikke den eneste mulighed i denne kategori, men det er et godt eksempel på, hvordan en synkroniseringsapp bør fungere rent teknisk: ingen Bluetooth, der altid er tændt, ingen dataudtræk, ingen proprietære API'er."
     },
     "body.12.text": {
       "sv": "Sammanfattningsvis",
@@ -3170,8 +3170,8 @@
       "da": "Leder du efter en synkroniseringsapp, der understøtter Health Connect indbygget?"
     },
     "body.14.body": {
-      "sv": "FitMesh Sync ansluter direkt till Health Connect, sammanställer data från Galaxy Watch, Garmin och andra bärbara enheter utan dubbletter och visar den i en webbaserad instrumentpanel som är tillgänglig från vilken webbläsare som helst.",
-      "da": "FitMesh Sync opretter direkte forbindelse til Health Connect, samler data fra Galaxy Watch, Garmin og andre bærbare enheder uden dubletter og viser dem i et webbaseret kontrolpanel, der kan tilgås fra enhver browser."
+      "sv": "FitMesh Sync ansluter direkt till Health Connect, sammanställer data från Galaxy Watch, Garmin och andra bärbara enheter utan dubbletter och visar den i appen.",
+      "da": "FitMesh Sync opretter direkte forbindelse til Health Connect, samler data fra Galaxy Watch, Garmin og andre bærbare enheder uden dubletter og viser dem i appen."
     },
     "body.14.ctaLabel": {
       "sv": "Prova FitMesh Sync →",
@@ -4408,12 +4408,12 @@
       "da": "Sammenfattende"
     },
     "body.20.title": {
-      "sv": "Vill du läsa Samsung Health data från webbläsaren utan Google Fit?",
-      "da": "Vil du læse Samsung Health data fra browseren uden Google Fit?"
+      "sv": "Vill du läsa Samsung Health data utan Google Fit?",
+      "da": "Vil du læse Samsung Health data uden Google Fit?"
     },
     "body.20.body": {
-      "sv": "Ett av alternativen som förenklar detta är FitMesh Sync: det läser in data från Health Connect (där Samsung Health skriver) och visar dina data i en webbaserad instrumentpanel som är tillgänglig från vilken webbläsare som helst, utan att vara beroende av Google Fit eller någon proprietär infrastruktur.",
-      "da": "En af de muligheder, der gør dette nemmere, er FitMesh Sync: Den læser data fra Health Connect (hvor Samsung Health skriver) og viser dine data i et webbaseret dashboard, der kan tilgås fra enhver browser, uden at være afhængig af Google Fit eller proprietær infrastruktur."
+      "sv": "Ett av alternativen som förenklar detta är FitMesh Sync: det läser in data från Health Connect (där Samsung Health skriver) och visar dina data i appen, utan att vara beroende av Google Fit eller någon proprietär infrastruktur.",
+      "da": "En af de muligheder, der gør dette nemmere, er FitMesh Sync: Den læser data fra Health Connect (hvor Samsung Health skriver) og viser dine data i appen, uden at være afhængig af Google Fit eller proprietær infrastruktur."
     },
     "body.20.ctaLabel": {
       "sv": "Upptäck FitMesh Sync för Samsung Health →",
@@ -5450,8 +5450,8 @@
       "da": "Vil du overvåge din HRV på et samlet kontrolpanel?"
     },
     "body.25.body": {
-      "sv": "Om du har en Garmin, en Oura Ring eller en Galaxy Watch och vill se din historiska HRV på en enda webbpanel, med trender över tid, jämförelser mellan olika enheter och relaterade nyckeltal. FitMesh Sync är ett av alternativen som sammanställer dessa data via officiella API:er.",
-      "da": "Hvis du har en Garmin, en Oura Ring eller en Galaxy Watch og gerne vil se dine historiske HRV på et enkelt web-dashboard med tendenser over tid, sammenligning på tværs af enheder og relaterede nøgletal. FitMesh Sync er en af de muligheder, der samler disse data via officielle API'er."
+      "sv": "Om du har en Garmin, en Oura Ring eller en Galaxy Watch och vill se din historiska HRV i en enda app, med trender över tid, jämförelser mellan olika enheter och relaterade nyckeltal. FitMesh Sync är ett av alternativen som sammanställer dessa data via officiella API:er.",
+      "da": "Hvis du har en Garmin, en Oura Ring eller en Galaxy Watch og gerne vil se dine historiske HRV i en enkelt app med tendenser over tid, sammenligning på tværs af enheder og relaterede nøgletal. FitMesh Sync er en af de muligheder, der samler disse data via officielle API'er."
     },
     "body.25.ctaLabel": {
       "sv": "Se tillgängliga integrationer →",
@@ -5721,13 +5721,13 @@
     },
     "body.3.items": {
       "sv": [
-        "**Ett konto för både Android och iPhone**: logga in med samma Google- eller Apple-konto så får du tillgång till samma kontrollpanel på båda telefonerna och i webbläsaren.",
+        "**Ett konto för både Android och iPhone**: logga in med samma Google- eller Apple-konto så får du tillgång till samma kontrollpanel på båda telefonerna.",
         "**Apple Health skrivbro** (valfritt): data från din Android-smartklocka eller -ring skickas via molnet och skrivs in i Apple Health, utan dubbletter.",
         "**EU-moln och GDPR**: data lagras i europeiska datacenter och uppfyller GDPR. Ingen försäljning av data till tredje part.",
         "**Colmi ring via Bluetooth**: iOS-appen läser av Colmi R02/R03-smarteringen via direkt BLE, precis som Android-versionen."
       ],
       "da": [
-        "**Én konto til både Android og iPhone**: Log ind med det samme Google- eller Apple-login, og få adgang til det samme kontrolpanel på begge telefoner og i browseren.",
+        "**Én konto til både Android og iPhone**: Log ind med det samme Google- eller Apple-login, og få adgang til det samme kontrolpanel på begge telefoner.",
         "**Apple Health skrivebro** (tilvalg): Data fra dit Android-smartur eller din Android-ring sendes via skyen og skrives ind i Apple Health uden dubletter.",
         "**Databeskyttelse**: Der sælges ikke data til tredjeparter.",
         "**Colmi ring via Bluetooth**: iOS-appen aflæser Colmi R02/R03-smartringen via direkte BLE, ligesom Android-versionen."
@@ -7800,8 +7800,8 @@
       "da": "Én konto til både Android og iPhone"
     },
     "body.5.text": {
-      "sv": "Det jag mest ville lösa var följande: du har två telefoner, en enda kontrollpanel. Logga in med samma konto på Android och iPhone: data från alla anslutna enheter (Galaxy Watch, Colmi ring, Apple Watch, alla bärbara enheter som skickar data till Health Connect eller Apple Health) matas in i en enda samlad instrumentpanel, som är tillgänglig från båda telefonerna och vilken webbläsare som helst.",
-      "da": "Det, jeg allerhelst ville løse, var følgende: Man har to telefoner, ét kontrolpanel. Log ind med den samme konto på Android og iPhone: Data fra alle tilsluttede enheder (Galaxy Watch, Colmi ring, Apple Watch, ethvert wearable, der sender data til Health Connect eller Apple Health) samles i ét samlet kontrolpanel, som kan tilgås fra begge telefoner og enhver webbrowser."
+      "sv": "Det jag mest ville lösa var följande: du har två telefoner, en enda kontrollpanel. Logga in med samma konto på Android och iPhone: data från alla anslutna enheter (Galaxy Watch, Colmi ring, Apple Watch, alla bärbara enheter som skickar data till Health Connect eller Apple Health) matas in i en enda samlad instrumentpanel, som är tillgänglig från båda telefonerna.",
+      "da": "Det, jeg allerhelst ville løse, var følgende: Man har to telefoner, ét kontrolpanel. Log ind med den samme konto på Android og iPhone: Data fra alle tilsluttede enheder (Galaxy Watch, Colmi ring, Apple Watch, ethvert wearable, der sender data til Health Connect eller Apple Health) samles i ét samlet kontrolpanel, som kan tilgås fra begge telefoner."
     },
     "body.6.title": {
       "sv": "Så här fungerar enhetsöverskridande funktioner",
@@ -7868,8 +7868,8 @@
       "da": "Skal jeg oprette en ny konto til iOS?"
     },
     "faq.1.a": {
-      "sv": "Nej. Använd samma Google- eller Apple-konto som du har på Android (eller som du skapar för första gången). Ett FitMesh-konto fungerar på alla enheter: Android, iPhone och webbpanelen.",
-      "da": "Nej. Brug den samme Google- eller Apple-konto, som du har på Android (eller som du opretter for første gang). Én FitMesh-konto fungerer på alle enheder: Android, iPhone og web-dashboardet."
+      "sv": "Nej. Använd samma Google- eller Apple-konto som du har på Android (eller som du skapar för första gången). Ett FitMesh-konto fungerar på både Android och iPhone.",
+      "da": "Nej. Brug den samme Google- eller Apple-konto, som du har på Android (eller som du opretter for første gang). Én FitMesh-konto fungerer på både Android og iPhone."
     },
     "faq.2.q": {
       "sv": "Fungerar Apple Health-bron i båda riktningarna?",
@@ -8632,8 +8632,8 @@
       "da": "Sørg for, at dine sundhedsdata er i sikkerhed, selv når du er på ferie"
     },
     "body.18.body": {
-      "sv": "FitMesh Sync synkroniserar automatiskt Galaxy Watch, Garmin, Fitbit, Oura och andra bärbara enheter till en webbpanel som är tillgänglig via webbläsaren. Fungerar även efter flera dagar utan internetuppkoppling: så snart uppkopplingen återkommer fortsätter den där den slutade.",
-      "da": "FitMesh Sync synkroniserer automatisk Galaxy Watch, Garmin, Fitbit, Oura og andre bærbare enheder med et web-dashboard, der kan tilgås via en browser. Fungerer selv efter flere dage uden internetforbindelse: så snart forbindelsen er genoprettet, fortsætter den der, hvor den slap."
+      "sv": "FitMesh Sync synkroniserar automatiskt Galaxy Watch, Garmin, Fitbit, Oura och andra bärbara enheter till en enda panel i appen. Fungerar även efter flera dagar utan internetuppkoppling: så snart uppkopplingen återkommer fortsätter den där den slutade.",
+      "da": "FitMesh Sync synkroniserer automatisk Galaxy Watch, Garmin, Fitbit, Oura og andre bærbare enheder med ét samlet dashboard i appen. Fungerer selv efter flere dage uden internetforbindelse: så snart forbindelsen er genoprettet, fortsætter den der, hvor den slap."
     },
     "body.18.ctaLabel": {
       "sv": "Ladda ner FitMesh och prova gratis →",
@@ -11222,7 +11222,7 @@
       "sv": "Vill du ha ett alternativt instrumentpanelvärde som börjar med Health Connect?"
     },
     "body.21.body": {
-      "sv": "FitMesh Sync hämtar data från Galaxy Watch via Health Connect och visar den på en överskådlig webbpanel. Integriteten i första rummet – inga annonser, inga spårningsverktyg."
+      "sv": "FitMesh Sync hämtar data från Galaxy Watch via Health Connect och visar den i appen. Integriteten i första rummet – inga annonser, inga spårningsverktyg."
     },
     "body.21.ctaLabel": {
       "sv": "Se Galaxy Watch på FitMesh →",
@@ -12497,8 +12497,8 @@
       "da": "I modsætning til funktioner, der er annonceret, men endnu ikke udgivet, kan dette efterprøves: i den offentlige 3.10.0-udgivelse læser FitMesh på iPhone — efter brugerens godkendelse — datapunkter for de understøttede HealthKit-typer (skridt, puls, søvn, SpO2, kalorier, vægt og andre), uden at begrænse dem til kun Apple Watch som kilde: læsningen filtrerer ikke efter kilde. Når appen arbitrerer mellem flere kilder, genkender den eksplicit snesevis af kildenavne fra tredjepartsapps og -enheder (Samsung Health, Garmin, Fitbit, Amazfit, Huawei, Polar, Oura, Whoop, Suunto, Colmi-ringen og andre) — ikke en direkte forbindelse mellem FitMesh og de producenter, men data, som de samme apps skriver ind i Apple Sundhed, og som FitMesh derefter læser derfra. For hele mekanismen i detaljer, inklusive hvad broen IKKE gør, se [data fra smart ring i Apple Sundhed](/da/blog/dati-anello-smart-apple-salute)."
     },
     "body.12.text": {
-      "sv": "När det gäller skrivning — alltid via ett uttryckligt aktivt val (avstängt som standard) och aldrig i realtid — kan FitMesh skicka steg, distans och aktiva kalorier till Apple Hälsa (bara den del som saknas jämfört med vad som redan finns där, aldrig en summering), samt vilopuls, SpO2 och vikt (men bara om det inte redan finns data från en annan källa den dagen). **Appen skriver aldrig HRV** — molnet beräknar RMSSD medan HealthKit på iOS exponerar SDNN, ett annat mått, och att skriva det skulle ge ett felaktigt värde — och **sömn är för närvarande avaktiverat** i väntan på att ett känt fel ska åtgärdas. Det finns ingen historisk bakåtfyllning vid skrivning: bara innevarande dag. För hur du istället exporterar din data FRÅN Apple Hälsa (native XML, CSV för läkaren, eller en webbdashboard), se [så exporterar du data från Apple Hälsa](/sv/blog/how-to-export-apple-health-data).",
-      "da": "På skrivesiden, altid ved eksplicit aktivering (slået fra som standard) og aldrig i realtid, kan FitMesh sende skridt, distance og aktive kalorier til Apple Sundhed (kun den manglende andel i forhold til det, der allerede findes, aldrig en sum), samt hvilepuls, SpO2 og vægt (men kun hvis der ikke allerede findes data fra en anden kilde den dag). **Appen skriver aldrig HRV** — cloud'en beregner RMSSD, mens HealthKit på iOS eksponerer SDNN, en anden målestørrelse, og at skrive den ville give en forkert værdi — og **søvn er i øjeblikket deaktiveret**, mens en kendt fejl afventer rettelse. Der er ingen historisk backfill ved skrivning: kun den aktuelle dag. For hvordan du i stedet eksporterer dine data FRA Apple Sundhed (native XML, CSV til lægen, eller webdashboard), se [sådan eksporterer du data fra Apple Sundhed](/da/blog/how-to-export-apple-health-data)."
+      "sv": "När det gäller skrivning — alltid via ett uttryckligt aktivt val (avstängt som standard) och aldrig i realtid — kan FitMesh skicka steg, distans och aktiva kalorier till Apple Hälsa (bara den del som saknas jämfört med vad som redan finns där, aldrig en summering), samt vilopuls, SpO2 och vikt (men bara om det inte redan finns data från en annan källa den dagen). **Appen skriver aldrig HRV** — molnet beräknar RMSSD medan HealthKit på iOS exponerar SDNN, ett annat mått, och att skriva det skulle ge ett felaktigt värde — och **sömn är för närvarande avaktiverat** i väntan på att ett känt fel ska åtgärdas. Det finns ingen historisk bakåtfyllning vid skrivning: bara innevarande dag. För hur du istället exporterar din data FRÅN Apple Hälsa (native XML eller CSV för läkaren), se [så exporterar du data från Apple Hälsa](/sv/blog/how-to-export-apple-health-data).",
+      "da": "På skrivesiden, altid ved eksplicit aktivering (slået fra som standard) og aldrig i realtid, kan FitMesh sende skridt, distance og aktive kalorier til Apple Sundhed (kun den manglende andel i forhold til det, der allerede findes, aldrig en sum), samt hvilepuls, SpO2 og vægt (men kun hvis der ikke allerede findes data fra en anden kilde den dag). **Appen skriver aldrig HRV** — cloud'en beregner RMSSD, mens HealthKit på iOS eksponerer SDNN, en anden målestørrelse, og at skrive den ville give en forkert værdi — og **søvn er i øjeblikket deaktiveret**, mens en kendt fejl afventer rettelse. Der er ingen historisk backfill ved skrivning: kun den aktuelle dag. For hvordan du i stedet eksporterer dine data FRA Apple Sundhed (native XML eller CSV til lægen), se [sådan eksporterer du data fra Apple Sundhed](/da/blog/how-to-export-apple-health-data)."
     },
     "body.13.text": {
       "sv": "Tre praktiska scenarier",
