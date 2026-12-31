@@ -7,11 +7,13 @@
  *   quattro tipi essenziali in `PermessiSamsungScopo.kt`. Aperto dalla 3.13.0.
  * - HUAWEI Health: `accesso_huawei_provider.dart`, `kHuaweiApertoAiPro`; limite
  *   di 100 persone e requisiti nelle stringhe `huaweiProFoglioCorpo`.
+ *   Su iPhone solo tramite Apple Salute: fonti in `huawei-iphone-copy.ts`.
  * - Garmin e Polar: righe dedicate, l'apertura la decide il server per account.
  * - Strava: `kProviderOffribiliIds` vuoto, solo gli account abilitati.
  * - Suunto non compare: il collegamento non e' offerto a nessuno.
  */
 import type { Locale } from "@/lib/i18n";
+import { HUAWEI_IPHONE } from "@/lib/providers/huawei-iphone-copy";
 
 export type ConnectionValue =
   | "direct"
@@ -131,25 +133,9 @@ export const CONNECTIONS: readonly ConnectionRow[] = [
     id: "huawei",
     names: [{ name: "HUAWEI Health", slug: "huawei" }],
     android: ["trial"],
-    ios: ["notAvailable"],
+    ios: ["appleHealth"],
     home: true,
-    note: {
-      it: "Legge passi, allenamenti, battito e sonno. HUAWEI ammette al massimo 100 persone e serve Pro, che non garantisce un posto.",
-      en: "Reads steps, workouts, heart rate and sleep. HUAWEI allows 100 people at most, and you need Pro, which does not guarantee a place.",
-      es: "Lee pasos, entrenamientos, pulso y sueño. HUAWEI admite un máximo de 100 personas y hace falta Pro, que no garantiza una plaza.",
-      de: "Liest Schritte, Trainings, Puls und Schlaf. HUAWEI lässt höchstens 100 Personen zu. Pro ist nötig, garantiert aber keinen Platz.",
-      pt: "Lê passos, treinos, frequência cardíaca e sono. A HUAWEI admite no máximo 100 pessoas e é preciso o Pro, que não garante uma vaga.",
-      fr: "Lit les pas, les entraînements, la fréquence cardiaque et le sommeil. HUAWEI admet 100 personnes au maximum. Pro est nécessaire, mais ne garantit pas une place.",
-      pl: "Odczytuje kroki, treningi, tętno i sen. HUAWEI dopuszcza najwyżej 100 osób. Potrzebne jest Pro, ale nie gwarantuje ono miejsca.",
-      tr: "Adım, antrenman, nabız ve uyku verilerini okur. HUAWEI en fazla 100 kişiye izin verir. Pro gerekir, ancak yer garantisi vermez.",
-      nl: "Leest stappen, trainingen, hartslag en slaap. HUAWEI laat maximaal 100 mensen toe. Pro is nodig, maar garandeert geen plaats.",
-      ja: "歩数、ワークアウト、心拍数、睡眠を読み取ります。HUAWEIが認める人数は最大100人です。Proが必要ですが、参加を保証するものではありません。",
-      ko: "걸음 수, 운동, 심박수, 수면을 읽습니다. HUAWEI가 허용하는 인원은 최대 100명입니다. Pro가 필요하지만 자리를 보장하지는 않습니다.",
-      sv: "Läser steg, träningspass, puls och sömn. HUAWEI tillåter högst 100 personer. Pro krävs men garanterar ingen plats.",
-      da: "Læser skridt, træninger, puls og søvn. HUAWEI tillader højst 100 personer. Pro er nødvendigt, men garanterer ikke en plads.",
-      no: "Leser skritt, treningsøkter, puls og søvn. HUAWEI tillater høyst 100 personer. Pro kreves, men garanterer ingen plass.",
-      fi: "Lukee askeleet, treenit, sykkeen ja unen. HUAWEI sallii enintään 100 henkilöä. Pro tarvitaan, mutta se ei takaa paikkaa.",
-    },
+    note: HUAWEI_IPHONE.tableNote,
   },
   {
     id: "colmi",
