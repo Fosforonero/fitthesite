@@ -15,7 +15,7 @@
   "tldr.3": "Antrenman günlüğü egzersizleri, setleri, ağırlıkları ve zorlanma düzeyini kaydeder, her egzersizdeki ilerlemenizi gösterir.",
   "tldr.4": "Recovery ve Uyku kalitesi artık yeni bir yöntemle hesaplanıyor; bu yüzden geçmiş günlerin bazı puanları değişebilir.",
   "intro": "**FitMesh Sync 3.13.0** ana ekranı yeniliyor; dört endeks, salon antrenmanları için bir günlük ve Google Drive ile telefonlar arası eşitleme ekliyor. Önceki [3.12.1 sürümü]({previous}) yalnızca hata düzeltmeleri içeriyordu.",
-  "status": "**Nereden indirilir?** Android'de 3.13.0'ı Google Play'den indirebilirsiniz. iPhone için 3.13.0 yayımlanmayacak; yenilikleri, Apple onayladıktan sonra 3.13.1 ile gelecek. O zamana kadar App Store'daki sürüm 3.12.1.",
+  "status": "**Nereden indirilir?** Android'de Google Play artık 3.13.1 sürümünü sunuyor; bu sürüm 3.13.0'ın yeniliklerini de içeriyor. iPhone için 3.13.0 yayımlanmayacak; yenilikleri, Apple onayladıktan sonra 3.13.1 ile gelecek. O zamana kadar App Store'daki sürüm 3.12.1.",
   "table.caption": "3.13.0'ın başlıca yenilikleri ve çalıştıkları platformlar. iPhone'a 3.13.1 ile gelecek.",
   "table.head.what": "Yenilik",
   "table.head.where": "Platform",
