@@ -136,6 +136,11 @@ import { post as fitmeshUltratletaAppleWatchGarminPolar } from "./posts/fitmesh-
 // verso /en/ per le altre lingue via REDIRECT_INCOMPLETE_LOCALE_SLUGS).
 import { post as appleWatchGalaxyWatchDatiFitmesh } from "./posts/apple-watch-galaxy-watch-dati-fitmesh";
 import { post as calorieDiverseSmartwatchAppPerche } from "./posts/calorie-diverse-smartwatch-app-perche";
+// 31/12/2026: pagine del piano traffico (it/en, 307 verso /en/ per le altre lingue).
+import { post as anelloSmartGalaxyWatchDatiInsieme } from "./posts/anello-smart-galaxy-watch-dati-insieme";
+import { post as appAnelloSmartSenzaAbbonamento } from "./posts/app-anello-smart-senza-abbonamento";
+import { post as punteggioRecuperoSenzaHrv } from "./posts/punteggio-recupero-senza-hrv";
+import { post as esportareDatiFitmesh } from "./posts/esportare-dati-fitmesh-json-csv-gpx-tcx";
 
 const RAW_POSTS: BlogPost[] = [
   fitmeshSync3130,
@@ -168,6 +173,10 @@ const RAW_POSTS: BlogPost[] = [
   piuSmartwatchInsiemeDatiDoppi,
   // Pillar Colmi
   colmiRingFitmesh,
+  anelloSmartGalaxyWatchDatiInsieme,
+  appAnelloSmartSenzaAbbonamento,
+  punteggioRecuperoSenzaHrv,
+  esportareDatiFitmesh,
   // iOS launch batch
   fitmeshArrivaSuIphone,
   datiAnelloSmartAppleSalute,

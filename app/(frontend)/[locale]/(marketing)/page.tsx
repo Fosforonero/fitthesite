@@ -636,9 +636,13 @@ export default async function Home({
         // C nell'audit P0.10L). Minimo intervento strutturale: sostituito
         // con una guida evergreen gia' tradotta, zero menzione Founder,
         // corpo/slug/publishedAt dell'articolo Founder NON toccati altrove.
+        const colmiGuide = postsBySlug["colmi-ring-fitmesh"];
         const featuredSlugs = [
           "guida-sync-wearable-2026",
-          "scegliere-smartwatch-dati-2026",
+          // 31/12/2026: guida Colmi in evidenza solo dove e' tradotta.
+          colmiGuide && isBlogVariantIndexable(colmiGuide, lc)
+            ? colmiGuide.slug
+            : "scegliere-smartwatch-dati-2026",
           // U-STRUCT-01 / TAKEOVER-01-B: «come-funziona-fitmesh» reintegrato
           // dopo integrazione completa delle 15 lingue e QA di coerenza.
           "come-funziona-fitmesh",
