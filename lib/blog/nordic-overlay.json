@@ -8634,8 +8634,8 @@
       "da": "Hvorfor viser Health Connect ikke Galaxy Watch data?"
     },
     "faq.0.a": {
-      "sv": "Galaxy Watch skriver inte direkt till Health Connect, utan gör det via Samsung Health. Om Samsung Health inte har skrivbehörighet till Health Connect kommer inte Watch-data att nå fram. Kontrollera: Samsung Health → Inställningar → Health Connect → se till att den är ansluten och att alla datatyper är aktiverade.",
-      "da": "Galaxy Watch skriver ikke direkte til Health Connect: det sker via Samsung Health. Hvis Samsung Health ikke har skrivetilladelse til Health Connect, vil Watch-dataene ikke blive modtaget. Kontroller: Samsung Health → Indstillinger → Health Connect → sørg for, at den er tilsluttet, og at alle datatyper er aktiveret."
+      "sv": "Galaxy Watch skriver inte direkt till Health Connect, utan gör det via Samsung Health. Om Samsung Health inte har skrivbehörighet till Health Connect kommer inte Watch-data att nå fram. Kontrollera: Samsung Health → Inställningar → Health Connect → se till att den är ansluten och att alla datatyper är aktiverade. På Android kan FitMesh Sync även läsa steg, puls, sömn och kalorier direkt från Samsung Health: tryck på **Anslut Samsung Health** under **Datakällor**.",
+      "da": "Galaxy Watch skriver ikke direkte til Health Connect: det sker via Samsung Health. Hvis Samsung Health ikke har skrivetilladelse til Health Connect, vil Watch-dataene ikke blive modtaget. Kontroller: Samsung Health → Indstillinger → Health Connect → sørg for, at den er tilsluttet, og at alle datatyper er aktiveret. På Android kan FitMesh Sync også læse trin, puls, søvn og kalorier direkte fra Samsung Health: tryk på **Opret forbindelse Samsung Health** under **Datakilder**."
     },
     "faq.1.q": {
       "sv": "Är Health Connect annorlunda än Google Fit?",
@@ -8908,8 +8908,8 @@
       "da": "Årsag 3: Health Connect modtager ikke trin fra Samsung Health"
     },
     "body.13.text": {
-      "sv": "Om stegen är korrekta i Samsung Health men saknas i Health Connect (eller i appar som läser från HC), ligger problemet i behörigheterna mellan Samsung Health och Health Connect. Detta är ett separat problem från synkroniseringen mellan Watch och Samsung Health.",
-      "da": "Hvis trinene er korrekte i Samsung Health, men mangler i Health Connect (eller i apps, der læser fra HC), ligger problemet i tilladelserne mellem Samsung Health og Health Connect. Dette er et andet problem end synkroniseringen mellem Watch og Samsung Health."
+      "sv": "Om stegen är korrekta i Samsung Health men saknas i Health Connect (eller i appar som läser från HC), ligger problemet i behörigheterna mellan Samsung Health och Health Connect. Detta är ett separat problem från synkroniseringen mellan Watch och Samsung Health. Om det är FitMesh Sync som inte visar stegen finns även direktläsning på Android: tryck på **Anslut Samsung Health** under **Datakällor** och tillåt steg. De hämtas då från Samsung Health utan att gå via Health Connect.",
+      "da": "Hvis trinene er korrekte i Samsung Health, men mangler i Health Connect (eller i apps, der læser fra HC), ligger problemet i tilladelserne mellem Samsung Health og Health Connect. Dette er et andet problem end synkroniseringen mellem Watch og Samsung Health. Hvis det er FitMesh Sync, der ikke viser trinene, kan de på Android også læses direkte: tryk på **Opret forbindelse Samsung Health** under **Datakilder**, og giv adgang til trin. De hentes så fra Samsung Health uden om Health Connect."
     },
     "body.15.text": {
       "sv": "Orsak 4: Tredjepartsappen har inte behörighet i Health Connect",

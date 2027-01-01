@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n";
 // perché generateStaticParams + edge sono incompatibili in Next 15.
 const FDS_LOCALES: readonly Locale[] = ["it", "en", "de", "es"];
 
-export const alt = "FitMesh Sync — Fitness data sync";
+export const alt = "FitMesh Sync: fitness data sync";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -183,8 +183,8 @@ export const post: BlogPost = {
     {
       q: { it: "Dove disdico l'abbonamento?", en: "Where do I cancel the subscription?" },
       a: {
-        it: "Su Google Play, nella sezione degli abbonamenti del tuo account.",
-        en: "On Google Play, in your account's subscriptions section.",
+        it: "Su Google Play, nella sezione degli abbonamenti del tuo account. I passaggi sono nella [guida di Google Play](https://support.google.com/googleplay/answer/7018481?hl=it).",
+        en: "On Google Play, in your account's subscriptions section. The steps are in [Google Play Help](https://support.google.com/googleplay/answer/7018481?hl=en).",
       },
     },
   ],

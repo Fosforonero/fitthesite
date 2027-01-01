@@ -116,10 +116,10 @@ const META_TITLE: Localized = {
   de: "Fitnessdaten zwischen Apps und Wearables synchronisieren | FitMesh",
 };
 const META_DESCRIPTION: Localized = {
-  it: "Combina i dati fitness da Health Connect, Apple Health e wearable connessi in un'unica dashboard. Vedi esattamente cosa è live, cosa è read-only e cosa è ancora in sviluppo prima di farci affidamento.",
-  en: "Combine fitness data from Health Connect, Apple Health and connected wearables into one dashboard. See exactly what's live, what's read-only, and what's still in development before you rely on it.",
-  es: "Combina datos de fitness de Health Connect, Apple Health y wearables conectados en un solo panel. Ve exactamente qué está en vivo, qué es solo lectura y qué sigue en desarrollo antes de confiar en ello.",
-  de: "Kombiniere Fitnessdaten aus Health Connect, Apple Health und verbundenen Wearables in einem Dashboard. Sieh genau, was live ist, was nur lesend funktioniert und was sich noch in Entwicklung befindet, bevor du dich darauf verlässt.",
+  it: "Quali dati fitness legge FitMesh da Health Connect, Apple Salute e wearable, quali può scrivere e quali integrazioni sono ancora in sviluppo.",
+  en: "Which fitness data FitMesh reads from Health Connect, Apple Health and wearables, what it can write back and which integrations are still in development.",
+  es: "Qué datos de fitness lee FitMesh de Health Connect, Apple Salud y wearables, cuáles puede escribir y qué integraciones siguen en desarrollo.",
+  de: "Welche Fitnessdaten FitMesh aus Health Connect, Apple Health und Wearables liest, welche es schreiben kann und was noch in Entwicklung ist.",
 };
 const META_KEYWORDS: Record<Locale, string> = {
   it: "sincronizzare dati fitness, sincronizzazione dati fitness, sync wearable, dashboard dati fitness, combinare dati da più dispositivi, evitare dati fitness duplicati",

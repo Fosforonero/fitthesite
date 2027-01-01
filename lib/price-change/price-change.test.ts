@@ -12,6 +12,7 @@ import {
   isPriceChangeLocaleComplete,
   priceChangeText,
 } from "@/lib/price-change";
+import { showsShortPriceNotice } from "@/lib/price-change/post-notice";
 import { PRICE_CHANGE_AT_MS, isPriceChangeNoticeActive } from "@/lib/price-change/window";
 
 const post = BLOG_POSTS_BY_SLUG[PRICE_CHANGE_ARTICLE_SLUG];
@@ -98,5 +99,22 @@ describe("testi dell'annuncio", () => {
   it("gli articoli con l'avviso esistono", () => {
     for (const slug of PRICE_CHANGE_NOTICE_POSTS) expect(BLOG_POSTS_BY_SLUG[slug], slug).toBeDefined();
     expect(walkPost(post).length).toBeGreaterThan(20);
+  });
+});
+
+describe("avviso breve a fine articolo", () => {
+  it("compare nelle guide con modulo editoriale, mai due volte", () => {
+    for (const slug of [
+      "colmi-ring-fitmesh",
+      "anello-smart-galaxy-watch-dati-insieme",
+      "app-anello-smart-senza-abbonamento",
+      "esportare-dati-fitmesh-json-csv-gpx-tcx",
+      "punteggio-recupero-senza-hrv",
+    ]) {
+      expect(showsShortPriceNotice(BLOG_POSTS_BY_SLUG[slug]), slug).toBe(true);
+    }
+    for (const slug of [...PRICE_CHANGE_NOTICE_POSTS, PRICE_CHANGE_ARTICLE_SLUG, "colmi-r02-setup"]) {
+      expect(showsShortPriceNotice(BLOG_POSTS_BY_SLUG[slug]), slug).toBe(false);
+    }
   });
 });

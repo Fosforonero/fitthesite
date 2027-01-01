@@ -17,6 +17,10 @@ import {
   connectionSummary,
 } from "@/lib/integrations/connections";
 import { ConnectionsTable } from "@/components/integrations/ConnectionsTable";
+import StoreButtonsRow from "@/components/StoreButtonsRow";
+import { PriceChangeNotice } from "@/components/price-change/PriceChangeNotice";
+import { CTA_PLACEMENTS, TARGET_TYPES } from "@/lib/analytics/cta";
+import { PRICING_NAV_LABEL, resolvePricingLocale } from "@/lib/content/pricing-page-copy";
 import { SITE_URL } from "@/lib/product-facts";
 import { schemaLanguage } from "@/lib/seo/schema-language";
 import { CompatibilitySection } from "@/components/compatibility/CompatibilitySection";
@@ -160,6 +164,20 @@ export default async function IntegrationsHub({
         <p className="mt-6 max-w-[70ch] text-sm leading-relaxed text-text-secondary">
           {CONNECTIONS_COPY.limit[lc]}
         </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <StoreButtonsRow locale={lc} ctaLocation={CTA_PLACEMENTS.integrationsTable} />
+          <Link
+            href={`/${resolvePricingLocale(lc)}/pricing`}
+            data-cta-id={`${CTA_PLACEMENTS.integrationsTable}__pricing`}
+            data-cta-placement={CTA_PLACEMENTS.integrationsTable}
+            data-cta-target-type={TARGET_TYPES.internalLanding}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-aqua underline underline-offset-4 hover:text-brand-green"
+          >
+            {PRICING_NAV_LABEL[lc]}
+            {resolvePricingLocale(lc) !== lc && " (EN)"}
+          </Link>
+        </div>
+        <PriceChangeNotice locale={lc} variant="short" className="mt-8 max-w-2xl" />
       </section>
 
       {/* COMPATIBILITY MATRIX & ESSENTIAL GLOSSARY (IT, EN, DE, FR only) */}
