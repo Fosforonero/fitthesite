@@ -4,7 +4,7 @@ export const post: BlogPost = {
   slug: "esportare-dati-garmin",
   category: "guides",
   publishedAt: "2026-05-23",
-  updatedAt: "2026-07-13",
+  updatedAt: "2027-01-01",
   readMinutes: 9,
   tldr: {
     it: [
@@ -25,7 +25,7 @@ export const post: BlogPost = {
       "Exportar actividades individuales requiere el sitio web connect.garmin.com: la app móvil de Garmin Connect no exporta archivos en ningún formato.",
       "Para un respaldo completo, elige el formato FIT original: contiene todos los datos propietarios de Garmin que GPX y TCX no conservan.",
       "La exportación masiva (Ajustes de cuenta → Exportar tus datos) descarga todo el historial en un archivo ZIP, normalmente en 24-48 horas.",
-      "Garmin no escribe datos completos de entrenamientos en Health Connect: para actividades GPS necesitas la integración directa con la API de Garmin Connect.",
+      "Garmin no envía el recorrido GPS de las actividades a Health Connect: para tener la actividad completa, exporta el archivo desde Garmin Connect o usa una app conectada a la API de Garmin.",
       "Antes de eliminar tu cuenta de Garmin, realiza siempre una exportación masiva: los datos se borran de forma definitiva al cerrar la cuenta.",
     ],
     de: [
@@ -720,7 +720,7 @@ export const post: BlogPost = {
         es: [
           "**API de Garmin Connect**: requiere una aplicación OAuth aprobada por Garmin. No puedes acceder a tus datos personales por API directamente sin ser un desarrollador aprobado con una app registrada. El proceso de aprobación lleva tiempo y tiene criterios de evaluación.",
           "**Apps ya integradas**: Strava, Training Peaks, Final Surge y otras plataformas ya cuentan con integración oficial. Puedes autorizar estas apps desde Garmin Connect → Apps y dispositivos conectados → Gestionar apps.",
-          "**FitMesh Sync**: hoy lee tus datos de Garmin a través del paso intermedio de Health Connect (Garmin Connect escribe en Health Connect desde 2024), no mediante la API oficial de Garmin Connect mencionada arriba; la integración OAuth directa con la API de Garmin Health está en la hoja de ruta para el Q3 2026.",
+          "**FitMesh Sync**: en Android lee los datos que Garmin Connect escribe en Health Connect, no la API oficial de Garmin Connect mencionada arriba.",
         ],
         de: [
           "**Garmin Connect API**: erfordert eine von Garmin genehmigte OAuth-Anwendung. Du kannst nicht direkt per API auf deine persönlichen Daten zugreifen, ohne ein genehmigter Entwickler mit einer registrierten App zu sein. Der Genehmigungsprozess dauert und hat Bewertungskriterien.",
@@ -879,7 +879,7 @@ export const post: BlogPost = {
       text: {
         it: "Una domanda frequente: Garmin scrive su Health Connect? La risposta attuale (maggio 2026) è: parzialmente. Garmin Connect per Android ha iniziato a supportare la scrittura su Health Connect per alcune metriche di base (passi giornalieri, frequenza cardiaca a riposo, dati di sonno aggregati), ma non per le attività complete con GPS. Per i dati di allenamento completi, la via è ancora l'API OAuth di Garmin, non Health Connect.",
         en: "A frequent question: does Garmin write to Health Connect? The current answer (May 2026) is: partially. Garmin Connect for Android has started supporting Health Connect writing for some basic metrics (daily steps, resting heart rate, aggregated sleep data), but not for complete activities with GPS. For full workout data, the path is still Garmin's OAuth API, not Health Connect.",
-        es: "Una pregunta frecuente: ¿Garmin escribe datos en Health Connect? La respuesta actual (mayo de 2026) es: parcialmente. Garmin Connect para Android ha comenzado a admitir la escritura en Health Connect para algunas métricas básicas (pasos diarios, frecuencia cardíaca en reposo, datos de sueño agregados), pero no para actividades completas con GPS. Para los datos de entrenamiento completos, la vía sigue siendo la API OAuth de Garmin, no Health Connect.",
+        es: "Una pregunta frecuente: ¿Garmin escribe datos en Health Connect? Sí, pero solo una parte. Con Android 14 o posterior, Garmin Connect puede enviar a Health Connect los [datos que Garmin incluye en su lista](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5), entre ellos pasos, distancia, calorías, frecuencia cardíaca, sueño y peso. El recorrido GPS de las actividades no figura en esa lista. Para obtener la actividad completa, exporta el archivo desde Garmin Connect o usa una app conectada a la API de Garmin.",
         de: "Eine häufige Frage: Schreibt Garmin Daten in Health Connect? Die aktuelle Antwort (Mai 2026) lautet: teilweise. Garmin Connect für Android hat begonnen, das Schreiben in Health Connect für einige Basismetriken zu unterstützen (tägliche Schritte, Ruheherzfrequenz, aggregierte Schlafdaten), aber nicht für vollständige Aktivitäten mit GPS. Für vollständige Trainingsdaten führt der Weg weiterhin über die OAuth-API von Garmin, nicht über Health Connect.",
         pt: "Uma pergunta frequente: a Garmin escreve dados no Health Connect? A resposta atual (maio de 2026) é: parcialmente. O Garmin Connect para Android começou a suportar a escrita no Health Connect para algumas métricas básicas (passos diários, frequência cardíaca em repouso, dados de sono agregados), mas não para atividades completas com GPS. Para dados de treino completos, o caminho ainda é a API OAuth da Garmin, não o Health Connect.",
         fr: "Une question fréquente: Garmin écrit-il des données dans Health Connect? La réponse actuelle (mai 2026) est: partiellement. Garmin Connect pour Android a commencé à prendre en charge l'écriture dans Health Connect pour quelques métriques de base (pas quotidiens, fréquence cardiaque au repos, données de sommeil agrégées), mais pas pour les activités complètes avec GPS. Pour les données d'entraînement complètes, la voie reste l'API OAuth de Garmin, pas Health Connect.",
@@ -895,7 +895,7 @@ export const post: BlogPost = {
       text: {
         it: "Questo significa che app che usano solo Health Connect per leggere dati Garmin vedranno passi e BPM, ma non i dettagli delle uscite in bici o delle corse GPS. Per quelli serve un'integrazione diretta con Garmin Connect API.",
         en: "This means apps that use only Health Connect to read Garmin data will see steps and BPM, but not the details of cycling sessions or GPS runs. For those, direct Garmin Connect API integration is needed.",
-        es: "Esto significa que las apps que solo usan Health Connect para leer datos de Garmin verán pasos y frecuencia cardíaca, pero no los detalles de las salidas en bicicleta o las carreras con GPS. Para eso se necesita una integración directa con la API de Garmin Connect.",
+        es: "Esto significa que las apps que solo usan Health Connect para leer datos de Garmin verán datos como los pasos y la frecuencia cardíaca, pero no el recorrido de una salida en bicicleta o de una carrera.",
         de: "Das bedeutet, dass Apps, die nur Health Connect zum Lesen von Garmin-Daten verwenden, Schritte und BPM sehen, aber keine Details zu Radausfahrten oder GPS-Läufen. Dafür ist eine direkte Integration mit der Garmin Connect API erforderlich.",
         pt: "Isso significa que apps que usam apenas o Health Connect para ler dados da Garmin verão passos e BPM, mas não os detalhes dos passeios de bicicleta ou das corridas com GPS. Para isso, é necessária uma integração direta com a API do Garmin Connect.",
         fr: "Cela signifie que les applications utilisant uniquement Health Connect pour lire les données Garmin verront les pas et la fréquence cardiaque, mais pas les détails des sorties à vélo ou des courses GPS. Pour cela, une intégration directe avec l'API Garmin Connect est nécessaire.",
@@ -946,7 +946,7 @@ export const post: BlogPost = {
           "Exportar actividades individuales requiere el sitio web connect.garmin.com: la app móvil de Garmin Connect no exporta archivos en ningún formato.",
           "Para un respaldo completo, elige el formato FIT original: contiene todos los datos propietarios de Garmin que GPX y TCX no conservan.",
           "La exportación masiva (Ajustes de cuenta → Exportar tus datos) descarga todo el historial en un archivo ZIP, normalmente en 24-48 horas.",
-          "Garmin no escribe datos completos de entrenamientos en Health Connect: para actividades GPS necesitas la integración directa con la API de Garmin Connect.",
+          "Garmin no envía el recorrido GPS de las actividades a Health Connect: para tener la actividad completa, exporta el archivo desde Garmin Connect o usa una app conectada a la API de Garmin.",
           "Antes de eliminar tu cuenta de Garmin, realiza siempre una exportación masiva: los datos se borran de forma definitiva al cerrar la cuenta.",
         ],
         de: [
@@ -1025,7 +1025,7 @@ export const post: BlogPost = {
       body: {
         it: "Tra le opzioni che semplificano questo c'è FitMesh Sync: legge i tuoi dati Garmin Connect tramite Health Connect (Garmin Connect scrive su Health Connect dal 2024) e porta nell'app gli allenamenti di base che Garmin Connect scrive su Health Connect, senza dover esportare file manualmente ogni volta.",
         en: "Among the options that simplify this is FitMesh Sync: it reads your Garmin Connect data through Health Connect (Garmin Connect has written to Health Connect since 2024) and brings to the app the basic workouts that Garmin Connect writes to Health Connect, without having to manually export files each time.",
-        es: "Entre las opciones que simplifican esto está FitMesh Sync: lee tus datos de Garmin Connect a través de Health Connect (Garmin Connect escribe en Health Connect desde 2024) y lleva tus entrenamientos a la app, sin necesidad de exportar archivos manualmente cada vez.",
+        es: "Entre las opciones que simplifican esto está FitMesh Sync: lee tus datos de Garmin Connect a través de Health Connect y muestra en la app los que Garmin comparte, sin necesidad de exportar archivos manualmente cada vez. Para conservar el recorrido GPS, sigue haciendo falta el archivo de la actividad.",
         de: "Zu den Optionen, die dies vereinfachen, gehört FitMesh Sync: Es liest deine Garmin-Connect-Daten über Health Connect (Garmin Connect schreibt seit 2024 auf Health Connect) und bringt deine Trainings in die App, ohne jedes Mal Dateien manuell exportieren zu müssen.",
         pt: "Entre as opções que simplificam isso está o FitMesh Sync: lê seus dados do Garmin Connect através do Health Connect (o Garmin Connect grava no Health Connect desde 2024) e leva seus treinos para o app, sem precisar exportar arquivos manualmente a cada vez.",
         fr: "Parmi les options qui simplifient cela figure FitMesh Sync: il lit vos données Garmin Connect via Health Connect (Garmin Connect écrit dans Health Connect depuis 2024) et apporte vos séances dans l'application, sans avoir à exporter des fichiers manuellement à chaque fois.",

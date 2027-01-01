@@ -5014,8 +5014,8 @@
       "da": "Den faktiske datastrøm i en typisk Galaxy Watch-opsætning fungerer således:"
     },
     "body.8.text": {
-      "sv": "På Pixel Watch är processen liknande, där Fitbit (eller Google Fit för äldre enheter) ersätter Samsung Health som kompanjonapp. På Garmin är processen annorlunda: Garmin skriver inte till Health Connect direkt, utan använder ett separat OAuth-API. Varje app måste integreras direkt med Garmin Connect.",
-      "da": "På Pixel Watch er fremgangsmåden den samme, hvor Fitbit (eller Google Fit for ældre enheder) erstatter Samsung Health som ledsagerappen. På Garmin er fremgangsmåden anderledes: Garmin skriver ikke direkte til Health Connect, men bruger et separat OAuth-API. Hver app skal integreres direkte med Garmin Connect."
+      "sv": "På Pixel Watch är processen liknande, där Fitbit (eller Google Fit för äldre enheter) ersätter Samsung Health som kompanjonapp. Hos Garmin går vägen via appen Garmin Connect: enligt [Garmin](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5) kan den på Android 14 eller senare skicka en bestämd lista med data till Health Connect, endast i en riktning (den skriver till Health Connect men läser inte därifrån). Utgå inte från att data utanför listan delas.",
+      "da": "På Pixel Watch er fremgangsmåden den samme, hvor Fitbit (eller Google Fit for ældre enheder) erstatter Samsung Health som ledsagerappen. Hos Garmin går vejen gennem appen Garmin Connect: Ifølge [Garmin](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5) kan den på Android 14 eller nyere sende en fast liste af data til Health Connect, kun i én retning (den skriver til Health Connect, men læser ikke derfra). Gå ikke ud fra, at data, som Garmin ikke har på listen, bliver delt."
     },
     "body.9.text": {
       "sv": "De datatyper som Health Connect hanterar",
@@ -5122,8 +5122,8 @@
       "da": "Kan jeg bruge Health Connect sammen med Garmin Connect?"
     },
     "faq.2.a": {
-      "sv": "Garmin skriver inte direkt till Health Connect. Appen Garmin Connect för Android har ingen inbyggd synkroniseringsfunktion med HC. För att kunna importera data från Garmin till en tredjepartsapp måste den appen integreras direkt med Garmin Connect API (OAuth). Vissa appar gör detta; FitMesh Sync integreras till exempel med Garmin Connect via deras officiella API.",
-      "da": "Garmin kan ikke skrive direkte til Health Connect. Garmin Connect-appen til Android har ikke en indbygget synkroniseringsfunktion til HC. For at overføre Garmin-data til en tredjepartsapp skal den pågældende app integreres direkte med Garmin Connect API (OAuth). Nogle apps gør dette; FitMesh Sync integreres for eksempel med Garmin Connect via deres officielle API."
+      "sv": "Ja, för de data som Garmin listar. Enligt Garmin kan appen Garmin Connect skicka data till Health Connect på Android 14 eller senare, endast i en riktning: den skriver till Health Connect men läser inte därifrån. Delningen måste aktiveras; därefter når data Health Connect efter varje lyckad synkronisering av enheten. Listan finns på [Garmins supportsida](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5): utgå inte från att data som saknas där delas.",
+      "da": "Ja, for de data, som Garmin har på sin liste. Ifølge Garmin kan appen Garmin Connect sende data til Health Connect på Android 14 eller nyere, kun i én retning: Den skriver til Health Connect, men læser ikke derfra. Deling skal slås til; derefter sendes data til Health Connect efter hver vellykket synkronisering af enheden. Listen findes på [Garmins supportside](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5): Gå ikke ud fra, at data, der mangler dér, bliver delt."
     },
     "faq.3.q": {
       "sv": "Är uppgifterna i Health Connect säkra om jag tappar bort min telefon?",
