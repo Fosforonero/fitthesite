@@ -120,8 +120,8 @@ export const post: BlogPost = {
     {
       type: "paragraph",
       text: {
-        it: "Nella stessa schermata tocca **Esporta workout (GPX/TCX)**, scegli il formato e quanti allenamenti includere. GPX e TCX sono formati comuni tra le app di allenamento, ma ogni servizio decide che cosa importare: controlla la sua pagina di aiuto.",
-        en: "On the same screen, tap **Export workouts (GPX/TCX)**, then choose the format and how many workouts to include. GPX and TCX are common formats among training apps, but each service decides what it imports: check its help page.",
+        it: "Nella stessa schermata tocca **Esporta workout (GPX/TCX)**, scegli il formato e quanti allenamenti includere. [GPX](https://www.topografix.com/gpx.asp) e [TCX](https://www8.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd) hanno specifiche pubbliche e sono comuni tra le app di allenamento, ma ogni servizio decide che cosa importare: controlla la sua pagina di aiuto.",
+        en: "On the same screen, tap **Export workouts (GPX/TCX)**, then choose the format and how many workouts to include. [GPX](https://www.topografix.com/gpx.asp) and [TCX](https://www8.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd) have public specifications and are common among training apps, but each service decides what it imports: check its help page.",
       },
     },
     {

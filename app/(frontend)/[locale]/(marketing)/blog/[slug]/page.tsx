@@ -24,6 +24,7 @@ import { resolveBlogPost } from "@/lib/blog/resolve";
 import { isBlogVariantIndexable, blogLinkHref, blogLanguages, REDIRECT_INCOMPLETE_LOCALE_SLUGS } from "@/lib/blog/indexability";
 import { filterBlogContentForLocale } from "@/lib/blog/locale-filter";
 import type { BlogPost } from "@/lib/blog/types";
+import { showsShortPriceNotice } from "@/lib/price-change/post-notice";
 import { PRICE_CHANGE_NOTICE_POSTS } from "@/lib/price-change";
 import { SITE_URL } from "@/lib/product-facts";
 import { AUTHOR, authorBio, authorCompactNode } from "@/lib/seo/entities";
@@ -925,6 +926,14 @@ export default async function BlogArticle({
               ctaLocation={CTA_PLACEMENTS.blogBottomTrial}
             />
           </section>
+        )}
+
+        {/* Il modulo editoriale sostituisce il banner qui sopra, che porta con se'
+            l'avviso sui prezzi: senza questo blocco quegli articoli non lo mostrano. */}
+        {showsShortPriceNotice(post) && (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 pb-8">
+            <PriceChangeNotice locale={lc} variant="short" />
+          </div>
         )}
 
         {/* RELATED */}

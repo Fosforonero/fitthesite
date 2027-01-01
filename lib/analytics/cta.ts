@@ -95,6 +95,8 @@ export const CTA_PLACEMENTS = {
   lpHero: "lp_hero",
   lpFinalCta: "lp_final_cta",
   blogBottomTrial: "blog_bottom_trial",
+  // /integrations: badge store subito sotto la tabella dei dispositivi.
+  integrationsTable: "integrations_table",
   // Lotto 3 (Fase 2): funnel store + pricing sui calcolatori FitMesh Labs.
   labsToolCta: "labs_tool_cta",
 } as const;

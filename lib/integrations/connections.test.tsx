@@ -106,6 +106,20 @@ describe("/integrations", { timeout: 30_000 }, () => {
     const meta = await generateMetadata({ params: Promise.resolve({ locale: lc }) });
     expect(meta.title).toBe(CONNECTIONS_COPY.metaTitle[lc]);
   });
+
+  it("sotto la tabella: un badge per store e il link ai prezzi, in ogni lingua", async () => {
+    for (const lc of locales) {
+      const html = renderToStaticMarkup(await IntegrationsHub({ params: Promise.resolve({ locale: lc }) }));
+      const doc = new JSDOM(html).window.document;
+      const row = doc.querySelector('[data-cta-id="store_buttons_integrations_table"]');
+      expect(row?.querySelectorAll('a[href*="play.google.com"]').length, lc).toBe(1);
+      expect(row?.querySelectorAll('a[href*="apps.apple.com"]').length, lc).toBe(1);
+      const pricing = doc.querySelector('[data-cta-id="integrations_table__pricing"]');
+      expect(pricing?.getAttribute("href"), lc).toMatch(/^\/[a-z]{2}\/pricing$/);
+      const table = doc.querySelector("table")!;
+      expect(table.compareDocumentPosition(row!) & 4, lc).toBeTruthy();
+    }
+  });
 });
 
 describe("articolo Huawei e Health Connect", () => {

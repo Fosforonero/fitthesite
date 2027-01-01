@@ -109,3 +109,11 @@ describe("llms.txt: Personal Cloud disponibile su Android, con le riserve", () =
     expect(line).toMatch(/On iPhone they arrive with 3\.13\.1 after Apple's approval/);
   });
 });
+
+describe("llms.txt: caricamento degli allenamenti su Google Drive", () => {
+  it("resta in sviluppo ed e' distinto dalla sincronizzazione fra telefoni", () => {
+    const line = generateLlmsTxt().split("\n").find((l) => l.startsWith("- Export / write-back status"));
+    expect(line).toMatch(/upload of exported workout files to Google Drive are implemented in the app but still in development/);
+    expect(line).toMatch(/different feature from phone-to-phone sync/);
+  });
+});

@@ -84,13 +84,13 @@ export const post: BlogPost = {
         it: [
           "In FitMesh Sync apri **Impostazioni e account**, poi **Fonti dati**.",
           "Per l'orologio, autorizza Health Connect. Se il telefono lo permette, puoi anche toccare **Connetti Samsung Health** per la lettura diretta.",
-          "Controlla che Samsung Health condivida i dati con Health Connect: i passaggi sono nella guida [Health Connect e Samsung Health](/it/blog/health-connect-vs-samsung-health).",
+          "Controlla che Samsung Health condivida i dati con Health Connect: i passaggi sono nella guida [Health Connect e Samsung Health](/it/blog/health-connect-vs-samsung-health), il funzionamento nella [documentazione Samsung](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect).",
           "Per l'anello, tocca **Collega anello** e segui la [guida agli anelli Colmi](/it/blog/colmi-ring-fitmesh).",
         ],
         en: [
           "In FitMesh Sync open **Settings and account**, then **Data sources**.",
           "For the watch, authorize Health Connect. If your phone supports it, you can also tap **Connect Samsung Health** for the direct reading.",
-          "Check that Samsung Health shares its data with Health Connect: the steps are in [Health Connect and Samsung Health](/en/blog/health-connect-vs-samsung-health).",
+          "Check that Samsung Health shares its data with Health Connect: the steps are in [Health Connect and Samsung Health](/en/blog/health-connect-vs-samsung-health), and [Samsung's documentation](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect) explains how the sharing works.",
           "For the ring, tap **Pair ring** and follow the [Colmi ring guide](/en/blog/colmi-ring-fitmesh).",
         ],
       },
