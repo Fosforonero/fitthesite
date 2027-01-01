@@ -1,6 +1,8 @@
 /**
  * App per anello smart senza abbonamento (piano traffico 31/12/2026, pagina 6).
  * FitMesh vende sia l'acquisto a vita sia un abbonamento: il testo lo dice.
+ * it/en dal 31/12/2026, es/de/fr dall'1/01/2027 (originale: italiano; traduzione di lavoro con
+ * revisione separata, non firmata da madrelingua). Le altre lingue vanno in 307 verso /en/.
  * Nessuna cifra: i prezzi stanno in /pricing e negli store. Nessun concorrente nominato.
  */
 import type { BlogPost } from "../types";
@@ -9,36 +11,66 @@ export const post: BlogPost = {
   slug: "app-anello-smart-senza-abbonamento",
   category: "guides",
   publishedAt: "2026-12-31",
-  updatedAt: "2026-12-31",
+  updatedAt: "2027-01-01",
   ldType: "BlogPosting",
   readMinutes: 4,
   hero: {
-    kicker: { it: "Guida", en: "Guide" },
+    kicker: {
+      it: "Guida",
+      en: "Guide",
+      es: "Guía",
+      de: "Ratgeber",
+      fr: "Guide",
+    },
     title: {
       it: "App per anello smart senza abbonamento: cosa controllare",
       en: "Smart ring app without a subscription: what to check",
+      es: "App para anillo inteligente sin suscripción: qué comprobar",
+      de: "Smart-Ring-App ohne Abo: Das solltest du prüfen",
+      fr: "Application pour bague connectée sans abonnement : que vérifier ?",
     },
     subtitle: {
       it: "L'app gratuita del produttore, l'acquisto unico e l'abbonamento: come scegliere senza sorprese al rinnovo.",
       en: "The maker's free app, a one-time purchase or a subscription: how to choose without a surprise at renewal.",
+      es: "La app gratuita del fabricante, el pago único y la suscripción: cómo elegir sin sorpresas al renovar.",
+      de: "Kostenlose Hersteller-App, Einmalkauf oder Abo: So wählst du aus, ohne dass dich die Verlängerung überrascht.",
+      fr: "Application gratuite du fabricant, achat unique ou abonnement : comment choisir sans mauvaise surprise au renouvellement.",
     },
   },
   seoTitle: {
     it: "App anello smart senza abbonamento",
     en: "Smart Ring App Without a Subscription",
+    es: "App para anillo inteligente sin suscripción",
+    de: "Smart-Ring-App ohne Abo: Das solltest du prüfen",
+    fr: "Application pour bague connectée sans abonnement",
   },
   metaDescription: {
     it: "Usare un anello smart senza abbonamento è possibile: app del produttore o acquisto unico. Cosa controllare prima di pagare e come funziona FitMesh Sync.",
     en: "You can use a smart ring without a subscription: the maker's app or a one-time purchase. What to check before paying and how FitMesh Sync works.",
+    es: "Puedes usar un anillo inteligente sin suscripción: con la app del fabricante o con un pago único. Qué mirar antes de pagar y cómo funciona FitMesh Sync.",
+    de: "Smart Ring ohne Abo nutzen: mit der Hersteller-App oder per Einmalkauf. Was du vor dem Bezahlen prüfen solltest und wie FitMesh Sync funktioniert.",
+    fr: "Bague connectée sans abonnement, c'est possible : application du fabricant ou achat unique. Que vérifier avant de payer et comment fonctionne FitMesh Sync.",
   },
-  primaryKeyword: { it: "app anello smart senza abbonamento", en: "smart ring app without subscription" },
+  primaryKeyword: {
+    it: "app anello smart senza abbonamento",
+    en: "smart ring app without subscription",
+    es: "app para anillo inteligente sin suscripción",
+    de: "smart ring app ohne abo",
+    fr: "bague connectée sans abonnement",
+  },
   secondaryKeywords: {
     it: ["anello smart senza canone", "app anello smart acquisto unico", "app colmi senza abbonamento", "anello smart costo mensile"],
     en: ["smart ring no monthly fee", "smart ring app one-time purchase", "colmi app without subscription", "lifetime smart ring app"],
+    es: ["anillo inteligente sin cuota mensual", "app anillo inteligente pago único", "app colmi sin suscripción", "anillo inteligente sin suscripción"],
+    de: ["smart ring ohne abo", "smart ring app einmalkauf", "colmi app ohne abo", "smart ring ohne monatliche kosten"],
+    fr: ["application bague connectée", "bague connectée sans abonnement mensuel", "application bague connectée achat unique", "bague colmi sans abonnement"],
   },
   coverAlt: {
     it: "Tre anelli smart di colore diverso appoggiati sulla pietra",
     en: "Three smart rings in different colors resting on stone",
+    es: "Tres anillos inteligentes de distintos colores apoyados sobre piedra",
+    de: "Drei Smart Rings in verschiedenen Farben liegen auf einem Stein",
+    fr: "Trois bagues connectées de couleurs différentes posées sur de la pierre",
   },
   body: [
     {
@@ -46,6 +78,9 @@ export const post: BlogPost = {
       text: {
         it: "Sì, esistono app per anello smart senza abbonamento. La prima da provare è quella del produttore, se è gratuita. L'altra strada è un'app con acquisto unico: FitMesh Sync ha lo sblocco a vita su Android e iPhone, senza rinnovi.",
         en: "Yes, there are smart ring apps without a subscription. The first to try is the maker's own app, if it's free. The other route is an app with a one-time purchase: FitMesh Sync has a lifetime unlock on Android and iPhone, with no renewals.",
+        es: "Sí, existen apps para anillos inteligentes sin suscripción. La primera que conviene probar es la del fabricante, si es gratuita. La otra vía es una app de pago único: FitMesh Sync ofrece el desbloqueo de por vida en Android y iPhone, sin renovaciones.",
+        de: "Ja, es gibt Smart-Ring-Apps ohne Abo. Probiere zuerst die App des Herstellers aus, sofern sie kostenlos ist. Die andere Möglichkeit ist eine App mit Einmalkauf: FitMesh Sync bietet auf Android und iPhone eine lebenslange Freischaltung ohne Verlängerung.",
+        fr: "Oui, il existe des applications pour utiliser une bague connectée sans abonnement. La première à essayer est celle du fabricant, si elle est gratuite. L'autre solution est une application à achat unique : FitMesh Sync propose un déblocage à vie sur Android et iPhone, sans renouvellement.",
       },
     },
     {
@@ -53,12 +88,21 @@ export const post: BlogPost = {
       text: {
         it: "FitMesh vende anche un abbonamento di 6 mesi su Android, per chi preferisce spendere meno all'inizio. Le due opzioni sbloccano lo stesso FitMesh Pro. Non c'è un piano gratuito permanente.",
         en: "FitMesh also sells a 6-month subscription on Android, for people who'd rather spend less up front. Both options unlock the same FitMesh Pro. There is no permanent free plan.",
+        es: "FitMesh también vende una suscripción de 6 meses en Android, para quien prefiere gastar menos al principio. Las dos opciones desbloquean el mismo FitMesh Pro. No hay un plan gratuito permanente.",
+        de: "FitMesh gibt es auf Android auch im 6-Monats-Abo, falls du am Anfang lieber weniger ausgeben möchtest. Beide Optionen schalten dasselbe FitMesh Pro frei. Einen dauerhaft kostenlosen Tarif gibt es nicht.",
+        fr: "FitMesh vend aussi un abonnement de 6 mois sur Android, pour ceux qui préfèrent dépenser moins au départ. Les deux options débloquent le même FitMesh Pro. Il n'y a pas de formule gratuite permanente.",
       },
     },
     {
       type: "heading",
       level: 2,
-      text: { it: "Cosa controllare prima di pagare un'app", en: "What to check before paying for an app" },
+      text: {
+        it: "Cosa controllare prima di pagare un'app",
+        en: "What to check before paying for an app",
+        es: "Qué comprobar antes de pagar una app",
+        de: "Was du prüfen solltest, bevor du für eine App bezahlst",
+        fr: "Que vérifier avant de payer une application",
+      },
     },
     {
       type: "list",
@@ -77,41 +121,96 @@ export const post: BlogPost = {
           "**The way out.** Check whether you can export your data and in which format.",
           "**Your other devices.** If you also wear a watch, make sure the app reads both.",
         ],
+        es: [
+          "**Tu modelo.** Dos anillos con el mismo nombre pueden llevar componentes distintos. Prueba la conexión antes de comprar.",
+          "**Qué queda si no pagas.** Algunos anillos muestran menos datos cuando termina la suscripción. Busca esta información en la página del fabricante.",
+          "**La renovación.** En una suscripción, mira cada cuánto se renueva y dónde se cancela.",
+          "**La salida.** Comprueba si puedes exportar los datos y en qué formato.",
+          "**Tus otros dispositivos.** Si también llevas un reloj, asegúrate de que la app lea los dos.",
+        ],
+        de: [
+          "**Dein Modell.** In Ringen mit demselben Namen können unterschiedliche Bauteile stecken. Teste die Verbindung vor dem Kauf.",
+          "**Was ohne Bezahlung übrig bleibt.** Manche Ringe zeigen weniger Daten an, sobald das Abo endet. Suche auf der Seite des Herstellers nach dieser Information.",
+          "**Die Verlängerung.** Schau bei einem Abo nach, wie oft es sich verlängert und wo du es kündigst.",
+          "**Der Ausstieg.** Prüfe, ob und in welchem Format du deine Daten exportieren kannst.",
+          "**Deine anderen Geräte.** Wenn du auch eine Uhr trägst, vergewissere dich, dass die App beide Geräte ausliest.",
+        ],
+        fr: [
+          "**Votre modèle.** Des bagues du même nom peuvent avoir des composants différents. Testez la connexion avant l'achat.",
+          "**Ce qui reste si vous ne payez pas.** Certaines bagues affichent moins de données une fois l'abonnement terminé. Cherchez cette information sur la page du fabricant.",
+          "**Le renouvellement.** Pour un abonnement, regardez à quelle fréquence il se renouvelle et où le résilier.",
+          "**L'export.** Vérifiez si vous pouvez exporter vos données, et dans quel format.",
+          "**Vos autres appareils.** Si vous portez aussi une montre, assurez-vous que l'application lit les deux.",
+        ],
       },
     },
     {
       type: "heading",
       level: 2,
-      text: { it: "App del produttore, acquisto unico o abbonamento", en: "Maker's app, one-time purchase or subscription" },
+      text: {
+        it: "App del produttore, acquisto unico o abbonamento",
+        en: "Maker's app, one-time purchase or subscription",
+        es: "App del fabricante, pago único o suscripción",
+        de: "Hersteller-App, Einmalkauf oder Abo",
+        fr: "Application du fabricant, achat unique ou abonnement",
+      },
     },
     {
       type: "table",
-      headers: { it: ["Opzione", "Quando ha senso", "Limite"], en: ["Option", "When it makes sense", "Limit"] },
+      headers: {
+        it: ["Opzione", "Quando ha senso", "Limite"],
+        en: ["Option", "When it makes sense", "Limit"],
+        es: ["Opción", "Cuándo tiene sentido", "Límite"],
+        de: ["Option", "Wann sie sinnvoll ist", "Einschränkung"],
+        fr: ["Option", "Quand la choisir", "Limite"],
+      },
       rows: [
         {
           it: ["App del produttore", "Hai solo l'anello e ti bastano le sue schermate", "Di solito è pensata per i dispositivi di quel marchio"],
           en: ["Maker's app", "The ring is your only device and its screens are enough", "It's usually built around that brand's devices"],
+          es: ["App del fabricante", "Solo tienes el anillo y te bastan sus pantallas", "Suele estar pensada para los dispositivos de esa marca"],
+          de: ["Hersteller-App", "Du hast nur den Ring, und die Ansichten der App reichen dir", "Sie ist meist auf die Geräte dieser Marke ausgelegt"],
+          fr: [
+            "Application du fabricant",
+            "Vous n'avez que la bague et les écrans de cette application vous suffisent",
+            "Elle est généralement conçue pour les appareils de la marque",
+          ],
         },
         {
           it: ["Acquisto unico", "Pensi di usare l'app a lungo", "Paghi tutto all'inizio"],
           en: ["One-time purchase", "You expect to use the app for a long time", "You pay everything up front"],
+          es: ["Pago único", "Piensas usar la app mucho tiempo", "Lo pagas todo al principio"],
+          de: ["Einmalkauf", "Du gehst davon aus, dass du die App lange nutzt", "Du zahlst alles am Anfang"],
+          fr: ["Achat unique", "Vous pensez utiliser l'application longtemps", "Vous payez tout au départ"],
         },
         {
           it: ["Abbonamento", "Vuoi una spesa iniziale più bassa", "Si rinnova finché non lo disdici"],
           en: ["Subscription", "You want a lower initial cost", "It renews until you cancel"],
+          es: ["Suscripción", "Quieres un gasto inicial más bajo", "Se renueva hasta que la canceles"],
+          de: ["Abo", "Du möchtest am Anfang weniger ausgeben", "Es verlängert sich, bis du kündigst"],
+          fr: ["Abonnement", "Vous voulez une dépense initiale plus faible", "Il se renouvelle tant que vous ne le résiliez pas"],
         },
       ],
     },
     {
       type: "heading",
       level: 2,
-      text: { it: "Come funziona con FitMesh Sync", en: "How it works with FitMesh Sync" },
+      text: {
+        it: "Come funziona con FitMesh Sync",
+        en: "How it works with FitMesh Sync",
+        es: "Cómo funciona con FitMesh Sync",
+        de: "So funktioniert es mit FitMesh Sync",
+        fr: "Comment cela fonctionne avec FitMesh Sync",
+      },
     },
     {
       type: "paragraph",
       text: {
         it: "Scarichi l'app e provi FitMesh Pro per 14 giorni. In quel periodo colleghi l'anello e controlli i dati. Alla fine scegli lo sblocco a vita o, su Android, l'abbonamento. Lo store mostra il prezzo nella tua valuta prima della conferma. Trovi le opzioni nella pagina [Prezzi](/it/pricing).",
         en: "You download the app and try FitMesh Pro for 14 days. During that time you connect the ring and check the data. At the end you choose the lifetime unlock or, on Android, the subscription. The store shows the price in your currency before you confirm. The options are on the [Pricing](/en/pricing) page.",
+        es: "Descargas la app y pruebas FitMesh Pro durante 14 días. En ese tiempo conectas el anillo y revisas los datos. Al final eliges el desbloqueo de por vida o, en Android, la suscripción. La tienda muestra el precio en tu moneda antes de confirmar. Tienes las opciones en la página de [Precios](/es/pricing).",
+        de: "Du lädst die App herunter und testest FitMesh Pro 14 Tage lang. In dieser Zeit verbindest du den Ring und prüfst die Daten. Am Ende entscheidest du dich für die lebenslange Freischaltung oder, auf Android, für das Abo. Der Store zeigt dir den Preis in deiner Währung an, bevor du bestätigst. Die Optionen findest du auf der Seite [Preise](/de/pricing).",
+        fr: "Vous téléchargez l'application et essayez FitMesh Pro pendant 14 jours. Pendant cette période, vous connectez la bague et vérifiez les données. À la fin, vous choisissez le déblocage à vie ou, sur Android, l'abonnement. La boutique d'applications affiche le prix dans votre devise avant la confirmation. Les options sont présentées sur la page [Tarifs](/fr/pricing).",
       },
     },
     {
@@ -119,6 +218,9 @@ export const post: BlogPost = {
       text: {
         it: "Con gli anelli Colmi compatibili il collegamento è diretto, via Bluetooth. Modelli e dati letti sono nella guida per [usare un anello Colmi senza l'app QRing](/it/blog/colmi-ring-fitmesh). Per portare via i dati c'è la guida all'[esportazione in JSON, CSV, GPX e TCX](/it/blog/esportare-dati-fitmesh-json-csv-gpx-tcx).",
         en: "Compatible Colmi rings connect directly over Bluetooth. Models and data are covered in [using a Colmi ring without the QRing app](/en/blog/colmi-ring-fitmesh). To take your data elsewhere, see the guide to [exporting to JSON, CSV, GPX and TCX](/en/blog/esportare-dati-fitmesh-json-csv-gpx-tcx).",
+        es: "Los anillos Colmi compatibles se conectan directamente, por Bluetooth. Los modelos y los datos que se leen están en la guía para [usar un anillo Colmi sin la app QRing](/es/blog/colmi-ring-fitmesh). Para llevarte tus datos, consulta la guía de [exportación a JSON, CSV, GPX y TCX](/en/blog/esportare-dati-fitmesh-json-csv-gpx-tcx).",
+        de: "Kompatible Colmi-Ringe werden direkt über Bluetooth verbunden. Welche Modelle und Daten unterstützt werden, steht in der Anleitung [Colmi-Ring ohne die QRing-App nutzen](/de/blog/colmi-ring-fitmesh). Wie du deine Daten mitnimmst, zeigt die Anleitung zum [Export als JSON, CSV, GPX und TCX](/en/blog/esportare-dati-fitmesh-json-csv-gpx-tcx).",
+        fr: "Avec les bagues Colmi compatibles, la connexion est directe, en Bluetooth. Les modèles et les données lues sont détaillés dans le guide pour [utiliser une bague Colmi sans l'application QRing](/en/blog/colmi-ring-fitmesh). Pour récupérer vos données, consultez le guide de l'[export en JSON, CSV, GPX et TCX](/en/blog/esportare-dati-fitmesh-json-csv-gpx-tcx).",
       },
     },
     {
@@ -133,10 +235,22 @@ export const post: BlogPost = {
     },
     {
       type: "image",
-      locales: ["en"],
+      locales: ["en", "es", "de", "fr"],
       src: "/screens/en/sleep-3130.jpg",
-      alt: { it: "Schermata del sonno in FitMesh Sync", en: "Sleep screen in FitMesh Sync" },
-      caption: { it: "La schermata del sonno in FitMesh Sync.", en: "The sleep screen in FitMesh Sync." },
+      alt: {
+        it: "Schermata del sonno in FitMesh Sync",
+        en: "Sleep screen in FitMesh Sync",
+        es: "Pantalla de sueño en FitMesh Sync",
+        de: "Schlafansicht in FitMesh Sync",
+        fr: "Écran du sommeil dans FitMesh Sync",
+      },
+      caption: {
+        it: "La schermata del sonno in FitMesh Sync.",
+        en: "The sleep screen in FitMesh Sync.",
+        es: "La pantalla de sueño en FitMesh Sync (captura de la app en inglés).",
+        de: "Die Schlafansicht in FitMesh Sync, hier mit englischer Oberfläche.",
+        fr: "L'écran du sommeil dans FitMesh Sync (interface en anglais).",
+      },
       width: 1080,
       height: 2400,
       narrow: true,
@@ -145,46 +259,106 @@ export const post: BlogPost = {
       type: "fitmesh-editorial-cta",
       contentCluster: "smart_ring_health_connect",
       placement: "after_solution",
-      title: { it: "Prova prima di scegliere", en: "Try it before you choose" },
+      title: {
+        it: "Prova prima di scegliere",
+        en: "Try it before you choose",
+        es: "Prueba antes de elegir",
+        de: "Erst testen, dann entscheiden",
+        fr: "Essayez avant de choisir",
+      },
       body: {
         it: "Collega il tuo anello e guarda i tuoi dati prima di decidere se acquistare.",
         en: "Connect your ring and look at your own data before deciding whether to buy.",
+        es: "Conecta tu anillo y mira tus propios datos antes de decidir si compras.",
+        de: "Verbinde deinen Ring und sieh dir deine eigenen Daten an, bevor du über einen Kauf entscheidest.",
+        fr: "Connectez votre bague et regardez vos propres données avant de décider si vous achetez.",
       },
       benefits: {
         it: ["14 giorni di prova", "Nessun addebito durante la prova", "Sblocco a vita disponibile"],
         en: ["14-day trial", "No charge during the trial", "Lifetime unlock available"],
+        es: ["14 días de prueba", "Sin cobros durante la prueba", "Desbloqueo de por vida disponible"],
+        de: ["14 Tage Testphase", "Keine Abbuchung während der Testphase", "Lebenslange Freischaltung verfügbar"],
+        fr: ["14 jours d'essai", "Aucun débit pendant l'essai", "Déblocage à vie disponible"],
       },
-      secondaryHref: { it: "/it/pricing", en: "/en/pricing" },
-      secondaryLabel: { it: "Vedi i prezzi", en: "See pricing" },
+      secondaryHref: {
+        it: "/it/pricing",
+        en: "/en/pricing",
+        es: "/es/pricing",
+        de: "/de/pricing",
+        fr: "/fr/pricing",
+      },
+      secondaryLabel: {
+        it: "Vedi i prezzi",
+        en: "See pricing",
+        es: "Ver precios",
+        de: "Preise ansehen",
+        fr: "Voir les tarifs",
+      },
     },
   ],
   faq: [
     {
-      q: { it: "FitMesh Sync è gratis?", en: "Is FitMesh Sync free?" },
+      q: {
+        it: "FitMesh Sync è gratis?",
+        en: "Is FitMesh Sync free?",
+        es: "¿FitMesh Sync es gratis?",
+        de: "Ist FitMesh Sync kostenlos?",
+        fr: "FitMesh Sync est-il gratuit ?",
+      },
       a: {
         it: "È gratis per i 14 giorni di prova. Dopo serve FitMesh Pro, con lo sblocco a vita o, su Android, con l'abbonamento.",
         en: "It's free for the 14-day trial. After that you need FitMesh Pro, through the lifetime unlock or, on Android, the subscription.",
+        es: "Es gratis durante los 14 días de prueba. Después necesitas FitMesh Pro, con el desbloqueo de por vida o, en Android, con la suscripción.",
+        de: "Während der 14-tägigen Testphase ist es kostenlos. Danach brauchst du FitMesh Pro, entweder mit der lebenslangen Freischaltung oder, auf Android, mit dem Abo.",
+        fr: "Il est gratuit pendant les 14 jours d'essai. Ensuite, il faut FitMesh Pro, avec le déblocage à vie ou, sur Android, avec l'abonnement.",
       },
     },
     {
-      q: { it: "Alla fine della prova parte un addebito?", en: "Is there a charge when the trial ends?" },
+      q: {
+        it: "Alla fine della prova parte un addebito?",
+        en: "Is there a charge when the trial ends?",
+        es: "¿Se cobra algo al terminar la prueba?",
+        de: "Wird am Ende der Testphase etwas abgebucht?",
+        fr: "Y a-t-il un débit à la fin de l'essai ?",
+      },
       a: {
         it: "No. La prova non è un abbonamento e non si trasforma in un pagamento. L'acquisto parte solo se lo confermi nello store.",
         en: "No. The trial isn't a subscription and doesn't turn into a payment. A purchase only happens if you confirm it in the store.",
+        es: "No. La prueba no es una suscripción y no se convierte en un pago. La compra solo se realiza si la confirmas en la tienda.",
+        de: "Nein. Die Testphase ist kein Abo und wird nicht zu einer Zahlung. Ein Kauf kommt nur zustande, wenn du ihn im Store bestätigst.",
+        fr: "Non. L'essai n'est pas un abonnement et ne se transforme pas en paiement. L'achat n'a lieu que si vous le confirmez dans la boutique d'applications.",
       },
     },
     {
-      q: { it: "Lo sblocco a vita si rinnova?", en: "Does the lifetime unlock renew?" },
+      q: {
+        it: "Lo sblocco a vita si rinnova?",
+        en: "Does the lifetime unlock renew?",
+        es: "¿El desbloqueo de por vida se renueva?",
+        de: "Verlängert sich die lebenslange Freischaltung?",
+        fr: "Le déblocage à vie se renouvelle-t-il ?",
+      },
       a: {
         it: "No, si paga una volta sola. Se cambi telefono, puoi ripristinare l'acquisto con lo stesso account dello store.",
         en: "No, you pay once. If you change phones, you can restore the purchase with the same store account.",
+        es: "No, se paga una sola vez. Si cambias de teléfono, puedes restaurar la compra con la misma cuenta de la tienda.",
+        de: "Nein, du zahlst nur einmal. Wenn du das Smartphone wechselst, kannst du den Kauf mit demselben Store-Konto wiederherstellen.",
+        fr: "Non, vous ne payez qu'une seule fois. Si vous changez de téléphone, vous pouvez restaurer l'achat avec le même compte sur la boutique d'applications.",
       },
     },
     {
-      q: { it: "Dove disdico l'abbonamento?", en: "Where do I cancel the subscription?" },
+      q: {
+        it: "Dove disdico l'abbonamento?",
+        en: "Where do I cancel the subscription?",
+        es: "¿Dónde cancelo la suscripción?",
+        de: "Wo kündige ich das Abo?",
+        fr: "Où résilier l'abonnement ?",
+      },
       a: {
         it: "Su Google Play, nella sezione degli abbonamenti del tuo account. I passaggi sono nella [guida di Google Play](https://support.google.com/googleplay/answer/7018481?hl=it).",
         en: "On Google Play, in your account's subscriptions section. The steps are in [Google Play Help](https://support.google.com/googleplay/answer/7018481?hl=en).",
+        es: "En Google Play, en la sección de suscripciones de tu cuenta. Tienes los pasos en la [ayuda de Google Play](https://support.google.com/googleplay/answer/7018481?hl=es).",
+        de: "Bei Google Play, im Abo-Bereich deines Kontos. Die einzelnen Schritte stehen in der [Google Play-Hilfe](https://support.google.com/googleplay/answer/7018481?hl=de).",
+        fr: "Sur Google Play, dans la section des abonnements de votre compte. Les étapes sont dans l'[aide de Google Play](https://support.google.com/googleplay/answer/7018481?hl=fr).",
       },
     },
   ],

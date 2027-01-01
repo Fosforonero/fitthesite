@@ -177,6 +177,9 @@ export const post: BlogPost = {
       "cómo usar health connect",
     ],
   },
+  seoTitle: {
+    es: "Cómo funciona Health Connect en Android",
+  },
   metaDescription: {
     it: "Come funziona Health Connect spiegato in modo chiaro: cos'è, come gestisce i permessi tra app, cosa può e non può fare, e perché è fondamentale per i wearable Android nel 2026.",
     en: "How Health Connect works explained clearly: what it is, how it manages app permissions, what it can and cannot do, and why it's essential for Android wearables in 2026.",

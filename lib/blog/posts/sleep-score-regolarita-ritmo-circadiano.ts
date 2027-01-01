@@ -97,6 +97,7 @@ export const post: BlogPost = {
   // corto per restare <=60 caratteri renderizzati (stesso pattern usato per
   // l'override nl in P0.8 e per il micro-fix DE di P1.5B Fase A).
   seoTitle: {
+    en: "Sleep Score: What It Really Measures",
     de: "Sleep Score: Was er wirklich misst",
   },
   primaryKeyword: {

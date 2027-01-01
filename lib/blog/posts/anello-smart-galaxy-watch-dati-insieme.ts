@@ -1,7 +1,8 @@
 /**
  * Galaxy Watch e anello smart nella stessa vista (piano traffico 31/12/2026, pagina 3).
  * Regole lette nel codice dell'app 3.13.1+202 (features/dashboard/data/fusion).
- * Solo it/en: le altre lingue vanno in 307 verso /en/.
+ * it/en dal 31/12/2026, es/de/fr dall'1/01/2027 (originale: italiano; traduzione di lavoro con
+ * revisione separata, non firmata da madrelingua). Le altre lingue vanno in 307 verso /en/.
  */
 import type { BlogPost } from "../types";
 
@@ -9,39 +10,71 @@ export const post: BlogPost = {
   slug: "anello-smart-galaxy-watch-dati-insieme",
   category: "guides",
   publishedAt: "2026-12-31",
-  updatedAt: "2026-12-31",
+  updatedAt: "2027-01-01",
   ldType: "BlogPosting",
   readMinutes: 4,
   hero: {
-    kicker: { it: "Guida", en: "Guide" },
+    kicker: {
+      it: "Guida",
+      en: "Guide",
+      es: "Guía",
+      de: "Anleitung",
+      fr: "Guide",
+    },
     title: {
       it: "Come unire i dati di Galaxy Watch e anello smart",
       en: "How to combine Galaxy Watch and smart ring data",
+      es: "Galaxy Watch y anillo inteligente: cómo unir sus datos",
+      de: "Smart Ring und Galaxy Watch: So kombinierst du die Daten",
+      fr: "Comment combiner les données d'une Galaxy Watch et d'une bague connectée",
     },
     subtitle: {
       it: "Due dispositivi, un solo totale dei passi: come collegarli a FitMesh Sync su Android e come viene scelta la fonte.",
       en: "Two devices, one step total: how to connect them to FitMesh Sync on Android and how the source is chosen.",
+      es: "Dos dispositivos, un solo total de pasos: cómo conectarlos a FitMesh Sync en Android y cómo se elige la fuente.",
+      de: "Zwei Geräte, eine Schrittzahl: wie du beide unter Android mit FitMesh Sync verbindest und wie die Quelle ausgewählt wird.",
+      fr: "Deux appareils, un seul total de pas : comment les relier à FitMesh Sync sur Android et comment la source est choisie.",
     },
   },
   seoTitle: {
     it: "Unire dati Galaxy Watch e anello smart",
     en: "Combine Galaxy Watch and Smart Ring Data",
+    es: "Galaxy Watch y anillo inteligente: une tus datos",
+    de: "Smart Ring und Galaxy Watch: Daten kombinieren",
+    fr: "Combiner Galaxy Watch et bague connectée",
   },
   metaDescription: {
     it: "Galaxy Watch e anello smart insieme: come collegarli a FitMesh Sync, perché i passi non si sommano, come viene scelto il sonno e cosa puoi cambiare tu.",
     en: "Wear a Galaxy Watch and a smart ring? How to connect both to FitMesh Sync, why steps aren't added together, how sleep is chosen and what you can change.",
+    es: "Galaxy Watch y anillo inteligente juntos: cómo conectarlos a FitMesh Sync, por qué no se suman los pasos, qué sesión de sueño cuenta y qué puedes cambiar.",
+    de: "Galaxy Watch und Smart Ring mit FitMesh Sync verbinden: warum Schritte nicht addiert werden, wie der Schlaf gewählt wird und was du selbst ändern kannst.",
+    fr: "Galaxy Watch et bague connectée : les relier à FitMesh Sync, pourquoi les pas ne s'additionnent pas, quel sommeil est retenu et ce que vous pouvez changer.",
   },
   primaryKeyword: {
     it: "unire dati galaxy watch e anello smart",
     en: "combine galaxy watch and smart ring data",
+    es: "galaxy watch y anillo inteligente",
+    de: "smart ring und galaxy watch daten kombinieren",
+    fr: "galaxy watch et bague connectée",
   },
   secondaryKeywords: {
     it: ["passi doppi anello e orologio", "samsung health anello colmi", "deduplicazione passi", "anello e galaxy watch insieme"],
     en: ["duplicate steps ring and watch", "samsung health colmi ring", "steps deduplication", "smart ring with galaxy watch"],
+    es: ["pasos duplicados anillo y reloj", "samsung health anillo colmi", "pasos duplicados samsung health", "usar anillo inteligente y reloj a la vez"],
+    de: [
+      "schritte doppelt gezählt ring und uhr",
+      "samsung health colmi ring",
+      "doppelte schritte vermeiden",
+      "smart ring und galaxy watch gleichzeitig tragen",
+    ],
+    fr: ["pas en double bague et montre", "bague colmi samsung health", "doublons de pas health connect", "bague connectée et montre connectée ensemble"],
   },
   coverAlt: {
     it: "Uno smartwatch e un anello smart appoggiati sulla pietra",
     en: "A smartwatch and a smart ring resting on stone",
+    es: "Un smartwatch y un anillo inteligente apoyados sobre piedra",
+    de: "Eine Smartwatch und ein Smart Ring liegen auf einem Stein",
+    fr: "Une montre connectée et une bague connectée posées sur de la pierre",
   },
   tldr: {
     it: [
@@ -56,6 +89,24 @@ export const post: BlogPost = {
       "For sleep there is one main session per night. Naps stay separate.",
       "You can choose the preferred source for each metric.",
     ],
+    es: [
+      "FitMesh Sync lee los datos del Galaxy Watch desde Samsung Health y los de un anillo Colmi compatible por Bluetooth.",
+      "Los pasos no se suman ni gana el número más alto: cuenta la fuente más fiable y con mejor cobertura.",
+      "Para el sueño hay una sesión principal por noche. Las siestas se mantienen aparte.",
+      "Puedes elegir tu fuente preferida para cada dato.",
+    ],
+    de: [
+      "FitMesh Sync liest die Daten der Galaxy Watch aus Samsung Health und die eines kompatiblen Colmi-Rings über Bluetooth.",
+      "Schritte werden nicht addiert, und es gewinnt auch nicht die höhere Zahl: Es zählt die zuverlässigere Quelle mit der besseren Abdeckung.",
+      "Beim Schlaf gilt eine Hauptsitzung pro Nacht. Nickerchen bleiben getrennt.",
+      "Du kannst für jeden Messwert selbst festlegen, welche Quelle du bevorzugst.",
+    ],
+    fr: [
+      "FitMesh Sync lit les données de la Galaxy Watch depuis Samsung Health et celles d'une bague Colmi compatible en Bluetooth.",
+      "Les pas ne sont pas additionnés et le chiffre le plus élevé ne l'emporte pas : c'est la source la plus fiable, avec la meilleure couverture, qui compte.",
+      "Pour le sommeil, une seule session principale est retenue par nuit. Les siestes restent à part.",
+      "Vous pouvez choisir vous-même la source préférée pour chaque donnée.",
+    ],
   },
   body: [
     {
@@ -63,6 +114,9 @@ export const post: BlogPost = {
       text: {
         it: "Per unire i dati di Galaxy Watch e anello smart serve un'app che legga entrambi e scelga una fonte quando misurano la stessa cosa. FitMesh Sync, su Android, prende i dati dell'orologio da Samsung Health e quelli di un anello Colmi compatibile via Bluetooth.",
         en: "To combine Galaxy Watch and smart ring data, you need an app that reads both and picks a source when they measure the same thing. On Android, FitMesh Sync takes the watch data from Samsung Health and reads a compatible Colmi ring over Bluetooth.",
+        es: "Para unir los datos de un Galaxy Watch y un anillo inteligente necesitas una app que lea los dos y elija una fuente cuando miden lo mismo. En Android, FitMesh Sync toma los datos del reloj desde Samsung Health y los de un anillo Colmi compatible por Bluetooth.",
+        de: "Um die Daten von Smart Ring und Galaxy Watch zu kombinieren, brauchst du eine App, die beide Geräte ausliest und sich für eine Quelle entscheidet, wenn beide dasselbe messen. FitMesh Sync holt sich unter Android die Daten der Uhr aus Samsung Health und liest einen kompatiblen Colmi-Ring über Bluetooth aus.",
+        fr: "Pour combiner les données d'une Galaxy Watch et d'une bague connectée, il faut une application qui lise les deux et choisisse une source quand elles mesurent la même chose. Sur Android, FitMesh Sync récupère les données de la montre depuis Samsung Health et celles d'une bague Colmi compatible en Bluetooth.",
       },
     },
     {
@@ -70,12 +124,21 @@ export const post: BlogPost = {
       text: {
         it: "Se cammini con entrambi addosso, i passi sono gli stessi. Sommare 6.000 passi dell'orologio e 5.800 dell'anello darebbe 11.800, un numero sbagliato. FitMesh sceglie una fonte e può usare l'altra per le ore in cui la prima non ha dati.",
         en: "If you walk with both on, the steps are the same steps. Adding 6,000 from the watch and 5,800 from the ring would give 11,800, which is wrong. FitMesh picks one source and can use the other for the hours when the first has no data.",
+        es: "Si caminas con los dos puestos, los pasos son los mismos. Sumar 6000 pasos del reloj y 5800 del anillo daría 11.800, un número incorrecto. FitMesh elige una fuente y puede usar la otra para las horas en las que la primera no tiene datos.",
+        de: "Wenn du beim Gehen beides trägst, zählen Uhr und Ring dieselben Schritte. 6.000 Schritte der Uhr plus 5.800 des Rings ergäben 11.800, und das wäre falsch. FitMesh wählt eine Quelle aus und kann die andere für die Stunden nutzen, in denen die erste keine Daten hat.",
+        fr: "Si vous marchez avec les deux, ce sont les mêmes pas. Additionner les 6 000 pas de la montre et les 5 800 de la bague donnerait 11 800, un chiffre faux. FitMesh choisit une source et peut utiliser l'autre pour les heures où la première n'a pas de données.",
       },
     },
     {
       type: "heading",
       level: 2,
-      text: { it: "Come collegare i due dispositivi", en: "How to connect both devices" },
+      text: {
+        it: "Come collegare i due dispositivi",
+        en: "How to connect both devices",
+        es: "Cómo conectar los dos dispositivos",
+        de: "So verbindest du beide Geräte",
+        fr: "Comment connecter les deux appareils",
+      },
     },
     {
       type: "list",
@@ -93,6 +156,24 @@ export const post: BlogPost = {
           "Check that Samsung Health shares its data with Health Connect: the steps are in [Health Connect and Samsung Health](/en/blog/health-connect-vs-samsung-health), and [Samsung's documentation](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect) explains how the sharing works.",
           "For the ring, tap **Pair ring** and follow the [Colmi ring guide](/en/blog/colmi-ring-fitmesh).",
         ],
+        es: [
+          "En FitMesh Sync, abre **Ajustes y cuenta** y luego **Fuentes de datos**.",
+          "Para el reloj, autoriza Health Connect. Si tu teléfono lo permite, también puedes tocar **Conectar Samsung Health** para la lectura directa.",
+          "Comprueba que Samsung Health comparte los datos con Health Connect: las instrucciones están en la guía [Health Connect y Samsung Health](/es/blog/health-connect-vs-samsung-health), y la [documentación de Samsung (en inglés)](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect) explica cómo funciona.",
+          "Para el anillo, toca **Vincular anillo** y sigue la [guía de los anillos Colmi](/es/blog/colmi-ring-fitmesh).",
+        ],
+        de: [
+          "Öffne in FitMesh Sync **Einstellungen und Konto** und dann **Datenquellen**.",
+          "Für die Uhr gibst du den Zugriff auf Health Connect frei. Wenn dein Smartphone es unterstützt, kannst du außerdem auf **Samsung Health verbinden** tippen, um die Daten direkt auszulesen.",
+          "Prüfe, ob Samsung Health seine Daten mit Health Connect teilt. Wie du dabei vorgehst, steht in der Anleitung [Health Connect und Samsung Health](/de/blog/health-connect-vs-samsung-health). Wie das Teilen funktioniert, erklärt die [Dokumentation von Samsung (Englisch)](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect).",
+          "Für den Ring tippst du auf **Ring koppeln** und folgst der [Anleitung für Colmi-Ringe](/de/blog/colmi-ring-fitmesh).",
+        ],
+        fr: [
+          "Dans FitMesh Sync, ouvrez **Paramètres et compte**, puis **Sources de données**.",
+          "Pour la montre, autorisez Health Connect. Si votre téléphone le permet, vous pouvez aussi appuyer sur **Connecter Samsung Health** pour la lecture directe.",
+          "Vérifiez que Samsung Health partage ses données avec Health Connect : les étapes sont dans le guide [Health Connect et Samsung Health](/fr/blog/health-connect-vs-samsung-health), et la [documentation de Samsung (en anglais)](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect) explique le fonctionnement de ce partage.",
+          "Pour la bague, appuyez sur **Associer l'anneau** et suivez le [guide des bagues Colmi](/en/blog/colmi-ring-fitmesh).",
+        ],
       },
     },
     {
@@ -100,32 +181,59 @@ export const post: BlogPost = {
       text: {
         it: "Hai un anello di un altro marchio? FitMesh può leggere i dati che la sua app scrive in Health Connect. Quali siano dipende da quell'app.",
         en: "Is your ring from another brand? FitMesh can read the data its app writes to Health Connect. Which data that is depends on that app.",
+        es: "¿Tu anillo es de otra marca? FitMesh puede leer los datos que su app escribe en Health Connect. Qué datos son depende de esa app.",
+        de: "Dein Ring ist von einer anderen Marke? FitMesh kann die Daten lesen, die dessen App in Health Connect schreibt. Welche das sind, hängt von dieser App ab.",
+        fr: "Votre bague est d'une autre marque ? FitMesh peut lire les données que son application écrit dans Health Connect. Les données disponibles dépendent de cette application.",
       },
     },
     {
       type: "heading",
       level: 2,
-      text: { it: "Come FitMesh sceglie tra anello e orologio", en: "How FitMesh chooses between ring and watch" },
+      text: {
+        it: "Come FitMesh sceglie tra anello e orologio",
+        en: "How FitMesh chooses between ring and watch",
+        es: "Cómo elige FitMesh entre el anillo y el reloj",
+        de: "Wie FitMesh zwischen Ring und Uhr wählt",
+        fr: "Comment FitMesh choisit entre la bague et la montre",
+      },
     },
     {
       type: "table",
-      headers: { it: ["Dato", "Cosa succede"], en: ["Data", "What happens"] },
+      headers: {
+        it: ["Dato", "Cosa succede"],
+        en: ["Data", "What happens"],
+        es: ["Dato", "Qué ocurre"],
+        de: ["Daten", "Was passiert"],
+        fr: ["Donnée", "Ce qui se passe"],
+      },
       rows: [
         {
           it: ["Passi", "Una fonte dà il totale, in base ad affidabilità e ore coperte. L'altra può riempire le ore vuote."],
           en: ["Steps", "One source gives the total, based on reliability and hours covered. The other can fill empty hours."],
+          es: ["Pasos", "Una fuente da el total, según su fiabilidad y las horas cubiertas. La otra puede completar las horas vacías."],
+          de: ["Schritte", "Eine Quelle liefert die Gesamtzahl, je nach Zuverlässigkeit und abgedeckten Stunden. Die andere kann Stunden ohne Daten füllen."],
+          fr: ["Pas", "Une source donne le total, selon sa fiabilité et les heures couvertes. L'autre peut compléter les heures vides."],
         },
         {
           it: ["Sonno", "Le sessioni sovrapposte non si sommano. Ne resta una principale, assegnata al giorno del risveglio."],
           en: ["Sleep", "Overlapping sessions aren't added up. One main session remains, assigned to the day you wake up."],
+          es: ["Sueño", "Las sesiones que se solapan no se suman. Queda una principal, asignada al día en que te despiertas."],
+          de: ["Schlaf", "Überlappende Sitzungen werden nicht addiert. Übrig bleibt eine Hauptsitzung, die dem Tag des Aufwachens zugeordnet wird."],
+          fr: ["Sommeil", "Les sessions qui se chevauchent ne s'additionnent pas. Il en reste une principale, attribuée au jour du réveil."],
         },
         {
           it: ["Pisolini", "Restano separati dal sonno principale."],
           en: ["Naps", "They stay separate from the main sleep."],
+          es: ["Siestas", "Se mantienen separadas del sueño principal."],
+          de: ["Nickerchen", "Sie bleiben vom Hauptschlaf getrennt."],
+          fr: ["Siestes", "Elles restent séparées du sommeil principal."],
         },
         {
           it: ["Stesso dato arrivato due volte", "Se l'anello è collegato direttamente, la copia che passa dalla sua app viene scartata."],
           en: ["Same reading received twice", "If the ring is paired directly, the copy coming through its own app is dropped."],
+          es: ["El mismo dato recibido dos veces", "Si el anillo está conectado directamente, se descarta la copia que llega a través de su app."],
+          de: ["Derselbe Wert kommt zweimal an", "Ist der Ring direkt verbunden, wird die Kopie verworfen, die über seine eigene App kommt."],
+          fr: ["Même donnée reçue deux fois", "Si la bague est connectée directement, la copie qui passe par son application est écartée."],
         },
       ],
     },
@@ -134,6 +242,9 @@ export const post: BlogPost = {
       text: {
         it: "Nella Home, la scheda **Come abbiamo unito i tuoi dati oggi** mostra le scelte del giorno. Quando le fonti sono molto diverse tra loro, un errore resta possibile: guarda quella scheda prima di fidarti di un totale strano.",
         en: "On the Home screen, the **How we merged your data today** card shows that day's choices. When the sources differ a lot, mistakes are still possible: check that card before trusting an odd total.",
+        es: "En la pantalla principal de FitMesh, la tarjeta **Cómo combinamos tus datos hoy** muestra lo que se ha elegido ese día. Cuando las fuentes difieren mucho entre sí, todavía puede haber errores: mira esa tarjeta antes de fiarte de un total extraño.",
+        de: "Auf der Startseite der App zeigt die Karte **So haben wir deine Daten heute zusammengeführt**, welche Quellen an diesem Tag gewählt wurden. Wenn die Quellen stark voneinander abweichen, sind Fehler weiterhin möglich: Sieh dir diese Karte an, bevor du einer auffälligen Gesamtzahl vertraust.",
+        fr: "Sur l'écran d'accueil, la carte **Comment nous avons fusionné vos données aujourd'hui** montre les choix du jour. Quand les sources sont très différentes, une erreur reste possible : regardez cette carte avant de vous fier à un total étrange.",
       },
     },
     {
@@ -148,10 +259,22 @@ export const post: BlogPost = {
     },
     {
       type: "image",
-      locales: ["en"],
+      locales: ["en", "es", "de", "fr"],
       src: "/screens/en/steps-3130.jpg",
-      alt: { it: "Grafico dei passi di sette giorni in FitMesh Sync con tutte le fonti", en: "Seven-day step chart in FitMesh Sync with all sources" },
-      caption: { it: "I passi di sette giorni con tutte le fonti riunite.", en: "Seven days of steps with all sources combined." },
+      alt: {
+        it: "Grafico dei passi di sette giorni in FitMesh Sync con tutte le fonti",
+        en: "Seven-day step chart in FitMesh Sync with all sources",
+        es: "Gráfico de pasos de siete días en FitMesh Sync con todas las fuentes",
+        de: "Schrittdiagramm über sieben Tage in FitMesh Sync mit allen Quellen",
+        fr: "Graphique des pas sur sept jours dans FitMesh Sync avec toutes les sources",
+      },
+      caption: {
+        it: "I passi di sette giorni con tutte le fonti riunite.",
+        en: "Seven days of steps with all sources combined.",
+        es: "Los pasos de siete días con todas las fuentes reunidas (captura de la app en inglés).",
+        de: "Die Schritte von sieben Tagen, alle Quellen zusammengeführt. Der Screenshot zeigt die App auf Englisch.",
+        fr: "Sept jours de pas, toutes sources réunies (interface en anglais).",
+      },
       width: 1080,
       height: 2400,
       narrow: true,
@@ -159,25 +282,43 @@ export const post: BlogPost = {
     {
       type: "heading",
       level: 2,
-      text: { it: "Come decidere tu quale fonte usare", en: "How to set the source yourself" },
+      text: {
+        it: "Come decidere tu quale fonte usare",
+        en: "How to set the source yourself",
+        es: "Cómo elegir tú la fuente",
+        de: "So legst du die Quelle selbst fest",
+        fr: "Comment choisir vous-même la source",
+      },
     },
     {
       type: "paragraph",
       text: {
         it: "Nelle impostazioni trovi **Risoluzione conflitti dati**. Lascia la scelta automatica se non hai un motivo per cambiarla. Imposta una fonte precisa se, per esempio, porti l'orologio solo in palestra e vuoi che i passi seguano sempre l'anello.",
         en: "In the settings you'll find **Data conflict resolution**. Leave the automatic choice unless you have a reason to change it. Set a specific source if, for example, you wear the watch only at the gym and want steps to always follow the ring.",
+        es: "En los ajustes encontrarás **Resolución de conflictos de datos**. Deja la elección automática si no tienes un motivo para cambiarla. Fija una fuente concreta si, por ejemplo, llevas el reloj solo en el gimnasio y quieres que los pasos se tomen siempre del anillo.",
+        de: "In den Einstellungen findest du **Datenkonflikte lösen**. Lass die automatische Auswahl aktiv, solange du keinen Grund hast, sie zu ändern. Lege eine bestimmte Quelle fest, wenn du die Uhr zum Beispiel nur im Fitnessstudio trägst und die Schritte immer vom Ring kommen sollen.",
+        fr: "Dans les paramètres, vous trouverez **Résolution des conflits de données**. Gardez le choix automatique si vous n'avez pas de raison de le modifier. Définissez une source précise si, par exemple, vous ne portez la montre qu'à la salle de sport et voulez que les pas proviennent toujours de la bague.",
       },
     },
     {
       type: "heading",
       level: 2,
-      text: { it: "Quando basta Samsung Health", en: "When Samsung Health is enough" },
+      text: {
+        it: "Quando basta Samsung Health",
+        en: "When Samsung Health is enough",
+        es: "Cuándo basta con Samsung Health",
+        de: "Wann Samsung Health ausreicht",
+        fr: "Quand Samsung Health suffit",
+      },
     },
     {
       type: "paragraph",
       text: {
         it: "Se usi solo dispositivi Samsung, Samsung Health è già il posto giusto per vederli. FitMesh serve quando una delle fonti non è Samsung. Il confronto completo è in [Samsung Health e FitMesh insieme](/it/blog/fitmesh-samsung-health-usarli-insieme).",
         en: "If you only use Samsung devices, Samsung Health is already the right place to see them. FitMesh helps when one of your sources isn't Samsung. The full comparison is in [using Samsung Health and FitMesh together](/en/blog/fitmesh-samsung-health-usarli-insieme).",
+        es: "Si solo usas dispositivos Samsung, Samsung Health ya es el lugar adecuado para ver sus datos. FitMesh es útil cuando una de las fuentes no es Samsung. Tienes la comparación completa en [cómo usar Samsung Health y FitMesh juntos](/es/blog/fitmesh-samsung-health-usarli-insieme).",
+        de: "Wenn du nur Samsung-Geräte nutzt, ist Samsung Health bereits die richtige App, um ihre Daten anzusehen. FitMesh hilft dir, wenn eine deiner Quellen nicht von Samsung ist. Den vollständigen Vergleich findest du unter [Samsung Health und FitMesh zusammen nutzen](/de/blog/fitmesh-samsung-health-usarli-insieme).",
+        fr: "Si vous n'utilisez que des appareils Samsung, Samsung Health est déjà le bon endroit pour consulter leurs données. FitMesh est utile quand l'une des sources n'est pas de Samsung. La comparaison complète se trouve dans [utiliser Samsung Health et FitMesh ensemble](/fr/blog/fitmesh-samsung-health-usarli-insieme).",
       },
     },
     {
@@ -185,46 +326,106 @@ export const post: BlogPost = {
       contentCluster: "multi_device_dedup",
       placement: "after_solution",
       platforms: ["android"],
-      title: { it: "Prova con i tuoi due dispositivi", en: "Try it with your two devices" },
+      title: {
+        it: "Prova con i tuoi due dispositivi",
+        en: "Try it with your two devices",
+        es: "Pruébalo con tus dos dispositivos",
+        de: "Probier es mit deinen beiden Geräten aus",
+        fr: "Essayez avec vos deux appareils",
+      },
       body: {
         it: "Collega orologio e anello e controlla per qualche giorno quale fonte viene scelta.",
         en: "Connect the watch and the ring, then check for a few days which source is chosen.",
+        es: "Conecta el reloj y el anillo y comprueba durante unos días qué fuente se elige.",
+        de: "Verbinde Uhr und Ring und schau dir ein paar Tage lang an, welche Quelle gewählt wird.",
+        fr: "Connectez la montre et la bague, puis vérifiez pendant quelques jours quelle source est choisie.",
       },
       benefits: {
         it: ["14 giorni di prova", "Nessun addebito durante la prova", "Fonte modificabile per ogni dato"],
         en: ["14-day trial", "No charge during the trial", "Source can be changed per metric"],
+        es: ["14 días de prueba", "Sin cobros durante la prueba", "Puedes cambiar la fuente de cada dato"],
+        de: ["14 Tage Testphase", "Keine Abbuchung während der Testphase", "Quelle für jeden Messwert änderbar"],
+        fr: ["14 jours d'essai", "Aucun débit pendant l'essai", "Source modifiable pour chaque donnée"],
       },
-      secondaryHref: { it: "/it/pricing", en: "/en/pricing" },
-      secondaryLabel: { it: "Vedi i prezzi", en: "See pricing" },
+      secondaryHref: {
+        it: "/it/pricing",
+        en: "/en/pricing",
+        es: "/es/pricing",
+        de: "/de/pricing",
+        fr: "/fr/pricing",
+      },
+      secondaryLabel: {
+        it: "Vedi i prezzi",
+        en: "See pricing",
+        es: "Ver precios",
+        de: "Preise ansehen",
+        fr: "Voir les tarifs",
+      },
     },
   ],
   faq: [
     {
-      q: { it: "FitMesh somma i passi di anello e orologio?", en: "Does FitMesh add ring and watch steps together?" },
+      q: {
+        it: "FitMesh somma i passi di anello e orologio?",
+        en: "Does FitMesh add ring and watch steps together?",
+        es: "¿FitMesh suma los pasos del anillo y del reloj?",
+        de: "Addiert FitMesh die Schritte von Ring und Uhr?",
+        fr: "FitMesh additionne-t-il les pas de la bague et de la montre ?",
+      },
       a: {
         it: "No. Sceglie una fonte per il totale e può usare l'altra per le ore senza dati. Non prende nemmeno il numero più alto in automatico.",
         en: "No. It picks one source for the total and can use the other for hours without data. It doesn't automatically take the higher number either.",
+        es: "No. Elige una fuente para el total y puede usar la otra para las horas sin datos. Tampoco toma automáticamente el número más alto.",
+        de: "Nein. FitMesh wählt eine Quelle für die Gesamtzahl und kann die andere für Stunden ohne Daten nutzen. Es übernimmt auch nicht automatisch die höhere Zahl.",
+        fr: "Non. Il choisit une source pour le total et peut utiliser l'autre pour les heures sans données. Il ne prend pas non plus automatiquement le chiffre le plus élevé.",
       },
     },
     {
-      q: { it: "Se di notte porto solo l'anello, il sonno compare?", en: "If I wear only the ring at night, does sleep show up?" },
+      q: {
+        it: "Se di notte porto solo l'anello, il sonno compare?",
+        en: "If I wear only the ring at night, does sleep show up?",
+        es: "Si por la noche solo llevo el anillo, ¿aparece el sueño?",
+        de: "Wird mein Schlaf angezeigt, wenn ich nachts nur den Ring trage?",
+        fr: "Si je ne porte que la bague la nuit, mon sommeil apparaît-il ?",
+      },
       a: {
         it: "Sì, se l'anello ha registrato la notte. La mattina apri FitMesh con l'anello vicino al telefono per leggerla.",
         en: "Yes, if the ring recorded the night. In the morning, open FitMesh with the ring near your phone to read it.",
+        es: "Sí, si el anillo ha registrado la noche. Por la mañana, abre FitMesh con el anillo cerca del teléfono para que lea esos datos.",
+        de: "Ja, wenn der Ring die Nacht aufgezeichnet hat. Öffne FitMesh am Morgen, während der Ring in der Nähe deines Smartphones ist, um die Daten auszulesen.",
+        fr: "Oui, si la bague a enregistré la nuit. Le matin, ouvrez FitMesh avec la bague près du téléphone pour récupérer ces données.",
       },
     },
     {
-      q: { it: "Funziona anche con iPhone?", en: "Does it work with iPhone?" },
+      q: {
+        it: "Funziona anche con iPhone?",
+        en: "Does it work with iPhone?",
+        es: "¿Funciona también con iPhone?",
+        de: "Funktioniert das auch mit dem iPhone?",
+        fr: "Est-ce que cela fonctionne aussi avec un iPhone ?",
+      },
       a: {
         it: "L'anello Colmi si collega anche a iPhone. La lettura del Galaxy Watch da Samsung Health descritta qui è solo per Android.",
         en: "The Colmi ring also connects to iPhone. Reading the Galaxy Watch from Samsung Health, as described here, is Android only.",
+        es: "El anillo Colmi también se conecta al iPhone. La lectura del Galaxy Watch desde Samsung Health que se describe aquí es solo para Android.",
+        de: "Der Colmi-Ring lässt sich auch mit dem iPhone verbinden. Die hier beschriebene Übernahme der Galaxy-Watch-Daten aus Samsung Health gibt es nur unter Android.",
+        fr: "La bague Colmi se connecte aussi à l'iPhone. La lecture de la Galaxy Watch depuis Samsung Health décrite ici est réservée à Android.",
       },
     },
     {
-      q: { it: "La prova si trasforma in un pagamento automatico?", en: "Does the trial turn into an automatic payment?" },
+      q: {
+        it: "La prova si trasforma in un pagamento automatico?",
+        en: "Does the trial turn into an automatic payment?",
+        es: "¿La prueba se convierte en un pago automático?",
+        de: "Wird nach der Testphase automatisch etwas abgebucht?",
+        fr: "L'essai se transforme-t-il en paiement automatique ?",
+      },
       a: {
         it: "No. Dopo 14 giorni serve FitMesh Pro per continuare, ma l'acquisto lo scegli e lo confermi tu nello store.",
         en: "No. After 14 days you need FitMesh Pro to continue, but you choose the purchase and confirm it in the store.",
+        es: "No. Después de 14 días necesitas FitMesh Pro para continuar, pero la compra la eliges y la confirmas tú en la tienda.",
+        de: "Nein. Nach 14 Tagen brauchst du FitMesh Pro, um weiterzumachen. Ob du kaufst, entscheidest du aber selbst, und du bestätigst den Kauf im Store.",
+        fr: "Non. Après 14 jours, il faut FitMesh Pro pour continuer, mais c'est vous qui décidez de l'achat et le confirmez dans la boutique d'applications.",
       },
     },
   ],

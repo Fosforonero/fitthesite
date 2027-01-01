@@ -75,7 +75,8 @@ describe("google-health-not-syncing: registrazione e campi di base", () => {
     }
     expect(post.metaDescription.it).toBe("Dato mancante in Google Health? Controlla l'app del dispositivo, Health Connect o Apple Health, i permessi di lettura e le funzioni che usano il dato.");
     expect(post.metaDescription.en).toBe("Data missing from Google Health? Check the device app, Health Connect or Apple Health, Google Health's read permissions, and which features use the data.");
-    expect(post.seoTitle).toBeUndefined();
+    // 1/01/2027: titolo EN per i motori approvato da Matteo (query GSC su Apple Health). H1 invariato, IT senza override.
+    expect(post.seoTitle).toEqual({ en: "Google Health Not Syncing with Apple Health? Fixes" });
   });
 
   it("usa una cover esistente (googleHealthSync): nessun file aggiunto, nessun alt inventato", () => {

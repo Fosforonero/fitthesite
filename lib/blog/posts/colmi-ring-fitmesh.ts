@@ -293,8 +293,8 @@ export const post: BlogPost = {
       text: {
         it: "Porti anche un Galaxy Watch? Leggi [come unire i dati di anello e orologio](/it/blog/anello-smart-galaxy-watch-dati-insieme). Se il tuo dubbio è il costo, c'è la guida all'[app per anello smart senza abbonamento](/it/blog/app-anello-smart-senza-abbonamento).",
         en: "Do you also wear a Galaxy Watch? Read [how to combine ring and watch data](/en/blog/anello-smart-galaxy-watch-dati-insieme). If cost is your question, see the guide to a [smart ring app without a subscription](/en/blog/app-anello-smart-senza-abbonamento).",
-        de: "Trägst du auch eine Galaxy Watch? Lies, [wie du Ring- und Uhrdaten zusammenführst (Englisch)](/en/blog/anello-smart-galaxy-watch-dati-insieme). Geht es dir um die Kosten, hilft der Artikel zur [Smart-Ring-App ohne Abo (Englisch)](/en/blog/app-anello-smart-senza-abbonamento).",
-        es: "¿Llevas también un Galaxy Watch? Lee [cómo combinar los datos del anillo y del reloj (en inglés)](/en/blog/anello-smart-galaxy-watch-dati-insieme). Si te preocupa el coste, mira la guía sobre una [app para anillo sin suscripción (en inglés)](/en/blog/app-anello-smart-senza-abbonamento).",
+        de: "Trägst du auch eine Galaxy Watch? Lies, [wie du Ring- und Uhrdaten zusammenführst](/de/blog/anello-smart-galaxy-watch-dati-insieme). Geht es dir um die Kosten, hilft der Artikel zur [Smart-Ring-App ohne Abo](/de/blog/app-anello-smart-senza-abbonamento).",
+        es: "¿Llevas también un Galaxy Watch? Lee [cómo combinar los datos del anillo y del reloj](/es/blog/anello-smart-galaxy-watch-dati-insieme). Si te preocupa el coste, mira la guía sobre una [app para anillo sin suscripción](/es/blog/app-anello-smart-senza-abbonamento).",
       },
     },
     {

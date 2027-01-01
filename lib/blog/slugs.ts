@@ -6,13 +6,13 @@
 type SlugSet = { en: string; es: string; de: string; pt: string; fr: string; pl: string; tr: string; nl: string; ja: string; ko: string };
 
 export const BLOG_SLUGS: Record<string, SlugSet> = {
-  // Piano traffico 31/12/2026: solo it/en, le altre lingue usano lo slug inglese.
+  // Piano traffico 31/12/2026: it/en; le prime due anche es/de/fr dall'1/01/2027. Le altre lingue usano lo slug inglese.
   "anello-smart-galaxy-watch-dati-insieme": {
     en: "combine-galaxy-watch-smart-ring-data",
-    es: "combine-galaxy-watch-smart-ring-data",
-    de: "combine-galaxy-watch-smart-ring-data",
+    es: "galaxy-watch-y-anillo-inteligente-unir-datos",
+    de: "smart-ring-galaxy-watch-daten-kombinieren",
     pt: "combine-galaxy-watch-smart-ring-data",
-    fr: "combine-galaxy-watch-smart-ring-data",
+    fr: "combiner-galaxy-watch-bague-connectee",
     pl: "combine-galaxy-watch-smart-ring-data",
     tr: "combine-galaxy-watch-smart-ring-data",
     nl: "combine-galaxy-watch-smart-ring-data",
@@ -21,10 +21,10 @@ export const BLOG_SLUGS: Record<string, SlugSet> = {
   },
   "app-anello-smart-senza-abbonamento": {
     en: "smart-ring-app-without-subscription",
-    es: "smart-ring-app-without-subscription",
-    de: "smart-ring-app-without-subscription",
+    es: "app-para-anillo-inteligente-sin-suscripcion",
+    de: "smart-ring-app-ohne-abo",
     pt: "smart-ring-app-without-subscription",
-    fr: "smart-ring-app-without-subscription",
+    fr: "application-bague-connectee-sans-abonnement",
     pl: "smart-ring-app-without-subscription",
     tr: "smart-ring-app-without-subscription",
     nl: "smart-ring-app-without-subscription",

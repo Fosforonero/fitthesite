@@ -23,6 +23,7 @@ export const post: BlogPost = {
     title: { it: "Google Health non si sincronizza: cosa controllare", en: "Google Health not syncing: what to check" },
     subtitle: { it: "Dato mancante in Google Health? Controlla l'app del dispositivo, Health Connect o Apple Health, i permessi di lettura e le funzioni che usano il dato.", en: "Data missing from Google Health? Check the device app, Health Connect or Apple Health, Google Health's read permissions, and which features use the data." },
   },
+  seoTitle: { en: "Google Health Not Syncing with Apple Health? Fixes" },
   metaDescription: { it: "Dato mancante in Google Health? Controlla l'app del dispositivo, Health Connect o Apple Health, i permessi di lettura e le funzioni che usano il dato.", en: "Data missing from Google Health? Check the device app, Health Connect or Apple Health, Google Health's read permissions, and which features use the data." },
   primaryKeyword: { it: "google health non si sincronizza", en: "google health not syncing" },
   secondaryKeywords: {

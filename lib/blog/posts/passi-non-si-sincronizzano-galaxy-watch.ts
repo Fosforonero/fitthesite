@@ -233,6 +233,7 @@ export const post: BlogPost = {
   },
   // P0.8: <title> renderizzato fr superava 60 caratteri (87). H1 invariato.
   seoTitle: {
+    en: "Galaxy Watch Steps Not Syncing: How to Fix It",
     fr: "Galaxy Watch : pas non synchronisés, solution",
     // SPRINT PRE-FERIE addendum Bing (2026-08-06): title DE renderizzato
     // sopra 70 caratteri (Bing FailingUrls CSV, verificato live).
