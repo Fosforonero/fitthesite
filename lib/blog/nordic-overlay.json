@@ -996,24 +996,24 @@
       "da": "Galaxy Ring og Galaxy Watch tilsammen"
     },
     "body.7.body": {
-      "sv": "Om du använder båda kan Samsung Health automatiskt tilldela ringmätvärden till sömn och klockmätvärden till dagaktivitet. Gå till Samsung Health Inställningar och aktivera ”Använd ring för sömnspårning”. På så sätt undviker du dubbla data och ser till att varje enhet används på bästa sätt.",
-      "da": "Hvis du bruger begge dele, kan Samsung Health automatisk tildele ring-målinger til søvn og ur-målinger til dagsaktivitet. Gå til Samsung Health Indstillinger, og aktiver »Brug ring til søvnsporing«. Dette undgår dobbeltdata og sikrer, at hver enhed udnyttes optimalt."
+      "sv": "Du kan använda båda med samma Samsung-konto, till exempel klockan på dagen och ringen på natten. Om du bär dem samtidigt blir klockan enligt Samsung den primära enheten, och vissa av ringens funktioner stängs av automatiskt för att spara batteri. Det finns också en begränsning: om gester är aktiverade på klockan fungerar de inte på ringen.",
+      "da": "Du kan bruge begge med den samme Samsung-konto, for eksempel uret om dagen og ringen om natten. Hvis du har dem på samtidig, bliver uret ifølge Samsung den primære enhed, og nogle af ringens funktioner slås automatisk fra for at spare på batteriet. Der er også en begrænsning: Hvis styring med håndbevægelser er slået til på uret, fungerer den ikke på ringen."
     },
     "body.8.text": {
       "sv": "Åtkomst till Galaxy Ring-data utanför Samsung Health",
       "da": "Adgang til Galaxy Ring-data uden for Samsung Health"
     },
     "body.9.text": {
-      "sv": "Samsung Health skriver som standard Galaxy Ring data till Health Connect efter den första parkopplingen. Det innebär att alla appar med Health Connect läsbehörighet kan komma åt dina steg, sömn, hjärtfrekvens och andra mätvärden. Du behöver inte exportera något manuellt.",
-      "da": "Samsung Health skriver som standard Galaxy Ring data til Health Connect efter den første parring. Det betyder, at enhver app med Health Connect læsetilladelser kan få adgang til dine skridt, søvn, puls og andre målinger. Du behøver ikke at eksportere noget manuelt."
+      "sv": "Ringen skickar ingenting direkt till andra appar. Samsung Health skriver data till Health Connect, och andra appar läser dem därifrån. Delningen sker inte automatiskt, utan måste aktiveras en gång i Samsung Health. [Samsungs lista](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect) omfattar bland annat sömn, steg, hjärtfrekvens, syrehalt i blodet och träningspass. HRV och hudtemperatur finns inte med.",
+      "da": "Ringen sender ikke noget direkte til andre apps. Samsung Health skriver dataene til Health Connect, og andre apps læser dem derfra. Delingen sker ikke automatisk: Den skal slås til én gang i Samsung Health. [Samsungs liste](https://developer.samsung.com/health/blog/en/accessing-samsung-health-data-through-health-connect) omfatter blandt andet søvn, skridt, puls, iltmætning i blodet og træningspas. HRV og hudtemperatur er ikke med."
     },
     "body.11.text": {
       "sv": "Batteri och laddning",
       "da": "Batteri og opladning"
     },
     "body.12.text": {
-      "sv": "Galaxy Ring håller i 6–7 dagar vid normal användning (kontinuerlig pulsmätning, sömnregistrering, stegräkning). Laddningsfodralet rymmer cirka 1,5 fulla laddningar, så du kan ladda ringen utan att behöva ansluta den till ett vägguttag i ungefär två veckor. Det tar cirka 80 minuter att ladda ringen från tom till full. Ringen är vattentät upp till 10 ATM, så du kan simma och duscha med den på.",
-      "da": "Galaxy Ring holder 6–7 dage ved normal brug (kontinuerlig pulsmåling, søvnregistrering, skridttælling). Opladningsæsken rummer ca. 1,5 fulde opladninger, så du kan oplade ringen uden stikkontakt i ca. to uger. Det tager ca. 80 minutter at oplade ringen fra tom til fuld. Selve ringen er vandtæt ned til 10 ATM, så du kan svømme og gå i bad med den på."
+      "sv": "Samsung uppger en batteritid på upp till 7 dagar. Hur länge batteriet räcker i praktiken beror också på storleken, eftersom mindre ringar har ett mindre batteri. I fodralet tar en full laddning 80 minuter, även det enligt Samsung. Fodralet har ett eget batteri, så du kan ladda ringen även när du inte har tillgång till ett eluttag. Ringen är vattentålig upp till 10 ATM och IP68-klassad, så du kan ha den på dig i duschen och i poolen.",
+      "da": "Samsung oplyser en batteritid på op til 7 dage. Hvor længe batteriet holder i praksis, afhænger også af størrelsen, fordi mindre ringe har et mindre batteri. I etuiet tager en fuld opladning 80 minutter, også ifølge Samsung. Etuiet har sit eget batteri, så du kan oplade ringen, selv når du ikke er i nærheden af en stikkontakt. Ringen er vandbestandig op til 10 ATM og IP68-certificeret, så du kan beholde den på i brusebadet og i svømmebassinet."
     },
     "body.13.title": {
       "sv": "Följ upp alla dina Galaxy Ring nyckeltal på en och samma översiktssida",
@@ -1032,8 +1032,8 @@
       "da": "Fungerer Galaxy Ring på Android-telefoner, der ikke er fra Samsung?"
     },
     "faq.0.a": {
-      "sv": "Ja. Galaxy Ring kräver endast att Samsung Health är installerat på en enhet med Android 11 eller senare. Samsung Health finns tillgängligt i Play Store för alla Android-telefoner, inte bara Samsung-enheter.",
-      "da": "Ja. Galaxy Ring kræver kun, at Samsung Health er installeret på en enhed med Android 11 eller nyere. Samsung Health kan downloades fra Play Store til alle Android-telefoner, ikke kun Samsung-enheder."
+      "sv": "Ja, från och med Android 11. Du behöver Galaxy Wearable, Samsung Health och ett Samsung-konto. Enligt Samsung finns vissa funktioner bara på Galaxy-telefoner, bland annat gester och möjligheten att hitta en borttappad ring. Galaxy Ring fungerar inte med iPhone.",
+      "da": "Ja, fra og med Android 11. Du skal bruge Galaxy Wearable, Samsung Health og en Samsung-konto. Ifølge Samsung findes nogle funktioner kun på Galaxy-telefoner, blandt andet styring med håndbevægelser og muligheden for at finde en bortkommen ring. Galaxy Ring fungerer ikke med iPhone."
     },
     "faq.1.q": {
       "sv": "Behöver jag ett abonnemang för att kunna använda Galaxy Ring?",
@@ -1048,8 +1048,8 @@
       "da": "Hvor nøjagtig er Galaxy Ring-søvnmålingen sammenlignet med Oura Ring?"
     },
     "faq.2.a": {
-      "sv": "Oberoende tester visar att de båda enheterna har liknande noggrannhet när det gäller sömnstadier. Båda presterar bättre än armbandsenheter när det gäller mätvärden under natten. De största skillnaderna ligger i ekosystemet: Oura har en mer omfattande app med mer detaljerade insikter och råd, medan Galaxy Ring är tätt integrerad med Samsung Health och Samsung-enheter.",
-      "da": "Uafhængige tests viser, at de to enheder har en tilsvarende nøjagtighed i registreringen af søvnfaser. Begge klarer sig bedre end armbåndsbaserede enheder, når det gælder målinger over natten. De væsentligste forskelle ligger i økosystemet: Oura har en mere omfattende app med mere detaljerede indsigter og råd, mens Galaxy Ring er tæt integreret med Samsung Health og Samsung-enheder."
+      "sv": "Vi har inte jämfört dem själva och utser därför ingen vinnare. Båda uppskattar sömnstadierna med sensorer på fingret, och ingen av dem ersätter en undersökning i sömnlaboratorium. De tydliga skillnaderna är appen och kostnaden: Oura har en egen app med abonnemang och fungerar även med iPhone, medan Galaxy Ring är knuten till Samsung Health och Android men saknar abonnemang.",
+      "da": "Vi har ikke selv sammenlignet dem og kårer derfor ingen vinder. Begge estimerer søvnfaserne med sensorer på fingeren, og ingen af dem erstatter en undersøgelse i et søvnlaboratorium. De klare forskelle er appen og prisen: Oura har sin egen app med abonnement og fungerer også med iPhone, mens Galaxy Ring er knyttet til Samsung Health og Android, men ikke har noget abonnement."
     },
     "faq.3.q": {
       "sv": "Kan jag använda Galaxy Ring utan ett Samsung-konto?",
@@ -1064,8 +1064,8 @@
       "da": "Kan Galaxy Ring registrere træningspas og GPS?"
     },
     "faq.4.a": {
-      "sv": "Galaxy Ring mäter antal steg och kaloriförbrukning, men den har ingen GPS och är inte avsedd för träningsmätning. För exakta mätvärden vid löpning, cykling eller simning bör du använda en GPS-klocka och koppla ihop den med ringen.",
-      "da": "Galaxy Ring registrerer skridt og kalorieforbrug, men den har ikke GPS og er ikke beregnet til træningsregistrering. Hvis du vil have nøjagtige målinger af løb, cykling eller svømning, skal du bruge et GPS-ur og parre det med ringen."
+      "sv": "Den kan känna igen promenader och löprundor automatiskt. Den har ingen GPS och registrerar därför inte rutten. Om du behöver exakta data för löpning, cykling eller simning bör du även bära en klocka med GPS.",
+      "da": "Den kan automatisk genkende gå- og løbeture. Den har ikke GPS og registrerer derfor ikke ruten. Hvis du har brug for nøjagtige data til løb, cykling eller svømning, bør du også have et GPS-ur på."
     },
     "secondaryKeywords": {
       "sv": [
@@ -1081,80 +1081,80 @@
     },
     "tldr": {
       "sv": [
-        "Galaxy Ring kräver Samsung Health för att kunna konfigureras och fungerar endast med Android 11 eller senare.",
-        "Den mäter kontinuerligt sömnfaser, HRV, SpO2, hudtemperatur, steg och hjärtfrekvens.",
-        "Alla data sparas i Health Connect, så att du kan läsa dem i vilken kompatibel app från tredje part som helst.",
-        "Du behöver inte en Galaxy Watch- eller Samsung-telefon. Ringen fungerar på vilken Android-telefon som helst där Samsung Health är installerat.",
-        "Batteriet räcker i 6–7 dagar beroende på övervakningsintensiteten."
+        "Galaxy Ring kräver en telefon med Android 11 eller senare, apparna Galaxy Wearable och Samsung Health samt ett Samsung-konto. Den fungerar inte med iPhone.",
+        "Den mäter sömn, hjärtfrekvens, hjärtfrekvensvariabilitet (HRV), syrehalt i blodet (SpO2), hudtemperatur och steg.",
+        "Andra appar kan läsa sömn, steg, hjärtfrekvens och SpO2 via Health Connect när du har aktiverat delningen i Samsung Health. HRV och hudtemperatur finns inte med på Samsungs lista över data som delas.",
+        "Du behöver varken en Galaxy Watch eller en Samsung-telefon. På telefoner av andra märken saknas dock vissa funktioner, till exempel gester.",
+        "Samsung uppger en batteritid på upp till 7 dagar."
       ],
       "da": [
-        "Galaxy Ring kræver Samsung Health for at kunne konfigureres og fungerer kun med Android 11 eller nyere.",
-        "Den måler løbende søvnfaser, HRV, SpO2, hudtemperatur, skridt og puls.",
-        "Alle data gemmes i Health Connect, så du kan læse dem i enhver kompatibel tredjepartsapp.",
-        "Du behøver ikke en Galaxy Watch- eller Samsung-telefon. Ringen fungerer på enhver Android-telefon, hvor Samsung Health er installeret.",
-        "Batteriet holder i 6–7 dage, afhængigt af overvågningsintensiteten."
+        "Galaxy Ring kræver en telefon med Android 11 eller nyere, apps'ene Galaxy Wearable og Samsung Health samt en Samsung-konto. Den fungerer ikke med iPhone.",
+        "Den måler søvn, puls, pulsvariabilitet (HRV), iltmætning i blodet (SpO2), hudtemperatur og skridt.",
+        "Andre apps kan læse søvn, skridt, puls og SpO2 via Health Connect, når du har slået deling til i Samsung Health. HRV og hudtemperatur står ikke på Samsungs liste over data, der deles.",
+        "Du behøver hverken et Galaxy Watch eller en Samsung-telefon. På telefoner af andre mærker mangler der dog nogle funktioner, for eksempel styring med håndbevægelser.",
+        "Samsung oplyser en batteritid på op til 7 dage."
       ]
     },
     "body.2.items": {
       "sv": [
-        "**Android-telefon:** Android 11 eller senare, med Samsung Health installerat (fungerar på alla Android-telefoner, inte bara Samsung-telefoner).",
-        "**Samsung Health-appen:** version 6.26 eller senare. Ladda ner från Galaxy Store eller Play Store.",
-        "**Health Connect:** installerad och initialiserad på din telefon.",
-        "**Galaxy Ring storlek:** Samsung tillhandahåller ett måttkit. Storleken är viktigare när det gäller ringar än klockor, eftersom man inte kan justera passformen."
+        "**Android-telefon:** Android 11 eller senare. Det behöver inte vara en Samsung.",
+        "**Samsung Health och Galaxy Wearable:** båda uppdaterade till den senaste versionen. Till telefoner av andra märken finns de i Play Store. För konfigureringen krävs också ett Samsung-konto, som är gratis.",
+        "**Health Connect:** behövs bara om du vill att andra appar ska kunna läsa dina data. Från och med Android 14 ingår det i systemet; på tidigare versioner installerar du det från Play Store.",
+        "**Rätt storlek:** en ring går inte att justera som ett klockarmband. Prova ut storleken med Samsungs måttkit innan du köper."
       ],
       "da": [
-        "**Android-telefon:** Android 11 eller nyere, med Samsung Health installeret (fungerer på alle Android-telefoner, ikke kun Samsung-telefoner).",
-        "**Samsung Health-appen:** version 6.26 eller nyere. Download den fra Galaxy Store eller Play Store.",
-        "**Health Connect:** installeret og konfigureret på din telefon.",
-        "**Galaxy Ring størrelse:** Samsung leverer et sæt til størrelsesbestemmelse. Størrelsen er vigtigere for ringe end for ure, da man ikke kan justere pasformen."
+        "**Android-telefon:** Android 11 eller nyere. Det behøver ikke at være en Samsung.",
+        "**Samsung Health og Galaxy Wearable:** begge opdateret til den nyeste version. Til telefoner af andre mærker finder du dem i Play Store. Opsætningen kræver også en Samsung-konto, som er gratis.",
+        "**Health Connect:** kun nødvendigt, hvis du vil have, at andre apps skal kunne læse dine data. Fra og med Android 14 er det en del af systemet; på tidligere versioner installerer du det fra Play Store.",
+        "**Den rigtige størrelse:** en ring kan ikke justeres som en urrem. Find din størrelse med Samsungs målesæt, før du køber."
       ]
     },
     "body.4.items": {
       "sv": [
-        "Öppna Samsung Health och tryck på fliken ”Enheter”.",
-        "Tryck på ”Lägg till enhet” och välj ”Galaxy Ring”.",
-        "Placera ringen nära din telefon. Den bör dyka upp automatiskt via Bluetooth.",
-        "Tryck på ”Anslut” och följ anvisningarna på skärmen. Den första synkroniseringen och firmwareuppdateringen tar cirka 5 minuter.",
-        "Efter parkopplingen kommer Samsung Health att be om behörigheter från Health Connect. Bevilja dessa för att möjliggöra åtkomst för appar från tredje part."
+        "Installera Galaxy Wearable och Samsung Health om du inte redan har dem, och slå på Bluetooth.",
+        "Öppna laddningsfodralet med ringen i och håll knappen i fodralet intryckt i minst 3 sekunder.",
+        "Ett fönster visas på telefonen: tryck på knappen för att ansluta ringen. Om det inte visas startar du parkopplingen från Galaxy Wearable, vilket är det sätt som [Samsung](https://www.samsung.com/ca/support/mobile-devices/set-up-and-wear-your-galaxy-ring/) rekommenderar för telefoner av andra märken.",
+        "Följ anvisningarna i Galaxy Wearable och logga in med ditt Samsung-konto.",
+        "Öppna sedan Samsung Health, där dina data visas."
       ],
       "da": [
-        "Åbn Samsung Health, og tryk på fanen »Enheder«.",
-        "Tryk på »Tilføj enhed« og vælg »Galaxy Ring«.",
-        "Placer ringen tæt på din telefon. Den bør automatisk blive vist via Bluetooth.",
-        "Tryk på »Connect« og følg vejledningen på skærmen. Den første synkronisering og firmwareopdatering tager ca. 5 minutter.",
-        "Efter parringen vil Samsung Health anmode om tilladelser fra Health Connect. Godkend dem for at give tredjepartsapps adgang."
+        "Installer Galaxy Wearable og Samsung Health, hvis du ikke allerede har dem, og slå Bluetooth til.",
+        "Åbn opladningsetuiet med ringen i, og hold knappen i etuiet nede i mindst 3 sekunder.",
+        "Der vises et vindue på telefonen: Tryk på knappen for at forbinde ringen. Hvis det ikke vises, skal du starte parringen fra Galaxy Wearable. Det er den metode, [Samsung](https://www.samsung.com/ca/support/mobile-devices/set-up-and-wear-your-galaxy-ring/) anbefaler til telefoner af andre mærker.",
+        "Følg vejledningen i Galaxy Wearable, og log ind med din Samsung-konto.",
+        "Åbn derefter Samsung Health, hvor dine data vises."
       ]
     },
     "body.6.items": {
       "sv": [
-        "**Sömnfaser:** REM, lätt och djup sömn samt uppvaknanden. Galaxy Ring utnyttjar sin placering på fingret (nära området med högt blodflöde) för att uppnå en noggrannhet som är jämförbar med eller bättre än den hos bärbara enheter som bärs på handleden.",
-        "**HRV under sömnen:** mäts varje natt och visas som en 7-dagars trend i Samsung Health. En av de mer tillförlitliga funktionerna bland konsumentringar.",
-        "**SpO2 (syrehalt i blodet):** stickprov och övervakning under natten erbjuds. Användbart för att upptäcka eventuella sömnapnémönster.",
-        "**Hudtemperatur:** mäts under natten och visas som avvikelse från ditt personliga referensvärde. Användbart för att följa sjukdom, ägglossning och återhämtning efter stress.",
-        "**Steg och aktivitet:** registreras under dagen. Mindre exakt än en specialiserad GPS-klocka för träning, men tillräckligt noggrann för att räkna dagliga steg.",
-        "**Puls:** kontinuerlig övervakning med möjlighet till mätningar med högre frekvens under sömnen."
+        "**Sömn:** sömnstadier (REM, lätt och djup sömn) och vaken tid.",
+        "**HRV under sömnen:** hur mycket intervallet mellan hjärtslagen varierar. Trenden över flera dagar säger mer än en enskild natt.",
+        "**SpO2 (syrehalt i blodet):** mäts under sömnen. Värdet är en fingervisning och ersätter inte en läkarundersökning, inte heller om du misstänker sömnapné.",
+        "**Hudtemperatur:** mäts under natten. Det som betyder något är avvikelsen från ditt normala värde, inte själva siffran.",
+        "**Steg och aktivitet:** ringen räknar dina steg och kan känna igen promenader och löprundor automatiskt. Den registrerar inte rutten, eftersom den saknar GPS.",
+        "**Hjärtfrekvens:** under dagen och medan du sover."
       ],
       "da": [
-        "**Søvnfaser:** REM, let og dyb søvn samt opvågninger. Galaxy Ring udnytter sin placering på fingeren (tæt på området med høj blodgennemstrømning) til at opnå en nøjagtighed, der er sammenlignelig med eller bedre end den, man finder hos armbåndsbaserede enheder.",
-        "**HRV under søvn:** måles hver nat og vises som en 7-dages tendens i Samsung Health. En af de mere pålidelige løsninger blandt forbrugerringe.",
-        "**SpO2 (iltindhold i blodet):** Der tilbydes stikprøvekontrol og overvågning om natten. Nyttigt til at påvise mulige søvnapnø-mønstre.",
-        "**Hudtemperatur:** måles om natten og vises som en afvigelse fra din personlige referenceværdi. Nyttigt til at holde øje med sygdom, ægløsning og restitution efter stress.",
-        "**Skridt og aktivitet:** registreres i løbet af dagen. Mindre præcist end et dedikeret GPS-ur til træning, men nøjagtigt til den daglige skridttælling.",
-        "**Puls:** kontinuerlig overvågning med mulighed for hyppigere målinger under søvn."
+        "**Søvn:** søvnfaser (REM, let og dyb søvn) og perioder, hvor du er vågen.",
+        "**HRV under søvn:** hvor meget intervallet mellem hjerteslagene varierer. Udviklingen over flere dage siger mere end en enkelt nat.",
+        "**SpO2 (iltmætning i blodet):** måles under søvn. Værdien er vejledende og erstatter ikke en lægeundersøgelse, heller ikke hvis du har mistanke om søvnapnø.",
+        "**Hudtemperatur:** måles om natten. Det afgørende er afvigelsen fra din normale værdi, ikke selve tallet.",
+        "**Skridt og aktivitet:** ringen tæller dine skridt og kan automatisk genkende gå- og løbeture. Den registrerer ikke ruten, fordi den ikke har GPS.",
+        "**Puls:** i løbet af dagen, og mens du sover."
       ]
     },
     "body.10.items": {
       "sv": [
-        "Öppna systemappen Health Connect (sök efter den i din appmeny).",
-        "Tryck på ”Appbehörigheter” och leta reda på Samsung Health.",
-        "Kontrollera att Samsung Health har skrivbehörighet för sömn, steg, hjärtfrekvens, SpO2 och andra datatyper.",
-        "Alla appar från tredje part som begär läsbehörighet till Health Connect kan då visa dina Galaxy Ring-uppgifter."
+        "Öppna inställningarna i Samsung Health och tryck på Health Connect.",
+        "Ge Samsung Health skrivbehörighet för sömn, steg, hjärtfrekvens och övriga data som du vill dela.",
+        "Öppna appen som ska visa dina data och ge den läsbehörighet för samma data i Health Connect.",
+        "Om ett värde saknas kontrollerar du först båda apparnas behörigheter i Health Connect."
       ],
       "da": [
-        "Åbn systemappen Health Connect (søg efter den i din app-oversigt).",
-        "Tryk på »App-tilladelser« og find Samsung Health.",
-        "Bekræft, at Samsung Health har skrivetilladelse til søvn, skridt, puls, SpO2 og andre datatyper.",
-        "Enhver tredjepartsapp, der anmoder om læseadgang til Health Connect, kan derefter vise dine Galaxy Ring-data."
+        "Åbn indstillingerne i Samsung Health, og tryk på Health Connect.",
+        "Giv Samsung Health skrivetilladelse til søvn, skridt, puls og de øvrige data, du vil dele.",
+        "Åbn den app, der skal vise dine data, og giv den læsetilladelse til de samme data i Health Connect.",
+        "Hvis en værdi mangler, skal du først kontrollere begge apps' tilladelser i Health Connect."
       ]
     }
   },
@@ -3214,8 +3214,8 @@
       "da": "Synkroniseres Garmin med Health Connect?"
     },
     "faq.4.a": {
-      "sv": "Ja, sedan 2023 skriver Garmin Connect data till Health Connect på Android. Synkroniseringen omfattar steg, hjärtfrekvens, sömn, kalorier och träningspass. Garmin:s HRV (HRV Status) skrivs till Health Connect som data om hjärtfrekvensvariabilitet, men inte alla appar från tredje part läser av den korrekt: det är ett relativt nytt fält i Health Connect API.",
-      "da": "Ja, siden 2023 skriver Garmin Connect data til Health Connect på Android. Synkroniseringen omfatter skridt, puls, søvn, kalorier og træningspas. Garmin's HRV (HRV Status) skrives til Health Connect som data om hjertefrekvensvariabilitet, men ikke alle tredjepartsapps læser det korrekt: det er et relativt nyt felt i Health Connect API'en."
+      "sv": "Ja, Garmin Connect kan skicka data till Health Connect på Android 14 eller senare, men bara i en riktning. [Garmins lista](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5) omfattar steg, hjärtfrekvens, sömnstadier, kalorier och aktivitetsdata som distans och hastighet. Mätningar av hjärtfrekvensvariabilitet finns inte med på listan, och inte heller HRV Status, Garmins egen indikator. Utgå därför inte från att de skrivs till Health Connect.",
+      "da": "Ja, Garmin Connect kan sende data til Health Connect på Android 14 eller nyere, men kun i én retning. [Garmins liste](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5) omfatter skridt, puls, søvnfaser, kalorier og aktivitetsdata som distance og hastighed. Målinger af pulsvariabilitet står ikke på listen, og det gør HRV Status, Garmins egen indikator, heller ikke. Gå derfor ikke ud fra, at de skrives til Health Connect."
     },
     "secondaryKeywords": {
       "sv": [
@@ -4058,12 +4058,12 @@
       "da": "Garmin og Health Connect: den nuværende situation"
     },
     "body.20.text": {
-      "sv": "En vanlig fråga: skriver Garmin till Health Connect? Det aktuella svaret (maj 2026) är: delvis. Garmin Connect för Android har börjat stödja Health Connect-överföring för vissa grundläggande mätvärden (dagliga steg, vilopuls, sammanställda sömndata), men inte för fullständiga aktiviteter med GPS. För fullständiga träningsdata är vägen fortfarande Garmin:s OAuth-API, inte Health Connect.",
-      "da": "Et ofte stillet spørgsmål: skriver Garmin til Health Connect? Det aktuelle svar (maj 2026) er: delvist. Garmin Connect til Android understøtter nu overførsel fra Health Connect for nogle grundlæggende målinger (daglige skridt, hvilepuls, samlede søvndata), men ikke for komplette aktiviteter med GPS. For fuldstændige træningsdata er vejen stadig Garmins OAuth-API, ikke Health Connect."
+      "sv": "En vanlig fråga: skriver Garmin till Health Connect? Ja, men bara en del av informationen. Med Android 14 eller senare kan Garmin Connect skicka de [data som Garmin listar](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5) till Health Connect, bland annat steg, distans, kalorier, hjärtfrekvens, sömn och vikt. Aktiviteternas GPS-rutt finns inte med på listan. Vill du ha hela aktiviteten exporterar du filen från Garmin Connect eller använder en app som är ansluten till Garmins API.",
+      "da": "Et ofte stillet spørgsmål: Skriver Garmin til Health Connect? Ja, men kun en del af dataene. Med Android 14 eller nyere kan Garmin Connect sende de [data, som Garmin angiver](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5), til Health Connect, blandt andet skridt, distance, kalorier, puls, søvn og vægt. Aktiviteternes GPS-rute står ikke på listen. Vil du have hele aktiviteten, skal du eksportere filen fra Garmin Connect eller bruge en app, der er forbundet til Garmins API."
     },
     "body.21.text": {
-      "sv": "Det innebär att appar som endast använder Health Connect för att läsa Garmin-data kommer att kunna visa steg och BPM, men inte detaljerna om cykelpass eller GPS-löpningar. För dessa krävs en direkt Garmin Connect API-integration.",
-      "da": "Det betyder, at apps, der udelukkende bruger Health Connect til at læse Garmin-data, vil kunne se skridt og BPM, men ikke detaljerne fra cykelture eller GPS-løbeture. Til disse formål er der behov for direkte Garmin Connect API-integration."
+      "sv": "Det innebär att appar som bara läser Garmin-data från Health Connect ser till exempel steg och hjärtfrekvens, men inte rutten för en cykeltur eller en löprunda.",
+      "da": "Det betyder, at apps, der kun læser Garmin-data fra Health Connect, for eksempel kan se skridt og puls, men ikke ruten for en cykel- eller løbetur."
     },
     "body.22.title": {
       "sv": "Vår tydliga hållning när det gäller exportformat",
@@ -4082,8 +4082,8 @@
       "da": "Vil du samle Garmin træningspas i et samlet oversigtspanel?"
     },
     "body.25.body": {
-      "sv": "Ett av de alternativ som underlättar detta är FitMesh Sync: det gör dina träningspass tillgängliga i appen, utan att du behöver exportera filer manuellt varje gång.",
-      "da": "En af de løsninger, der gør dette nemmere, er FitMesh Sync: Den viser dine træningsprogrammer i appen, uden at du behøver at eksportere filer manuelt hver gang."
+      "sv": "Ett av alternativen som förenklar detta är FitMesh Sync: appen läser dina Garmin Connect-data via Health Connect och visar de data som Garmin delar, utan att du behöver exportera filer manuellt varje gång. Om du vill spara GPS-rutten behöver du fortfarande aktivitetsfilen.",
+      "da": "En af de løsninger, der gør det nemmere, er FitMesh Sync: Appen læser dine Garmin Connect-data via Health Connect og viser de data, Garmin deler, uden at du behøver at eksportere filer manuelt hver gang. Hvis du vil gemme GPS-ruten, har du stadig brug for aktivitetsfilen."
     },
     "body.25.ctaLabel": {
       "sv": "Se Garmin integration på FitMesh →",
@@ -4150,14 +4150,14 @@
         "För att exportera en enskild aktivitet krävs webbplatsen connect.garmin.com: mobilappen Garmin Connect exporterar inga filer i något format.",
         "För en fullständig säkerhetskopia bör du välja det ursprungliga FIT-formatet: det innehåller alla Garmin proprietära data som inte bevaras i GPX- och TCX-formaten.",
         "Med massexport (Kontoinställningar → Exportera dina data) laddas hela historiken ner i ett ZIP-arkiv, vanligtvis inom 24–48 timmar.",
-        "Garmin skriver inte fullständiga träningsdata till Health Connect: för GPS-aktiviteter krävs direkt Garmin Connect API-integration.",
+        "Garmin skickar inte aktiviteternas GPS-rutt till Health Connect. Vill du ha hela aktiviteten exporterar du filen från Garmin Connect eller använder en app som är ansluten till Garmins API.",
         "Innan du raderar ditt Garmin-konto bör du alltid först göra en samlad export: uppgifterna raderas permanent när kontot stängs."
       ],
       "da": [
         "Eksport af en enkelt aktivitet kræver, at man bruger hjemmesiden connect.garmin.com: Mobilappen Garmin Connect eksporterer ingen filer i noget format.",
         "Hvis du ønsker en fuldstændig sikkerhedskopi, skal du vælge det oprindelige FIT-format: Det indeholder alle Garmin proprietære data, som GPX og TCX ikke bevarer.",
         "Ved masseeksport (Kontoindstillinger → Eksporter dine data) downloades hele historikken i et ZIP-arkiv, typisk inden for 24–48 timer.",
-        "Garmin overfører ikke komplette træningsdata til Health Connect: For GPS-aktiviteter kræves der direkte Garmin Connect API-integration.",
+        "Garmin sender ikke aktiviteternes GPS-rute til Health Connect. Vil du have hele aktiviteten, skal du eksportere filen fra Garmin Connect eller bruge en app, der er forbundet til Garmins API.",
         "Inden du sletter din Garmin-konto, skal du altid først foretage en masseeksport: Data slettes permanent, når kontoen lukkes."
       ]
     },
@@ -4271,12 +4271,12 @@
       "sv": [
         "**Garmin Connect API**: kräver en OAuth-applikation som godkänts av Garmin. Du kan inte få tillgång till dina personuppgifter direkt via API utan att vara en godkänd utvecklare med en registrerad app. Godkännandeprocessen tar tid och omfattar vissa utvärderingskriterier.",
         "**Redan integrerade appar**: Strava, Training Peaks, Final Surge och några andra plattformar är redan officiellt integrerade. Du kan godkänna dessa appar via Garmin Connect → Anslutna appar och enheter → Hantera appar.",
-        "**FitMesh Sync**: en av de tjänster som officiellt stöder integration med Garmin Connect API, vilket gör det möjligt att samla data på ett centralt ställe utan att behöva exportera dem manuellt varje gång."
+        "**FitMesh Sync**: på Android läser appen de data som Garmin Connect skriver till Health Connect, inte det officiella Garmin Connect API som nämns ovan."
       ],
       "da": [
         "**Garmin Connect API**: kræver en OAuth-applikation, der er godkendt af Garmin. Du kan ikke få direkte adgang til dine personlige data via API’et, medmindre du er en godkendt udvikler med en registreret app. Godkendelsesprocessen tager tid og er underlagt bestemte vurderingskriterier.",
         "**Allerede integrerede apps**: Strava, Training Peaks, Final Surge og nogle andre platforme er allerede officielt integreret. Du kan godkende disse apps under Garmin Connect → Tilsluttede apps og enheder → Administrer apps.",
-        "**FitMesh Sync**: blandt de tjenester, der officielt understøtter integration med Garmin Connect API, hvilket gør det muligt at samle dataene på ét sted uden at skulle eksportere dem manuelt hver gang."
+        "**FitMesh Sync**: på Android læser appen de data, som Garmin Connect skriver til Health Connect, og ikke det officielle Garmin Connect API, der er nævnt ovenfor."
       ]
     },
     "body.18.items": {
@@ -4296,14 +4296,14 @@
         "För att exportera en enskild aktivitet krävs webbplatsen connect.garmin.com: mobilappen Garmin Connect exporterar inga filer i något format.",
         "För en fullständig säkerhetskopia bör du välja det ursprungliga FIT-formatet: det innehåller alla Garmin proprietära data som inte bevaras i GPX- och TCX-formaten.",
         "Med massexport (Kontoinställningar → Exportera dina data) laddas hela historiken ner i ett ZIP-arkiv, vanligtvis inom 24–48 timmar.",
-        "Garmin skriver inte fullständiga träningsdata till Health Connect: för GPS-aktiviteter krävs direkt Garmin Connect API-integration.",
+        "Garmin skickar inte aktiviteternas GPS-rutt till Health Connect. Vill du ha hela aktiviteten exporterar du filen från Garmin Connect eller använder en app som är ansluten till Garmins API.",
         "Innan du raderar ditt Garmin-konto bör du alltid först göra en samlad export: uppgifterna raderas permanent när kontot stängs."
       ],
       "da": [
         "Eksport af en enkelt aktivitet kræver, at man bruger hjemmesiden connect.garmin.com: Mobilappen Garmin Connect eksporterer ingen filer i noget format.",
         "For at få en fuldstændig sikkerhedskopi skal du vælge det originale FIT-format: Det indeholder alle Garmin proprietære data, som GPX og TCX ikke bevarer.",
         "Ved masseeksport (Kontoindstillinger → Eksporter dine data) downloades hele historikken i et ZIP-arkiv, typisk inden for 24–48 timer.",
-        "Garmin overfører ikke komplette træningsdata til Health Connect: For GPS-aktiviteter kræves der direkte Garmin Connect API-integration.",
+        "Garmin sender ikke aktiviteternes GPS-rute til Health Connect. Vil du have hele aktiviteten, skal du eksportere filen fra Garmin Connect eller bruge en app, der er forbundet til Garmins API.",
         "Inden du sletter din Garmin-konto, skal du altid først foretage en masseeksport: Data slettes permanent, når kontoen lukkes."
       ]
     }
@@ -5014,8 +5014,8 @@
       "da": "Den faktiske datastrøm i en typisk Galaxy Watch-opsætning fungerer således:"
     },
     "body.8.text": {
-      "sv": "På Pixel Watch är processen liknande, där Fitbit (eller Google Fit för äldre enheter) ersätter Samsung Health som kompanjonapp. På Garmin är processen annorlunda: Garmin skriver inte till Health Connect direkt, utan använder ett separat OAuth-API. Varje app måste integreras direkt med Garmin Connect.",
-      "da": "På Pixel Watch er fremgangsmåden den samme, hvor Fitbit (eller Google Fit for ældre enheder) erstatter Samsung Health som ledsagerappen. På Garmin er fremgangsmåden anderledes: Garmin skriver ikke direkte til Health Connect, men bruger et separat OAuth-API. Hver app skal integreres direkte med Garmin Connect."
+      "sv": "På Pixel Watch är processen liknande, där Fitbit (eller Google Fit för äldre enheter) ersätter Samsung Health som kompanjonapp. Hos Garmin går vägen via appen Garmin Connect: enligt [Garmin](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5) kan den på Android 14 eller senare skicka en bestämd lista med data till Health Connect, endast i en riktning (den skriver till Health Connect men läser inte därifrån). Utgå inte från att data utanför listan delas.",
+      "da": "På Pixel Watch er fremgangsmåden den samme, hvor Fitbit (eller Google Fit for ældre enheder) erstatter Samsung Health som ledsagerappen. Hos Garmin går vejen gennem appen Garmin Connect: Ifølge [Garmin](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5) kan den på Android 14 eller nyere sende en fast liste af data til Health Connect, kun i én retning (den skriver til Health Connect, men læser ikke derfra). Gå ikke ud fra, at data, som Garmin ikke har på listen, bliver delt."
     },
     "body.9.text": {
       "sv": "De datatyper som Health Connect hanterar",
@@ -5122,8 +5122,8 @@
       "da": "Kan jeg bruge Health Connect sammen med Garmin Connect?"
     },
     "faq.2.a": {
-      "sv": "Garmin skriver inte direkt till Health Connect. Appen Garmin Connect för Android har ingen inbyggd synkroniseringsfunktion med HC. För att kunna importera data från Garmin till en tredjepartsapp måste den appen integreras direkt med Garmin Connect API (OAuth). Vissa appar gör detta; FitMesh Sync integreras till exempel med Garmin Connect via deras officiella API.",
-      "da": "Garmin kan ikke skrive direkte til Health Connect. Garmin Connect-appen til Android har ikke en indbygget synkroniseringsfunktion til HC. For at overføre Garmin-data til en tredjepartsapp skal den pågældende app integreres direkte med Garmin Connect API (OAuth). Nogle apps gør dette; FitMesh Sync integreres for eksempel med Garmin Connect via deres officielle API."
+      "sv": "Ja, för de data som Garmin listar. Enligt Garmin kan appen Garmin Connect skicka data till Health Connect på Android 14 eller senare, endast i en riktning: den skriver till Health Connect men läser inte därifrån. Delningen måste aktiveras; därefter når data Health Connect efter varje lyckad synkronisering av enheten. Listan finns på [Garmins supportsida](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5): utgå inte från att data som saknas där delas.",
+      "da": "Ja, for de data, som Garmin har på sin liste. Ifølge Garmin kan appen Garmin Connect sende data til Health Connect på Android 14 eller nyere, kun i én retning: Den skriver til Health Connect, men læser ikke derfra. Deling skal slås til; derefter sendes data til Health Connect efter hver vellykket synkronisering af enheden. Listen findes på [Garmins supportside](https://support.garmin.com/en-GB/?faq=JToBEy0jfe6pIygark2Ui5): Gå ikke ud fra, at data, der mangler dér, bliver delt."
     },
     "faq.3.q": {
       "sv": "Är uppgifterna i Health Connect säkra om jag tappar bort min telefon?",
