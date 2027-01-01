@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BLOG_POSTS } from "./data";
-import { isBlogVariantIndexable, isPostLocaleComplete } from "./indexability";
+import { blogLinkHref, isBlogVariantIndexable, isPostLocaleComplete } from "./indexability";
+import { locales, type Locale } from "@/lib/i18n";
 import { filterBlogContentForLocale } from "./locale-filter";
 import type { BlogPost, BlogQA } from "./types";
 
@@ -821,5 +822,16 @@ describe("ADDENDUM 19/10/2026: regressioni completezza secondaryKeywords e prote
     // Ma protetto da noindex fino a revisione linguistica esplicita
     expect(isBlogVariantIndexable(realHc!, "tr")).toBe(false);
     expect(isBlogVariantIndexable(realHc!, "ko")).toBe(false);
+  });
+});
+
+describe("guide sugli anelli: lingue pubblicate (1/01/2027)", () => {
+  it("le due guide escono in it/en/es/de/fr con slug propri; le altre lingue vanno alla versione inglese", () => {
+    for (const slug of ["anello-smart-galaxy-watch-dati-insieme", "app-anello-smart-senza-abbonamento"]) {
+      const post = BLOG_POSTS.find((p) => p.slug === slug)!;
+      expect(locales.filter((lc) => isBlogVariantIndexable(post, lc)).sort(), slug).toEqual(["de", "en", "es", "fr", "it"]);
+      expect(new Set(["it", "en", "es", "de", "fr"].map((lc) => blogLinkHref(post, lc as Locale)!.split("/blog/")[1])).size, slug).toBe(5);
+      expect(blogLinkHref(post, "ja"), slug).toBe(blogLinkHref(post, "en"));
+    }
   });
 });

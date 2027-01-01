@@ -389,6 +389,21 @@ const nextConfig = {
       no: 'dove-sono-i-tuoi-dati-server-ue',
       fi: 'dove-sono-i-tuoi-dati-server-ue',
     };
+    // 1/01/2027: le due guide sugli anelli hanno uno slug proprio in es/de/fr. Dal 31/12/2026
+    // quelle lingue rispondevano in 307 sullo slug inglese: il vecchio indirizzo va al nuovo.
+    const ringGuideSlugRedirects = [
+      ["es", "combine-galaxy-watch-smart-ring-data", "galaxy-watch-y-anillo-inteligente-unir-datos"],
+      ["de", "combine-galaxy-watch-smart-ring-data", "smart-ring-galaxy-watch-daten-kombinieren"],
+      ["fr", "combine-galaxy-watch-smart-ring-data", "combiner-galaxy-watch-bague-connectee"],
+      ["es", "smart-ring-app-without-subscription", "app-para-anillo-inteligente-sin-suscripcion"],
+      ["de", "smart-ring-app-without-subscription", "smart-ring-app-ohne-abo"],
+      ["fr", "smart-ring-app-without-subscription", "application-bague-connectee-sans-abonnement"],
+    ].map(([lc, from, to]) => ({
+      source: `/${lc}/blog/${from}`,
+      destination: `/${lc}/blog/${to}`,
+      permanent: true,
+    }));
+
     const withdrawnEuServerArticleRedirects = Object.entries(
       withdrawnEuServerArticleSlugsByLocale,
     ).map(([lc, slug]) => ({
@@ -442,6 +457,8 @@ const nextConfig = {
       ...appleWriteBridgeConsolidationRedirects,
       // Ritiro temporaneo "dove sono i tuoi dati / server UE" (vedi sopra).
       ...withdrawnEuServerArticleRedirects,
+      // Guide sugli anelli: vecchio slug inglese -> slug localizzato es/de/fr
+      ...ringGuideSlugRedirects,
     ];
   },
 };

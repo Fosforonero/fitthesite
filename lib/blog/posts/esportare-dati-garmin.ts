@@ -222,6 +222,7 @@ export const post: BlogPost = {
   // P0.8: <title> renderizzato pl superava 60 caratteri (81) e conteneva un
   // em dash vietato ("— kompletny przewodnik"). H1 invariato.
   seoTitle: {
+    es: "Exportar datos de Garmin: GPX, TCX, FIT y CSV",
     pl: "Eksport danych Garmin: GPX, TCX, FIT, CSV",
     // SPRINT PRE-FERIE addendum Bing (2026-08-06): title DE/NL/SV
     // renderizzati sopra 70 caratteri (Bing FailingUrls CSV, verificato

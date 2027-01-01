@@ -231,7 +231,7 @@ export const REDIRECT_INCOMPLETE_LOCALE_SLUGS = new Set<string>([
   // lingue dicevano beta privata, dati al cloud e iPhone non supportato).
   "colmi-ring-fitmesh",
   "colmi-r02-setup",
-  // Pagine nuove, pubblicazione iniziale it/en.
+  // Pagine nuove, pubblicazione iniziale it/en (le prime due anche es/de/fr dall'1/01/2027).
   "anello-smart-galaxy-watch-dati-insieme",
   "app-anello-smart-senza-abbonamento",
   "punteggio-recupero-senza-hrv",

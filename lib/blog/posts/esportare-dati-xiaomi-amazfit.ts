@@ -233,6 +233,7 @@ export const post: BlogPost = {
   },
   // P0.8: <title> renderizzato fr superava 60 caratteri (82). H1 invariato.
   seoTitle: {
+    en: "Xiaomi & Amazfit on Health Connect: What Syncs",
     fr: "Xiaomi et Amazfit: données sur Health Connect",
   },
   body: [

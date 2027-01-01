@@ -11,6 +11,7 @@ export const post: BlogPost = {
   // P0 CTR Test (2026-09-14): override seoTitle it ed en compatti per test CTR SERP.
   // H1, slug e body invariati.
   seoTitle: {
+    de: "Galaxy Ring einrichten: Android & Health Connect",
     it: "Galaxy Ring su Android: Setup e Health Connect",
     en: "Galaxy Ring on Android: Setup & Health Connect Sync",
   },
@@ -59,7 +60,7 @@ export const post: BlogPost = {
       it: "Guida all'installazione del Galaxy Ring per Android: come pairarlo, quali dati di salute raccoglie e come accedere ai tuoi dati tramite Health Connect e app terze.",
       en: "Galaxy Ring setup guide for Android: how to pair it, what health data it tracks, and how to access your data via Health Connect and third-party apps.",
       es: "Guía de configuración del Galaxy Ring para Android: cómo parearlo, qué datos de salud rastrea y cómo acceder a tus datos mediante Health Connect y aplicaciones de terceros.",
-      de: "Handbuch für den Galaxy Ring mit Android: Wie Sie es verbinden, welche Gesundheitsdaten er registriert und wie Sie Ihre Daten über Health Connect oder drittanbieteranwendungen einsehen.",
+      de: "Galaxy Ring mit Android verbinden: Einrichtung in Samsung Health, gemessene Werte und welche Daten Sie über Health Connect in anderen Apps sehen können.",
       pt: "Guia de configuração do Galaxy Ring para Android: como pairar, quais dados de saúde ele coleta e como acessar seus dados via Health Connect e apps third-party.",
       fr: "Guide de configuration du Galaxy Ring pour Android : comment le parier, quelles données de santé il enregistre et comment accéder à vos données via Health Connect et les applications tierces.",
       pl: "Przewodnik do ustawienia Galaxy Ring na Android: jak go parować, jakie dane zdrowia śledzi i jak uzyskać dostęp do danych za pomocą Health Connect i aplikacji trzecich.",
